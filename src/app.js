@@ -260,7 +260,7 @@ function allumage(id, tour, fin) {
 /* Le toit de la façade des QCM : le bâtiment de la leçon, éclairé autant que ses fenêtres. */
 const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2);
 /* On rejoue : la façade des QCM revient à sa place. */
-const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
+const rallie = (tour) => { if (!tour.classList.contains('fini') && !$(':scope > .cliche', tour)) return; tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); $$('.fe', tour).forEach((f) => f.classList.remove('va', 'rate')); /* sinon elles rejoueraient leur allumage en reparaissant */ };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
 function map(k) {
@@ -331,7 +331,7 @@ addEventListener('pointerdown', (e) => { souris = [e.clientX, e.clientY]; }, tru
 document.addEventListener('click', (e) => { if (S.hotel || !montreHotel || e.ctrlKey || e.metaKey || e.shiftKey) return; if (e.target.closest?.('a[href^="#/m/"]')) { e.preventDefault(); closeMenu(); montreHotel(); } });
 /* ---------- Progression : exporter, importer, effacer ----------
    Le même bloc sert en bas de l'accueil et sur sa page, ouverte depuis le menu. « redessine » repeint la page qui le porte. */
-const GARDEE = 'Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.';
+const GARDEE = 'Elle est gardée dans ce navigateur. <span class="insec">Exporte-la</span> pour la retrouver sur un autre appareil.';
 function blocProgression(redessine) {
   const el = h(`<div><p class="row"><button class="btn sm" data-a="exp">Exporter</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="copie" hidden><label>Sur l'autre appareil, touche Importer et colle ce texte.<textarea rows="4" readonly spellcheck="false" style="width:100%;margin:.6rem 0"></textarea></label><p class="row"><button class="btn sm pri" data-a="copier">Copier</button><span role="status"></span></p>${FRAMED ? '' : '<div class="plus" hidden><p class="row">Tu peux aussi l’exporter en fichier.<button class="btn sm ghost" data-a="fic">Télécharger le fichier</button></p></div>'}</div><div id="paste" hidden><p class="row"><button class="btn sm pri" data-a="colle">Coller ma progression</button></p><label>Ou colle le texte dans la case (sur téléphone : appui long, puis « Coller »).<textarea rows="4" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><p class="row"><button class="btn sm" data-a="load">Charger</button><button class="btn sm ghost" data-a="file">Choisir un fichier</button></p></div><p role="status" class="crumb" id="msg"></p></div>`).firstElementChild;
   let sur = false; const msg = (t) => { $('#msg', main).textContent = t; };
@@ -420,26 +420,53 @@ document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(ren
 /* La question suivante arrive au-dessus de l'écran quand la correction était longue : on y ramène la page, et la musique continue. */
 /* Sur téléphone, la barre des volets couvre le haut de l'écran : la question doit arriver dessous, pas derrière. */
 const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
-/* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. */
-function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
-  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
+/* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. Toucher une fenêtre de la façade y mène tout droit. */
+function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
+  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], on = false, idx = 0, vue = null, attente = 0;
+  /* Les questions commencées et pas finies : on les retrouve comme on les a laissées, essais compris. */
+  const entamees = new Map();
+  /* La file reprend à la fenêtre k et continue dans l'ordre des fenêtres. */
+  const depuis = (k) => { const rang = (q) => (qs.indexOf(q) - k + qs.length) % qs.length; line.sort((a, b) => rang(a) - rang(b)); };
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const show = () => { const q = line[0]; if (!q) return finish(); end?.rejoue?.(); const k = qs.indexOf(q); vise?.(k);
-    const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
-      onDone: (ok) => { line.shift();
+  const titre = (q) => (S.q[q.id]?.last === 0 ? 'Elle revient' : S.q[q.id]?.last === 1 ? 'On rejoue' : line.length > 1 ? `Encore ${fenetres(line.length)}` : 'La dernière fenêtre');
+  const pose = (q, el) => { clearTimeout(attente); end?.rejoue?.(); vise?.(qs.indexOf(q)); vue = q; el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
+  const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q);
+    let el = entamees.get(q.id);
+    if (el) { el.parle?.(); $('.q-h b', el).textContent = titre(q); $('.ops', el).classList.remove('secoue'); return pose(q, el); }
+    el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: titre(q), onTry: (ok, premier) => essai?.(k, ok, premier),
+      onDone: (ok) => { entamees.delete(q.id); line = line.filter((x) => x !== q);
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
         if (!ok) { line = line.filter((x) => S.q[x.id]?.last !== 1); line.splice(Math.min(3, line.length), 0, q); }
         onDone?.(ok);
         /* Dernière fenêtre : la fin vient sans bouton, à la place du bouton suivant, l'explication restant dessous. Le temps que la fenêtre s'allume. */
-        if (!line.length) return void setTimeout(() => box.isConnected && finish(true), 700);
+        if (!line.length) return void (attente = setTimeout(() => box.isConnected && finish(true), 700));
         const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${ok ? 'Allumer la suivante' : 'Me venger'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.suite', el).append(r); b.focus({ preventScroll: true }); } });
-    el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
-  const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
-    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
-    $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    entamees.set(q.id, el); pose(q, el); };
+  /* Une fenêtre déjà allumée se relit, corrigée, sans risque : on ne la rejoue que si on le demande. */
+  const revoir = (k) => { const q = qs[k], el = question(q, { mode: 'review', pick: q.options.flatMap((o, i) => (o.ok ? [i] : [])), seed: (S.q[q.id]?.n || 0) + 1, label: `Fenêtre ${k + 1}, allumée` });
+    const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? 'Allumer la suivante' : 'Question suivante'}</button><button class="btn" data-r data-sfx="suite">La rejouer (elle peut s'éteindre)</button>${line.length ? '' : '<button class="btn" data-b data-sfx="suite">Voir le bâtiment</button>'}</div>`), b = $('[data-b]', r);
+    $('[data-n]', r).onclick = () => { if (line.length) { depuis(k + 1); show(); } else revoir((k + 1) % qs.length); suivre(box.firstElementChild); };
+    $('[data-r]', r).onclick = () => { line = [q, ...line.filter((x) => x !== q)]; show(); suivre(box.firstElementChild); };
+    if (b) b.onclick = () => finish();
+    $('.suite', el).append(r); pose(q, el); };
+  /* La fenêtre touchée : sa question se pose, ou sa correction. La question doit ensuite être à l'écran. */
+  const ouvrir = (k) => { const q = qs[k]; if (!q) return;
+    /* Sa propre fenêtre, déjà à l'écran : on ne touche à rien, une correction en cours de lecture reste là. */
+    if (q !== vue) {
+      if (!line.includes(q) && S.q[q.id]?.last === 1) revoir(k);
+      else { if (!line.includes(q)) line.push(q); depuis(k); show(); }
+    }
+    const el = box.firstElementChild; suivre(el); if (el.getBoundingClientRect().top > innerHeight * 0.65) glisse(facade); };
+  const finish = (dessous) => { vise?.(-1); vue = null; if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
+    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-v data-sfx="suite">Revoir les fenêtres</button></div></div></div>`).firstElementChild;
+    $('[data-v]', f).onclick = () => { revoir(0); suivre(box.firstElementChild); };
     end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
+  if (facade) {
+    facade.addEventListener('click', (ev) => { const f = ev.target.closest('.fe'); if (f) ouvrir(+f.dataset.f); });
+    facade.addEventListener('keydown', (ev) => { const f = ev.target.closest('.fe'); if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ouvrir(+f.dataset.f); } });
+  }
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
@@ -462,7 +489,7 @@ function moduleView(id, anchor) {
     <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" role="group" aria-label="Les questions, une par fenêtre">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
     <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row aux-cartes"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     ${plusLoin(id)}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
@@ -507,9 +534,12 @@ function moduleView(id, anchor) {
       g.append(...vus); x.append(g, d); x.classList.add('duo');
     }
     const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
+    const serre = (d, l) => { const pc = $('svg:not(.tel)', d); return !!pc && l - 32 < pc.viewBox.baseVal.width * 0.92; };
     const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
-      /* Un schéma que sa colonne couperait passe en pleine largeur, le texte dessous. */
-      if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8)) x.classList.add('large'); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+      /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, passe en pleine largeur, le texte dessous. */
+      if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth))) x.classList.add('large');
+      /* Dans la colonne du texte, il prend son dessin étroit, celui du téléphone. */
+      $$('.ct .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } }); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
     vues.forEach((x, k) => { if (x === histoire && !TEL.matches) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : vers('questions')); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
@@ -528,9 +558,9 @@ function moduleView(id, anchor) {
   /* En bas de page : tant que le bâtiment n'est pas allumé, c'est lui qu'on met en avant, et le retour au menu reste à côté, en discret. */
   const pied = $('.row.au-menu', main), peintPied = () => { const fini = lights(id).every(Boolean); pied.innerHTML = fini ? AU_MENU : '<button class="btn pri" data-sfx="suite">Allumer le bâtiment</button><a class="btn" href="#/">Retour au menu</a>'; if (!fini) pied.firstElementChild.onclick = () => vers('questions'); };
   peintPied();
-  const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
+  const leave = deck($('#deck'), qs, { facade: tour, door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); f.forEach((g) => g.setAttribute('aria-label', `Question ${k + 1}${g.classList.contains('on') ? ', réussie' : ''}`)); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); peintPied(); },
     end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();
@@ -669,7 +699,7 @@ const DEFILE = '.tw,pre.code,.dg-scroll,.log', taille = new ResizeObserver((es) 
 new MutationObserver((l) => l.forEach((r) => r.addedNodes.forEach((n) => { if (n.nodeType !== 1 || n.ownerSVGElement) return; if (n.matches(DEFILE)) taille.observe(n); $$(DEFILE, n).forEach((x) => taille.observe(x)); }))).observe(main, { childList: true, subtree: true });
 const NS = 'http://www.w3.org/2000/svg';
 /* Un schéma large a deux dessins, « pc » et « tel » : seul celui qui s'affiche est animé. */
-const ETROIT = matchMedia('(max-width:640px)'), vu = (fig) => (ETROIT.matches && $('svg.tel', fig)) || $('svg', fig), anime = (fig) => { const s = vu(fig); if (s && !s.dataset.neon) { s.dataset.neon = 1; neonise(fig, s); } return s; };
+const ETROIT = matchMedia('(max-width:640px)'), vu = (fig) => ((ETROIT.matches || fig.classList.contains('etroit')) && $('svg.tel', fig)) || $('svg', fig), anime = (fig) => { const s = vu(fig); if (s && !s.dataset.neon) { s.dataset.neon = 1; neonise(fig, s); } return s; };
 ETROIT.addEventListener('change', () => $$('.dg', main).forEach((f) => { $$('svg', f).forEach((s) => s.pauseAnimations?.()); const s = anime(f); if (f.classList.contains('go')) s?.unpauseAnimations?.(); }));
 function move(fig) {
   const svg = anime(fig);
@@ -706,7 +736,7 @@ function exams() {
   const c = S.cur, cx = c && D.exams.find((x) => x.id === c.id);
   const p = page(`<h1>Examens blancs</h1><p class="lead">70 questions en 120 minutes, avec la répartition officielle des domaines. Énoncés en anglais, comme le jour J, corrections en français.</p>
     ${cx ? `<div class="verdict"><b>${e(cx.title)} en cours.</b> ${Object.keys(c.a).length} réponses sur ${cx.questions.length}, ${Math.max(0, Math.ceil((DUR - c.used) / 60))} minutes restantes.<p class="row" style="margin:.7rem 0 0"><a class="btn pri" href="#/passer">Reprendre</a></p></div>` : ''}
-    <div class="jouets lib">${D.exams.map((x) => { const h1 = S.exams.filter((r) => r.id === x.id); const b = Math.max(0, ...h1.map((r) => r.g / r.n)); return `<button class="jouet ${x.exam}" data-x="${x.id}">${signe(b >= 0.8 ? 'trophee' : x.exam === 'A' ? 'pont' : 'terminal', { c: x.exam === 'A' ? 'violet' : 'orange' })}<span class="chip ${x.exam}">${D.bp[x.exam].code}</span><h3>${e(x.title)}</h3><p>${h1.length ? `Meilleur résultat : ${pct(b)} en ${pl(h1.length, 'passage')}` : 'Pas encore passé'}</p></button>`; }).join('')}</div>
+    ${['A', 'D'].map((k) => `<h2>${D.bp[k].name}</h2><div class="jouets lib exams">${D.exams.filter((x) => x.exam === k).map((x) => { const h1 = S.exams.filter((r) => r.id === x.id); const b = Math.max(0, ...h1.map((r) => r.g / r.n)); return `<button class="jouet ${x.exam}" data-x="${x.id}">${signe(b >= 0.8 ? 'trophee' : x.exam === 'A' ? 'pont' : 'terminal', { c: x.exam === 'A' ? 'violet' : 'orange' })}<span class="chip ${x.exam}">${D.bp[x.exam].code}</span><h3>${e(x.title)}</h3><p>${h1.length ? `Meilleur résultat : ${pct(b)} en ${pl(h1.length, 'passage')}` : 'Pas encore passé'}</p></button>`; }).join('')}</div>`).join('')}
     <div class="pn seul"><a href="#/examen">${signe('tampon', { c: 'rose' })}<span>L'examen en clair<small>Format, seuil, prix et comment gérer tes deux heures</small></span></a></div>
     <h2>Lire ton résultat</h2><p>Le seuil officiel est de 720 sur une échelle de 100 à 1 000. Cette échelle est calibrée par Anthropic et Pearson, donc 720 <b>ne veut pas dire</b> 72\u00a0% de bonnes réponses. Garde une marge : vise au moins 80\u00a0% ici, et aucun domaine sous 65\u00a0%.</p>
     <p>À l'examen réel, 10 questions sur 70 ne comptent pas et rien ne les signale. Ici, les 70 comptent.</p>
@@ -716,7 +746,7 @@ function exams() {
 }
 function sit() {
   const c = S.cur, x = c && D.exams.find((y) => y.id === c.id); if (!x) { location.hash = '#/examens-blancs'; return; }
-  const p = page(`<div class="ex-bar row"><b>${e(x.title)}</b><span style="flex:1"></span><span class="clock" role="timer" aria-label="Temps restant"></span><button class="btn sm" data-a="pause">Pause</button></div><div class="sit"><div><div id="zone"></div><div class="row sit-n"><button class="btn" data-a="prev" data-sfx="tourne">Précédente</button><button class="btn" data-a="flag"></button><button class="btn pri" data-a="next" data-sfx="tourne">Suivante</button></div></div><aside class="sit-g" aria-label="Grille des questions"><h2>Toutes les questions</h2><div class="qn mur-b"></div><p class="crumb">Fenêtre allumée : répondue. Point rose : marquée à revoir.</p><p class="row"><button class="btn" data-a="end">Terminer l'examen</button><span role="status" id="em"></span></p></aside></div>`, true);
+  const p = page(`<div class="ex-bar row"><b>${e(x.title)}</b><span style="flex:1"></span><span class="clock" role="timer" aria-label="Temps restant"></span><button class="btn sm" data-a="pause">Pause</button></div><div class="sit"><div><div id="zone"></div><div class="row sit-n"><button class="btn" data-a="prev" data-sfx="tourne">Précédente</button><button class="btn" data-a="flag"></button><button class="btn pri" data-a="next" data-sfx="tourne">Suivante</button></div></div><aside class="sit-g" aria-label="Grille des questions"><h2>Toutes les questions</h2><div class="qn mur-b"></div><p class="crumb">Fenêtre allumée : répondue.<br>Point rose : marquée à revoir.</p><p class="row"><button class="btn" data-a="end">Terminer l'examen</button><span role="status" id="em"></span></p></aside></div>`, true);
   const clock = $('.clock', p); let sure = false; const Q = x.questions;
   const tick = () => { const r = Math.max(0, DUR - c.used); clock.textContent = `${Math.floor(r / 3600)}:${String(Math.floor(r / 60) % 60).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`; clock.classList.toggle('low', r < 600); };
   const nav = () => { $('.qn', p).innerHTML = Q.map((q, i) => `<button data-n="${i}" class="${c.a[q.id]?.length ? 'an' : ''}${i === c.i ? ' cu' : ''}${c.f[q.id] ? ' fl' : ''}" aria-label="Question ${i + 1}${c.a[q.id]?.length ? ', répondue' : ''}${c.f[q.id] ? ', marquée' : ''}">${i + 1}</button>`).join(''); $('[data-a=flag]', p).textContent = c.f[Q[c.i].id] ? 'Retirer la marque' : 'Marquer à revoir'; $('[data-a=prev]', p).disabled = !c.i; $('[data-a=next]', p).disabled = c.i === Q.length - 1; };
@@ -973,7 +1003,7 @@ function index() { if (IDX) return IDX; IDX = []; for (const m of ORDER) { const
 function search(q) {
   const ws = norm(q).split(/\s+/).filter((w) => w.length > 1); cur = 0; if (!ws.length) { sr.innerHTML = '<li class="none">Tape un mot du cours, un paramètre ou un terme anglais.</li>'; return; }
   const r = index().map((d) => { let s = 0; for (const w of ws) { const a = d.nh.includes(w), b = d.n.includes(w); if (!a && !b) return null; s += (a ? 8 : 0) + (b ? 1 + Math.min(3, d.n.split(w).length - 1) : 0); } return [s + (d.g ? 2 : 0), d]; }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 14);
-  sr.innerHTML = r.map(([, d], i) => { const at = Math.max(0, d.n.indexOf(ws[0]) - 50); let x = e(d.x.slice(at, at + 150)); return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}" class="${i ? '' : 'on'}"><b>${e(d.h)}</b><small>${d.g ? 'Glossaire, ' : ''}${e(D.mods[d.m]?.t || '')}</small><small>${at ? '… ' : ''}${x}${at + 150 < d.x.length ? ' …' : ''}</small></a></li>`; }).join('') || `<li class="none">Rien pour « ${e(q)} ». Essaie le terme anglais ou un mot plus court.</li>`;
+  sr.innerHTML = r.map(([, d], i) => { const at = Math.max(0, d.n.indexOf(ws[0]) - 50); let x = e(d.x.slice(at, at + 150)); return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}" class="${i ? '' : 'on'}"><b>${e(d.h)}</b><small>${d.g ? 'Glossaire, ' : ''}${e(D.mods[d.m]?.t || '')}</small><small class="ex">${at ? '… ' : ''}${x}${at + 150 < d.x.length ? ' …' : ''}</small></a></li>`; }).join('') || `<li class="none">Rien pour « ${e(q)} ». Essaie le terme anglais ou un mot plus court.</li>`;
 }
 /* La recherche lit tout le cours : on le charge à sa première ouverture. */
 let pret = false;
@@ -987,6 +1017,8 @@ addEventListener('keydown', (ev) => {
 });
 addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); if (!dlg.open) openSearch(); } });
 dlg.addEventListener('keydown', (ev) => { const a = $$('a', sr); if (!a.length) return; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); a[cur]?.classList.remove('on'); cur = (cur + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length; a[cur].classList.add('on'); a[cur].scrollIntoView({ block: 'nearest' }); } if (ev.key === 'Enter') { ev.preventDefault(); a[cur].click(); } });
+/* Échap ferme du premier coup, même quand le champ est rempli. */
+si.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); dlg.close(); } });
 dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('a')) dlg.close(); });
 
 /* ---------- Routes ---------- */
@@ -1018,5 +1050,5 @@ function dessiner(r) {
 /* Dès qu'on pose le doigt ou la souris sur le lien d'une leçon, elle se charge. */
 document.addEventListener('pointerover', (ev) => { const m = ev.target.closest?.('a[href^="#/m/"]')?.getAttribute('href').split('/')[2]; if (m && D.mods[m]) CC.charge(paquet(m)).catch(() => {}); }, { passive: true });
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });
-render();
+LANCEMENT(render); // tout de suite, ou à la fin de l'animation de lancement (lancement.js)
 })();

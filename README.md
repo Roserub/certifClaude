@@ -35,8 +35,11 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
 | `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon, `espaces.js` pour ce qui sépare les quartiers), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js` : pour chaque leçon, le haut de son bâtiment, sa forme de fenêtre, son mur et les objets de `vignettes.js` qu'une bonne réponse fait découvrir), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
+| `src/lancement.js`, `src/lancement/` | Animation jouée à l'ouverture de l'application installée sur un téléphone, et ses dessins. Pour la revoir dans un navigateur, sur une fenêtre étroite : `?lancement` au bout de l'adresse |
 | `tools/` | Construction, schémas, icônes et contrôles |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
+
+**Lisible partout.** Huit tailles (`--t1` à `--t8`) et cinq graisses (400 à 800) dans `src/styles.css` : on n'en ajoute pas. Une ligne de texte tient sous 75 signes environ, sur PC aussi. Dans un énoncé, rien n'est mis en avant, pas même la question : au vrai examen, tout est dans le même texte. Les espaces insécables, les apostrophes courbes et les lignes de code repliées sont posés à la construction (`tools/typo.mjs`, `tools/md.mjs`) : écris au clavier, sans y penser. Dans les vidéos, `tools/lisible.mjs` refuse un texte trop petit sur téléphone, un terme officiel reste 2,5 s à l'écran et un sous-titre ne dépasse pas 110 signes (`tools/videos.mjs`).
 
 **Écrire clair.** Les textes courts (`content/textes/`) se lisent avant le texte complet : ils doivent se comprendre seuls. Des phrases entières, pas des notes ; une idée par phrase ; qui fait quoi ; un terme expliqué à sa première apparition ; une case de tableau qui se comprend avec son en-tête. Un fait se vérifie dans la documentation officielle avant d'être écrit.
 

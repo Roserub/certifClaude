@@ -104,6 +104,12 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - Derrière les deux fenêtres du rez-de-chaussée, deux clients font une raclette, en ombres (1er janvier 2027). **Pas de fromage qui coule sur le bâtiment** : refusé.
 - C'est la première étape, obligatoire. Tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel : « Celui-là en premier ».
 
+**Animation de lancement** (1er janvier 2027, `src/lancement.js`)
+- Sur téléphone, à l'ouverture de l'application installée seulement, une fois par ouverture : un client verse la raclette sur les pommes de terre, la caméra recule sur une ville éteinte, les bâtiments se rallument en douceur, le titre, puis l'accueil.
+- L'enseigne « Raclette Palace » est là **dès la première image**, cadre et lettres lisibles mais néons éteints : allumée, elle détournait le regard de la raclette. Ses néons s'allument pendant que la caméra recule, avant les bâtiments.
+- Refusé : des lumières qui clignotent ou qui s'allument d'un coup sec (« effet interrupteur », essayé), le fromage qui monte, une version courte.
+- Un appui la passe. Rien si l'appareil demande moins d'animations, ou si les dessins tardent. La ville se construit pendant que l'image finale tient : ne pas lancer l'accueil avant, l'animation saccaderait.
+
 **Ville**
 - Rien ne s'allume sans bonne réponse, sauf de tout petits points de lumière sur certains bâtiments seulement, demandés le 1er janvier 2027 (« pas sur toutes », « pour que ça donne envie de cliquer »).
 - Le titre d'un bâtiment disparaît quand la souris le quitte.

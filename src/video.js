@@ -4,7 +4,7 @@
 globalThis.VIDEO = (() => {
   const N = globalThis.NEON, /* Espaces insécables : un « : » ou un chiffre ne passe pas seul à la ligne. */
     e = (s) => String(s).replace(/ (?=[:;?!»%$])|(?<=«) |(?<=\d) (?=\d{3})/g, '\u00a0').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const VITESSES = [1, 1.25, 1.5, 2], TAILLE = { paysage: [960, 540], portrait: [540, 720] };
+  const VITESSES = [1, 1.25, 1.5, 2], TAILLE = { paysage: [960, 540], portrait: [480, 720] };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, virgule = (v) => String(v).replace('.', ',');
   const ICO = { joue: '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>', haut: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>', bas: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5"/></svg>', muet: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg>', plein: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', lampe: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500h6M10 21h4M12 3a6 6 0 0 1 3.500 10.900c-.700.600-1 1.300-1 2.100h-5c0-.800-.300-1.500-1-2.100A6 6 0 0 1 12 3z"/></svg>' };
 
@@ -68,7 +68,7 @@ globalThis.VIDEO = (() => {
   };
   /* Les personnages d'un plan (tools/casting.mjs) : l'un à gauche, l'autre à droite, chacun entre quand la voix parle de lui. */
   const T = globalThis.TABLEAU;
-  const acteurs = (p) => (p.qui || []).map((x, k) => { const [nom, role] = x.nom ? [x.nom] : T.NOMS[x.o]; return `<div class="v-acteur ${x.cote} o-${x.o}" style="--k:${k + 1}" data-de="${x.a}" data-fin="${x.fin ?? 1e6}" data-dits="${(x.dits || []).join(' ')}">${T.QUI[x.o](x)}<p><b>${nom}</b>${role ? `, ${role}` : ''}</p></div>`; }).join('');
+  const acteurs = (p) => (p.qui || []).map((x, k) => { const [nom, role] = x.nom ? [x.nom] : T.NOMS[x.o]; return `<div class="v-acteur ${x.cote} o-${x.o}" style="--k:${k + 1}" data-de="${x.a}" data-fin="${x.fin ?? 1e6}" data-dits="${(x.dits || []).join(' ')}">${T.QUI[x.o](x)}<p><b>${nom}</b>${role ? `<i>, </i><span>${role}</span>` : ''}</p></div>`; }).join('');
   const dessine = (p) => p.blocs.map((b) => `<div class="vb" data-de="${b.a ?? p.t}"${b.fin == null ? '' : ` data-fin="${b.fin}"`}>${BLOCS[b.t]({ ...b, a: b.a ?? p.t, items: b.items?.map((x) => ({ ...x, a: x.a ?? b.a ?? p.t })) })}</div>`).join('');
 
   /* Sans voix enregistrée (V.audio nul), une horloge tient la place du son et répond comme lui. */
@@ -135,7 +135,7 @@ globalThis.VIDEO = (() => {
     /* Le contenu tient toujours dans la place que laissent les personnages : debout, ils rapetissent d'abord, puis le contenu. */
     function ajuste(plan, seul) {
       const n = plan.n, [W, H] = TAILLE[forme || 'paysage'], L = [...n.children].filter((x) => x.classList.contains('la')); n.style.removeProperty('--z'); n.style.removeProperty('--bas'); if (!L.length || !n.offsetHeight) return;
-      const mesure = () => L.reduce((s, x) => s + x.offsetHeight, 0) + 26 * (L.length - 1), large = () => Math.max(1, ...L.map((x) => x.scrollWidth / Math.max(1, x.clientWidth)));
+      const mesure = () => L.reduce((s, x) => s + x.offsetHeight, 0) + (forme === 'portrait' ? 16 : 26) * (L.length - 1), large = () => Math.max(1, ...L.map((x) => x.scrollWidth / Math.max(1, x.clientWidth)));
       let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(92, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
       for (let k = 0, z = 1; k < 4; k++) { const trop = Math.max(mesure() / dispo * z, large()); if (k ? mesure() * z <= dispo + 1 && large() <= 1.004 : trop <= 1.004) break; z = Math.max(0.5, k ? z * 0.95 : z / trop); n.style.setProperty('--z', z.toFixed(3)); }
     }
@@ -149,7 +149,7 @@ globalThis.VIDEO = (() => {
     /* La taille : une toile de taille fixe, mise à l'échelle. Debout sur un téléphone, couchée ailleurs. */
     function cadre() {
       if (mort) return; const plein = document.fullscreenElement === vp, larg = plein ? vp.clientWidth : ecran.clientWidth; if (!larg) return;
-      const haut = plein ? vp.clientHeight - st.offsetHeight - $('.v-barre').offsetHeight : Infinity, f = (plein ? larg / haut < 0.95 : larg < 600) ? 'portrait' : 'paysage', [W, H] = TAILLE[f], z = Math.min(larg / W, plein ? haut / H : f === 'portrait' ? Math.max(360, innerHeight - (st.hidden ? 250 : 332)) / H : Infinity);
+      const haut = plein ? vp.clientHeight - st.offsetHeight - $('.v-barre').offsetHeight : Infinity, f = (plein ? larg / haut < 0.95 : larg < 600) ? 'portrait' : 'paysage', [W, H] = TAILLE[f], z = Math.min(larg / W, plein ? haut / H : f === 'portrait' ? Math.max(360, innerHeight - (st.hidden ? 250 : 332)) / H : /* Téléphone en paysage : l'image et ses commandes tiennent ensemble à l'écran. */ innerHeight < 500 ? Math.max(200, innerHeight - (st.hidden ? 76 : 140)) / H : Infinity);
       toile.style.width = W + 'px'; toile.style.height = H + 'px'; toile.style.transform = `translateX(${(larg - W * z) / 2}px) scale(${z})`; toile.style.setProperty('--v-marge', (larg - W * z) / 2 / z + 'px'); ecran.style.height = H * z + 'px';
       if (f !== forme) { forme = f; vp.dataset.forme = f; defile(); cv.width = W * 2; cv.height = H * 2; mur?.(cv, { W, H, sol: H * 0.88, T: 80, B: {}, tel: f === 'portrait' }, 2); }
     }
