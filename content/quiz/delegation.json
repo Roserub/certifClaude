@@ -14,16 +14,6 @@
   ],
   "questions": [
     {
-      "id": "delegation-01", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Claude lit des états des lieux en texte libre et calcule la retenue sur la caution. Un gestionnaire valide chaque montant en 20 secondes. Audit de 200 dossiers :\n\n- dégâts relevés : 1 erreur\n- montants : 14 erreurs, toutes validées, comme une usure de 10 % par an comptée 5 ans au lieu de 6\n\nUn litige coûte 300 €. Que changer ?",
-      "options": [
-        {"t": "Ajouter au prompt la règle d'usure, avec dix dossiers résolus en exemple", "ok": false, "why": "Tentant, car des exemples aident souvent Claude. Mais 10 % par an est une règle exacte : des exemples réduisent l'erreur, une fonction la supprime. Bon choix si l'usure demandait une appréciation."},
-        {"t": "Garder le relevé de Claude, et calculer la retenue avec une fonction", "ok": true, "why": "La lecture marche : 1 erreur sur 200. C'est le montant qui casse, et il suit une règle exacte, 10 % par année. Une fonction l'applique à l'identique à chaque fois."},
-        {"t": "Donner deux minutes au gestionnaire, avec le détail du calcul sous les yeux", "ok": false, "why": "Tentant : en 20 secondes, sa validation est un simple clic. Mais il passerait ces deux minutes à refaire une multiplication. Une personne est utile quand il faut juger, par exemple un dégât contesté."},
-        {"t": "Faire refaire le calcul par un second appel, et bloquer les écarts", "ok": false, "why": "Tentant, car un écart se verrait. Mais deux calculs du modèle peuvent se tromper ensemble, et tu paies deux appels pour une multiplication. Bon choix quand aucune règle exacte ne donne la réponse."}
-      ],
-      "takeaway": "Quand un résultat est faux, cherche l'étape qui casse. Si elle suit une règle exacte, elle va dans le code, même quand Claude réussit le reste."
-    },
-    {
       "id": "delegation-02", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Claude prépare 3 000 réponses par jour. L'équipe a 28 heures par jour pour relire, et une relecture sérieuse prend 5 minutes. Un pilote a mesuré les erreurs et leur coût :\n\n- commandes : 2 600 réponses, 6 % d'erreurs, 4 € chacune\n- retours : 280 réponses, 9 %, 12 €\n- pièces : 120 réponses, 1 %, 900 €\n\nQue relire avant l'envoi ?",
       "options": [
         {"t": "Les 280 réponses sur les retours, et 50 autres tirées au hasard", "ok": false, "why": "Tentant : c'est là que Claude se trompe le plus souvent. Mais 9 % de 12 € font environ 1 € de perte par réponse, contre 9 € pour une pièce. Bon choix si toutes les erreurs coûtaient pareil."},
@@ -34,24 +24,14 @@
       "takeaway": "Le taux d'erreur ne dit pas où relire. Multiplie-le par le coût d'une erreur, puis dépense les heures disponibles là où la perte est la plus forte."
     },
     {
-      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et il est d'accord avec les recruteurs dans 97 % des cas. Un recruteur juge un dossier en deux minutes. La direction veut automatiser les refus. Le service juridique exige qu'une personne puisse répondre de chaque refus devant le candidat. Quelle organisation proposer ?",
+      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et les recruteurs sont d'accord avec lui dans 97 % des cas. Ils ont 80 heures par mois pour ce tri, et jugent un dossier en deux minutes. Tout candidat refusé peut demander des explications à la personne qui a jugé son dossier. La direction veut automatiser les refus. Que proposer ?",
       "options": [
-        {"t": "L'agent clôt les dossiers standards, et une personne tranche les autres", "ok": false, "why": "Un refus standard n'aurait personne pour en répondre. Souvent le montage le plus rentable, quand aucune règle n'impose un décideur."},
-        {"t": "L'agent clôt tous les dossiers, et une personne en relit 5 % par semaine", "ok": false, "why": "L'échantillon mesure le taux d'erreur, mais 95 % des refus n'ont pas de décideur. Bon choix pour une action réversible à faible enjeu."},
-        {"t": "L'agent prépare tous les dossiers, et une personne prend la décision", "ok": true, "why": "Le recruteur a les motifs, le temps et le pouvoir de dire non : il peut répondre du refus. À deux minutes par dossier, la charge reste sous 70 heures par mois."},
-        {"t": "L'agent prépare tous les dossiers, et une personne signe la liste du mois", "ok": false, "why": "Signer 2 000 noms d'un coup ne laisse pas lire un dossier, donc personne ne pourrait répondre d'un refus précis. Bon montage pour un lot homogène, à faible enjeu."}
+        {"t": "L'agent clôt les dossiers standards, et un recruteur tranche les autres", "ok": false, "why": "Tentant : c'est souvent le montage le plus rentable. Mais un candidat refusé sur un dossier standard ne trouverait personne qui l'ait jugé. Bon choix quand personne n'a à s'expliquer sur la décision."},
+        {"t": "L'agent clôt tous les dossiers, et un recruteur répond aux candidats qui contestent", "ok": false, "why": "Tentant, car chaque candidat aurait un interlocuteur. Mais ce recruteur n'aurait pas jugé le dossier : il défendrait après coup le choix de l'agent. Bon choix si une simple réponse suffisait."},
+        {"t": "L'agent prépare les 2 000 dossiers, et un recruteur tranche chacun d'eux", "ok": true, "why": "Chaque refus doit avoir été jugé par une personne. À deux minutes par dossier, 2 000 dossiers font 67 heures, et l'équipe en a 80. L'agent prépare les motifs, le recruteur garde le pouvoir de dire non."},
+        {"t": "L'agent prépare la liste des refus, et un recruteur la signe chaque mois", "ok": false, "why": "Tentant, car une personne signe. Mais signer une liste n'est pas juger un dossier : il ne saurait pas expliquer un refus précis. Bon montage pour un lot homogène, à faible enjeu."}
       ],
-      "takeaway": "Un bon score ne supprime pas l'obligation d'avoir une personne qui décide et qui répond."
-    },
-    {
-      "id": "delegation-04", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent propose chaque mois 600 comptes inactifs à supprimer. Un administrateur vérifie chaque fiche, et y passe deux jours. Trois clients en pause ont quand même perdu leur compte :\n\n- inactif depuis 4 mois, plainte 9 jours après\n- 5 mois, 16 jours après\n- 14 mois, 21 jours après\n\nAucun n'avait ouvert l'e-mail d'avertissement, et leurs fiches ressemblent aux autres. Quel changement réduit ce travail sans ajouter de risque ?",
-      "options": [
-        {"t": "Supprimer sans accord après un an d'inactivité, et vérifier les autres fiches", "ok": false, "why": "Tentant : deux des trois erreurs avaient moins d'un an. Mais la troisième avait 14 mois, et sa fiche ressemblait aux autres. Bon choix si un critère exact séparait les clients en pause des comptes abandonnés."},
-        {"t": "Désactiver les comptes sans accord, et les supprimer 60 jours plus tard", "ok": true, "why": "Les trois plaintes arrivent en 9 à 21 jours. Un compte désactivé se rouvre, donc l'erreur se répare avant la suppression. Les 600 vérifications, qui laissaient passer l'erreur, deviennent inutiles."},
-        {"t": "Vérifier une fiche sur dix au hasard, et bloquer le lot à la première erreur", "ok": false, "why": "Tentant, car il reste 60 fiches à lire. Mais l'erreur ne se voit pas dans une fiche : ces trois-là avaient été vérifiées. Bon choix quand le relecteur sait reconnaître l'erreur et que l'action s'annule."},
-        {"t": "Envoyer deux e-mails de plus, et supprimer sans accord les comptes muets", "ok": false, "why": "Tentant : prévenir est une bonne pratique. Mais ces clients n'avaient pas ouvert le premier e-mail, et leur silence passerait pour un accord. Bon choix si les clients en pause lisaient leurs messages."}
-      ],
-      "takeaway": "Quand une vérification ne peut pas voir l'erreur, ne la renforce pas. Rends l'action réversible, plus longtemps que le délai où l'erreur se découvre."
+      "takeaway": "Un bon score ne supprime pas l'obligation d'avoir une personne qui décide et qui répond. Calcule si elle a le temps de le faire vraiment."
     },
     {
       "id": "delegation-05", "obj": ["A1.1"], "type": "single", "level": 3, "stem": "Un agent a traité 60 remboursements de particuliers sans erreur, sous approbation humaine. L'équipe veut le laisser agir seul, y compris pour les comptes professionnels. Une erreur coûte 2 000 € en moyenne. La direction accepte au plus 15 € de perte attendue par dossier. Que réponds-tu ?",
@@ -75,16 +55,6 @@
       "takeaway": "Lire et rédiger vont à Claude, calculer au code, trancher et notifier à une personne."
     },
     {
-      "id": "delegation-07", "obj": ["A1.5", "A1.1"], "type": "single", "level": 3, "stem": "Claude prépare 10 000 réponses par mois. Le contrat plafonne les erreurs à 200 par mois, et chacune coûte 50 €. Un pilote a testé plusieurs parts envoyées sans relecture :\n\n- 0 % : relecture à 3,00 € par réponse, 1 % d'erreurs\n- 60 % : 1,20 €, 1,6 %\n- 80 % : 0,60 €, 2,2 %\n- 100 % : 0 €, 5,2 %\n\nQuelle répartition retenir ?",
-      "options": [
-        {"t": "0 % : chaque réponse est relue avant l'envoi", "ok": false, "why": "Avec 100 erreurs par mois, elle respecte le contrat. Mais son total est de 3,50 € par réponse, contre 2,00 € pour une autre répartition permise. À choisir si le plafond était de 120 erreurs."},
-        {"t": "60 % sans relecture, et 40 % relus avant l'envoi", "ok": true, "why": "160 erreurs par mois, sous le plafond de 200. Son total fait 1,20 € de relecture et 0,80 € d'erreurs, soit 2,00 € : le plus bas des deux répartitions permises."},
-        {"t": "80 % sans relecture, et 20 % relus avant l'envoi", "ok": false, "why": "Son total de 1,70 € est le plus bas des quatre, soit 3 000 € de moins par mois que les 60 %. Mais 2,2 % de 10 000 réponses font 220 erreurs, au-dessus du contrat. Elle gagnerait avec un plafond de 250."},
-        {"t": "100 % : chaque réponse part sans relecture", "ok": false, "why": "Plus aucune relecture à payer, mais 520 erreurs par mois et un total de 2,60 €. Elle gagnerait si une erreur coûtait moins de 20 €, sans plafond au contrat."}
-      ],
-      "takeaway": "Filtre d'abord par la contrainte, puis cherche le total le plus bas parmi ce qui reste. Le moins cher de tous peut être interdit."
-    },
-    {
       "id": "delegation-08", "obj": ["A1.5"], "type": "single", "level": 3, "stem": "Un cabinet a six semaines pour prouver un gain de temps à qualité égale. Par mois, temps à la main, puis pour relire Claude :\n\n- 400 avis fiscaux : 90 min puis 30 min, erreurs vues 2 ans après\n- 4 audits : 80 h puis 10 h\n- 900 comptes rendus : 20 min puis 3 min, corrigés par le client en 2 jours\n- 4 000 courriers : 30 s puis 10 s\n\nQuel pilote lancer ?",
       "options": [
         {"t": "Les rapports d'audit", "ok": false, "why": "Tentant : 280 heures gagnées par mois, plus que les comptes rendus. Mais six semaines donnent six audits, trop peu pour prouver une qualité égale. Bon choix avec un délai d'un an et un historique."},
@@ -104,16 +74,6 @@
         {"t": "L'échantillon relu montre 2 % d'erreurs depuis deux semaines", "ok": true, "why": "Le taux est cinq fois plus haut que prévu, et il dure. On réduit l'autonomie, puis on cherche la cause."}
       ],
       "takeaway": "On redescend quand le système change, quand la population change, ou quand la mesure se dégrade."
-    },
-    {
-      "id": "delegation-10", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent bâti sur Managed Agents prépare des achats. La conformité exige qu'un acheteur voie chaque achat avant la moindre dépense. Les acheteurs acceptent une seule demande par achat. L'agent appelle dans cet ordre :\n\n- `search` : lit les catalogues, une quarantaine de fois\n- `reserve` : bloque le prix, 15 % de frais en cas d'annulation\n- `confirm` : passe l'achat au statut « validé » et prévient la comptabilité\n\nQuelles politiques choisir ?",
-      "options": [
-        {"t": "`always_ask` pour `confirm`, `always_allow` pour les autres outils", "ok": false, "why": "Tentant : le nom et le statut « validé » font penser à l'engagement. Mais après `reserve`, un refus de l'acheteur coûte déjà 15 %. Bon choix si la réservation s'annulait sans frais."},
-        {"t": "`always_ask` pour `confirm` et `reserve`, `always_allow` pour les autres", "ok": false, "why": "Tentant par prudence. Mais l'acheteur répondrait deux fois pour le même achat, et la seconde demande arrive après l'engagement. Bon choix si chaque outil déclenchait une dépense différente."},
-        {"t": "`always_ask` pour `reserve`, `always_allow` pour les autres outils", "ok": true, "why": "Dès `reserve`, revenir en arrière coûte 15 % : la dépense commence là. L'acheteur voit l'achat juste avant, une seule fois. Les autres outils lisent, ou mettent à jour un statut interne."},
-        {"t": "`auto` pour `confirm` et `reserve`, `always_allow` pour les autres", "ok": false, "why": "Tentant pour ménager les acheteurs. Mais avec `auto`, un appel jugé sûr part avant que quelqu'un l'ait vu, et la conformité veut un acheteur à chaque achat. Bon choix si aucune personne n'était exigée."}
-      ],
-      "takeaway": "Ne te fie pas au nom d'un outil. L'accord se place sur le premier appel qu'on ne peut plus annuler gratuitement."
     }
   ]
 }

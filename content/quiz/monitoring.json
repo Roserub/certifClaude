@@ -20,11 +20,11 @@
   ],
   "questions": [
     {
-      "id": "monitoring-01", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2, "stem": "Chaque nuit, une tâche copie dans l'index d'un assistant une vingtaine de fiches modifiées. Le 12 mars, un client se plaint :\n\n- réponse : « 42 € », fiche Forfait citée\n- site web : 46 € depuis le 1er mars\n- tâche de nuit : code de sortie 0 chaque nuit\n- index : identique à celui du 1er mars\n\nQuel signal aurait sonné dès le 3 mars ?",
+      "id": "monitoring-01", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2, "stem": "Chaque nuit, une tâche recopie dans l'index d'un assistant la vingtaine de fiches modifiées dans la journée. Le 12 mars, un client se plaint :\n\n- réponse : « 42 € », fiche Forfait citée\n- site web : 46 € depuis le 1er mars\n- tâche de nuit : code 0, finie en 2 secondes depuis mars, contre 3 minutes avant\n\nQuel signal aurait sonné dès le 3 mars ?",
       "options": [
-        {"t": "Le taux d'échec de la tâche de nuit", "ok": false, "why": "C'est le premier réflexe, mais la tâche sort en code 0 chaque nuit : elle se croit réussie alors qu'elle ne copie rien. Bon signal quand elle plante."},
-        {"t": "Le taux de recherches sans résultat", "ok": false, "why": "La recherche a trouvé la fiche Forfait, dans son ancienne version. Bon signal quand un outil renvoie une liste vide avec un statut de succès."},
-        {"t": "L'âge du document le plus récent", "ok": true, "why": "D'habitude, l'index reçoit des fiches chaque nuit, donc cet âge reste proche d'un jour. Ici, il aurait grandi dès le début de mars, même avec une tâche « réussie »."},
+        {"t": "Le taux d'échec de la tâche de nuit", "ok": false, "why": "C'est le premier réflexe, mais la tâche sort en code 0 : elle se croit réussie alors qu'elle ne copie rien. Bon signal quand elle plante."},
+        {"t": "Le nombre de fiches dans l'index", "ok": false, "why": "On l'imagine bloqué. Mais la tâche remplace des fiches modifiées, sans en ajouter : ce nombre est stable même quand tout va bien. Bon signal quand des fiches disparaissent."},
+        {"t": "L'âge du document le plus récent", "ok": true, "why": "D'habitude, l'index reçoit des fiches chaque nuit, donc cet âge reste proche d'un jour. En 2 secondes, la tâche ne copie plus rien : il aurait grandi dès le début de mars."},
         {"t": "La note moyenne de groundedness", "ok": false, "why": "La réponse donne 42 € comme la fiche de l'index, donc la note reste excellente. Elle mesure la fidélité à la source, et baisse quand Claude invente."}
       ],
       "takeaway": "Une tâche réussie et une réponse fidèle ne prouvent pas que la source est à jour. Mesure la fraîcheur elle-même."
@@ -91,36 +91,6 @@
       "takeaway": "Un SLI échantillonné a une marge d'erreur. Le seuil doit se situer hors du bruit."
     },
     {
-      "id": "monitoring-08", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Des tâches d'agent durent de 4 à 9 minutes. Une seule instance du collecteur fait du tail sampling, avec ses réglages par défaut, et garde les traces en erreur. Les échecs des premiers tool calls y sont tous. Ceux de la fin de tâche n'y sont presque jamais. Quel réglage changer ?",
-      "options": [
-        {"t": "La règle d'erreur, pour qu'elle reconnaisse aussi les échecs d'outils", "ok": false, "why": "Elle les reconnaît, puisque les échecs du début sont gardés. Bonne piste si aucun échec d'outil n'apparaissait."},
-        {"t": "L'attente avant la décision, pour couvrir les tâches les plus longues", "ok": true, "why": "Le collecteur décide après 30 secondes par défaut, avant l'échec de fin de tâche. Il faut attendre plus longtemps et prévoir la mémoire."},
-        {"t": "La part des réussites gardées, pour avoir plus de traces au total", "ok": false, "why": "Une tâche classée trop tôt parmi les réussites serait gardée un peu plus souvent, sans être reconnue comme un échec."},
-        {"t": "Le routing des spans, pour réunir une trace sur la même instance", "ok": false, "why": "Il n'y a qu'une instance, donc chaque trace est déjà réunie. Indispensable dès que le collecteur a plusieurs réplicas."}
-      ],
-      "takeaway": "Règle l'attente du tail sampling sur la durée d'une tâche d'agent, pas d'une requête web."
-    },
-    {
-      "id": "monitoring-09", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Une plateforme dépense 4 000 € par jour pour 300 clients, dont 600 € pour le plus gros. La clé d'un cabinet, qui dépense 40 € par jour toute l'année, est volée. En une nuit, l'attaquant envoie pour 400 € de requêtes ordinaires, toutes réussies. Quel plafond automatique aurait limité la facture ?",
-      "options": [
-        {"t": "4 800 € par jour pour l'ensemble de la plateforme", "ok": false, "why": "Avec l'abus, la journée monte à 4 400 € environ, sous le plafond : 10 % de plus se perdent dans le total. Utile contre une hausse qui touche beaucoup de clients à la fois."},
-        {"t": "700 € par jour pour chaque client, quelle que soit sa taille", "ok": false, "why": "Il doit laisser travailler le plus gros client, donc il laisse aussi passer les 400 € de l'attaquant. Bon choix si tous les clients dépensaient à peu près autant."},
-        {"t": "Trois fois la dépense quotidienne habituelle de chaque client", "ok": true, "why": "Pour ce cabinet, le plafond vaut 120 €. Il coupe donc avant le tiers des 400 €, sans gêner un client qui dépense 600 € par jour."},
-        {"t": "Une fois et demie la dépense mensuelle habituelle de chaque client", "ok": false, "why": "Il suit bien chaque client, mais sur un mois. Le cabinet dépense 1 200 € par mois, et 400 € de plus restent sous 1 800 €. Il convient à un abus lent, étalé sur des semaines."}
-      ],
-      "takeaway": "Contre une clé volée, le plafond se cale sur l'habitude de chaque client, et sur une durée assez courte pour couper la nuit même."
-    },
-    {
-      "id": "monitoring-10", "obj": ["D3.2"], "type": "single", "level": 3, "stem": "Une équipe vise 90 % de tâches réussies pour un agent difficile. Elle recopie l'alerte de son API : un burn rate de 14,4 sur une heure. Un matin, un outil tombe et toutes les tâches échouent pendant deux heures. Le taux d'échec est bien mesuré, mais l'alerte reste muette. Pourquoi ?",
-      "options": [
-        {"t": "Le burn rate se calcule sur les requêtes HTTP, qui ont toutes répondu 200", "ok": false, "why": "L'objectif porte sur les tâches réussies, et leurs échecs sont mesurés. Cette explication vaudrait pour un objectif de disponibilité."},
-        {"t": "Le burn rate se compare au budget restant, encore presque entier ce matin-là", "ok": false, "why": "Il mesure la vitesse de dépense, pas ce qui reste. C'est ce qui permet de prévenir avant que le budget soit vide."},
-        {"t": "Le burn rate se lisse sur une heure, et la panne était trop courte", "ok": false, "why": "La panne dure deux heures, donc elle remplit toute la fenêtre. L'explication tiendrait pour une panne de cinq minutes."},
-        {"t": "Le burn rate a un maximum, et il vaut 10 pour cet objectif", "ok": true, "why": "100 % d'échecs pour 10 % autorisés font 10. Le seuil de 14,4 ne peut pas être atteint : il se recalcule pour chaque objectif."}
-      ],
-      "takeaway": "Burn rate maximal = 1 / (1 − SLO). Un seuil copié d'une API à 99,9 % peut être muet pour un agent."
-    },
-    {
       "id": "monitoring-11", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Une plateforme a 2 % d'échecs, sauf sur quatre groupes (tâches par jour, échecs) :\n\n- fichiers chiffrés : 800, 52 %\n- client Norval : 2 000, 12 %\n- commandes groupées : 9 000, 6 %\n- demandes en polonais : 30 000, 5 %\n\nUn seul groupe sera corrigé ce mois-ci, pour supprimer le plus d'échecs. Lequel ?",
       "options": [
         {"t": "Les fichiers chiffrés", "ok": false, "why": "Le taux est le plus haut, mais 800 × 50 % ne font que 400 échecs évitables par jour."},
@@ -139,16 +109,6 @@
         {"t": "Une alerte sur le taux du canal, dès 20 points de baisse", "ok": true, "why": "La chute de 35 points dépasse le seuil dès le premier jour, et la variation habituelle de 9 points reste loin en dessous."}
       ],
       "takeaway": "Un petit segment peut s'effondrer sans bouger la moyenne. Donne-lui sa courbe avant de l'ouvrir, et un seuil au-dessus de son propre bruit."
-    },
-    {
-      "id": "monitoring-13", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "À 3 h 10, la clé d'un cabinet comptable change d'habitudes :\n\n- pays : Brésil, au lieu de la France\n- modèle : jamais demandé jusqu'ici\n- dossiers lus : 14, un par minute\n- dépense : 2 € sur 50 € permis\n\nLa même clé calcule la paie à 6 h, pour un virement à midi. Le cabinet ouvre à 8 h. Que faire en premier ?",
-      "options": [
-        {"t": "Baisser son rate limit au minimum, puis ouvrir un ticket pour le matin", "ok": false, "why": "Les dossiers sortiraient encore, juste plus lentement. Bonne réponse à une boucle de retries ou à un pic légitime, où l'excès est le seul problème."},
-        {"t": "Désactiver la clé, puis lire la liste des dossiers qu'elle a ouverts", "ok": true, "why": "Pays, horaire et modèle inhabituels ensemble désignent une clé volée. Une clé se remplace et la paie se relance avant midi, mais un dossier sorti ne revient pas."},
-        {"t": "Créer une nouvelle clé, puis garder l'ancienne jusqu'à la fin de la paie", "ok": false, "why": "Tu protèges la paie, mais la clé volée lit encore un dossier par minute pendant trois heures. C'est la bonne rotation quand aucune clé n'est compromise."},
-        {"t": "Prévenir le cabinet, puis couper la clé s'il ne reconnaît pas l'usage", "ok": false, "why": "Personne ne répondra avant 8 h, et la fuite continue. Bonne réponse à un seul signe faible, par exemple un pays nouveau aux heures de bureau."}
-      ],
-      "takeaway": "Une boucle ou un pic se limite, un écart ambigu s'examine. Plusieurs signes de vol réunis font couper la clé, même si un traitement en dépend."
     },
     {
       "id": "monitoring-14", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un orchestrateur et ses subagents tournent dans deux services. Le collecteur enregistre tout ce qu'il reçoit. Sur 10 000 tâches de 2 à 6 minutes, toutes passées par les deux :\n\n- 2 000 traces ont des spans de l'orchestrateur\n- 2 000 ont des spans des subagents\n- 400 ont les deux\n\nLe stockage est plein. Quel changement donne des traces entières ?",

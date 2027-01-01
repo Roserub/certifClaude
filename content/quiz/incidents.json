@@ -80,31 +80,31 @@
     "D4.2"
    ],
    "type": "single",
-   "level": 1,
-   "stem": "Depuis 20 minutes, un agent annule des commandes, change des adresses et envoie des courriels, sans que personne l'ait demandé. Rien n'a été déployé ce mois-ci, et la cause est inconnue. Ses réponses aux questions restent justes, et 3 000 clients s'en servent en ce moment. Quel est le premier geste ?",
+   "level": 2,
+   "stem": "Depuis 20 minutes, un agent annule des commandes et change des adresses, sans que personne l'ait demandé. Il vient aussi de rembourser un client. Son dernier déploiement date de trois semaines. En ce moment, 3 000 clients lui demandent où est leur colis. Dix de ses réponses, prises au hasard, sont toutes exactes. Quel est le premier geste ?",
    "options": [
     {
-     "t": "Couper l'outil d'envoi, et garder les autres actions de l'agent",
+     "t": "Couper les outils d'annulation et d'adresse, et surveiller les autres",
      "ok": false,
-     "why": "Des commandes et des adresses seraient encore modifiées. Bon geste quand une seule action est en cause."
+     "why": "Tentant, car ces deux outils ont fait presque tous les dégâts. Mais le remboursement montre que la liste s'allonge. Bon geste quand une seule action est en cause."
     },
     {
      "t": "Revenir à la version précédente de l'agent, outils compris",
      "ok": false,
-     "why": "Rien n'a été déployé ce mois-ci, donc l'ancienne version ferait sans doute pareil. Bon geste juste après un déploiement."
+     "why": "Tentant, car c'est le réflexe de tout déploiement. Mais cette version tourne depuis trois semaines et dérape depuis 20 minutes. Bon geste juste après un déploiement."
     },
     {
      "t": "Arrêter l'agent en entier, et afficher une page d'attente",
      "ok": false,
-     "why": "Le dommage s'arrête, mais 3 000 clients perdent des réponses justes. Bon geste pour une fuite de données, où chaque réponse peut nuire."
+     "why": "Tentant, car plus rien ne peut déraper. Mais 3 000 clients perdraient des réponses exactes. Bon geste pour une fuite de données, où chaque réponse peut nuire."
     },
     {
      "t": "Passer l'agent en lecture seule, et garder ses réponses",
      "ok": true,
-     "why": "Plusieurs actions dérapent, et la lecture seule les arrête toutes sans attendre la cause. Les réponses, qui sont justes, restent en service."
+     "why": "Une troisième action vient de déraper, et la cause est inconnue. La lecture seule les arrête toutes d'un coup. Les réponses, elles, sont exactes et restent utiles."
     }
    ],
-   "takeaway": "Dommage irréversible en cours : on l'arrête d'abord, par le plus petit geste qui couvre toutes les actions en cause."
+   "takeaway": "Dommage en cours : on l'arrête d'abord, par le plus petit geste qui couvre toutes les actions en cause."
   },
   {
    "id": "incidents-02",
@@ -137,38 +137,6 @@
     }
    ],
    "takeaway": "On annule un ensemble versionné, jamais une pièce isolée."
-  },
-  {
-   "id": "incidents-03",
-   "obj": [
-    "D4.2"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Un agent résume des contrats pour des juristes.\n\n- 10 h : 60 % d'erreurs 529, sans baisse à 10 h 25\n- page d'état du fournisseur : verte\n- dernier déploiement : il y a trois jours\n- autre plateforme : validée en mars, avec le prompt de mars\n- lot du jour : deux heures de calcul, lecture demain à 9 h\n\nQue décide le responsable d'incident ?",
-   "options": [
-    {
-     "t": "Basculer 5 % du trafic vers l'autre plateforme, puis le reste par paliers",
-     "ok": false,
-     "why": "Tentant, car les paliers sont prudents. Mais la validation date d'un ancien prompt, et rien ne presse avant demain : pourquoi ajouter un risque ? Le meilleur geste si des clients attendaient, avec une cible testée."
-    },
-    {
-     "t": "Mettre les contrats en file d'attente, et reprendre quand les 529 retombent",
-     "ok": true,
-     "why": "Tes mesures montrent la panne, même avec une page verte. Le lot demande deux heures et n'est lu que demain : la file absorbe le retard, sans rien perdre ni rien risquer."
-    },
-    {
-     "t": "Revenir à la version d'avant, et rejouer trente contrats avant de rouvrir",
-     "ok": false,
-     "why": "Le déploiement a tourné trois jours sans erreur, et un 529 vient du fournisseur. Bon geste si les erreurs avaient commencé avec la nouvelle version."
-    },
-    {
-     "t": "Laisser les retries continuer, et basculer si la page d'état passe au rouge",
-     "ok": false,
-     "why": "Tentant, car la page ferait foi. Mais elle peut rester verte pendant ta panne, et 25 minutes de retries n'ont rien changé. Bon geste pour quelques 529 isolés."
-    }
-   ],
-   "takeaway": "Tes propres signaux déclenchent l'action, la page d'état la confirme. Si personne n'attend le résultat, une file d'attente suffit."
   },
   {
    "id": "incidents-04",
@@ -246,62 +214,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Après un incident, une équipe ajoute à la CI un cas tiré de la trace. Il passe cinq fois sur cinq sur la version corrigée. Deux mois plus tard, la même panne revient en production, et le cas passe toujours. La CI utilise la configuration de production. Quelle vérification manquait le plus probablement ?",
+   "stem": "Après un incident, une équipe corrige l'agent et ajoute à la CI un cas tiré de la trace. Il passe 30 fois sur 30. Deux mois plus tard, la panne revient, sur la même question mot pour mot, chez un client sur trois. Rejoué sur l'agent de production, le cas passe encore 30 fois. Quelle vérification manquait le plus probablement ?",
    "options": [
     {
-     "t": "Que le cas soit rejoué plusieurs fois, avec un seuil",
+     "t": "Que le cas soit rejoué plus longtemps, avec un seuil de réussite",
      "ok": false,
-     "why": "Il a déjà passé cinq fois sur cinq. Bonne vérification si un seul essai avait réussi."
+     "why": "Tentant, car une panne rare échappe à peu d'essais. Mais elle touche un client sur trois : 30 essais suffiraient à la voir. Bonne vérification si le cas n'avait tourné qu'une ou deux fois."
     },
     {
-     "t": "Que le cas utilise le modèle et les outils de production",
+     "t": "Que la CI utilise le modèle et les outils de production",
      "ok": false,
-     "why": "C'est déjà le cas dans l'énoncé. Bonne vérification si la CI testait un modèle moins cher."
+     "why": "Tentant, car un écart entre la CI et la production cache des pannes. Mais le cas passe aussi sur l'agent de production. Bonne vérification si la CI testait un modèle moins cher."
     },
     {
      "t": "Que le cas échoue sur la version qui a causé l'incident",
      "ok": true,
-     "why": "Un cas qui n'a jamais échoué ne détecte peut-être rien. Il fallait d'abord le voir échouer sur la version fautive."
+     "why": "La question échoue chez les clients, et le cas passe partout. Il a donc perdu ce qui provoque la panne, par exemple l'historique. Le lancer sur la version fautive l'aurait montré."
     },
     {
-     "t": "Que le cas soit débarrassé des données personnelles du client",
+     "t": "Que le cas existe en plusieurs variantes de la question",
      "ok": false,
-     "why": "C'est nécessaire pour la confidentialité, mais cela n'aide pas à détecter la panne."
+     "why": "Tentant, car une correction peut ne viser qu'une formulation. Mais c'est la même question, mot pour mot, qui échoue. Bonne vérification si la panne revenait sous une autre forme."
     }
    ],
    "takeaway": "Un test de régression doit d'abord échouer sur la version fautive, puis réussir sur la version corrigée."
-  },
-  {
-   "id": "incidents-07",
-   "obj": [
-    "D4.2"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent hébergé sur Managed Agents donne de mauvais conseils depuis sa version 7. À 14 h, l'équipe fait partir toutes les nouvelles sessions sur la version 6, et ces sessions répondent bien. À 15 h, d'autres clients reçoivent encore les mauvais conseils. Que faire ?",
-   "options": [
-    {
-     "t": "Vider le cache, qui sert encore les réponses de la version 7",
-     "ok": false,
-     "why": "Le cache garde la lecture d'un préfixe, jamais des réponses. Et les nouvelles sessions répondent bien."
-    },
-    {
-     "t": "Revenir à la version 5, car la version 6 a gardé le défaut",
-     "ok": false,
-     "why": "Les sessions en version 6 répondent bien. Bon geste si elles donnaient aussi de mauvais conseils."
-    },
-    {
-     "t": "Nettoyer la mémoire partagée, où ces conseils ont pu être écrits",
-     "ok": false,
-     "why": "Les nouvelles sessions liraient la même mémoire et seraient touchées. Bon geste si c'était le cas."
-    },
-    {
-     "t": "Interrompre les sessions ouvertes avant 14 h et les remplacer",
-     "ok": true,
-     "why": "Une session garde la version fixée à sa création. Celles d'avant 14 h tournent encore sur la version 7."
-    }
-   ],
-   "takeaway": "Un rollback protège ce qui démarre. Demande-toi toujours ce qui tourne encore."
   },
   {
    "id": "incidents-08",
@@ -342,32 +278,32 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "Pendant quatre heures, un assistant a répondu de mémoire au lieu d'interroger la base documentaire. Un client a donné l'alerte. Les alertes en place portaient sur les erreurs HTTP, la latence et le coût, tous restés normaux. Quels signaux auraient raccourci la détection ? Choisis deux réponses.",
+   "stem": "Un assistant répond d'après une base documentaire. Mardi, de 14 h à 18 h, une réponse sur vingt annonçait un délai faux mais plausible, jusqu'à la plainte d'un client. Dans ces traces, la réponse suit directement la question. Les erreurs HTTP, la latence moyenne et le coût moyen n'ont pas bougé. Quels signaux auraient alerté plus tôt ? Choisis deux réponses.",
    "options": [
     {
      "t": "Le taux d'erreurs renvoyées par l'outil de recherche",
      "ok": false,
-     "why": "L'outil n'était plus appelé, donc il ne renvoyait aucune erreur. Bon signal si la base tombait en panne."
+     "why": "Tentant, car la recherche est bien en cause. Mais rien ne sépare la question de la réponse : l'outil n'a pas été appelé, donc il n'a renvoyé aucune erreur. Bon signal si la base tombait en panne."
     },
     {
      "t": "La part de réponses produites sans appel à la recherche",
      "ok": true,
-     "why": "Ce chiffre a changé dès la première minute. Il mesure le comportement perdu."
+     "why": "La réponse suit directement la question : Claude n'a rien cherché. Cette part a changé dès la première minute."
     },
     {
-     "t": "L'attente avant le premier token, par version déployée",
+     "t": "Le score de l'eval rejouée chaque nuit sur la version déployée",
      "ok": false,
-     "why": "La latence est restée normale. Bon signal pour une régression de cache."
+     "why": "Tentant, car une eval repère une baisse de qualité. Mais tout s'est joué entre 14 h et 18 h, avant son passage. Bon signal pour une dérive qui dure plusieurs jours."
     },
     {
      "t": "Le score d'ancrage dans les sources, sur un échantillon du trafic",
      "ok": true,
-     "why": "Il aurait montré des réponses sans source, que le code HTTP ne révèle pas."
+     "why": "Il aurait montré des réponses qui ne s'appuient sur aucune source, ce que le code HTTP ne révèle pas."
     },
     {
      "t": "Le nombre de tours et de tokens par conversation",
      "ok": false,
-     "why": "Le coût n'a pas bougé. Bon signal pour une boucle d'agent."
+     "why": "Tentant, car un agent qui change de comportement change souvent de consommation. Mais une réponse sur vingt ne déplace pas la moyenne, et le coût moyen n'a pas bougé. Bon signal pour une boucle d'agent."
     }
    ],
    "takeaway": "Après un incident silencieux, demande quel nombre a bougé dès la première minute, puis mets une alerte dessus."
@@ -437,38 +373,6 @@
    "takeaway": "Un rollback arrête les nouvelles erreurs, il ne répare pas les données écrites. Trouve les colonnes qui isolent les lignes fautives sans toucher au travail des autres."
   },
   {
-   "id": "incidents-12",
-   "obj": [
-    "D4.2"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Un agent envoie de fausses relances de paiement. Son interface est coupée depuis 9 h. Sessions ouvertes à 9 h 40, d'une heure environ :\n\n- 8 h 50, `cron` : 42 relances, toutes fausses\n- 9 h 05, `webhook` : 18 paiements saisis, justes\n- 9 h 20, `cron` : 31 relances, toutes fausses\n- 9 h 30, `webhook` : 9 paiements saisis, justes\n\nQuel est le plus petit geste qui arrête les relances ?",
-   "options": [
-    {
-     "t": "Suspendre l'horaire, et laisser finir les quatre sessions ouvertes",
-     "ok": false,
-     "why": "Tentant, car aucun paiement n'est perdu. Mais la session de 9 h 20 enverrait de fausses relances jusque vers 10 h 20. Bon geste quand le travail en cours est sain."
-    },
-    {
-     "t": "Suspendre l'horaire et le webhook, et interrompre les quatre sessions",
-     "ok": false,
-     "why": "Tentant, car tout s'arrête à coup sûr. Mais les sessions du webhook n'envoient aucune relance, et leurs saisies sont justes. Bon geste si elles étaient touchées aussi, ou si l'on ne savait pas."
-    },
-    {
-     "t": "Suspendre l'horaire, et interrompre les deux sessions qu'il a lancées",
-     "ok": true,
-     "why": "Les relances viennent des seules sessions `cron`. On ferme leur source, puis on arrête celles qui tournent déjà. Les paiements continuent d'être saisis."
-    },
-    {
-     "t": "Interrompre les deux sessions qui relancent, et surveiller les suivantes",
-     "ok": false,
-     "why": "Tentant, car ce geste est encore plus petit. Mais l'horaire lance une session toutes les 30 minutes : la prochaine part à 9 h 50. Bon geste si une session isolée avait déraillé."
-    }
-   ],
-   "takeaway": "Un agent autonome continue sans interface. Trouve ce qui lance les sessions fautives, coupe-le, puis arrête celles qui tournent déjà, et elles seules."
-  },
-  {
    "id": "incidents-13",
    "obj": [
     "D4.2"
@@ -499,107 +403,6 @@
     }
    ],
    "takeaway": "Aligne le symptôme sur les événements, puis demande si chacun peut en expliquer l'ampleur et le périmètre. Un « succès » technique n'innocente pas un index."
-  },
-  {
-   "id": "incidents-14",
-   "obj": [
-    "D4.2"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Depuis une heure, l'assistant d'un port se trompe, sans cause connue. Il reçoit 90 questions par minute. Relecture de 200 réponses :\n\n- réservations : 80, toutes justes\n- traversées : 70, dont 41 fausses, sur l'heure de départ\n- animaux : 50, dont 6 fausses, sur l'heure d'embarquement\n\nQuelle est la meilleure première action ?",
-   "options": [
-    {
-     "t": "Couper l'assistant en entier, et afficher le numéro de l'accueil",
-     "ok": false,
-     "why": "Tentant, car deux sujets sont touchés et la cause est inconnue. Mais les 47 erreurs portent toutes sur une heure, et les réservations sont justes. Bon choix si les erreurs n'avaient aucun point commun."
-    },
-    {
-     "t": "Donner la grille officielle dès qu'un horaire est demandé, et garder le reste",
-     "ok": true,
-     "why": "Les 47 erreurs ont un point commun : une heure. Un texte fixe sur ce seul point arrête le dommage dans les deux sujets, et les réservations continuent."
-    },
-    {
-     "t": "Faire valider chaque réponse par l'accueil, le temps de trouver la cause",
-     "ok": false,
-     "why": "Tentant, car une personne verrait l'erreur. Mais à 90 questions par minute, l'accueil ne suivrait pas. Bon choix pour un volume faible et des actions sensibles."
-    },
-    {
-     "t": "Fermer le sujet des traversées, et laisser les réservations et les animaux",
-     "ok": false,
-     "why": "Tentant, car 41 erreurs sur 47 viennent de là. Mais les fausses heures d'embarquement continueraient, et 29 réponses justes sur les traversées seraient perdues."
-    }
-   ],
-   "takeaway": "Avant de couper, cherche ce que les erreurs ont en commun. Le bon périmètre les couvre toutes, et laisse le reste en service."
-  },
-  {
-   "id": "incidents-15",
-   "obj": [
-    "D4.2"
-   ],
-   "type": "multi",
-   "level": 2,
-   "stem": "L'assistant d'un magasin a donné de fausses garanties pendant trois heures.\n\n- reconstruction de l'index : « succès » en 12 min, comme chaque nuit\n- dossier Garanties devenu illisible : 210 fiches sur 5 020\n- recherche : cinq passages par question, comme la veille\n\nQuels contrôles auraient évité la panne, ou l'auraient montrée tout de suite ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Garder l'ancien index si le nouveau perd plus de 1 % des fiches",
-     "ok": true,
-     "why": "210 fiches sur 5 020 font environ 4 %. Le nouvel index n'entre pas en service, et les clients ne voient rien. C'est un gate, comme pour un déploiement."
-    },
-    {
-     "t": "Alerter quand la reconstruction échoue, ou dure plus que d'habitude",
-     "ok": false,
-     "why": "Tentant, car la faute est dans cette tâche. Mais elle a fini en « succès », dans sa durée normale. Bonne alerte contre une tâche qui plante ou qui traîne."
-    },
-    {
-     "t": "Alerter quand la part de réponses qui citent un dossier s'effondre",
-     "ok": true,
-     "why": "Sans le dossier, plus aucune réponse ne cite les Garanties. Ce signal tombe dès les premières questions, alors que rien n'est en erreur."
-    },
-    {
-     "t": "Alerter quand la recherche ne rend aucun passage pour une question",
-     "ok": false,
-     "why": "Tentant, car le bon document manquait. Mais la recherche a toujours rendu cinq passages, tirés d'autres dossiers. Bonne alerte contre un index vide ou injoignable."
-    },
-    {
-     "t": "Alerter quand l'index en service date de plus de vingt-quatre heures",
-     "ok": false,
-     "why": "Tentant, car un index périmé donne aussi des réponses fausses. Mais celui-ci était tout neuf, et incomplet. Bonne alerte quand la reconstruction ne part plus."
-    }
-   ],
-   "takeaway": "Une tâche peut finir en « succès » avec un résultat incomplet. Contrôle son contenu avant la mise en service, et l'effet sur les réponses après."
-  },
-  {
-   "id": "incidents-16",
-   "obj": [
-    "D4.2"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Deuxième panne de l'année pour l'assistant d'un hôpital :\n\n- mars : un dossier renommé manque dans l'index\n- juin : un dossier devenu illisible manque aussi\n- les deux fois : tâche en « succès », index en service aussitôt, deux heures de réponses fausses\n\nQuelle action du postmortem évite le mieux une troisième panne ?",
-   "options": [
-    {
-     "t": "Compter les fiches de l'index toutes les dix minutes, et alerter l'astreinte",
-     "ok": false,
-     "why": "Tentant, car elle couvre les deux causes et gagne presque deux heures. Mais l'index incomplet est déjà en service quand elle sonne. Bonne action pour détecter, en complément."
-    },
-    {
-     "t": "Comparer les dossiers lus à la liste attendue, avant de remplacer l'index",
-     "ok": true,
-     "why": "Renommé ou illisible, un dossier manquant crée un écart avec la liste. Le contrôle a lieu avant la mise en service : la tâche ne peut plus remplacer un bon index par un index incomplet."
-    },
-    {
-     "t": "Garder l'ancien index dès que la reconstruction finit en erreur ou en retard",
-     "ok": false,
-     "why": "Tentant, car l'ancien index resterait en service. Mais les deux fois, la tâche a fini en « succès » : ce contrôle n'aurait rien bloqué. Bonne action contre une tâche qui plante."
-    },
-    {
-     "t": "Faire valider par deux personnes chaque changement de droit sur un dossier",
-     "ok": false,
-     "why": "Tentant, car elle vise la cause de juin. Mais en mars, c'est un nom qui avait changé, pas un droit, et la tâche se tairait encore. Bonne action si les deux pannes venaient des droits."
-    }
-   ],
-   "takeaway": "Une bonne action corrige ce qui a laissé passer la panne, pas seulement les causes déjà vues. Un contrôle placé avant la mise en service évite, une alerte placée après limite."
   }
  ]
 }

@@ -55,38 +55,6 @@
   ],
   "questions": [
     {
-      "id": "sla-01",
-      "obj": [
-        "A6.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "L'assistant de support d'un marchand peut rembourser, avec un outil dont le serveur refuse plus de 100 euros. Un juriste approuve chaque réponse sur un contentieux avant l'envoi. Les autres réponses partent directement, et le code bloque celles qui ne citent aucun passage de la base. Quelle clause cette architecture ne peut-elle pas garantir ?",
-      "options": [
-        {
-          "t": "Aucun remboursement automatique ne dépassera 100 euros, quelle que soit la demande",
-          "ok": false,
-          "why": "Le serveur de l'outil refuse les montants supérieurs. C'est une garantie par construction, indépendante du modèle."
-        },
-        {
-          "t": "Aucune réponse sur un contentieux ne partira sans l'approbation d'un juriste",
-          "ok": false,
-          "why": "L'envoi attend cette approbation. La clause porte sur une étape du flux, pas sur ce que Claude écrit."
-        },
-        {
-          "t": "Aucune réponse envoyée directement ne déformera le passage de la base qu'elle cite",
-          "ok": true,
-          "why": "Claude peut mal interpréter un vrai passage. Il faut ici un taux mesuré, pas un absolu."
-        },
-        {
-          "t": "Aucune réponse envoyée directement ne partira sans citer un passage de la base",
-          "ok": false,
-          "why": "Le code vérifie la présence d'une citation, donc il peut le garantir. Il ne garantit pas qu'elle soit bien comprise."
-        }
-      ],
-      "takeaway": "Teste chaque clause contre l'architecture : la plus ambitieuse en apparence peut être tenue par du code."
-    },
-    {
       "id": "sla-02",
       "obj": [
         "A6.1"
@@ -151,110 +119,46 @@
       "takeaway": "« Toujours pareil » peut viser la forme, la décision, le sens ou les mots. Cherche lequel a causé le problème : chacun mène à une architecture différente."
     },
     {
-      "id": "sla-04",
-      "obj": [
-        "A6.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "La loi impose à un hôpital que l'inférence ait lieu dans l'Union européenne. Les dossiers et les journaux sont déjà stockés chez lui. L'architecture prévue appelle l'API Claude avec `inference_geo: \"global\"`. Quelle correction respecte l'obligation ?",
-      "options": [
-        {
-          "t": "Régler `inference_geo` sur `\"eu\"`, et contrôler la région à chaque réponse",
-          "ok": false,
-          "why": "Ce paramètre n'accepte aujourd'hui que `us` et `global`. Ce serait la correction la plus simple si une valeur européenne existait."
-        },
-        {
-          "t": "Obtenir la zero data retention, pour qu'Anthropic ne garde aucun dossier",
-          "ok": false,
-          "why": "Cet accord porte sur la conservation. L'inférence pourrait toujours avoir lieu hors de l'Union."
-        },
-        {
-          "t": "Passer par une plateforme cloud, où l'inference profile fixe la région",
-          "ok": true,
-          "why": "Bedrock et Google Cloud géré par Google permettent de limiter l'inférence à l'Union. Il reste à vérifier que le modèle voulu y est servi."
-        },
-        {
-          "t": "Remplacer les noms par des pseudonymes, avec une table gardée à l'hôpital",
-          "ok": false,
-          "why": "On envoie moins de données personnelles, ce qui reste utile. Le lieu de l'inférence, lui, ne change pas."
-        }
-      ],
-      "takeaway": "La résidence se règle par la surface et la région. Sépare toujours inférence et stockage."
-    },
-    {
-      "id": "sla-05",
-      "obj": [
-        "A6.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "L'assistant d'un opérateur a été noté sur des réponses tirées au hasard :\n\n- facturation : 776 correctes sur 800\n- résiliation : 78 correctes sur 80\n\nLe SLA sera contrôlé chaque mois sur 1 000 réponses par sujet, avec pénalité. Le client peut attendre pour un sujet, mais refuse tout seuil sous 95 %. Que peux-tu signer aujourd'hui ?",
-      "options": [
-        {
-          "t": "Au moins 95 % sur la facturation, et 95 % sur la résiliation",
-          "ok": false,
-          "why": "La résiliation affiche 97,5 %, mieux que la facturation. Mais sur 80 cas, le vrai taux peut descendre vers 91 %. Cette clause sera possible si un test sur 800 cas confirme ce score."
-        },
-        {
-          "t": "Au moins 96 % sur la facturation, et rien encore sur la résiliation",
-          "ok": false,
-          "why": "Le score de 97 % semble laisser un point de marge. Mais sur 800 cas, le vrai taux peut être de 95,6 % : tu paierais la pénalité certains mois. Un test plus large pourrait permettre ce seuil."
-        },
-        {
-          "t": "Au moins 95 % sur la facturation, et rien encore sur la résiliation",
-          "ok": true,
-          "why": "776 sur 800 donne 97 %, avec une borne basse vers 95,6 %. Le seuil passe juste dessous. La résiliation n'a que 80 cas : sa borne basse est sous 95 %, donc elle attend un test plus large."
-        },
-        {
-          "t": "Au moins 95 % sur la facturation, et 90 % sur la résiliation",
-          "ok": false,
-          "why": "Chaque seuil passe sous sa borne basse, donc les deux seraient tenables. Mais le client refuse tout seuil sous 95 %. Bonne clause s'il acceptait un niveau différent par sujet."
-        }
-      ],
-      "takeaway": "Signe sous la borne basse de l'intervalle, sujet par sujet. Un très bon score sur peu de cas ne permet pas encore de promettre."
-    },
-    {
       "id": "sla-06",
       "obj": [
         "A6.1"
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un client impose Amazon Bedrock pour cinq ans. L'agent prévu n'a que des outils en lecture. Un timeout affiche un message d'attente à 10 secondes, et les remises viennent d'une table par ancienneté. Ses réponses sont publiées sans relecture. Quels engagements du projet faut-il corriger ? Choisis trois réponses.",
+      "stem": "Un assureur impose Amazon Bedrock pour cinq ans. L'agent lit le CRM avec un compte en lecture seule, et publie ses réponses sans relecture. Le code affiche un message d'attente à 10 secondes, et calcule les remises selon l'ancienneté. Quels engagements faut-il corriger avant de signer ? Choisis trois réponses.",
       "options": [
         {
-          "t": "« L'agent ne modifiera aucune donnée du CRM pendant toute la durée du contrat »",
+          "t": "« Même piégé par un message, l'agent ne modifiera aucune donnée du CRM »",
           "ok": false,
-          "why": "Ses outils sont en lecture seule. La garantie vient des droits accordés, pas du modèle."
+          "why": "Personne ne peut promettre que Claude résiste à tous les pièges. Mais son compte ne peut rien écrire, donc la promesse tient sans lui. Elle tomberait si un outil avait un droit d'écriture."
         },
         {
-          "t": "« Le modèle choisi au départ servira pendant toute la durée du contrat »",
+          "t": "« La version du modèle sera figée à la signature, puis gardée cinq ans »",
           "ok": true,
-          "why": "Chaque modèle finit par être retiré. Il faut une clause de migration, avec réévaluation et préavis."
+          "why": "Figer la version est une bonne pratique, mais un modèle finit par être retiré, et les appels échouent alors. Il faut une clause de migration : réévaluation, seuil et préavis."
         },
         {
-          "t": "« Aucun utilisateur n'attendra plus de 10 secondes sans voir un message »",
+          "t": "« L'utilisateur verra un message en 10 secondes, même si Claude est en panne »",
           "ok": false,
-          "why": "Le timeout du code tient cette promesse, que Claude ait répondu ou non."
+          "why": "On ne peut pas promettre un délai à la place de Claude. Ici, la clause promet seulement un message, et c'est le code qui l'affiche. Elle serait à corriger si elle promettait la réponse complète."
         },
         {
-          "t": "« Les documents du client seront déposés par la Files API d'Anthropic »",
+          "t": "« Chaque contrat sera déposé une seule fois, par la Files API d'Anthropic »",
           "ok": true,
-          "why": "Fin 2026, la Messages API de Bedrock n'offre pas cette fonction. Il faut réaliser le dépôt autrement, ou changer de surface."
+          "why": "L'idée évite de renvoyer le même document. Mais fin 2026, la Messages API de Bedrock n'offre pas cette fonction, et Bedrock est imposé. Il faut prévoir un autre dépôt."
         },
         {
-          "t": "« Les réponses publiées par l'agent seront certifiées conformes aux textes »",
+          "t": "« Chaque réponse publiée citera le contrat, et lui sera conforme »",
           "ok": true,
-          "why": "C'est un « 100 % exact » déguisé, et personne ne relit avant la publication."
+          "why": "La citation rassure, et le code peut en vérifier la présence. Mais Claude peut mal lire un vrai passage, et personne ne relit avant la publication. Il faut promettre un taux mesuré."
         },
         {
           "t": "« Deux clients de même ancienneté recevront toujours la même remise »",
           "ok": false,
-          "why": "La remise vient d'une table fixe. Le code tient cet absolu, pas le modèle."
+          "why": "« Toujours » fait penser aux réponses variables de Claude. Mais c'est le code qui calcule la remise. La clause serait intenable si Claude fixait lui-même le montant."
         }
       ],
-      "takeaway": "Cherche les absolus déguisés, les fonctions absentes de la surface et les engagements plus longs que la vie d'un modèle."
+      "takeaway": "Cherche les absolus déguisés, les fonctions absentes de la surface et les engagements plus longs que la vie d'un modèle. Un « toujours » tenu par du code ne pose pas de problème."
     },
     {
       "id": "sla-07",
@@ -263,94 +167,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une équipe a testé son extracteur sur 100 factures tirées au hasard, et 98 sont correctes. Le client dispose de milliers d'autres factures étiquetées. Il veut inscrire au contrat « au moins 98 % », avec une pénalité. Que recommandes-tu avant de signer ?",
+      "stem": "Sur 100 factures tirées au hasard, un extracteur en lit 98 correctement. L'intervalle de confiance va de 93 à 99 %. Le client demande 98 % au contrat, mais accepterait 95 %. Chaque mois sous le taux signé coûterait 20 000 euros de pénalité. Que recommandes-tu avant de signer ?",
       "options": [
         {
           "t": "Signer 98 %, le taux mesuré, avec une revue de la clause après trois mois",
           "ok": false,
-          "why": "Sur 100 cas, le vrai taux peut descendre vers 93 %. L'équipe paierait la pénalité avant même la revue."
+          "why": "La revue rassure, mais le vrai taux peut descendre à 93 %. Trois mois manqués coûteraient 60 000 euros avant même d'en parler. Une revue complète un bon seuil, elle ne le remplace pas."
         },
         {
-          "t": "Signer 95 %, pour garder trois points de marge sous le taux mesuré",
+          "t": "Signer 95 %, que le client accepte, avec trois points de marge sous la mesure",
           "ok": false,
-          "why": "La marge est choisie au jugé : sur 100 cas, l'intervalle descend plus bas que 95 %. Ce chiffre deviendra peut-être sûr après un test plus large."
+          "why": "C'est le compromis le plus rapide. Mais 95 % est encore dans l'intervalle : le vrai taux peut être de 93 ou 94 %. Ce chiffre serait sûr si la borne basse était au-dessus."
         },
         {
-          "t": "Relancer les 100 factures dix fois, et signer la moyenne des dix essais",
+          "t": "Relancer les 100 factures dix fois, et signer sous le plus bas des dix taux",
           "ok": false,
-          "why": "On mesure la régularité de l'extracteur sur les mêmes factures. Cela ne dit rien des formats absents de l'échantillon."
+          "why": "C'est rapide, sans rien étiqueter, et cela paraît prudent. Mais ce sont toujours les mêmes factures : on mesure si l'extracteur est régulier, pas s'il réussit sur les autres."
         },
         {
-          "t": "Tester 1 000 autres factures, et signer un taux sous la borne basse obtenue",
+          "t": "Étiqueter 1 000 autres factures, et signer un taux sous la borne basse obtenue",
           "ok": true,
-          "why": "Un échantillon plus large resserre l'intervalle. Un seuil sous sa borne basse absorbe la variation d'un mois à l'autre."
+          "why": "Plus de cas, donc un intervalle plus étroit : tu sais enfin quel taux tu peux tenir. Étiqueter prend du temps, mais une seule fois. La pénalité, elle, peut revenir chaque mois."
         }
       ],
-      "takeaway": "On ne promet pas la moyenne observée : on promet un seuil que l'incertitude statistique permet de tenir."
-    },
-    {
-      "id": "sla-08",
-      "obj": [
-        "A6.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un magasin exige « la remise en moins de 2 secondes ». Sa caisse envoie le panier à Claude et reçoit un JSON :\n\n- `decision`, puis `reason`, 300 mots que l'audit relit en fin de mois\n- premier token à 0,9 s, réponse complète entre 5 et 7 s\n- la caisse contrôle le schéma entier, puis applique la remise\n\nQue proposes-tu ?",
-      "options": [
-        {
-          "t": "Le streaming, avec `decision` en tête, et une clause sur le premier token",
-          "ok": false,
-          "why": "La décision est écrite en premier, donc l'idée séduit. Mais la caisse contrôle le JSON entier avant d'agir : elle attend la fin. Bon choix quand une personne lit le texte qui s'affiche."
-        },
-        {
-          "t": "Un timeout à 2 secondes, avec une réponse de fallback, et une clause sur ce délai",
-          "ok": false,
-          "why": "Ton code tiendrait le délai. Mais toute réponse met au moins 5 secondes : la caisse recevrait chaque fois le fallback. Bon choix contre quelques appels trop lents."
-        },
-        {
-          "t": "Le prompt caching des règles de remise, et une clause sur la réponse complète",
-          "ok": false,
-          "why": "Le cache raccourcit la lecture du prompt, donc une partie des 0,9 s. Le reste du temps part dans la génération. Bon choix quand un long prompt retarde le premier token."
-        },
-        {
-          "t": "Le motif demandé à part, après la vente, et une clause sur la réponse complète",
-          "ok": true,
-          "why": "Les 300 mots occupent presque toute la génération, et l'audit les lit en fin de mois. Sans eux, le JSON complet arrive peu après 0,9 s, et c'est lui que la caisse attend."
-        }
-      ],
-      "takeaway": "Demande qui attend, et quoi : le premier token pour un lecteur, la réponse complète pour un programme. Sors de la réponse ce que personne n'attend."
-    },
-    {
-      "id": "sla-09",
-      "obj": [
-        "A6.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un SLA promet 99,5 % de requêtes réussies. Le tableau de bord affiche 99,8 %, mais le support a reçu 400 plaintes hier. Journal d'hier :\n\n- 10 000 questions, un appel chacune, 8 s au plus\n- 9 600 `end_turn`, 250 `max_tokens`, 130 `refusal`\n- 20 erreurs 529\n\nQue doit compter le SLA comme une réussite ?",
-      "options": [
-        {
-          "t": "Une question servie, même s'il a fallu relancer l'appel",
-          "ok": false,
-          "why": "Bonne unité pour un agent qui enchaîne vingt appels par tâche. Ici, chaque question fait un seul appel : le taux resterait à 99,8 %."
-        },
-        {
-          "t": "Une réponse non vide, reçue par l'utilisateur en moins de 10 secondes",
-          "ok": false,
-          "why": "Mesurer chez l'utilisateur est une bonne habitude. Mais un texte coupé n'est pas vide, et tout arrive en 8 secondes : les 250 réponses coupées compteraient comme bonnes. Utile contre la lenteur."
-        },
-        {
-          "t": "Une réponse arrivée à sa fin normale, en moins de 10 secondes",
-          "ok": true,
-          "why": "250 `max_tokens`, 130 `refusal` et 20 erreurs 529 : voilà les 400 plaintes. Les 380 premières arrivent en HTTP 200, donc il faut lire le `stop_reason` et pas seulement le code."
-        },
-        {
-          "t": "Un appel accepté par l'API, hors pannes du fournisseur",
-          "ok": false,
-          "why": "Écarter ce qui ne dépend pas de toi semble juste. Mais les 529 ne font que 20 plaintes sur 400 : le taux monterait à 100 % sans rien régler. À négocier quand ces pannes dominent."
-        }
-      ],
-      "takeaway": "Définis ce qu'est un succès avant de fixer le seuil. Un code 200 ne dit pas que la réponse est utilisable."
+      "takeaway": "On ne promet pas la moyenne observée, ni une marge choisie au jugé. On promet un seuil placé sous la borne basse de l'intervalle, après un test assez large."
     },
     {
       "id": "sla-10",

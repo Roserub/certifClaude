@@ -127,38 +127,6 @@
       "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refus immédiat. Une liste de permissions ne prévoit pas la prochaine commande."
     },
     {
-      "id": "unattended-03",
-      "obj": [
-        "D8.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un workflow analyse les PR de forks publics avec `claude -p`, lancé à la racine du dépôt extrait. L'agent n'a que l'outil `Read`. Un audit montre qu'un script du fork a tourné sur le runner. Son processus parent est `claude`, et il a démarré avant le premier tour du modèle. Quelle est la cause la plus probable ?",
-      "options": [
-        {
-          "t": "Une consigne cachée dans le diff, que l'agent a suivie pendant son analyse",
-          "ok": false,
-          "why": "Le script a démarré avant le premier tour, et l'agent n'a pas de shell. Une injection peut fausser son avis, pas lancer un script."
-        },
-        {
-          "t": "Le titre de la PR, recopié tel quel dans une étape `run:` du workflow",
-          "ok": false,
-          "why": "Le processus parent serait le shell de cette étape, pas `claude`. Cette faille existe quand un texte externe est interpolé dans une commande."
-        },
-        {
-          "t": "Un script de build du fork, lancé par l'installation des dépendances",
-          "ok": false,
-          "why": "Le processus parent serait le gestionnaire de paquets. Cette piste vaut pour un job qui installe ou teste le code du fork."
-        },
-        {
-          "t": "Un hook déclaré dans les settings du fork, chargé au lancement de `claude`",
-          "ok": true,
-          "why": "En mode non interactif, les hooks du projet partent sans demande de confiance. `--bare` évite de les charger."
-        }
-      ],
-      "takeaway": "Restreindre les outils ne suffit pas : la configuration du dépôt extrait est elle-même du code."
-    },
-    {
       "id": "unattended-04",
       "obj": [
         "D8.3"
@@ -197,27 +165,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent enquête sur les pannes de CI. Il appelle l'astreinte quand il en juge une grave. Bilan du mois :\n\n- 24 appels, pour 22 pannes vraiment graves\n- 19 fois sur 24, une relance avait réparé la CI avant l'appel\n- une panne mineure, bien classée, a bloqué la release de 7 h\n\nL'astreinte ne décroche plus. Quand faut-il l'appeler ?",
+      "stem": "Un agent enquête sur les pannes de CI, et appelle l'astreinte quand il en juge une grave. Bilan du mois :\n\n- 24 appels, pour 22 pannes vraiment graves\n- 19 fois, une relance avait déjà réparé la CI\n- une panne mineure, bien classée, a bloqué la release de 7 h\n\nL'astreinte ne décroche plus. Quand faut-il l'appeler ?",
       "options": [
         {
-          "t": "Quand le diagnostic est fini, avec la cause, la preuve et les pistes écartées",
+          "t": "Quand son diagnostic est fini, avec la cause, la preuve et les pistes écartées",
           "ok": false,
-          "why": "Ce contenu est celui d'une bonne escalade. Mais on appellerait encore pour les 19 pannes déjà réparées. À envoyer dans le canal, et au téléphone quand il y a un choix à faire."
+          "why": "Ce contenu est celui d'une bonne escalade. Mais le téléphone sonnerait encore pour les 19 pannes déjà réparées. À envoyer dans le canal, et au téléphone seulement s'il y a un choix à faire."
         },
         {
-          "t": "Quand la nuit est finie, avec un seul message pour les pannes, lu à 8 h",
+          "t": "Quand un second modèle, sans voir le premier avis, juge aussi la panne grave",
           "ok": false,
-          "why": "L'astreinte dormirait mieux. Mais la release de 7 h serait encore bloquée sans que personne le sache. Le résumé du matin convient à ce qui peut attendre."
+          "why": "On pense à un mauvais classement. Or il est juste 22 fois sur 24. C'est la gravité qui est un mauvais critère : une panne grave peut être déjà réparée. Bon choix si l'agent classait mal."
         },
         {
-          "t": "Quand un second modèle, sans voir l'avis du premier, juge aussi la panne grave",
+          "t": "Quand une panne grave reste ouverte, même après une relance automatique",
           "ok": false,
-          "why": "On pense à des classements peu fiables. Or ils sont justes 22 fois sur 24. C'est le critère qui trompe : une panne grave peut être réparée. Bon choix si la gravité était mal jugée."
+          "why": "Les 19 appels inutiles disparaîtraient, c'est donc tentant. Mais la panne qui a bloqué la release de 7 h était mineure, et personne n'aurait été prévenu. La gravité ne dit pas ce qui est urgent."
         },
         {
-          "t": "Quand une panne encore ouverte attend une décision, avec une échéance proche",
+          "t": "Quand une panne demande une décision humaine avant une échéance proche",
           "ok": true,
-          "why": "Une panne grave mais réparée n'attend personne. Une panne mineure qui bloque la release attend une décision. Le reste tient dans un fil par panne, sans appel."
+          "why": "Une panne grave déjà réparée n'attend personne. Une panne mineure qui bloque la release de 7 h attend un choix tout de suite. Ce critère règle les deux cas, et le reste va dans le canal."
         }
       ],
       "takeaway": "On interrompt quelqu'un pour une décision urgente, pas pour une gravité. Une panne grave déjà réparée peut attendre le matin."
@@ -329,137 +297,41 @@
       "takeaway": "Surveille l'effet demandé, pas la fin de la session ni l'activité de l'agent. Une PR par nuit peut ne rien faire avancer."
     },
     {
-      "id": "unattended-09",
-      "obj": [
-        "D8.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "À 1 h, le pipeline des prix casse. L'agent trouve la cause, une dépendance externe, et ouvre une PR à la CI verte.\n\n- 300 magasins chargent les prix du jour à 6 h\n- pipeline après la fusion : 50 minutes\n- relecture par une personne, obligatoire : 20 minutes\n- astreinte : au clavier en 15 minutes au plus\n- équipe de San Francisco : suit le canal jusqu'à 3 h, et peut relire\n\nLes caisses marchent. Que doit faire le code ensuite ?",
-      "options": [
-        {
-          "t": "Fusionner la PR, puis prévenir dans le canal avec le lien du diff",
-          "ok": false,
-          "why": "La cause est claire et la CI est verte. Mais la relecture est obligatoire, et une erreur partirait dans 300 magasins. Une fusion automatique demande une politique écrite et un effet réversible."
-        },
-        {
-          "t": "Prévenir dans le canal, et appeler l'astreinte tout de suite",
-          "ok": false,
-          "why": "C'est le choix le plus sûr pour l'échéance. Mais les caisses marchent, et San Francisco peut relire jusqu'à 3 h sans réveiller personne. Bon choix si la production était touchée."
-        },
-        {
-          "t": "Prévenir dans le canal, et appeler l'astreinte à 4 h si la PR attend",
-          "ok": true,
-          "why": "15 + 20 + 50 minutes font 1 h 25 : en appelant à 4 h, les prix sont prêts à 5 h 25. Avant cela, San Francisco a deux heures pour relire sans réveiller personne."
-        },
-        {
-          "t": "Prévenir dans le canal, et appeler l'astreinte à 5 h si la PR attend",
-          "ok": false,
-          "why": "Une heure semble couvrir les 50 minutes du pipeline. Avec le réveil et la relecture, il faut 1 h 25 : les prix arriveraient à 6 h 25. Bon choix pour une échéance à 7 h."
-        }
-      ],
-      "takeaway": "L'agent prépare, l'humain fusionne. L'heure du réveil se calcule à rebours depuis l'échéance, avec le temps de répondre et de relire."
-    },
-    {
       "id": "unattended-10",
       "obj": [
         "D8.3"
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Tu écris la spécification d'un agent de nuit dont l'objectif est : « les tests instables du module X sont corrigés ». Un essai précédent a tourné huit heures sans finir, et un autre s'est déclaré terminé à tort. Quels éléments règlent ces deux problèmes ? Choisis deux réponses.",
+      "stem": "La nuit, un agent doit corriger les tests instables du module X. Ses deux essais ont échoué :\n\n- lundi : à 8 h, il en était au tour 140, sur le même test depuis trois heures\n- mardi : après un passage vert, il a écrit « corrigé », et la CI a cassé à midi\n\nQu'ajoutes-tu à sa spécification ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Un rapport typé, où l'agent indique si l'objectif est atteint",
+          "t": "Un rapport typé, où l'agent donne l'état final de chaque test",
           "ok": false,
-          "why": "L'agent noterait encore son propre travail. Le format typé sert à transmettre une cause ou une proposition à du code."
+          "why": "Le rapport serait plus lisible. Mais mardi, l'agent aurait écrit « corrigé » dans la bonne case : il note encore son propre travail. Utile pour transmettre une cause à du code."
         },
         {
           "t": "Un plafond de tours et de dépense, suivi d'une escalade",
           "ok": true,
-          "why": "Si l'objectif est hors d'atteinte, l'arrêt est certain. L'état atteint est transmis au lieu d'être perdu."
+          "why": "Lundi, rien ne l'arrêtait alors qu'il n'avançait plus. Avec un plafond, l'arrêt est certain, et une personne reçoit l'état atteint au lieu de découvrir la nuit perdue."
         },
         {
           "t": "Un checkpoint après chaque test corrigé, relu au démarrage",
           "ok": false,
-          "why": "Il permet de reprendre après la perte du runner. Il ne dit pas quand s'arrêter."
+          "why": "Tentant après une nuit si longue. Mais rien n'a été perdu lundi : l'agent butait sur un test sans s'arrêter. Bon choix quand le runner disparaît en route."
         },
         {
           "t": "Vingt passages verts de suite, constatés par un script",
           "ok": true,
-          "why": "Le succès vient d'un code de sortie, pas de l'avis de l'agent. Vingt passages écartent un vert dû à la chance."
+          "why": "Un test instable passe parfois par chance, et c'est ce qui a trompé l'agent mardi. Vingt passages écartent ce hasard, et c'est un code de sortie qui juge, pas l'agent."
         },
         {
-          "t": "Une clé par test, pour qu'un seul agent travaille sur chacun",
+          "t": "Une relecture du correctif par un second agent, avant de conclure",
           "ok": false,
-          "why": "Elle évite que deux agents corrigent le même test. Un agent seul peut encore tourner huit heures."
+          "why": "Un second avis trouve des erreurs de logique. Mais un test instable peut sembler corrigé à la lecture : il faut le relancer. Bon complément pour un correctif délicat."
         }
       ],
       "takeaway": "Deux arrêts : un succès vérifié de l'extérieur, et un plafond qui escalade."
-    },
-    {
-      "id": "unattended-11",
-      "obj": [
-        "D8.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent corrige des tests la nuit avec `/goal`, sous la condition « tous les tests du module passent ». Un matin, l'objectif est marqué atteint, mais la CI est rouge. L'agent n'avait lancé qu'une partie des tests, puis écrit « tous les tests passent ». Quelle correction est la plus solide ?",
-      "options": [
-        {
-          "t": "Compléter la condition par « ou arrête-toi après 20 tours », avec une escalade",
-          "ok": false,
-          "why": "L'agent s'est arrêté trop tôt, pas trop tard. Cette limite est utile contre une boucle sans fin."
-        },
-        {
-          "t": "Compléter la condition par « et la sortie des tests est affichée en entier »",
-          "ok": false,
-          "why": "C'est un progrès, car la preuve devient visible. Mais l'agent choisit encore la commande qu'il lance et ce qu'il montre."
-        },
-        {
-          "t": "Confier la vérification à un grader séparé, avec une rubric de trois critères",
-          "ok": false,
-          "why": "Un grader juge bien un livrable qui ne se teste pas, comme un rapport. Ici, une commande donne la réponse exacte."
-        },
-        {
-          "t": "Confier la vérification à un hook `Stop`, qui relance toute la suite de tests",
-          "ok": true,
-          "why": "Le succès se lit dans un code de sortie, hors de l'agent et du modèle évaluateur, sur l'ensemble des tests."
-        }
-      ],
-      "takeaway": "Un évaluateur qui lit la conversation juge le récit de l'agent. Un code de sortie juge le résultat."
-    },
-    {
-      "id": "unattended-12",
-      "obj": [
-        "D8.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Chaque panne se réserve par un bail de 20 minutes. Journal complet :\n\n- 02:00:00 agent 1 : bail pris\n- 02:03:10 agent 1 : bail relu, valide\n- 02:20:01 agent 2 : bail pris\n- 02:24:10 agent 2 : message envoyé, « réparé »\n- 02:41:03 agent 1 : message envoyé, « en cours »\n\nÀ 3 h, l'incident affiche encore « en cours ». Quelle protection l'aurait évité ?",
-      "options": [
-        {
-          "t": "Un renouvellement du bail chaque minute, tant que l'agent travaille",
-          "ok": false,
-          "why": "Le bail a expiré en route, donc on veut le prolonger. Mais l'agent 1 est muet de 02:03 à 02:41 : figé, il n'aurait rien renouvelé. Bon choix pour une étape longue sur un nœud sain."
-        },
-        {
-          "t": "Un verrou sur le message d'incident, pris le temps de chaque envoi",
-          "ok": false,
-          "why": "Il sépare deux envois simultanés. Ici, l'agent 2 a fini à 02:24:10 et rendu le verrou : l'agent 1 l'obtient à 02:41:03. Bon choix quand deux écritures se croisent."
-        },
-        {
-          "t": "Un numéro croissant par bail, comparé par le service qui reçoit le message",
-          "ok": true,
-          "why": "Le service a déjà reçu le numéro 2 à 02:24:10. Il refuse le numéro 1 à 02:41:03, même si l'agent 1 se croit encore titulaire."
-        },
-        {
-          "t": "Une relecture du bail par l'agent, placée juste avant chaque envoi",
-          "ok": false,
-          "why": "C'est ce que l'agent 1 a fait à 02:03:10, avec un bail valide. Il s'est figé entre ce contrôle et l'écriture. La relecture évite de commencer une étape sans bail."
-        }
-      ],
-      "takeaway": "Un bail expiré n'arrête pas son ancien détenteur : c'est le destinataire de l'écriture qui doit le refuser."
     },
     {
       "id": "unattended-13",

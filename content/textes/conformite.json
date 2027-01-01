@@ -410,13 +410,10 @@
   "conformite-01": "residence-et-retention-deux-axes",
   "conformite-02": "residence-et-retention-deux-axes",
   "conformite-03": "residence-et-retention-deux-axes",
-  "conformite-04": "residence-et-retention-deux-axes",
-  "conformite-05": "isoler-les-tenants",
   "conformite-06": "chiffrement-et-cmek",
   "conformite-07": "donnees-de-sante-hipaa-et-baa",
   "conformite-08": "donnees-personnelles-detecter-et-reduire",
   "conformite-09": "le-journal-d-audit",
-  "conformite-10": "donnees-personnelles-detecter-et-reduire",
   "identite-07": "le-journal-d-audit"
  },
  "moqueries": [

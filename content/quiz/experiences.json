@@ -95,17 +95,6 @@
       "takeaway": "Avant de lire un gain d'A/B, vérifie trois choses : la durée fixée d'avance, une seule version par utilisateur, et la répartition observée."
     },
     {
-      "id": "exp-08", "obj": ["D5.3"], "type": "single", "level": 2,
-      "stem": "Un outil interne affiche dix passages de documentation, et l'employé ouvre celui qui l'aide. Deux moteurs de recherche sont en concurrence. L'outil reçoit 300 recherches par jour. L'équipe doit savoir dans deux semaines quel moteur classe le mieux. Quelle méthode choisir ?",
-      "options": [
-        {"t": "L'A/B test, en comparant le taux de clic des deux groupes d'employés", "ok": false, "why": "Les différences entre employés s'ajoutent au bruit, et 4 200 recherches suffisent rarement pour un écart fin. Bon choix pour chiffrer l'effet métier."},
-        {"t": "Le shadow, en comparant les deux listes enregistrées dans un journal", "ok": false, "why": "Personne ne verrait la seconde liste, donc personne ne la départagerait. Bon choix pour vérifier que le nouveau moteur tient la charge."},
-        {"t": "Le canary, en comparant le taux d'erreur sur 5 % des recherches", "ok": false, "why": "Quinze recherches par jour montrent une panne, pas une préférence. Bon choix pour la mise en service du gagnant."},
-        {"t": "L'interleaving, en comptant le moteur d'où vient chaque passage ouvert", "ok": true, "why": "Chaque employé compare les deux moteurs dans une même liste. Les différences entre personnes s'annulent, donc peu de trafic suffit."}
-      ],
-      "takeaway": "Deux classements et peu de trafic : on mélange les listes et on attribue les choix."
-    },
-    {
       "id": "exp-09", "obj": ["D5.3"], "type": "single", "level": 3,
       "stem": "Des conseillers relisent chaque brouillon de Claude, corrigent ce qui est faux, puis l'envoient au client. La charte leur demande d'y ajouter une phrase personnelle. L'équipe veut savoir chaque semaine si les brouillons s'améliorent. Un vote à l'écran a reçu 14 clics pour 1 200 brouillons. Quelle métrique retenir ?",
       "options": [
@@ -118,15 +107,15 @@
     },
     {
       "id": "exp-10", "obj": ["A4.4"], "type": "multi", "level": 2,
-      "stem": "Une version candidate gagne 9 points sur 600 cas appariés (intervalle de +6 à +12), et coûte 60 % de plus.\n\n- Prompt : v14 au lieu de v13\n- Effort : `high` au lieu de `medium`\n- Outils : `get_contract` en plus\n\nLa direction ne veut payer que ce qui améliore les réponses. Quels plans le montrent ? Choisis deux réponses.",
+      "stem": "Une version candidate gagne 9 points sur 600 cas appariés (intervalle de +6 à +12), mais coûte 60 % de plus. Elle change trois choses :\n\n- Prompt : v14 au lieu de v13\n- Effort : `high` au lieu de `medium`\n- Outils : `get_contract` en plus\n\nLa direction demande lesquelles garder. Quels plans le diront ? Choisis deux réponses.",
       "options": [
-        {"t": "Ventiler le surcoût entre prompt, effort et outil, d'après les traces", "ok": false, "why": "Tentant, car la question parle d'argent. Tu saurais où partent les 60 %, pas lequel des changements apporte les 9 points. Bon choix si seule la facture était à expliquer."},
-        {"t": "Ajouter à la version actuelle un seul changement dans chaque bras", "ok": true, "why": "Chaque bras montre ce qu'un changement rapporte et ce qu'il coûte, sans les deux autres."},
-        {"t": "Comparer la candidate à une version sans l'outil, en effort `medium`", "ok": false, "why": "Un seul bras à payer, donc c'est tentant. Mais il retire deux changements ensemble : si le score baisse, tu ne sais pas lequel garder. Bon choix si l'outil et l'effort étaient inséparables."},
-        {"t": "Retirer de la candidate un seul changement dans chaque bras", "ok": true, "why": "Si le score tient sans l'effort `high`, son prix n'était pas justifié. Ce plan montre aussi les changements qui n'agissent qu'ensemble."},
+        {"t": "Chiffrer ce que chaque changement ajoute à la facture, d'après les tokens", "ok": false, "why": "Tentant, car c'est le surcoût qui gêne. Tu saurais où partent les 60 %, pas lequel des changements apporte les 9 points. Bon choix si seule la facture était à expliquer."},
+        {"t": "Partir de la version actuelle, et ajouter un seul changement par bras", "ok": true, "why": "Chaque bras montre ce qu'un changement rapporte et ce qu'il coûte, sans les deux autres."},
+        {"t": "Relever, parmi les cas gagnés, ceux où l'agent a appelé `get_contract`", "ok": false, "why": "C'est la première chose qu'on regarde dans les traces. Mais ces cas ont aussi reçu le nouveau prompt et l'effort `high`, qui ont pu suffire. Bon choix pour vérifier que l'outil sert."},
+        {"t": "Tester les huit combinaisons possibles, chacune dans son bras", "ok": true, "why": "Plus cher, mais tu compares des bras qui ne diffèrent que d'un changement. Tu vois aussi ceux qui n'agissent qu'ensemble, par exemple l'outil avec le nouveau prompt."},
         {"t": "Rejouer les deux versions sur 1 800 cas, et lire le gain par type de cas", "ok": false, "why": "Tu saurais où la candidate gagne, pas grâce à quoi. Le gain est déjà établi, car l'intervalle exclut zéro. Bon choix si l'intervalle touchait zéro."}
       ],
-      "takeaway": "Une différence par bras : sinon, tu sais que ça marche, mais pas pourquoi."
+      "takeaway": "Quand plusieurs changements partent ensemble, sépare-les dans des bras. Sinon, tu sais que ça marche, mais pas grâce à quoi."
     },
     {
       "id": "exp-11", "obj": ["D5.3"], "type": "single", "level": 3,

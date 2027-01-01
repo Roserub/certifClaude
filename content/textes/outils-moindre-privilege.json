@@ -388,14 +388,8 @@
   "outils-01": "retirer-reduire-remplacer",
   "outils-02": "retirer-reduire-remplacer",
   "outils-03": "dessiner-des-outils-etroits",
-  "outils-04": "un-acces-plus-econome-en-contexte",
-  "outils-05": "le-tableau-d-audit",
   "outils-06": "dessiner-des-outils-etroits",
-  "outils-07": "dessiner-des-outils-etroits",
-  "outils-08": "dessiner-des-outils-etroits",
-  "outils-09": "retirer-reduire-remplacer",
-  "tools-01": "retirer-reduire-remplacer",
-  "tools-02": "le-tableau-d-audit"
+  "outils-08": "dessiner-des-outils-etroits"
  },
  "moqueries": [
   "Mauvaise clé. Elle n'ouvre même pas la boîte aux lettres.",

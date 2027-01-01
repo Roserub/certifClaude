@@ -29,18 +29,6 @@
       "takeaway": "Des réponses coupées au même nombre de tokens de sortie désignent `max_tokens`, thinking compris. Additionne entrée et sortie avant d'accuser la fenêtre."
     },
     {
-      "id": "messages-02", "obj": ["D2.1"], "type": "multi", "level": 3,
-      "stem": "Un agent d'analyse tourne depuis des heures et garde tout son historique. Sa facture d'entrée a triplé depuis midi. Fenêtre de 1 000 000 de tokens, `max_tokens` à 64 000. Ses deux derniers appels :\n\n- HTTP 200 : 984 000 tokens en entrée, texte coupé après 16 000\n- HTTP 400, sans réponse\n\nQuelles corrections lui permettent de finir ? Choisis deux réponses.",
-      "options": [
-        {"t": "Résumer les anciens tours, dès que le compte de tokens passe un seuil", "ok": true, "why": "984 000 + 16 000 = 1 000 000 : la fenêtre est pleine, et l'appel suivant la dépasse dès l'entrée. Un résumé fait avant le seuil évite les deux échecs."},
-        {"t": "Relever `max_tokens`, et recevoir les longues réponses en streaming", "ok": false, "why": "Le texte est coupé, d'où la tentation. Mais il s'arrête à 16 000 tokens, loin du plafond de 64 000. Bon remède quand la sortie atteint `max_tokens`."},
-        {"t": "Mettre l'historique en cache, avec un préfixe stable d'un tour à l'autre", "ok": false, "why": "La facture baisserait, mais les tokens lus depuis le cache occupent autant de place dans la fenêtre. Bon levier si le coût était le seul problème."},
-        {"t": "Retirer de l'historique les vieux résultats d'outils déjà exploités", "ok": true, "why": "Dans une longue session, ce sont surtout eux qui remplissent la fenêtre. Une fois l'entrée réduite, il reste de la place pour la réponse."},
-        {"t": "Renvoyer la réponse coupée, et demander la suite dans un message `user`", "ok": false, "why": "L'entrée grossirait encore, alors que la fenêtre est pleine : l'appel finirait en 400. Bonne reprise quand c'est `max_tokens` qui a coupé le texte."}
-      ],
-      "takeaway": "Quand entrée et sortie remplissent la fenêtre, réduis l'entrée. Ni `max_tokens`, ni le cache, ni une reprise ne libèrent de la place."
-    },
-    {
       "id": "messages-03", "obj": ["A2.4"], "type": "single", "level": 2,
       "stem": "Un chatbot tient des conversations de 25 tours, sans cache. Chaque appel envoie :\n\n- 1 000 tokens de system prompt\n- 2 000 tokens d'outils\n- 500 tokens d'extraits, remplacés à chaque tour\n- l'historique : questions de 150 tokens, réponses d'environ 900\n\nQue raccourcir en premier pour réduire la facture d'entrée ?",
       "options": [
@@ -53,62 +41,29 @@
     },
     {
       "id": "messages-04", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Un assistant de recherche en biologie, sans outils, vient de changer de modèle. Depuis, il affiche parfois un écran vide, toujours sur des questions de virologie, même courtes et posées dès le premier message. Poser la question à nouveau n'y change rien. Le SLO de 99,9 % de réponses 2xx est tenu, et les réponses restent loin du plafond de sortie. Que mettre en place ?",
+      "stem": "Un assistant de biologie, sans outils, vient de changer de modèle. Depuis, certaines questions donnent un écran vide à chaque essai. Tous les appels répondent en HTTP 200, loin du plafond de sortie :\n\n- vide : « Comment ce virus entre-t-il dans la cellule ? »\n- vide : « Pourquoi ce variant circule-t-il mieux ? »\n- normal : « Résume ces 40 pages sur les algues »\n\nQue mettre en place ?",
       "options": [
-        {"t": "Compter les `max_tokens`, et relever le plafond de ces réponses", "ok": false, "why": "Les réponses restent loin du plafond. Bonne mesure quand les réponses vides ou coupées suivent la longueur de la tâche."},
-        {"t": "Compter les `refusal`, et confier ces questions à un autre modèle", "ok": true, "why": "Un sujet précis, un échec répétable et un HTTP 200 : un classifier a décliné. Il faut mesurer cette issue et lui donner un autre chemin, évalué avant."},
-        {"t": "Compter les `end_turn` vides, et corriger l'ordre des blocs envoyés", "ok": false, "why": "L'assistant n'a pas d'outils, et la panne suit un sujet. Bonne piste quand un texte est ajouté juste après les `tool_result`."},
-        {"t": "Compter les `model_context_window_exceeded`, et résumer l'historique", "ok": false, "why": "La panne touche des questions courtes, dès le premier message. Bonne mesure quand de longues conversations finissent par remplir la fenêtre."}
+        {"t": "Compter les `max_tokens`, et relever le plafond de ces réponses", "ok": false, "why": "Un modèle qui réfléchit plus peut épuiser le plafond avant le premier mot, d'où la tentation. Ici, les réponses en restent loin. Bonne mesure quand les vides suivent la longueur de la tâche."},
+        {"t": "Compter les `refusal`, et confier ces questions à un autre modèle", "ok": true, "why": "Les deux questions vides parlent de virus et échouent à chaque essai, en HTTP 200 : un contrôle de sûreté les refuse. Il faut mesurer cette issue et lui donner un autre modèle, évalué avant."},
+        {"t": "Compter les `end_turn` vides, et corriger l'ordre des blocs envoyés", "ok": false, "why": "Une réponse vide y fait penser. Mais ce cas suit d'ordinaire des résultats d'outils, et l'assistant n'en a pas. Bonne piste quand un texte est ajouté juste après les `tool_result`."},
+        {"t": "Compter les `model_context_window_exceeded`, et résumer l'historique", "ok": false, "why": "Les questions vides sont courtes, et celle de 40 pages passe. Bonne mesure quand de longues conversations finissent par remplir la fenêtre."}
       ],
       "takeaway": "Un SLI fondé sur les codes HTTP ne voit ni les refusals ni les troncatures. Mesure `stop_reason`."
     },
     {
       "id": "messages-05", "obj": ["A2.4", "D2.1"], "type": "single", "level": 2,
-      "stem": "Un assistant répond sur des contrats, avec les citations et l'adaptive thinking. Le code écarte le bloc `thinking`, puis affiche le bloc suivant. Une réponse sur quatre s'arrête à l'écran au milieu d'une phrase, même à la première question :\n\n- `stop_reason` : `end_turn`\n- sortie : 700 tokens, dont 400 de thinking, pour un plafond de 1 000\n\nQue corriger ?",
+      "stem": "Un assistant répond sur des contrats, et les citations de l'API renvoient à chaque clause. Une réponse sur quatre s'arrête à l'écran au milieu d'une phrase, même à la première question. Dans ces cas :\n\n- `stop_reason` : `end_turn`\n- sortie : 940 tokens, thinking compris, pour un plafond de 1 000\n- code : `next(b for b in content if b.type == \"text\").text`\n\nQue corriger ?",
       "options": [
         {"t": "Renvoyer `content` en entier au tour suivant, blocs `thinking` compris", "ok": false, "why": "C'est la bonne façon de tenir l'historique. Mais le défaut apparaît dès la première question, quand il n'y a encore rien à renvoyer. À faire pour que Claude garde son raisonnement."},
-        {"t": "Relever `max_tokens`, que le thinking consomme avant la fin du texte", "ok": false, "why": "Une phrase coupée et un thinking gourmand y font penser. Mais `end_turn` dit que Claude a fini, et il reste 300 tokens. Bon remède quand `stop_reason` vaut `max_tokens`."},
+        {"t": "Relever `max_tokens`, que le thinking consomme avant la fin du texte", "ok": false, "why": "Le plafond est tout proche, d'où la tentation. Mais `end_turn` dit que Claude a fini avant de l'atteindre. Bon remède quand `stop_reason` vaut `max_tokens`."},
         {"t": "Demander la suite dans un message `user`, avec le texte déjà reçu", "ok": false, "why": "La suite est déjà dans la réponse : avec `end_turn`, Claude a tout écrit. Bonne reprise après une coupure réseau ou un plafond atteint."},
-        {"t": "Mettre bout à bout les blocs `text` de la réponse, dans leur ordre", "ok": true, "why": "`end_turn` : la réponse est complète, c'est l'affichage qui en perd. Les citations la répartissent sur plusieurs blocs `text`, et le code n'en montre qu'un."}
+        {"t": "Mettre bout à bout les blocs `text` de la réponse, dans leur ordre", "ok": true, "why": "`end_turn` : la réponse est complète, c'est l'affichage qui en perd. Les citations la répartissent sur plusieurs blocs `text`, et `next` ne rend que le premier."}
       ],
       "takeaway": "Une réponse est une liste de blocs typés. Parcours-la en entier et filtre par type, sans compter sur la position ni sur le nombre de blocs."
     },
     {
-      "id": "messages-06", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Une équipe extrait des champs de contrats. Son logiciel attend du JSON, avec le passage exact qui appuie chaque valeur. L'auditeur n'accepte que des passages extraits par l'API, jamais recopiés par le modèle. Le budget permet un seul appel par contrat. Activer les citations et `output_config.format` ensemble renvoie un 400. Que faire ?",
-      "options": [
-        {"t": "Activer les citations, demander une ligne par champ, et assembler le JSON en code", "ok": true, "why": "Chaque valeur arrive avec un passage extrait par l'API. Ton code assemble le JSON et vérifie que chaque champ a une citation."},
-        {"t": "Imposer un schéma, y prévoir un champ « extrait », et le retrouver en code dans le contrat", "ok": false, "why": "L'extrait serait recopié par le modèle, ce que l'auditeur refuse. Bon choix quand un contrôle après coup lui suffit."},
-        {"t": "Faire un appel avec le schéma, un autre avec les citations, et les relier en code", "ok": false, "why": "Le budget permet un seul appel par contrat. Piste possible quand on peut payer deux lectures."},
-        {"t": "Définir un outil `strict`, avec un argument pour chaque champ et pour chaque extrait", "ok": false, "why": "Les arguments suivent le schéma, mais c'est le modèle qui écrit les extraits. Bon choix quand le logiciel n'a besoin que des champs."}
-      ],
-      "takeaway": "Citations et schéma JSON s'excluent. On garde la garantie qui vient de l'API et on structure en code."
-    },
-    {
-      "id": "messages-07", "obj": ["D2.1"], "type": "single", "level": 2,
-      "stem": "Un service relance lui-même un appel en échec : il fait quatre essais au plus. Il passe par le SDK d'Anthropic, laissé à ses réglages par défaut. Derrière le SDK, Istio envoie chaque requête deux fois au plus. Pendant une surcharge, toutes les réponses sont des 529. Combien de requêtes un seul appel du service peut-il envoyer à l'API ?",
-      "options": [
-        {"t": "9 requêtes", "ok": false, "why": "C'est la somme 4 + 3 + 2. Or chaque essai d'un étage déclenche tous ceux de l'étage suivant, donc les essais se multiplient."},
-        {"t": "24 requêtes", "ok": true, "why": "Le SDK relance deux fois par défaut, soit trois essais. Chaque essai d'un étage déclenche tous ceux de l'étage suivant : 4 × 3 × 2 = 24."},
-        {"t": "16 requêtes", "ok": false, "why": "C'est 4 × 2 × 2, avec deux essais pour le SDK. Il relance deux fois après le premier essai, donc il en fait trois."},
-        {"t": "8 requêtes", "ok": false, "why": "C'est 4 × 2, sans les essais du SDK. Or il relance de lui-même deux fois, sans aucun réglage de ta part."}
-      ],
-      "takeaway": "Les essais se multiplient d'un étage à l'autre. Garde un seul étage de retry, avec un plafond, et désactive les autres."
-    },
-    {
-      "id": "messages-08", "obj": ["A2.4"], "type": "single", "level": 2,
-      "stem": "Dans un assistant, chaque utilisateur dépose un fichier de taille libre, attend à l'écran une synthèse de l'ensemble, puis ferme la page. Certains appels échouent avec « prompt is too long ». D'autres passent, mais coûtent vingt fois la moyenne. Que mettre en place en premier ?",
-      "options": [
-        {"t": "Mettre le fichier en cache, et le relire à prix réduit aux questions suivantes", "ok": false, "why": "Il n'y a qu'une demande par fichier, donc rien ne serait relu. Bon levier quand un même document reçoit plusieurs questions."},
-        {"t": "Indexer le fichier par passages, et n'envoyer que les plus proches de la question", "ok": false, "why": "La synthèse porte sur l'ensemble du fichier, pas sur quelques passages. Bon choix pour des questions précises."},
-        {"t": "Compter les tokens du fichier, et choisir son traitement d'après sa taille", "ok": true, "why": "`count_tokens` donne la taille sans lancer le modèle. On refuse, on découpe ou on route avant de payer, pour les fichiers trop longs comme pour les trop chers."},
-        {"t": "Confier les gros fichiers à la Message Batches API, et les payer moitié prix", "ok": false, "why": "L'utilisateur attend à l'écran, et un batch peut prendre 24 heures. Bon choix pour un traitement de nuit."}
-      ],
-      "takeaway": "Mesure la taille à l'entrée du système, avant de payer l'appel."
-    },
-    {
       "id": "messages-09", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Une application lit les réponses en streaming et lance un virement à la fin du bloc `tool_use`. Deux incidents :\n\n- 125 € partent au lieu de 1 250 € : le plafond de sortie avait coupé la réponse, et le parseur avait refermé le JSON\n- 900 € partent, avec un JSON complet, puis un contrôle de sûreté refuse la demande dans la même réponse\n\nQuelle correction évite les deux ?",
+      "stem": "Une application lit les réponses en streaming et lance un virement dès la fin du bloc `tool_use`. Deux incidents :\n\n- 125 € partent au lieu de 1 250 € : la réponse s'était arrêtée au milieu du montant, et le parseur a refermé le JSON\n- 900 € partent avec les bons arguments, pour une demande que l'API a refusée juste après\n\nQuelle correction évite les deux ?",
       "options": [
         {"t": "Écarter tout appel dont le parseur a dû refermer le JSON", "ok": false, "why": "Cela bloque le premier virement. Le second avait un JSON complet, et il partirait encore. Bon contrôle en complément, contre les arguments coupés."},
         {"t": "Relever `max_tokens`, et valider les arguments contre le schéma", "ok": false, "why": "La coupure du premier cas devient plus rare. Mais 900 € est un montant valide, et un refusal ne dépend pas du plafond. Bon réglage en complément."},
@@ -116,17 +71,6 @@
         {"t": "Attendre la fin du flux, et décider du virement d'après `stop_reason`", "ok": true, "why": "La fin d'un bloc ne dit pas comment finit la réponse. `stop_reason` arrive après, et seul `tool_use` autorise l'exécution : ni `max_tokens` ni `refusal` ne passent."}
       ],
       "takeaway": "En streaming, un tool call n'est sûr qu'une fois `stop_reason` reçu. Un JSON complet ne prouve pas que la réponse s'est bien terminée."
-    },
-    {
-      "id": "messages-10", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Depuis vingt minutes, Sonnet renvoie des 529 sur 60 % des appels d'un service de tri de tickets. Opus et Haiku répondent.\n\n- délai par ticket : deux minutes, soit quatre essais au plus\n- rate limits utilisés à 30 %\n- modèles évalués en octobre, sur 500 tickets, pour un seuil de 90 % : Sonnet 96 %, Haiku 92 %\n\nQue faire ?",
-      "options": [
-        {"t": "Garder Sonnet, et répartir quatre essais sur les deux minutes permises", "ok": false, "why": "Le délai et le quota le permettent. Mais 0,6 puissance 4 laisse environ 13 % des tickets sans réponse, et la surcharge dure. Bon choix pour une panne de quelques secondes."},
-        {"t": "Suspendre les appels à Sonnet, et confier les tickets à Opus, plus capable", "ok": false, "why": "Opus est plus capable en général, mais personne ne l'a mesuré sur ces tickets. Une bascule en urgence vise un modèle déjà évalué. Bon choix si l'eval d'octobre l'avait inclus."},
-        {"t": "Suspendre les appels à Sonnet, et confier les tickets à Haiku, plus léger", "ok": true, "why": "La panne touche un seul modèle et dure trop pour des retries : circuit breaker, puis fallback. Haiku perd 4 points, mais il a passé l'eval de la tâche, au-dessus du seuil."},
-        {"t": "Suspendre les appels à Sonnet, et reprendre les tickets à son retour", "ok": false, "why": "On cesse bien de charger Sonnet, mais les tickets dépasseraient leurs deux minutes. Bonne dégradation quand le tri peut attendre, ou sans modèle de secours évalué."}
-      ],
-      "takeaway": "Panne longue sur un seul modèle : circuit breaker, puis fallback. Le bon secours est celui que tes evals ont validé sur la tâche, pas le plus capable."
     }
   ]
 }

@@ -71,38 +71,6 @@
  ],
  "questions": [
   {
-   "id": "garde-fous-01",
-   "obj": [
-    "A5.1"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "L'assistant d'une banque lit les relevés avec `get_transactions(account_id)`. Une cliente a vu les dépenses de son ex-conjoint. Journal :\n\n- 9 h 02 : connexion de la cliente, quatre comptes consultables\n- 9 h 40 : l'ex-conjoint lui ferme un compte partagé\n- 10 h 15 : relevé de ce compte affiché\n\nLe service des droits répond en 300 ms, et un client lit souvent dix relevés de suite.\n\nQuel contrôle poser ?",
-   "options": [
-    {
-     "t": "Charger la liste des comptes à la connexion, et refuser les autres dans l'outil",
-     "ok": false,
-     "why": "Un seul appel de 300 ms, et la règle est dans le code. Mais la liste de 9 h 02 contient encore le compte fermé à 9 h 40. Bon choix si les droits ne changeaient pas en cours de session."
-    },
-    {
-     "t": "Demander une authentification renforcée, avant la lecture d'un compte partagé",
-     "ok": false,
-     "why": "La cliente est bien elle-même, elle réussirait ce contrôle. C'est son droit sur le compte qui manque. Cette mesure répond à une session volée."
-    },
-    {
-     "t": "Comparer dans l'outil, à chaque lecture, le compte demandé aux droits du client",
-     "ok": true,
-     "why": "L'abus et l'usage normal ont les mêmes mots, la même personne et le même compte. Seul le droit a changé, à 9 h 40. Trois secondes pour dix relevés coûtent moins qu'une fuite."
-    },
-    {
-     "t": "Faire lire la conversation à un classifier, qui bloque les demandes sur un tiers",
-     "ok": false,
-     "why": "La même phrase est légitime à 9 h 30 et abusive à 10 h 15 : le texte ne dit rien du droit. Un classifier convient quand seul le sens du message trahit l'abus."
-    }
-   ],
-   "takeaway": "Place le contrôle là où l'abus et l'usage légitime se séparent. Si c'est un droit, vérifie-le au moment de l'accès, pas une fois pour toutes."
-  },
-  {
    "id": "garde-fous-02",
    "obj": [
     "A5.1"
@@ -167,43 +135,6 @@
    "takeaway": "Un guardrail sur l'irréversible se conçoit fail closed, et on vérifie son comportement en panne."
   },
   {
-   "id": "garde-fous-04",
-   "obj": [
-    "D7.1"
-   ],
-   "type": "multi",
-   "level": 3,
-   "stem": "Un agent corrige des libellés d'interface dans les fichiers de traduction d'un dépôt. La CI construit et teste ensuite sa branche. Il n'a pas le droit d'écrire dans `/infra`. Un hook `PreToolUse`, avec le matcher `Write|Edit`, refuse ces chemins, et ses journaux ne montrent aucune panne. Pourtant, des fichiers de `/infra` ont été modifiés par une commande shell. Quelles mesures ferment ce chemin ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Régler ce hook sur `onFailure: \"block\"`, pour qu'une panne bloque l'écriture",
-     "ok": false,
-     "why": "Le hook n'est pas tombé en panne, il n'a pas été appelé. Ce réglage ferme un autre trou, celui du contrôle qui plante."
-    },
-    {
-     "t": "Monter `/infra` en lecture seule dans la sandbox où tourne l'agent",
-     "ok": true,
-     "why": "La limite vient du système d'exploitation. Elle vaut pour tous les outils et toutes les commandes."
-    },
-    {
-     "t": "Refuser les commandes `Bash` dont le texte contient le chemin `/infra`",
-     "ok": false,
-     "why": "Un `cd`, une variable ou un script contournent ce motif. Il évite une maladresse, sans fermer le chemin."
-    },
-    {
-     "t": "Retirer `Bash` et les autres outils shell, pour ne laisser que la lecture et l'édition",
-     "ok": true,
-     "why": "Corriger des libellés demande de lire et d'éditer, et la CI lance les tests. Sans shell, il ne reste que les outils que le hook couvre."
-    },
-    {
-     "t": "Couper l'accès au réseau de la sandbox où tourne l'agent",
-     "ok": false,
-     "why": "L'écriture est locale. Cette mesure protège contre une fuite de code ou de secrets."
-    }
-   ],
-   "takeaway": "Un contrôle attaché à un nom d'outil se contourne par un autre outil. La sandbox et le retrait d'outil bornent l'effet lui-même."
-  },
-  {
    "id": "garde-fous-05",
    "obj": [
     "A5.1"
@@ -236,38 +167,6 @@
    "takeaway": "Quand un raté ne se rattrape pas, arrête de régler le filtre. Pose une règle déterministe, là où la fraude et l'usage normal se séparent."
   },
   {
-   "id": "garde-fous-06",
-   "obj": [
-    "D7.1"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Un petit modèle classe chaque message entrant et renvoie `{\"harmful\": true|false}`. Le code bloque quand la valeur est `true`, et laisse passer sinon. Au test, les messages anodins ou ambigus, courts ou longs, sont bien classés. Les plus dangereux atteignent l'agent principal, et la réponse du classifier ne contient alors aucun JSON. Quelle cause est la plus probable ?",
-   "options": [
-    {
-     "t": "Le classifier atteint `max_tokens`, et son JSON est coupé avant la fin",
-     "ok": false,
-     "why": "Une coupure toucherait aussi les messages longs, qui sont bien classés. Elle laisserait aussi un début de JSON."
-    },
-    {
-     "t": "Le classifier reçoit des 429 à la pointe, et le code avale l'erreur",
-     "ok": false,
-     "why": "Un rate limit toucherait des messages au hasard, pas les plus dangereux."
-    },
-    {
-     "t": "Le classifier manque d'exemples dangereux, et se trompe de catégorie",
-     "ok": false,
-     "why": "Une erreur de classement donnerait un JSON valide avec `false`. Ici, il n'y a pas de JSON."
-    },
-    {
-     "t": "Le classifier refuse de répondre, et le code y voit un feu vert",
-     "ok": true,
-     "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refusal doit compter comme un verdict « à bloquer »."
-    }
-   ],
-   "takeaway": "Toute réponse inattendue d'un classifier de sûreté vaut un blocage. Lis ensuite la catégorie du refusal pour en trouver la cause."
-  },
-  {
    "id": "garde-fous-07",
    "obj": [
     "A5.1"
@@ -298,44 +197,6 @@
     }
    ],
    "takeaway": "Un classifier en parallèle fait gagner du temps, mais paie les générations bloquées. Avec beaucoup d'abus et du temps devant soi, garde-le en série."
-  },
-  {
-   "id": "garde-fous-08",
-   "obj": [
-    "A5.1",
-    "D7.1"
-   ],
-   "type": "multi",
-   "level": 2,
-   "stem": "Un agent comptable lit les factures PDF des fournisseurs, interroge l'ERP et dépose des rapports par HTTP chez des partenaires. Une facture piégée lui a fait déposer la liste des clients sur un serveur inconnu. Quels contrôles protègent la liste même si une prochaine facture trompe Claude ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Signer chaque rapport déposé, pour que le partenaire en vérifie l'origine",
-     "ok": false,
-     "why": "La signature prouve qui a envoyé le fichier. Elle n'empêche pas de l'envoyer au mauvais endroit."
-    },
-    {
-     "t": "Borner la lecture de l'ERP au fournisseur de la facture en cours",
-     "ok": true,
-     "why": "L'outil ne rend plus la liste des clients, quel que soit le texte de la facture."
-    },
-    {
-     "t": "Examiner chaque facture avec un classifier, avant que Claude la lise",
-     "ok": false,
-     "why": "Il réduit le nombre de factures piégées qui passent. Une fois Claude trompé, il ne protège plus rien."
-    },
-    {
-     "t": "Masquer les noms et les IBAN dans les journaux que produit l'agent",
-     "ok": false,
-     "why": "Les journaux sont protégés, mais la fuite est passée par un dépôt HTTP."
-    },
-    {
-     "t": "N'accepter les dépôts que vers les adresses de partenaires enregistrés",
-     "ok": true,
-     "why": "La destination ne vient plus du modèle. Une donnée lue à tort n'a plus de sortie vers un serveur inconnu."
-    }
-   ],
-   "takeaway": "Coupe la lecture hors périmètre et la sortie libre : l'injection n'a plus ni donnée ni canal."
   },
   {
    "id": "garde-fous-09",

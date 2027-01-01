@@ -195,7 +195,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une réponse de Claude contient trois `tool_use` : stock, prix, livraison. Journal de ton harness :\n\n- stock de 0 à 1,2 s, prix de 1,2 à 2,7 s, livraison de 2,7 à 4,5 s\n- une fois sur vingt, le prix échoue ; les deux autres résultats partent, et l'API répond 400\n\nQue changer pour finir les lectures en moins de 2 s, sans aucune erreur 400 ? Choisis deux réponses.",
+      "stem": "Dans une même réponse, Claude demande trois lectures : stock, prix, livraison. Ton site leur accorde 2 s en tout. Journal de ton harness :\n\n- stock de 0 à 1,2 s, prix de 1,2 à 2,7 s, livraison de 2,7 à 4,5 s\n- une fois sur vingt, le prix échoue ; les deux autres résultats partent, et l'API répond 400\n\nQue changer ? Choisis deux réponses.",
       "options": [
         {
           "t": "Demander dans le system prompt de grouper les lectures indépendantes",
@@ -208,9 +208,9 @@
           "why": "Le journal montre des lectures en file : 4,5 s, c'est leur somme. Lancées ensemble, elles durent autant que la plus lente, 1,8 s."
         },
         {
-          "t": "Fixer `disable_parallel_tool_use` à `true`, pour traiter un appel à la fois",
+          "t": "Envoyer chaque résultat dès qu'il arrive, dans un message à part",
           "ok": false,
-          "why": "Tentant, car un appel seul semble plus simple à suivre. Mais les durées s'additionnent toujours, avec deux passages de Claude en plus. Bon choix pour des actions qui ont un ordre."
+          "why": "Tentant, car Claude semble pouvoir avancer plus tôt. Mais un message sans tous les résultats provoque le même 400 que le prix manquant. L'API les attend ensemble."
         },
         {
           "t": "Rendre un `tool_result` pour chaque appel, avec `is_error` en cas d'échec",
@@ -220,7 +220,7 @@
         {
           "t": "Relancer la lecture du prix quand elle échoue, avant de répondre à Claude",
           "ok": false,
-          "why": "Tentant, car l'échec est rare. Mais une seconde lecture de 1,5 s dépasse les 2 s, et un second échec ramène le 400. Bon complément quand le délai laisse de la place."
+          "why": "Tentant, car l'échec est rare. Mais deux lectures de 1,5 s dépassent les 2 s, et un second échec ramène le 400. Bon complément quand le délai laisse de la place."
         }
       ],
       "takeaway": "Claude propose le parallélisme, ton code le réalise. Chaque appel reçoit un résultat, même quand il échoue."
@@ -233,12 +233,12 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond en 7 s au p50 et en 48 s au p99. Deux traces types, avec les mêmes étapes :\n\n- médiane : modèle 5,2 s, `lire_client` 1 s, `lire_contrat` 0,8 s\n- lente : modèle 8,9 s, `lire_client` 1,1 s, `lire_contrat` 38 s\n- la lente, rejouée une heure après : 7 s\n\nQuel remède baisse le plus le p99 ?",
+      "stem": "Un agent répond à des questions, chacune sur un contrat différent. Il met 7 s au p50 et 48 s au p99 :\n\n- trace médiane : modèle 5,2 s, `lire_client` 1 s, `lire_contrat` 0,8 s\n- trace lente : modèle 8,9 s, `lire_client` 1,1 s, `lire_contrat` 38 s\n- la lente, rejouée une heure après : 7 s\n\nQuel remède baisse le plus le p99 ?",
       "options": [
         {
-          "t": "Un plafond de tours, avec une demande de conclure au dernier",
+          "t": "Un cache des contrats déjà lus, gardé une heure dans l'application",
           "ok": false,
-          "why": "Tentant, car une queue vient souvent d'un agent qui s'enlise. Mais les deux traces ont les mêmes étapes. Bon choix si les requêtes lentes faisaient plus de tours."
+          "why": "Tentant, car un seul outil est lent, et le cache de son résultat est un bon remède. Mais chaque demande porte sur un autre contrat : rien n'est relu. Bon choix si les mêmes contrats revenaient."
         },
         {
           "t": "Une seconde requête au modèle, lancée quand la première tarde",
@@ -256,39 +256,7 @@
           "why": "Tentant, car elles sont indépendantes. Mais l'attente devient celle de la plus lente, 38 s : on gagne 1 s. Bon choix quand plusieurs lectures moyennes s'additionnent."
         }
       ],
-      "takeaway": "Compare une requête lente à une requête médiane, étape par étape. L'écart le plus gros désigne le remède."
-    },
-    {
-      "id": "latence-07",
-      "obj": [
-        "D6.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un guichet ouvre à 9 h. Ses demandes partagent 60 000 tokens de règles, avec `\"cache_control\": {\"type\": \"ephemeral\"}`. Tokens lus dans le cache, puis attente :\n\n- 9 h 02 : 0 lu, 4,8 s\n- 9 h 04 : 60 000 lus, 0,9 s\n- 9 h 31 : 0 lu, 4 s\n- 9 h 33 : 60 000 lus, 0,8 s\n- 10 h 09 : 0 lu, 4,1 s\n\nQuel remède vise la cause ?",
-      "options": [
-        {
-          "t": "Écrire le cache juste avant 9 h, par une requête à `max_tokens=0`",
-          "ok": false,
-          "why": "Tentant, car la première demande du jour est la plus lente. Mais celles de 9 h 31 et de 10 h 09 resteraient froides. Bon choix si le trafic était continu après l'ouverture."
-        },
-        {
-          "t": "Retirer du début du prompt ce qui change d'une demande à l'autre",
-          "ok": false,
-          "why": "Tentant devant des lectures à 0. Mais à 9 h 04 et 9 h 33, les 60 000 tokens sont relus : le début est donc stable. Bon choix si chaque demande affichait 0."
-        },
-        {
-          "t": "Réduire les règles de moitié, pour une lecture à froid plus courte",
-          "ok": false,
-          "why": "Tentant, car la lecture à froid fait toute l'attente. Mais on perd des règles, et il resterait environ 2 s. Bon choix si le cache ne pouvait pas durer d'une demande à l'autre."
-        },
-        {
-          "t": "Passer ce cache à une heure, malgré une écriture plus chère",
-          "ok": true,
-          "why": "Après 2 minutes, le cache est relu. Après 27 ou 36 minutes, il a expiré, car sa durée par défaut est de 5 minutes. Une heure couvre ces deux creux."
-        }
-      ],
-      "takeaway": "Une lecture de cache à 0 a plusieurs causes. Regarde le temps écoulé depuis la demande précédente, et compare-le à la durée du cache."
+      "takeaway": "Compare une requête lente à une requête médiane, étape par étape. L'écart le plus gros désigne l'étape, et une lenteur qui disparaît au second essai se coupe tôt."
     },
     {
       "id": "latence-08",
@@ -362,39 +330,6 @@
       "takeaway": "Quand aucun levier ne tient l'échéance, change le mode d'appel."
     },
     {
-      "id": "latence-10",
-      "obj": [
-        "D6.2",
-        "A4.6"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une équipe annonce que sa nouvelle version est 15 % plus rapide au p99. Les deux versions ont tourné hier matin, en alternance et cache chaud, sur 80 tâches chacune. La qualité est la même sur l'eval. Que demandes-tu avant de déployer ?",
-      "options": [
-        {
-          "t": "Refaire la mesure le même jour pour les deux, en alternant leurs requêtes",
-          "ok": false,
-          "why": "C'est déjà ce que l'équipe a fait. Bonne demande quand les deux mesures datent de moments différents."
-        },
-        {
-          "t": "Refaire la mesure en préchauffant d'abord le cache de chaque version",
-          "ok": false,
-          "why": "Le cache était chaud des deux côtés. Bonne demande quand une version relit tout à froid."
-        },
-        {
-          "t": "Refaire la mesure en comparant la moyenne et la médiane, plus stables",
-          "ok": false,
-          "why": "L'annonce porte sur les requêtes les plus lentes, que ces deux chiffres ne montrent pas. Bonne demande pour juger l'attente ordinaire."
-        },
-        {
-          "t": "Refaire la mesure sur un bon millier de tâches pour chaque version",
-          "ok": true,
-          "why": "Avec 80 tâches, le p99 se lit sur la tâche la plus lente, donc sur un hasard. Il en faut environ 1 000."
-        }
-      ],
-      "takeaway": "Un percentile a besoin de données : environ 100 tâches pour lire un p90, 1 000 pour un p99."
-    },
-    {
       "id": "latence-11",
       "obj": [
         "D6.2"
@@ -434,12 +369,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de réservation répond en 9 s : Claude 1 s, l'outil `tarif` 6 s chez un partenaire, puis Claude 2 s pour rédiger. Par contrat, un tarif lu reste vendable dix minutes. Cinq demandes typiques :\n\n- 10 h 00 : Lyon-Nice, 3 mai\n- 10 h 01 : Paris-Brest, 4 mai\n- 10 h 03 : Lyon-Nice, 3 mai\n- 10 h 04 : Lyon-Nice, 3 mai\n- 10 h 06 : Paris-Brest, 4 mai\n\nQuel changement gagne le plus, en moyenne ?",
+      "stem": "Un assistant de réservation répond en 10 s : Claude 1 s, l'outil `tarif` 7 s chez un partenaire, puis Claude 2 s pour rédiger. Un tarif lu depuis plus de dix minutes ne peut plus être vendu. Quatre demandes typiques :\n\n- 10 h 00 : Lyon-Nice, 3 mai\n- 10 h 02 : Lyon-Nice, 4 mai\n- 10 h 05 : Lyon-Nice, 3 mai\n- 10 h 08 : Lyon-Nice, 3 mai\n\nQuel changement gagne le plus, en moyenne ?",
       "options": [
         {
-          "t": "Garder les tarifs lus dans l'application, par trajet et date",
+          "t": "Garder les tarifs lus un court moment, par trajet et par date",
           "ok": true,
-          "why": "Trois demandes sur cinq répètent un trajet et une date vus depuis moins de dix minutes. Elles évitent les 6 s, soit 3,6 s gagnées en moyenne, plus que tout le temps de Claude."
+          "why": "Deux demandes sur quatre reprennent un trajet et une date lus moins de dix minutes plus tôt. Elles évitent les 7 s, soit 3,5 s gagnées en moyenne, plus que tout le temps de Claude."
         },
         {
           "t": "Baisser l'effort du modèle, pour raccourcir ses deux passages",
@@ -449,12 +384,12 @@
         {
           "t": "Lire le tarif dans ton code, avant le premier passage de Claude",
           "ok": false,
-          "why": "Tentant, car on supprime un aller-retour. Mais les 6 s du partenaire restent, et on gagne 1 s au plus. Bon choix quand beaucoup d'appels courts se suivent."
+          "why": "Tentant, car on supprime un aller-retour. Mais les 7 s du partenaire restent, et on gagne 1 s au plus. Bon choix quand beaucoup d'appels courts se suivent."
         },
         {
-          "t": "Rendre l'outil asynchrone, pour que Claude avance pendant l'appel",
+          "t": "Charger chaque nuit les tarifs des trajets les plus demandés",
           "ok": false,
-          "why": "Tentant, car l'outil est le plus long. Mais Claude n'a rien à rédiger sans le tarif, et le tour de plus coûte du temps. Bon choix pour un outil de plusieurs minutes, avec un autre travail à faire."
+          "why": "Tentant, car presque toutes les demandes éviteraient les 7 s. Mais un tarif lu la nuit ne se vend plus le matin. Bon choix pour une donnée qui change peu, comme la liste des gares."
         }
       ],
       "takeaway": "Devant un seul outil lent, regarde si les mêmes demandes reviennent et combien de temps la réponse reste valable. Puis calcule le gain moyen."

@@ -94,169 +94,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une équipe change seulement l'identifiant du modèle. Son code envoie quatre champs : `model`, `max_tokens`, `system` et `messages`. Les réponses arrivent plus vite, mais elles sont moins fouillées. Chaque requête est indépendante. `response.model` affiche bien la cible, et `stop_reason` vaut `end_turn` partout. Quelle hypothèse vérifies-tu en premier ?",
+      "stem": "Un service passe de Sonnet 5.5 à Sonnet 5.6. Sa requête garde les mêmes champs : `model`, `max_tokens`, `system` et `messages`. Les réponses arrivent plus vite, mais les clients les trouvent moins fouillées. Dans les logs, elles viennent bien de Sonnet 5.6, contiennent un bloc `thinking` et finissent en `end_turn`. Quelle hypothèse vérifies-tu en premier ?",
       "options": [
         {
-          "t": "La gateway a basculé une partie des requêtes vers un modèle plus petit",
+          "t": "La gateway fait répondre un modèle plus petit que la cible",
           "ok": false,
-          "why": "`response.model` nomme le modèle qui a répondu, et c'est la cible. Ce serait la première piste s'il affichait un autre nom."
+          "why": "Plus rapide et moins bon : on pense à un routing vers un petit modèle. Mais les logs montrent que Sonnet 5.6 a répondu. Première piste s'ils affichaient un autre nom."
         },
         {
           "t": "Le même texte compte plus de tokens, et `max_tokens` coupe la réponse",
           "ok": false,
-          "why": "Une réponse coupée porterait `stop_reason: \"max_tokens\"`. À vérifier quand les réponses s'arrêtent au milieu d'une phrase."
+          "why": "C'est un piège connu des migrations. Mais une réponse coupée finirait en `max_tokens`, pas en `end_turn`. À vérifier quand le texte s'arrête au milieu d'une phrase."
         },
         {
           "t": "L'effort par défaut est plus bas sur la cible que sur l'ancien modèle",
           "ok": true,
-          "why": "Le code n'envoie aucun `effort`, donc il reçoit la valeur par défaut de la cible. Plus de vitesse et moins de profondeur vont dans ce sens."
+          "why": "La requête n'a pas de champ `effort`, donc elle reçoit la valeur par défaut de la cible. Elle passe de `high` à `medium` entre ces deux modèles : Claude réfléchit encore, mais moins."
         },
         {
-          "t": "Les blocs de thinking de l'ancien modèle ne sont pas lus par la cible",
+          "t": "La cible ne réfléchit plus sans le paramètre `thinking` dans la requête",
           "ok": false,
-          "why": "Chaque requête est indépendante, donc aucun bloc n'est renvoyé. Ce point compte pour une conversation qui change de modèle en route."
+          "why": "Tentant, car moins de réflexion donne ces symptômes. Mais les réponses contiennent un bloc `thinking`, donc Claude réfléchit encore. Vrai sur les modèles 4.x, où il faut le demander."
         }
       ],
       "takeaway": "Un paramètre que tu n'envoies pas peut changer de valeur avec le modèle : fixe l'effort."
-    },
-    {
-      "id": "migr-03",
-      "obj": [
-        "A4.7",
-        "D2.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une équipe remplace le même jour le modèle évalué et le modèle du juge, car les deux anciens viennent d'être retirés. Sur le même lot de cas, le score passe de 91 à 84. Les anciennes sorties sont archivées. Comment savoir si le nouveau modèle a régressé ?",
-      "options": [
-        {
-          "t": "Relancer l'ancien modèle avec le harness d'aujourd'hui, puis comparer",
-          "ok": false,
-          "why": "L'ancien modèle ne répond plus. C'est la bonne méthode quand il existe encore et que le harness a changé."
-        },
-        {
-          "t": "Faire noter les sorties archivées par le nouveau juge, puis comparer",
-          "ok": true,
-          "why": "Les deux modèles sont alors notés par le même instrument. Il suffit de relancer le juge sur l'archive."
-        },
-        {
-          "t": "Faire noter les nouvelles sorties par l'ancien juge, puis comparer",
-          "ok": false,
-          "why": "La comparaison serait valable, mais l'ancien juge est retiré. À faire quand il est encore disponible."
-        },
-        {
-          "t": "Relancer cinq fois le modèle candidat et son juge, puis prendre la moyenne",
-          "ok": false,
-          "why": "On connaîtrait mieux le score de 84, sans savoir d'où vient l'écart. Utile quand le score varie beaucoup d'un essai à l'autre."
-        }
-      ],
-      "takeaway": "Deux changements, un seul chiffre : rejuge les anciennes sorties pour comparer à instrument égal."
-    },
-    {
-      "id": "migr-04",
-      "obj": [
-        "D2.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent de support passe au canary, à 10 %. Il faut un verdict dans dix jours, sur au moins 500 conversations terminées.\n\n- 2 000 conversations ouvertes, 900 nouvelles par jour\n- Durée : trois jours au plus\n- À chaque tour : 70 000 tokens lus dans le cache, 1 500 nouveaux\n\nÀ quoi s'appliquent ces 10 % ?",
-      "options": [
-        {
-          "t": "À un message sur dix, tiré au sort dans tout le trafic",
-          "ok": false,
-          "why": "Une même conversation passerait d'un modèle à l'autre, et perdrait son cache à chaque changement. Ce tirage convient à des requêtes indépendantes."
-        },
-        {
-          "t": "À une conversation sur dix, parmi les ouvertes et les nouvelles",
-          "ok": false,
-          "why": "Le volume monte dès le premier jour. Mais une conversation ouverte relirait ses 70 000 tokens au prix fort, et mêlerait deux modèles. Possible seulement si chaque tour était indépendant."
-        },
-        {
-          "t": "À un client sur dix, dès le prochain message qu'il envoie",
-          "ok": false,
-          "why": "Tirer par client est une bonne pratique. Mais « dès le prochain message » change de modèle au milieu de ses conversations ouvertes. Bon choix s'il commençait à sa prochaine conversation."
-        },
-        {
-          "t": "À une conversation sur dix, parmi celles qui commencent",
-          "ok": true,
-          "why": "Chaque conversation reste entière sur un modèle, avec son cache. Et le volume suffit : 90 par jour, donc 630 commencées en sept jours et finies au plus tard le dixième."
-        }
-      ],
-      "takeaway": "Pour un agent à plusieurs tours, l'unité de déploiement est la conversation, prise à son début. Calcule le volume avant de chercher plus large."
-    },
-    {
-      "id": "migr-05",
-      "obj": [
-        "D2.3"
-      ],
-      "type": "multi",
-      "level": 2,
-      "stem": "Tu migres un service sur Amazon Bedrock. L'ancien modèle y est déjà à l'état Legacy, et sa fin de vie tombe dans trois mois. La bascule complète est prévue dans deux semaines, avec un nouveau prompt et un nouvel analyseur de sortie. Que faut-il pour qu'un rollback marche encore dans un mois ? Choisis trois réponses.",
-      "options": [
-        {
-          "t": "Garder le lot précédent entier : modèle, prompt, outils, effort, analyseur",
-          "ok": true,
-          "why": "On revient à un état qui a déjà tourné. L'ancien modèle avec le nouveau prompt serait une combinaison jamais testée."
-        },
-        {
-          "t": "Remettre l'ancien modèle sous le nouveau prompt, plus soigné que l'ancien",
-          "ok": false,
-          "why": "Personne n'a testé cette combinaison, et le nouvel analyseur attend une autre sortie. Le prompt se retouche avant la bascule."
-        },
-        {
-          "t": "Envoyer un peu de trafic à l'ancien modèle, pour en garder l'accès",
-          "ok": true,
-          "why": "Sur Bedrock, un client qui n'utilise pas un modèle Legacy pendant 15 jours peut perdre son accès. Le rollback échouerait alors."
-        },
-        {
-          "t": "Régler un fallback vers l'ancien modèle sur les erreurs 529",
-          "ok": false,
-          "why": "Une surcharge n'est pas une baisse de qualité, et une régression ne lève aucune erreur. Le fallback couvre les pannes."
-        },
-        {
-          "t": "Écrire avant le canary les seuils qui déclenchent le retour",
-          "ok": true,
-          "why": "Sans seuil décidé à l'avance, l'équipe débat pendant que l'incident dure."
-        },
-        {
-          "t": "Demander à Anthropic de prolonger le modèle au-delà des 60 jours",
-          "ok": false,
-          "why": "Sur Bedrock, c'est AWS qui fixe les dates. Et un mois tient largement dans les trois qui restent."
-        }
-      ],
-      "takeaway": "Un rollback est un lot complet, avec un seuil, et une cible encore accessible."
-    },
-    {
-      "id": "migr-06",
-      "obj": [
-        "A4.7"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une banque appelle l'API Claude en zero data retention (ZDR), car la loi lui interdit d'y laisser des données de clients. L'un de ses services résume des textes réglementaires publics. Sur ces résumés, le modèle candidat fait 30 % d'erreurs en moins que le modèle en place, mais il exige 30 jours de rétention. Le modèle en place est Active, sans date de retrait. Que recommandes-tu pour ce service ?",
-      "options": [
-        {
-          "t": "Reporter, avec une condition de reprise et une date de nouvel essai",
-          "ok": false,
-          "why": "Rien ne bloque ce service : il ne traite aucune donnée de client. Bon choix si l'interdiction couvrait tous les périmètres."
-        },
-        {
-          "t": "Migrer, dans un workspace réservé où la rétention est activée",
-          "ok": true,
-          "why": "La rétention s'active pour un seul workspace. Ces textes sont publics, donc ils peuvent y être conservés, et les autres services restent en ZDR."
-        },
-        {
-          "t": "Migrer, sur une plateforme cloud où la banque garde son ZDR",
-          "ok": false,
-          "why": "L'exigence de rétention suit le modèle sur les plateformes cloud. On changerait de plateforme sans lever l'obstacle."
-        },
-        {
-          "t": "Figer le modèle en place, avec une revue planifiée dans six mois",
-          "ok": false,
-          "why": "Figer convient quand le candidat n'apporte rien. Ici, il réduit nettement les erreurs."
-        }
-      ],
-      "takeaway": "Une contrainte de gouvernance se lit avec son périmètre exact. Elle peut exclure un modèle pour un service et pas pour un autre."
     },
     {
       "id": "migr-07",
@@ -322,38 +183,6 @@
         }
       ],
       "takeaway": "Après une migration, cherche les consignes qui compensaient l'ancien modèle partout où Claude lit du texte, y compris dans les descriptions d'outils."
-    },
-    {
-      "id": "migr-09",
-      "obj": [
-        "A4.7"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Hier, le modèle candidat a obtenu 89 % sur ton lot de cas. Le journal du projet indique :\n\n- avril : lot de 240 cas, juge v3, ancien modèle à 92 %\n- septembre : 60 cas ajoutés, tirés d'échecs en production\n- novembre : ancien modèle à l'état Retired\n- hier : juge v3, prompt et outils d'avril\n\nQue fais-tu avant de conclure ?",
-      "options": [
-        {
-          "t": "Calculer le score du candidat sur les seuls 240 cas d'avril",
-          "ok": true,
-          "why": "Juge, prompt et outils sont les mêmes : seul le lot a changé. Sur les cas d'avril, l'écart avec 92 % mesure enfin le modèle, et lui seul."
-        },
-        {
-          "t": "Relancer l'ancien modèle sur les 300 cas d'aujourd'hui",
-          "ok": false,
-          "why": "C'est le meilleur geste tant que l'ancien modèle répond. Il est Retired depuis novembre, donc chaque appel échouerait."
-        },
-        {
-          "t": "Faire noter les réponses d'avril par le juge d'aujourd'hui",
-          "ok": false,
-          "why": "C'est le bon geste quand le juge a changé. Ici, c'est le juge v3 aux deux dates, et les 60 cas ajoutés pèseraient toujours sur le score du candidat."
-        },
-        {
-          "t": "Relancer le candidat cinq fois sur les 300 cas, et faire la moyenne",
-          "ok": false,
-          "why": "Le score serait plus précis, mais toujours pris sur un lot plus dur que celui d'avril. Utile si les deux lots étaient les mêmes et l'écart proche du bruit."
-        }
-      ],
-      "takeaway": "Compare à conditions égales : même lot, même harness, même juge. Relance l'ancien modèle tant qu'il existe, sinon reprends son lot d'origine."
     },
     {
       "id": "migr-10",

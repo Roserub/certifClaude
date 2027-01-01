@@ -73,14 +73,14 @@
       "takeaway": "Petit, stable, partagé, interrogé sans arrêt : compte le corpus complet au prix de la lecture en cache, pas au nombre de tokens envoyés."
     },
     {
-      "id": "rag-02", "obj": ["D2.4"], "type": "single", "level": 2, "stem": "Un assistant technique cherche par embeddings et garde 150 candidats. Sans référence dans la question, la bonne fiche sort au rang 1 ou 2. Pour « serrage de la vanne KX-2087-B », il trouve :\n\n- rang 41 : nettoyage de la KX-2087-B\n- les 149 autres : serrage des KX-2078-B, KX-2087-A, etc.\n\nLa fiche voulue est indexée, avec son titre dans chaque passage. Que changer ?",
+      "id": "rag-02", "obj": ["D2.4"], "type": "single", "level": 2, "stem": "Une étude de notaires cherche par embeddings dans 40 000 actes, et garde 150 candidats. Pour une question de droit, le bon acte sort en tête. Mais « la vente de M. Lacaze à Pau » ramène :\n\n- au rang 41, un bail de M. Lacaze\n- à tous les autres rangs, des ventes à Pau par d'autres clients\n\nL'acte voulu est dans l'index, et chaque passage porte le nom du client. Que changer ?",
       "options": [
-        {"t": "Ajouter un reranker sur les 150 candidats, et envoyer les 20 meilleurs", "ok": false, "why": "Il remonterait la fiche de nettoyage, au rang 41. Mais la fiche de serrage n'est pas dans les 150, et un reranker ne classe que ce qu'il reçoit. Bon choix si elle y était, même au rang 80."},
-        {"t": "Ajouter une phrase de contexte à chaque passage, et refaire l'index", "ok": false, "why": "Bon remède pour un passage qui ne dit plus de quoi il parle. Ici, chacun porte son titre, donc sa référence : il n'a rien perdu à la découpe."},
-        {"t": "Ajouter une recherche BM25, et fusionner les deux listes par rang", "ok": true, "why": "Pour les vecteurs, KX-2087-B et KX-2078-B se ressemblent. BM25 récompense le mot rare exact, présent à la fois dans la question et dans le passage."},
-        {"t": "Adopter un modèle d'embedding plus récent, et refaire l'index", "ok": false, "why": "Tentant, puisque les vecteurs se trompent. Mais sans référence, tout marche : le sens est bien saisi. Des codes voisins resteraient proches. Bon choix si les questions courantes échouaient."}
+        {"t": "Ajouter un reranker sur les 150 candidats, et envoyer les 20 meilleurs", "ok": false, "why": "Tentant : il remonterait le bail du rang 41. Mais la vente de M. Lacaze n'est pas parmi les 150, et un reranker ne classe que ce qu'il reçoit. Bon choix si elle y était, même au rang 80."},
+        {"t": "Ajouter une phrase de contexte à chaque passage, et refaire l'index", "ok": false, "why": "Tentant : c'est le bon remède pour un passage qui ne dit plus de quoi il parle. Mais ici, chacun porte déjà le nom du client : la découpe n'a rien fait perdre."},
+        {"t": "Ajouter une recherche BM25, et fusionner les deux listes par rang", "ok": true, "why": "Pour les vecteurs, toutes les ventes à Pau se ressemblent, quel que soit le nom. BM25 récompense le mot rare présent à la fois dans la question et dans le passage, ici « Lacaze »."},
+        {"t": "Adopter un modèle d'embedding plus récent, et refaire l'index", "ok": false, "why": "Tentant, puisque les vecteurs se trompent. Mais les questions de droit réussissent : le sens est bien saisi. Deux ventes à Pau resteraient proches. Bon choix si les questions courantes échouaient."}
       ],
-      "takeaway": "Questions courantes réussies, identifiants exacts ratés : il manque la recherche par mots. Un reranker ne rattrape pas un passage absent des candidats."
+      "takeaway": "Questions courantes réussies, noms ou références exacts ratés : il manque la recherche par mots. Un reranker ne rattrape pas un passage absent des candidats."
     },
     {
       "id": "rag-03", "obj": ["A3.5", "D2.4"], "type": "single", "level": 3, "stem": "Une hybrid search couvre 9 000 baux, coupés en passages de 400 tokens. À « quel préavis pour le bail Norval ? », elle devrait ramener : « Le preneur peut partir à tout moment, avec un préavis de trois mois. »\n\n- vecteurs : rang 120, derrière des clauses presque identiques\n- BM25 : rang 640\n- envoyés à Claude : les 20 premiers\n\nQuel changement traite la cause ?",
@@ -104,75 +104,45 @@
       "takeaway": "Ce que l'utilisateur ne peut pas lire n'entre ni dans le contexte, ni dans un cache partagé."
     },
     {
-      "id": "rag-05", "obj": ["A3.3"], "type": "single", "level": 2, "stem": "Un assistant RAG affiche ses réponses d'un bloc, et il les faut en moins de 2,5 s au p95. Trace lente typique :\n\n- recherche : 120 ms\n- reranking de 150 candidats : 300 ms\n- lecture de 50 passages : 600 ms\n- génération de 300 mots : 2 400 ms\n\nLes utilisateurs lisent surtout le début. Que changer en premier ?",
+      "id": "rag-06", "obj": ["A3.5"], "type": "single", "level": 3, "stem": "La directrice d'un groupe de 400 entrepôts demande : « Celui qui a brûlé en mars était-il assuré ? » Le RAG cherche une fois et ramène :\n\n- le rapport d'incendie du site de Brest\n- les contrats d'assurance d'autres sites\n\nLe contrat de Brest est pourtant indexé. La directrice attend 4 secondes, et en accepterait 20. Que choisir ?",
       "options": [
-        {"t": "Envoyer à Claude 12 passages au lieu de 50", "ok": false, "why": "La lecture prend 600 ms sur 3 420, et il faut en gagner 920. Bon levier quand elle domine la trace."},
-        {"t": "Donner au reranker 50 candidats au lieu de 150", "ok": false, "why": "On gagne 200 ms environ, et un bon passage peut manquer. Bon levier quand le reranking domine la trace."},
-        {"t": "Demander à Claude 100 mots au lieu de 300", "ok": true, "why": "La génération prend 2 400 ms, c'est le plus gros poste. Avec trois fois moins de mots, on gagne environ 1 600 ms, et la cible est tenue."},
-        {"t": "Mettre en cache les consignes placées avant les passages", "ok": false, "why": "Le cache réduit seulement la lecture, qui prend 600 ms en tout. Bon levier quand un long début de prompt identique retarde le premier mot."}
-      ],
-      "takeaway": "Mesure par étape, attaque la plus grosse, et vérifie avec l'eval que la qualité tient."
-    },
-    {
-      "id": "rag-06", "obj": ["A3.5"], "type": "single", "level": 3, "stem": "Des analystes demandent : « Quels fournisseurs cités dans le rapport d'incident de mars ont eu un contrat renouvelé depuis ? » Le RAG cherche une fois et ramène bien le rapport, mais presque jamais les contrats. Une réponse en une minute leur convient. Quelle évolution choisir ?",
-      "options": [
-        {"t": "Lancer en parallèle une recherche sur l'incident et une sur les contrats", "ok": false, "why": "La seconde ne saurait pas quels fournisseurs chercher, leurs noms sont dans le rapport. Bon montage pour deux sujets indépendants."},
-        {"t": "Ajouter BM25, qui retrouve les contrats par le nom exact du fournisseur", "ok": false, "why": "La question ne contient aucun nom de fournisseur. BM25 aiderait si l'analyste le tapait."},
-        {"t": "Passer de 50 à 150 candidats, puis garder les 20 meilleurs après reranking", "ok": false, "why": "Rien dans la question ne relie un contrat à l'incident. Une recherche plus profonde aide quand le bon passage est mal classé."},
-        {"t": "Donner la recherche à Claude comme outil, avec huit appels au plus", "ok": true, "why": "Il lit le rapport, relève les noms, puis cherche les contrats de chacun. La minute acceptée laisse le temps de ces allers-retours."}
+        {"t": "Lancer deux recherches en parallèle, sur l'incendie et sur les assurances", "ok": false, "why": "Tentant : deux sujets, et presque aucune attente de plus. Mais la seconde partirait sans savoir qu'il s'agit de Brest, et ramènerait encore n'importe quel site. Bon montage pour deux sujets indépendants."},
+        {"t": "Ajouter BM25, qui retrouve un contrat par le nom exact du site", "ok": false, "why": "Tentant, car le contrat porte bien ce nom. Mais la question ne le contient pas, donc BM25 n'aurait aucun mot rare à chercher. Bon choix si la directrice écrivait « Brest »."},
+        {"t": "Passer de 50 à 150 candidats, puis garder les 20 meilleurs après reranking", "ok": false, "why": "Tentant, pour aller chercher plus loin. Mais rien dans la question ne distingue le contrat de Brest des 399 autres, même pour un reranker. Bon choix quand le bon passage est seulement mal classé."},
+        {"t": "Donner la recherche à Claude comme outil, avec huit appels au plus", "ok": true, "why": "Claude lit le rapport, y trouve le nom de Brest, puis cherche son contrat. La seconde recherche dépend de la première. Les 20 secondes acceptées laissent le temps de cet aller-retour."}
       ],
       "takeaway": "Quand une recherche dépend du résultat de la précédente, laisse Claude enchaîner."
     },
     {
-      "id": "rag-07", "obj": ["A3.5", "D2.4"], "type": "single", "level": 2, "stem": "Un chatbot répond sur les contrats d'un assureur, qui vend trois produits : auto, vélo et habitation. Voici les notes du reranker pour les trois premiers passages de quatre questions :\n\n- bris de glace : 0,91 / 0,84 / 0,22, réponse juste\n- vol de vélo : 0,46 / 0,19 / 0,15, réponse juste\n- drone : 0,21 / 0,18 / 0,17, réponse inventée\n- mariage : 0,16 / 0,12 / 0,09, réponse inventée\n\nQuelle correction choisir ?",
+      "id": "rag-07", "obj": ["A3.5", "D2.4"], "type": "single", "level": 2, "stem": "Un assureur vend trois contrats : auto, vélo et habitation. Son chatbot répond bien sur chacun. Un reranker classe les passages trouvés, et les 20 meilleurs partent à Claude. Hier, un client a demandé si son drone était assuré :\n\n- premier passage : vol d'un vélo dans un garage\n- deuxième passage : vitre de voiture brisée\n- réponse : « Oui, votre drone est couvert à 80 %. »\n\nQuelle correction choisir ?",
       "options": [
-        {"t": "Ajouter une recherche BM25, et fusionner les deux listes par rang", "ok": false, "why": "Bon levier quand les vecteurs ratent un mot exact. Mais aucun contrat ne parle de drone ni de mariage : une autre recherche ramènerait aussi du hors-sujet."},
-        {"t": "Fixer une note minimale, et accepter de n'envoyer aucun passage", "ok": true, "why": "Un moteur classe, il ne juge pas : le meilleur passage sur les drones reste hors sujet. Entre 0,21 et 0,46, un seuil sépare les deux cas, et l'assistant peut dire « non trouvé »."},
-        {"t": "Faire reformuler la question par Claude, et relancer la recherche", "ok": false, "why": "Bon réflexe quand le client emploie d'autres mots que les contrats. Ici, aucune formulation ne fera apparaître un produit que l'assureur ne vend pas."},
-        {"t": "Garder le meilleur passage de chaque liste, et écarter les autres", "ok": false, "why": "Cela nettoie bien la question sur le vélo. Mais pour le drone, le meilleur passage, à 0,21, partirait encore, et Claude en tirerait une réponse. Utile contre un prompt trop long."}
+        {"t": "Ajouter une recherche BM25, et fusionner les deux listes par rang", "ok": false, "why": "Tentant, car BM25 ne trouverait aucun passage avec « drone ». Mais les vecteurs ramèneraient toujours les leurs, et la fusion les garderait. Bon levier quand un contrat contient le mot exact et sort mal classé."},
+        {"t": "Fixer une note minimale, et accepter de n'envoyer aucun passage", "ok": true, "why": "Aucun contrat ne parle de drone, mais un moteur classe toujours quelque chose. Avec une note minimale, ces passages ne partent plus à Claude, et le chatbot peut dire « non trouvé »."},
+        {"t": "Faire reformuler la question par Claude, et relancer la recherche", "ok": false, "why": "Tentant : c'est un bon réflexe quand le client emploie d'autres mots que les contrats. Mais aucune formulation ne fera apparaître un contrat que l'assureur ne vend pas."},
+        {"t": "N'envoyer que les trois meilleurs passages, pour réduire le bruit", "ok": false, "why": "Tentant : Claude lirait moins de hors-sujet. Mais le vélo et la vitre sont justement en tête, et partiraient encore. Bon choix quand la bonne réponse se perd au milieu de vingt passages."}
       ],
       "takeaway": "Une recherche vectorielle classe toujours quelque chose. C'est à ton code de décider si c'est pertinent, avec un seuil réglé sur des questions avec et sans réponse."
     },
     {
-      "id": "rag-08", "obj": ["A3.3"], "type": "single", "level": 3, "stem": "Claude enrichit chaque fiche produit, et le vendeur attend le résultat pour publier.\n\n- 200 000 fiches par jour\n- même guide de 30 000 tokens à chaque appel, entièrement utile\n- coût : 60 % au-dessus du budget\n- exigence : 90 % de fiches justes\n- eval : 96 % (modèle actuel), 94 % (modèle plus petit)\n\nQuelle combinaison choisir ?",
+      "id": "rag-09", "obj": ["D2.4"], "type": "multi", "level": 3, "stem": "Tu indexes 3 000 politiques en Markdown, coupées tous les 400 tokens. Trois erreurs :\n\n- un repas remboursé 120 €, le plafond d'une nuit d'hôtel\n- un repas de salon refusé, malgré l'exception écrite deux pages après la règle\n- une facture de 2024 refusée au nom de la politique de 2026\n\nQue fais-tu ? Choisis trois réponses.",
       "options": [
-        {"t": "Le mode batch, et le guide mis en cache en tête du prompt", "ok": false, "why": "Le vendeur attend son résultat, et un lot peut prendre des heures. La meilleure combinaison quand on lit les résultats le lendemain."},
-        {"t": "Un modèle plus petit, et les seules règles du guide utiles à la fiche", "ok": false, "why": "Toutes les règles du guide servent, donc en retirer ferait baisser la qualité. Bonne piste quand une fiche ne dépend que de quelques règles."},
-        {"t": "Le mode batch, et un modèle plus petit pour toutes les fiches", "ok": false, "why": "Les deux prix baissent, mais le vendeur attendrait la fin du lot. Bonne piste pour un travail de nuit, avec de la marge en qualité."},
-        {"t": "Un modèle plus petit, et le guide mis en cache en tête du prompt", "ok": true, "why": "Le guide identique est relu à bas prix, et 94 % restent au-dessus du minimum de 90 %. Le vendeur a son résultat tout de suite."}
-      ],
-      "takeaway": "Le mode batch demande que personne n'attende. Sinon, réutilise le préfixe, puis prends la marge de qualité que l'eval a mesurée."
-    },
-    {
-      "id": "rag-09", "obj": ["D2.4"], "type": "multi", "level": 3, "stem": "Tu indexes 3 000 politiques en Markdown, coupées tous les 400 tokens. Trois erreurs :\n\n- 120 € admis pour un repas, lus dans la colonne des hôtels\n- un repas de salon refusé, malgré l'exception écrite deux pages sous la règle\n- une facture de 2024 jugée sur la règle de 2026\n\nQuelles pratiques retenir ? Choisis trois réponses.",
-      "options": [
-        {"t": "Couper par section, en gardant chaque tableau avec ses en-têtes", "ok": true, "why": "Les 120 € ont perdu la colonne qui leur donnait un sens. Les titres marquent déjà les bonnes coupes, et un tableau doit garder ses en-têtes."},
-        {"t": "Porter l'overlap de 50 à 150 tokens, entre les passages voisins", "ok": false, "why": "Tentant pour relier une règle à sa suite. Mais 150 tokens n'atteignent pas une exception écrite deux pages plus bas. Utile pour une phrase coupée en deux."},
-        {"t": "Chercher sur un petit passage, puis envoyer sa section entière", "ok": true, "why": "Le petit passage se retrouve facilement, et sa section ramène l'exception écrite plus bas. Claude lit alors la règle avec ce qui la limite."},
-        {"t": "Retirer de l'index une politique, dès que sa remplaçante paraît", "ok": false, "why": "Cela évite de citer une règle périmée. Mais la facture de 2024 relève de la règle de 2024, qui aurait disparu. Bon choix si seule la règle du jour servait."},
-        {"t": "Noter la période de validité d'une politique, et filtrer dessus", "ok": true, "why": "Deux versions presque identiques obtiennent presque la même note. Avec une période de validité, ton code prend la règle de 2024 pour une facture de 2024."}
+        {"t": "Couper par section, en gardant chaque tableau avec ses en-têtes", "ok": true, "why": "Les 120 € ont perdu la colonne qui leur donnait un sens, et Claude les a pris pour un repas. Les titres marquent déjà les bonnes coupes, et un tableau doit garder ses en-têtes."},
+        {"t": "Porter l'overlap de 50 à 150 tokens, entre les passages voisins", "ok": false, "why": "Tentant pour relier une règle à sa suite. Mais 150 tokens n'atteignent pas une exception écrite deux pages plus loin. Utile pour une phrase coupée en deux."},
+        {"t": "Chercher sur un petit passage, puis envoyer sa section entière", "ok": true, "why": "Le petit passage se retrouve facilement, et sa section ramène l'exception écrite plus loin. Claude lit alors la règle avec ce qui la limite."},
+        {"t": "Retirer de l'index une politique, dès que sa remplaçante paraît", "ok": false, "why": "Tentant, car on ne citerait plus de règle périmée. Mais la facture de 2024 relève de la politique de 2024, qui aurait disparu. Bon choix si seule la règle du jour servait."},
+        {"t": "Noter la période de validité d'une politique, et filtrer dessus", "ok": true, "why": "Deux versions presque identiques obtiennent presque la même note. Avec une période de validité, ton code prend la politique de 2024 pour une facture de 2024."}
       ],
       "takeaway": "Une découpe réussie garde la règle avec son exception et ses en-têtes. La date se règle par un filtre, et l'ancienne version doit rester disponible."
     },
     {
       "id": "rag-10", "obj": ["A3.5", "A3.3"], "type": "single", "level": 2, "stem": "Un assistant de fret répond depuis un index refait chaque nuit. Sur les procédures, il répond juste. Indexer une fiche prend 20 minutes. Ce matin, pour Lyon-Turin :\n\n- 9 h 12 : l'API des tarifs passe de 410 à 455 €\n- 9 h 26 : elle passe à 430 €\n- 9 h 41 : elle passe à 470 €\n- 9 h 45 : l'assistant répond 410 €\n\nQuel changement choisir ?",
       "options": [
-        {"t": "Garder l'index pour les deux, et réindexer un tarif dès qu'il change", "ok": false, "why": "Bon réflexe pour une fiche modifiée quelques fois par jour. Ici, le tarif change tous les quarts d'heure et l'indexation prend 20 minutes : à 9 h 45, l'index dirait encore 455 €."},
-        {"t": "Garder l'index pour les procédures, et lire les tarifs par un outil", "ok": true, "why": "Les tarifs changent plus vite que l'index ne peut suivre. Un outil lit l'API au moment de la question, et aurait répondu 470 €. Les procédures, déjà justes, gardent leur index."},
-        {"t": "Garder l'index pour les deux, et filtrer les tarifs sur leur validité", "ok": false, "why": "Un filtre départage plusieurs versions présentes dans l'index. Or celui de la nuit ne connaît que 410 €. Bon choix quand la version voulue est indexée à côté d'anciennes."},
-        {"t": "Garder l'index pour les procédures, et joindre au prompt les tarifs du matin", "ok": false, "why": "Les tarifs quittent l'index, mais restent une copie figée. À 9 h 45, elle dirait encore 410 €. Bon choix pour une petite grille qui change rarement."}
+        {"t": "Réindexer la fiche d'un tarif dès que l'API annonce un changement", "ok": false, "why": "Tentant : c'est le bon réflexe pour une fiche modifiée quelques fois par jour. Mais le tarif change tous les quarts d'heure, et indexer prend 20 minutes : à 9 h 45, l'index dirait encore 455 €."},
+        {"t": "Donner à Claude un outil qui lit le tarif au moment de la question", "ok": true, "why": "Le tarif change plus vite que l'index ne peut suivre. L'outil lit l'API à 9 h 45, et aurait répondu 470 €. Les procédures, déjà justes, restent dans l'index."},
+        {"t": "Noter l'heure de chaque tarif, et garder seulement le plus récent", "ok": false, "why": "Tentant quand plusieurs versions se mélangent. Mais l'index de la nuit ne connaît que 410 € : il n'a rien de plus récent à garder. Bon choix si le tarif voulu était indexé à côté d'anciens."},
+        {"t": "Joindre au prompt la grille des tarifs, rechargée toutes les heures", "ok": false, "why": "Tentant, et plus frais que l'index. Mais la grille chargée à 9 h dirait encore 410 € à 9 h 45, après trois changements. Bon choix pour une petite grille qui bouge rarement."}
       ],
       "takeaway": "Une donnée qui change plus vite que l'index se lit à la source, avec un outil. Compare le rythme des changements au délai d'indexation."
-    },
-    {
-      "id": "rag-11", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Le reranker d'un RAG de support est un service externe. Il tombe en panne environ une heure par mois. Avec lui, le golden set donne 93 % de bonnes réponses. Avec la seule fusion de rangs, il en donne 88 %. Le métier tolère au plus 15 % de réponses fausses. Que doit faire le système pendant la panne ?",
-      "options": [
-        {"t": "Réessayer trois fois le reranker, puis afficher une erreur", "ok": false, "why": "La panne dure une heure, donc les essais échoueraient aussi. Quelques essais conviennent à une erreur de quelques secondes."},
-        {"t": "Répondre « non trouvé », et proposer une personne du support", "ok": false, "why": "Le mode dégradé donne 12 % de réponses fausses, sous la limite de 15 %. Ce serait le bon choix à 20 %."},
-        {"t": "Envoyer les 150 candidats à Claude, qui trie lui-même", "ok": false, "why": "Le prompt devient plusieurs fois plus long et plus cher, et cette voie n'a jamais été mesurée."},
-        {"t": "Garder l'ordre de la fusion, et signaler le mode dégradé", "ok": true, "why": "12 % de réponses fausses restent sous la limite de 15 %. Le signal évite que le mode dégradé dure sans que personne ne le voie."}
-      ],
-      "takeaway": "Un fallback se choisit avant la panne, avec une mesure, et il se voit quand il s'active."
     },
     {
       "id": "rag-12", "obj": ["A3.5", "D2.4"], "type": "single", "level": 3, "stem": "Depuis lundi, la recherche du support met en tête des documents hors sujet. L'index compte 60 000 documents, un vecteur chacun :\n\n- 56 000 encodés par `embed-v1`\n- 4 000, modifiés depuis lundi, encodés par `embed-v2`, comme les questions\n\nEncoder tout le corpus prend six jours, et le support cherche toute la journée. L'équipe veut garder `embed-v2`. Quel plan choisir ?",
@@ -183,16 +153,6 @@
         {"t": "Encoder les questions avec `embed-v1`, et garder les vecteurs en place", "ok": false, "why": "Tentant : 56 000 documents se comparent de nouveau. Mais les 4 000 plus récents deviennent introuvables, et rien ne mène à `embed-v2`. Bon choix si aucun document n'avait été réencodé."}
       ],
       "takeaway": "Deux modèles d'embedding ne se mélangent pas dans un index. Rends d'abord homogène l'index qui répond, puis migre à part et bascule d'un coup."
-    },
-    {
-      "id": "rag-13", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Le secrétariat d'une école interroge un assistant sur le règlement des études. Chaque promotion garde celui de son année d'entrée : trois textes presque identiques sont indexés. Relevé de 200 réponses fausses :\n\n- 170 citent le texte d'une autre promotion, alors que le bon est parmi les candidats\n- 12 questions précisent une année\n\nLe secrétariat se connecte avec un compte d'employé. Que corriger ?",
-      "options": [
-        {"t": "Filtrer la recherche sur l'année d'entrée lue dans le compte de l'utilisateur", "ok": false, "why": "Un filtre tiré de la session est un bon réflexe. Mais l'utilisateur est un employé : son compte ne dit rien de l'étudiant concerné. Bon choix si l'étudiant posait lui-même sa question, connecté."},
-        {"t": "Trier les candidats avec un reranker, et garder les passages les mieux notés", "ok": false, "why": "Tentant, car le bon texte est déjà candidat. Mais trois textes presque identiques reçoivent presque la même note, et 188 questions ne donnent aucune année. Bon choix si les passages différaient par le sens."},
-        {"t": "Écrire l'année en tête de chaque passage, et refaire l'index", "ok": false, "why": "Le passage porterait l'année, mais 188 questions sur 200 ne la donnent pas : rien à rapprocher. Bon choix si la plupart des questions citaient l'année."},
-        {"t": "Demander l'année d'entrée de l'étudiant, et filtrer la recherche dessus", "ok": true, "why": "L'année qui départage les textes n'est ni dans la question, ni dans le compte. Il faut donc la demander, puis laisser le code filtrer."}
-      ],
-      "takeaway": "Plusieurs versions valables se départagent par un filtre en code, sur un fait du cas traité. Si ce fait n'est nulle part, demande-le."
     }
   ]
 }

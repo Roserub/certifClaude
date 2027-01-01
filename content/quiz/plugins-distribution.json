@@ -29,17 +29,6 @@
       "takeaway": "Une procédure longue, occasionnelle et suivie avec la personne est une Skill. Le plugin la rend partageable et versionnée."
     },
     {
-      "id": "plugins-02", "obj": ["A7.1", "D8.4"], "type": "single", "level": 2,
-      "stem": "Un plugin contient un hook qui empêche d'écrire dans `infra/prod/`. Il est activé dans le `.claude/settings.json` de chaque dépôt, et tous les postes connaissent déjà son catalogue. Un audit trouve plusieurs postes où il est coupé, dans `.claude/settings.local.json`. Ce contrôle est obligatoire dans l'entreprise. Quelle clé ajouter aux managed settings ?",
-      "options": [
-        {"t": "`extraKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle enregistre un catalogue sur les postes, et ils le connaissent déjà. Elle n'active aucun plugin."},
-        {"t": "`strictKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle dit d'où un plugin peut venir, elle n'en active aucun. Bon choix contre des plugins installés d'ailleurs."},
-        {"t": "`enabledPlugins`, avec le nom du plugin à la valeur `true`", "ok": true, "why": "Au niveau géré, cette clé l'emporte sur tous les autres réglages. Un `false` dans les réglages locaux n'a plus d'effet."},
-        {"t": "`allowManagedHooksOnly`, pour tous les hooks, à la valeur `true`", "ok": false, "why": "Elle n'admet que les hooks gérés, ceux des plugins imposés et ceux de l'Agent SDK. Ce plugin n'est pas imposé, donc son hook s'arrêterait partout. Bon choix contre des hooks ajoutés par chacun."}
-      ],
-      "takeaway": "Un contrôle obligatoire se déclare au niveau géré, pas dans un fichier que chacun peut surcharger."
-    },
-    {
       "id": "plugins-03", "obj": ["A7.1"], "type": "single", "level": 3,
       "stem": "Tu corriges `scripts/check.sh` dans le plugin interne `audit-sql`, et tu fusionnes. Une semaine et plusieurs redémarrages plus tard, l'ancien script tourne encore. Sur un poste, `claude plugin update audit-sql` répond :\n\n`audit-sql is already at the latest version (2.0.0).`\n\nLe catalogue, dans le même dépôt, désigne le plugin par `./plugins/audit-sql`. Que faire en premier ?",
       "options": [
@@ -85,24 +74,13 @@
       "takeaway": "Juge un plugin sur l'écart avec et sans lui, puis compare cet écart à son coût."
     },
     {
-      "id": "plugins-07", "obj": ["A7.1"], "type": "single", "level": 1,
-      "stem": "Un collègue crée son premier plugin. Il range `plugin.json` et le dossier `skills/` ensemble dans `.claude-plugin/`. Le plugin s'installe et apparaît comme activé, mais aucune de ses Skills n'est proposée. Quelle correction faire ?",
-      "options": [
-        {"t": "Déplacer le dossier `skills/` à la racine du plugin", "ok": true, "why": "Seul le manifeste va dans `.claude-plugin/`. Les composants sont cherchés à la racine."},
-        {"t": "Déplacer `plugin.json` à la racine du plugin", "ok": false, "why": "Le manifeste est attendu dans `.claude-plugin/`. Il est déjà au bon endroit."},
-        {"t": "Ajouter le plugin à `enabledPlugins` dans les réglages", "ok": false, "why": "Le plugin est déjà activé. Bonne correction quand il est connu du catalogue mais inactif."},
-        {"t": "Incrémenter la `version` dans `plugin.json`", "ok": false, "why": "Une nouvelle version aurait la même structure, donc le même défaut. Bonne correction quand une mise à jour n'arrive pas."}
-      ],
-      "takeaway": "Dans `.claude-plugin/`, seulement le manifeste. Tout le reste à la racine du plugin."
-    },
-    {
       "id": "plugins-08", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
-      "stem": "Le plugin `core-kit` est proposé dans 30 dépôts. Il réunit un hook qui cherche les secrets à chaque commit, une Skill de style Java et un subagent de tests.\n\n- 4 équipes Go l'ont coupé dans leurs réglages locaux\n- 2 clés ont fuité, depuis ces dépôts\n- versions du trimestre : 11 pour la Skill, 1 pour le hook\n\nComment le réorganiser ?",
+      "stem": "Le plugin `core-kit` est proposé dans 30 dépôts. Il réunit un hook qui cherche les secrets à chaque commit, une Skill de style Java et un subagent de tests.\n\n- 4 équipes l'ont coupé : « trop de Java », « commits trop lents »\n- 2 clés ont fuité depuis leurs dépôts\n- ce trimestre : 11 versions de la Skill, une seule du hook\n\nComment le réorganiser ?",
       "options": [
-        {"t": "Proposer le plugin partout, et bloquer en CI les dépôts qui l'ont coupé", "ok": false, "why": "Un blocage en CI rassure. Mais un réglage local n'est pas dans le dépôt, donc la CI ne le voit pas, et les équipes Go garderaient un style Java. Bon choix pour vérifier un fichier versionné."},
-        {"t": "Imposer le plugin partout, avec une Skill qui suit le style de chaque dépôt", "ok": false, "why": "Un seul paquet, et plus de Java chez les équipes Go : c'est tentant. Mais la Skill change 11 fois par trimestre, et chaque version serait imposée à tous. Bon choix si tout le contenu était stable et commun."},
-        {"t": "Imposer un plugin pour le hook, et en proposer un autre pour le reste", "ok": true, "why": "Le hook protège tout le monde et ne bouge presque pas : il devient petit, stable et impossible à couper. La Skill et le subagent suivent le rythme et les goûts des équipes."},
-        {"t": "Proposer un plugin par langage, avec le même hook et un style adapté", "ok": false, "why": "Le motif du rejet disparaît, puisque chaque équipe retrouve son style. Mais un plugin proposé se coupe toujours, et le hook existerait en plusieurs copies. Bon choix si rien n'était obligatoire."}
+        {"t": "Découper le plugin en trois, un par brique, et laisser chaque équipe choisir", "ok": false, "why": "Chaque équipe garderait ce qui lui plaît, et le Java ne gênerait plus. Mais celle qui trouve les commits trop lents couperait encore le hook. Bon choix si aucune brique n'était obligatoire."},
+        {"t": "Imposer le plugin partout, avec une Skill qui suit le style de chaque dépôt", "ok": false, "why": "Le hook ne se coupe plus et le Java ne gêne plus : c'est tentant. Mais la Skill change 11 fois par trimestre, et chaque version serait imposée à 30 dépôts. Bon choix si tout était stable et commun."},
+        {"t": "Imposer un plugin pour le hook, et en proposer un autre pour le reste", "ok": true, "why": "Le hook protège tout le monde et change peu : il devient un petit plugin que personne ne peut couper. La Skill et le subagent suivent le rythme et les goûts des équipes."},
+        {"t": "Garder un plugin proposé, avec un hook plus rapide et un style par langage", "ok": false, "why": "Les deux plaintes disparaissent, donc les équipes reviendraient sans doute. Mais la prochaine qui s'agace le coupera, et le hook avec. Bon choix si le plugin ne contenait que du confort."}
       ],
       "takeaway": "Quand un plugin mélange un guardrail et des préférences, coupe-le selon cette ligne. Impose la petite partie stable, propose le reste."
     },
@@ -118,24 +96,13 @@
       "takeaway": "Relis d'abord ce qui s'exécute sans décision de Claude : manifeste et hooks, puis MCP servers, puis exécutables et Skills."
     },
     {
-      "id": "plugins-10", "obj": ["A7.1"], "type": "single", "level": 2,
-      "stem": "Des développeurs font lire à Claude des rapports de tests de charge, à la suite dans la même session. Ils recollent chaque fois la même méthode d'analyse.\n\n- contexte après chaque rapport : 45 000, 92 000, 138 000, 181 000 tokens\n- diagnostics justes : 9 sur 10 au premier, 4 sur 10 au quatrième\n- dans 11 rapports sur 20, la cause est une ligne d'apparence normale\n\nQuelle brique de plugin corrige cette baisse ?",
-      "options": [
-        {"t": "Une Skill, qui décrit la méthode et les causes déjà vues", "ok": false, "why": "Une méthode recollée à la main mérite une Skill. Mais avec cette méthode, le premier diagnostic est juste 9 fois sur 10 : elle n'explique pas la baisse. Bon choix si le premier était déjà mauvais."},
-        {"t": "Un hook, qui réduit chaque rapport aux lignes anormales", "ok": false, "why": "Le contexte grossirait moins vite. Mais dans 11 cas sur 20, la cause est une ligne d'apparence normale : le hook la retirerait. Bon choix pour un tri sûr, à faire à chaque fois."},
-        {"t": "Un subagent, qui lit un rapport et rend son diagnostic", "ok": true, "why": "La qualité baisse quand les rapports s'accumulent. Chacun est lu en entier dans un contexte neuf, et la session ne garde que la conclusion."},
-        {"t": "Un MCP server, qui indexe les rapports et répond aux recherches", "ok": false, "why": "Chercher au lieu de tout lire allégerait la session. Mais on ne sait pas quoi chercher quand la cause a l'air normale. Bon choix si les rapports étaient dans un système externe."}
-      ],
-      "takeaway": "Lecture volumineuse et conclusion courte : subagent. Compare le premier essai au dernier pour distinguer un contexte plein d'une méthode faible."
-    },
-    {
       "id": "plugins-11", "obj": ["A7.1"], "type": "single", "level": 2,
-      "stem": "Un hook de plugin refuse `DROP TABLE` sur les postes de l'équipe A, qui l'a écrit. Chez l'équipe B, la même version se déclenche à chaque commande Bash. Mais elle finit toujours avec le code 0, même pour un `DROP TABLE` écrit en toutes lettres. Les postes de B partent d'une image minimale. Que corriger d'abord ?",
+      "stem": "Un hook de plugin refuse les `DROP TABLE`. Il marche chez l'équipe A, qui l'a écrit. Chez l'équipe B, un `DROP TABLE clients` est passé hier. Le journal de B montre :\n\n- hook lancé avant la commande\n- `jq: command not found`\n- hook terminé, code 0\n\nDix autres équipes installent ce plugin lundi. Que corriges-tu d'ici là ?",
       "options": [
-        {"t": "Imposer le plugin à l'équipe B, par les managed settings", "ok": false, "why": "Le hook se déclenche déjà chez B, donc le plugin est actif. Bonne correction quand quelqu'un l'a coupé dans ses réglages."},
-        {"t": "Incrémenter la version du plugin, puis la publier de nouveau", "ok": false, "why": "Les deux équipes ont la même version. Bonne correction quand un correctif publié n'arrive pas sur les postes."},
-        {"t": "Élargir le motif du script, pour couvrir d'autres écritures", "ok": false, "why": "La commande est écrite en toutes lettres, donc le motif actuel la reconnaît chez A. Bonne correction quand une variante lui échappe."},
-        {"t": "Faire refuser la commande quand un outil du script manque", "ok": true, "why": "Le script compte sur un outil que A possède et que l'image minimale n'a pas, comme `jq`. Il ne lit plus la commande et laisse passer. Il doit vérifier l'outil et finir avec le code 2."}
+        {"t": "Ajouter `jq` à l'image des postes de l'équipe B, puis refaire l'essai", "ok": false, "why": "C'est le plus rapide, et le hook marcherait de nouveau chez B. Mais rien ne dit que les dix autres équipes ont `jq`. Bon choix si B était la seule à utiliser le plugin."},
+        {"t": "Ajouter `\"onFailure\": \"block\"` à la déclaration du hook, dans le plugin", "ok": false, "why": "Ce réglage refuse l'appel quand le hook tombe en panne. Mais ici, le script finit avec le code 0 : pour Claude Code, tout va bien. Bon choix si le script était introuvable ou trop lent."},
+        {"t": "Écrire dans la documentation du plugin que `jq` doit être installé", "ok": false, "why": "C'est utile, et il faudra le faire. Mais l'équipe qui ne lit pas cette ligne aura un hook qui laisse tout passer, sans le savoir. Cela suffit pour un simple confort, pas pour un contrôle."},
+        {"t": "Faire refuser la commande par le script quand `jq` est absent", "ok": true, "why": "Sans `jq`, le script ne lit plus la commande, ne trouve rien à refuser et finit avec le code 0. Il doit vérifier `jq` au début et sortir avec le code 2. Un poste incomplet est alors bloqué, pas exposé."}
       ],
       "takeaway": "Un contrôle qui perd un outil doit refuser, pas laisser passer. Essaie chaque plugin sur un poste neuf avant de le distribuer."
     }

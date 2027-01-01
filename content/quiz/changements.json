@@ -75,39 +75,6 @@
    "takeaway": "Un champ qui change de sens change de nom, dans une nouvelle version de l'outil."
   },
   {
-   "id": "mcpp-04",
-   "obj": [
-    "D2.3",
-    "A4.7"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Tu veux passer en shadow mode la nouvelle version d'un agent qui lit des e-mails, crée des tickets et répond aux clients. L'équipe comparera les décisions des deux versions jusqu'à la fin de chaque conversation. Que mettre en place avant d'envoyer la copie du trafic ?",
-   "options": [
-    {
-     "t": "Un compte en lecture seule pour la nouvelle version, qui bloque ses écritures",
-     "ok": false,
-     "why": "Rien ne partirait au client, mais chaque écriture échouerait. L'agent réagirait à ces erreurs, et la suite ne se comparerait plus."
-    },
-    {
-     "t": "Une copie limitée à 5 % des conversations, avec un seuil d'arrêt",
-     "ok": false,
-     "why": "Ces 5 % de clients recevraient deux réponses. Une petite part et un seuil d'arrêt sont les réglages d'un canary."
-    },
-    {
-     "t": "Une version fixée pour chaque conversation, gardée jusqu'à la fin",
-     "ok": false,
-     "why": "C'est la règle d'un canary, où une seule version répond. En shadow mode, les deux traitent la même conversation."
-    },
-    {
-     "t": "Des simulateurs d'écriture, qui notent l'appel et rendent un résultat plausible",
-     "ok": true,
-     "why": "Un agent en shadow mode agit pour de vrai. Le simulateur évite le second e-mail et laisse la conversation aller au bout."
-    }
-   ],
-   "takeaway": "En shadow mode, un agent lit pour de vrai et le harness simule ses écritures."
-  },
-  {
    "id": "mcpp-05",
    "obj": [
     "A4.7",
@@ -115,27 +82,27 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "La version 8 d'un agent, dont les outils ont changé, reçoit 10 % des requêtes tirées au hasard. Depuis, le cache hit rate chute, et des conversations finissent en erreur 400. Celles qui tiennent en un seul tour vont bien. Quelle correction choisir ?",
+   "stem": "La gateway envoie 10 % des requêtes à la version 8 d'un agent, qui a deux outils de plus que la 7. L'équipe compare :\n\n- en préproduction : la version 8 a tenu 500 longues conversations sans une erreur\n- en production : le cache hit rate tombe de 80 % à 45 %, et des conversations finissent en erreur 400\n\nQue corriger ?",
    "options": [
     {
-     "t": "Tirer la version au début de chaque conversation, et la garder",
+     "t": "Choisir la version au premier message, et la garder jusqu'au dernier",
      "ok": true,
-     "why": "Une même conversation passe aujourd'hui d'un jeu d'outils à l'autre. Avec une version fixe, le préfixe reste identique et le thinking reste valide."
+     "why": "La gateway tire au sort à chaque requête, donc une conversation passe d'un jeu d'outils à l'autre. Avec une version fixe, le préfixe reste identique et le thinking reste valide."
     },
     {
      "t": "Ramener la version 8 à 1 % des requêtes, puis monter par paliers",
      "ok": false,
-     "why": "Moins de conversations seraient touchées, mais elles alterneraient encore. Bonne réaction quand la nouvelle version répond mal."
+     "why": "C'est le réflexe d'un canary qui se passe mal. Moins de conversations seraient touchées, mais elles alterneraient encore. Bonne réaction quand la nouvelle version répond mal."
     },
     {
-     "t": "Renvoyer vers la version 7 toute requête refusée avec une erreur 400",
+     "t": "Renvoyer vers la version 7 chaque requête refusée en erreur 400",
      "ok": false,
-     "why": "La requête repart avec un autre jeu d'outils, donc l'alternance continue, et le cache se réécrit à chaque fois."
+     "why": "Le client ne verrait plus certaines erreurs. Mais la conversation change encore de jeu d'outils, et le cache se réécrit à chaque bascule. Bon fallback quand une version tombe en panne."
     },
     {
-     "t": "Passer la durée du cache de cinq minutes à une heure",
+     "t": "Revoir le schéma des deux nouveaux outils, puis redéployer",
      "ok": false,
-     "why": "Le préfixe change avec la version : garder le cache plus longtemps ne supprime ni les réécritures ni les erreurs 400. Bon réglage quand les utilisateurs répondent après dix minutes."
+     "why": "Erreur 400 et outils neufs : on pense à un schéma invalide. Mais seule, la version 8 a tenu 500 conversations avec ces mêmes outils. Bonne piste si elle échouait aussi en préproduction."
     }
    ],
    "takeaway": "On répartit des conversations, pas des requêtes."
@@ -179,70 +146,6 @@
    "takeaway": "Un rollback ramène un ensemble cohérent : prompt, outils, modèle et données lisibles. Il se teste avant d'en avoir besoin."
   },
   {
-   "id": "mcpp-10",
-   "obj": [
-    "A4.7"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Lundi, une équipe change le modèle, le system prompt et le schéma de deux outils. Le golden set passe de 92 % à 86 %, pour un bruit de ± 1 point. Les nouveaux échecs sont des arguments d'outils mal remplis. La moitié touche des outils au schéma inchangé. L'ancien modèle répond encore sept mois. Quelle est la suite ?",
-   "options": [
-    {
-     "t": "Retoucher le prompt d'après ces échecs, puis rejouer le golden set",
-     "ok": false,
-     "why": "Bonne suite si seul le modèle avait changé. Ici, le prompt a bougé le même jour, comme les schémas : tu corrigerais peut-être un défaut qui vient d'ailleurs."
-    },
-    {
-     "t": "Remettre les deux anciens schémas, puis rejouer le golden set",
-     "ok": false,
-     "why": "Des arguments mal remplis font penser aux schémas. Mais la moitié des échecs touche des outils au schéma inchangé : une autre cause agit, et elle resterait en place."
-    },
-    {
-     "t": "Ajouter au golden set des cas d'arguments, puis mesurer l'écart",
-     "ok": false,
-     "why": "Six points dépassent déjà un bruit de ± 1. Plus de cas préciseraient la baisse sans en donner la cause. Bon choix si l'écart était de 1 ou 2 points."
-    },
-    {
-     "t": "Revenir à l'état de dimanche, puis refaire un changement à la fois",
-     "ok": true,
-     "why": "Les échecs ont plus d'une cause possible, et rien ne départage le modèle et le prompt. Un changement par test attribue chaque écart. Les sept mois en laissent le temps."
-    }
-   ],
-   "takeaway": "Une régression qu'on ne peut pas attribuer ne se corrige pas. Reviens à l'état connu, puis change une variable à la fois."
-  },
-  {
-   "id": "mcpp-11",
-   "obj": [
-    "A4.7"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Une équipe migre vers un nouveau modèle. Chaque tranche du golden set garde son score. Le coût par tâche passe de 0,50 à 0,56 €, et le métier a fixé un plafond de 0,60 €. L'alerte de coût du canary se déclenche à 5 % au-dessus de l'ancien modèle, et l'a déjà arrêté deux fois. Quelle décision prendre ?",
-   "options": [
-    {
-     "t": "Reporter la migration, avec une condition et une date de reprise",
-     "ok": false,
-     "why": "La qualité tient partout et le coût reste sous le plafond. Reporter convient quand une tranche critique échoue et qu'il reste du temps."
-    },
-    {
-     "t": "Refaire la baseline de coût, puis relancer le canary avec ce seuil",
-     "ok": true,
-     "why": "L'alerte compare le nouveau modèle à l'ancien. Un seuil recalé autour de la nouvelle valeur détecte encore une vraie dérive."
-    },
-    {
-     "t": "Retoucher le prompt, puis rejouer toute la suite avant un nouveau canary",
-     "ok": false,
-     "why": "On retouche le prompt quand le choix d'outil ou le format se dégrade. Ici, le comportement convient."
-    },
-    {
-     "t": "Garder le seuil, et laisser le canary plus longtemps à la même part",
-     "ok": false,
-     "why": "Le coût a vraiment monté de 12 %, donc l'alerte sonnerait encore. Un palier plus long aide quand les cas sont trop peu nombreux."
-    }
-   ],
-   "takeaway": "Quand la qualité tient et que le coût reste sous le plafond, on refait la baseline sans couper l'alerte."
-  },
-  {
    "id": "mcpp-16",
    "obj": [
     "D2.3"
@@ -282,22 +185,22 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Mardi, un agent change de ton. Son dépôt n'a pas bougé depuis un mois, et le modèle est le même. Sa requête :\n\n`\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCd\"}]`\n\nLa Skill contient des règles et un script. Le marketing doit pouvoir la corriger le jour même, pour huit autres agents. Comment éviter que cela recommence ?",
+   "stem": "Mardi, un agent de support change de ton. Rien n'a été déployé depuis un mois. Sa requête :\n\n- `\"model\": \"claude-opus-5-6\"`\n- `\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCd\"}]`\n\nLe marketing tient cette Skill (des règles et un script) pour neuf agents. Il doit pouvoir la corriger le jour même. Comment éviter que cela recommence ?",
    "options": [
     {
      "t": "Soumettre chaque publication du marketing à l'accord de ton équipe",
      "ok": false,
-     "why": "L'accord préalable marcherait. Mais huit autres agents attendraient ta revue, alors que le marketing doit corriger le jour même. Bon choix si ton agent était le seul à employer la Skill."
+     "why": "L'accord préalable marcherait pour ton agent. Mais les huit autres attendraient ta revue, alors que le marketing doit corriger le jour même. Bon choix si ton agent était le seul à employer la Skill."
     },
     {
      "t": "Inscrire une version de la Skill dans la requête, changée après revue",
      "ok": true,
-     "why": "La requête ne donne aucune version, donc elle prend `latest` : le texte a changé sans déploiement. Avec une version fixe, ton agent attend ta revue, et les huit autres n'attendent rien."
+     "why": "La requête ne donne aucune version de la Skill, donc elle prend `latest` : le texte a changé sans déploiement. Avec une version fixe, ton agent attend ta revue, et les huit autres n'attendent rien."
     },
     {
-     "t": "Prévenir ton équipe dès que le marketing publie une nouvelle version",
+     "t": "Remplacer l'identifiant du modèle par un identifiant daté",
      "ok": false,
-     "why": "Tu saurais plus vite d'où vient le changement, mais l'agent aurait déjà changé de ton. Bon complément, une fois la version fixée."
+     "why": "Bon réflexe pour un alias d'ancien modèle, comme `claude-haiku-4-5`. Mais depuis les modèles 4.6, l'identifiant sans date désigne déjà une version figée : le modèle n'a pas bougé."
     },
     {
      "t": "Recopier la Skill dans le system prompt de l'agent, suivi dans Git",
@@ -306,39 +209,6 @@
     }
    ],
    "takeaway": "Tout ce qui n'est pas figé peut changer sans toi, même une Skill. Fixe sa version chez toi, sans bloquer l'équipe qui la tient."
-  },
-  {
-   "id": "mcpp-18",
-   "obj": [
-    "A4.7",
-    "D2.3"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un canary reçoit 5 % de 2 000 conversations par jour. L'équipe craint surtout une panne rare, qui toucherait 1 % des cas. Après une journée sans incident, elle veut passer à 100 %. Que répondre ?",
-   "options": [
-    {
-     "t": "Passer à 100 % : cent conversations sans incident suffisent",
-     "ok": false,
-     "why": "À 1 %, on attend un seul cas sur cent conversations. Une journée sans incident arrive souvent par chance."
-    },
-    {
-     "t": "Répartir par requête, pour multiplier les cas observés chaque jour",
-     "ok": false,
-     "why": "Une conversation changerait de version en route : cache réécrit, erreurs possibles, comparaison illisible."
-    },
-    {
-     "t": "Garder le palier plusieurs jours, ou monter d'abord à 25 %",
-     "ok": true,
-     "why": "Il faut voir assez de conversations pour qu'une panne de 1 % ait vraiment eu l'occasion d'apparaître."
-    },
-    {
-     "t": "Revenir au shadow mode, où tout le trafic est copié",
-     "ok": false,
-     "why": "Bonne étape avant le canary. Mais les écritures y sont simulées, donc les effets réels ne s'y voient pas."
-    }
-   ],
-   "takeaway": "Un canary court ne voit que les pannes fréquentes."
   }
  ]
 }

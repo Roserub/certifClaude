@@ -418,21 +418,10 @@
  "indices": {
   "archi-01": "trouver-ce-qui-casse-en-premier",
   "archi-02": "trouver-ce-qui-casse-en-premier",
-  "archi-03": "lire-la-chaine-de-bout-en-bout",
   "archi-04": "lire-la-chaine-de-bout-en-bout",
   "archi-05": "choisir-par-la-valeur",
-  "archi-06": "choisir-par-la-valeur",
   "archi-07": "un-roi-qui-resiste-aux-questions",
-  "archi-08": "choisir-par-la-valeur",
-  "archi-09": "trouver-ce-qui-casse-en-premier",
-  "archi-10": "trouver-ce-qui-casse-en-premier",
-  "archi-11": "choisir-par-la-valeur",
-  "archi-12": "trouver-ce-qui-casse-en-premier",
-  "archi-13": "choisir-par-la-valeur",
-  "archi-14": "cas-complet-concevoir-de-bout-en-bout",
-  "archi-15": "cas-complet-concevoir-de-bout-en-bout",
-  "archi-16": "cas-complet-concevoir-de-bout-en-bout",
-  "archi-17": "cas-complet-concevoir-de-bout-en-bout"
+  "archi-13": "choisir-par-la-valeur"
  },
  "moqueries": [
   "Tu viens de doubler le mauvais quota. La file te remercie.",

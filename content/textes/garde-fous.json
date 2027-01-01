@@ -392,14 +392,10 @@
   }
  },
  "indices": {
-  "garde-fous-01": "partir-du-chemin-d-abus",
   "garde-fous-02": "regler-un-filtre-avec-un-calcul",
   "garde-fous-03": "quand-le-guardrail-tombe-en-panne",
-  "garde-fous-04": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-05": "regler-un-filtre-avec-un-calcul",
-  "garde-fous-06": "quand-le-guardrail-tombe-en-panne",
   "garde-fous-07": "la-latence-d-un-guardrail",
-  "garde-fous-08": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-09": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-11": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-12": "les-couches-et-ce-qu-elles-valent"

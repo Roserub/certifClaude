@@ -140,65 +140,33 @@
    "takeaway": "Classe chaque affirmation : imposée, mesurée ou supposée. Une mesure ne vaut que pour la version et la population testées."
   },
   {
-   "id": "adr-04",
-   "obj": [
-    "A6.2"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un ADR laisse un agent clore des alertes mineures, jour et nuit. L'agent prend 93 % de bonnes décisions sur 400 cas, pour un plancher de 90 %. En cas de doute, il passe la main à l'opérateur. Dans les notes, l'exploitation dit : « Personne ne prend la main entre 22 h et 6 h. » Quelle correction demander en premier ?",
-   "options": [
-    {
-     "t": "Ajouter au taux de 93 % son intervalle de confiance",
-     "ok": false,
-     "why": "L'ADR y gagnerait en honnêteté, mais les doutes de la nuit iraient encore à une personne absente. À demander ensuite."
-    },
-    {
-     "t": "Laisser les alertes douteuses ouvertes jusqu'au matin",
-     "ok": true,
-     "why": "Le seul guardrail prévu est une personne absente la nuit. Pour des alertes mineures, attendre 6 h est un défaut sûr."
-    },
-    {
-     "t": "Relever le plancher à 95 % pour les décisions de nuit",
-     "ok": false,
-     "why": "Un agent meilleur aurait encore des doutes, et personne pour les traiter. Utile si une erreur coûtait plus cher la nuit."
-    },
-    {
-     "t": "Élargir les cas de doute transmis à l'opérateur",
-     "ok": false,
-     "why": "Plus d'alertes partiraient vers un poste vide. Bon réglage aux heures où l'opérateur est là."
-    }
-   ],
-   "takeaway": "Vérifie que chaque contrôle de l'ADR est compatible avec les contraintes de ceux qui doivent l'exécuter."
-  },
-  {
    "id": "adr-05",
    "obj": [
     "A6.2"
    ],
    "type": "single",
    "level": 2,
-   "stem": "En janvier, l'ADR-007 retient un modèle à 92 % de bonnes réponses, pour un plancher de 90 %. Il se rouvre si un modèle moins cher sort. En avril, l'équipe rejoue l'eval : 91 % pour le modèle retenu, 88 % pour un nouveau, deux fois moins cher. L'audit veut une trace de cette revue. Que devient l'ADR-007 ?",
+   "stem": "En janvier, l'ADR-007 retient un modèle à 92 % de bonnes réponses, pour un plancher de 90 %. Il se rouvre si un modèle moins cher sort. En avril, l'équipe rejoue l'eval : 91 % pour le modèle retenu, 88 % pour un nouveau, deux fois moins cher. Un audit est prévu en mai. Que faire de l'ADR-007 ?",
    "options": [
     {
-     "t": "Il passe à « remplacé », et un nouvel ADR porte les scores d'avril",
+     "t": "Le passer à « remplacé », et signer un nouvel ADR avec les scores d'avril",
      "ok": false,
-     "why": "Bon réflexe quand le choix change. Mais à 88 %, le nouveau modèle reste sous le plancher de 90 % : la décision est la même, et rien ne la remplace."
+     "why": "Bon réflexe quand le choix change, et l'ADR vient d'être rouvert. Mais à 88 %, le nouveau modèle est sous le plancher de 90 % : la décision reste la même, et rien ne la remplace."
     },
     {
-     "t": "Il reste en vigueur, avec les scores d'avril à la place des anciens",
+     "t": "Mettre ses scores à jour, pour que l'audit lise les chiffres d'avril",
      "ok": false,
-     "why": "Les chiffres seraient à jour, mais on perdrait ceux qui ont fondé la décision signée en janvier. Cette mise à jour convient à un tableau de suivi, pas à un ADR accepté."
+     "why": "Les chiffres seraient frais, mais on perdrait ceux qui ont fondé la décision signée en janvier. Cette mise à jour convient à un tableau de suivi, pas à un ADR accepté."
     },
     {
-     "t": "Il reste en vigueur, avec une note de revue datée d'avril",
+     "t": "Ajouter à la fin une note de revue datée d'avril, et garder le reste",
      "ok": true,
-     "why": "Le nouveau modèle est sous le plancher, donc le choix tient. La note garde la trace de la revue, et le texte signé en janvier reste intact."
+     "why": "Le nouveau modèle est sous le plancher, donc le choix tient. La note montre que l'équipe a revu la décision et pourquoi, et le texte signé en janvier reste intact."
     },
     {
-     "t": "Il reste en vigueur, et les scores d'avril vont dans le manifeste",
+     "t": "Le laisser tel quel, et ranger les scores d'avril dans le manifeste",
      "ok": false,
-     "why": "Le manifeste dit ce qui tourne, pas pourquoi on a gardé ce choix. Le lecteur de l'ADR ignorerait qu'il a été rouvert. Bon endroit pour la version de l'eval et son seuil."
+     "why": "Le manifeste dit ce qui tourne, pas pourquoi on a gardé ce choix. En mai, l'auditeur lirait un ADR qui devait se rouvrir, sans savoir qu'il l'a été. Bon endroit pour la version de l'eval."
     }
    ],
    "takeaway": "Un ADR accepté ne se réécrit pas. Si le choix change, un nouvel ADR le remplace. Si le choix tient, une note de revue datée suffit."
@@ -242,7 +210,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Extraits d'un ADR signé en janvier :\n\n- Décision : une sandbox maison pour exécuter du code\n- Écarté : la sandbox du cloud, qui ne joint pas le réseau interne\n\nEn novembre, un collègue découvre que la sandbox du cloud joint le réseau interne depuis mars. Entretenir la nôtre prend trois jours par mois, comme prévu. Quelle ligne de l'ADR aurait alerté l'équipe avant l'été ?",
+   "stem": "Extraits d'un ADR signé en janvier :\n\n- Décision : une sandbox maison pour exécuter du code\n- Écarté : la sandbox du cloud, qui ne joint pas le réseau interne\n\nEn novembre, un collègue découvre que la sandbox du cloud joint ce réseau depuis mars. Entretenir la nôtre prend trois jours par mois. Quelle ligne de l'ADR aurait alerté l'équipe avant l'été ?",
    "options": [
     {
      "t": "« Revoir la décision chaque année en janvier, avec les parties prenantes »",
@@ -250,14 +218,14 @@
      "why": "Une date fixe est une bonne idée. Mais la fonction est arrivée en mars : cette revue serait tombée dix mois plus tard. Ce rythme convient à une règle qui change rarement."
     },
     {
-     "t": "« Rouvrir la décision si l'entretien dépasse cinq jours par mois »",
+     "t": "« Relire chaque mois les annonces de retrait publiées par le fournisseur »",
      "ok": false,
-     "why": "L'entretien est resté à trois jours : ce seuil n'aurait jamais sonné. Une solution devenue inutile ne coûte pas plus cher qu'avant. Bon déclencheur quand une charge dérive."
+     "why": "Le rythme est bon, et on surveille bien le fournisseur. Mais ces annonces disent ce qui disparaît, pas ce qui arrive. Bonne ligne pour un ADR qui dépend d'un modèle précis."
     },
     {
      "t": "« Vérifier chaque trimestre si la raison du rejet tient encore »",
      "ok": true,
-     "why": "La sandbox du cloud a été écartée pour une seule raison, disparue en mars. Aucune mesure de l'équipe ne pouvait le montrer : il fallait surveiller cette raison, à date fixe."
+     "why": "La sandbox du cloud a été écartée pour une seule raison, disparue en mars. C'est donc cette raison qu'il fallait vérifier, à date fixe : aucune mesure de l'équipe ne pouvait la montrer."
     },
     {
      "t": "« Comparer chaque trimestre le tarif du cloud au coût de la sandbox »",

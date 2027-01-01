@@ -415,18 +415,11 @@
  },
  "indices": {
   "exd-01": "la-fenetre-dangereuse-entre-l-effet-et-la-note",
-  "exd-02": "survivre-a-un-changement-de-version",
-  "exd-03": "survivre-a-un-changement-de-version",
   "exd-04": "reprendre-avec-l-agent-sdk-et-managed-agents",
   "exd-05": "trois-moyens-de-sauver-l-etat",
-  "exd-06": "reprendre-avec-l-agent-sdk-et-managed-agents",
-  "exd-07": "memoire-etat-conversation-ne-pas-les-melanger",
   "exd-08": "la-fenetre-dangereuse-entre-l-effet-et-la-note",
   "exd-09": "survivre-a-un-changement-de-version",
-  "exd-10": "reprendre-avec-l-agent-sdk-et-managed-agents",
-  "exd-11": "un-agent-est-un-pod-pas-un-deployment",
-  "exd-12": "memoire-etat-conversation-ne-pas-les-melanger",
-  "exd-13": "un-travail-plus-long-qu-une-fenetre"
+  "exd-12": "memoire-etat-conversation-ne-pas-les-melanger"
  },
  "moqueries": [
   "Crash. Le dernier checkpoint est loin derrière.",

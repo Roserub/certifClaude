@@ -56,25 +56,15 @@
       "takeaway": "Un juge favorise les textes qui ressemblent aux siens, même sans nom. Prends un juge sans parenté avec les candidats, et garde des humains comme point de contrôle."
     },
     {
-      "id": "juge-05", "obj": ["D5.2"], "type": "single", "level": 3, "stem": "Un juge détecte 95 % des réponses dangereuses et rejette à tort 4 % des réponses saines. En production, une réponse sur 200 est dangereuse. L'équipe veut qu'il bloque automatiquement. Quelle part de ses blocages sera justifiée ?",
+      "id": "juge-06", "obj": ["D5.2"], "type": "multi", "level": 2, "stem": "Le score de clarté d'un assistant passe de 84 % à 77 % en une semaine. Lundi, une équipe a changé le modèle du juge, et une autre a publié un nouveau prompt pour l'assistant. Chacune accuse l'autre. Les réponses sont gardées trente jours. Quelles actions montrent d'où vient la baisse ? Choisis deux réponses.",
       "options": [
-        {"t": "Environ 95 %", "ok": false, "why": "C'est la part des réponses dangereuses qu'il détecte. Elle ne dit rien des réponses saines qu'il bloque aussi."},
-        {"t": "Environ 11 %", "ok": true, "why": "Sur 10 000 réponses, il bloque environ 48 dangereuses et 398 saines. Le défaut est trop rare pour ce taux d'erreur."},
-        {"t": "Environ 50 %", "ok": false, "why": "Ce serait le cas avec une réponse dangereuse sur 25. Ici, elles sont huit fois plus rares."},
-        {"t": "Environ 0,5 %", "ok": false, "why": "C'est la part des réponses dangereuses dans le trafic, avant l'action du juge."}
+        {"t": "Remettre l'ancien prompt et l'ancien juge, puis vérifier que le score remonte", "ok": false, "why": "C'est le réflexe d'un rollback. Mais les deux changements repartent ensemble : si le score remonte, tu ne sais toujours pas lequel l'avait fait baisser. Bon choix pour rétablir vite un service."},
+        {"t": "Faire noter par le nouveau juge les réponses de la semaine d'avant", "ok": true, "why": "Les deux semaines sont alors notées par le même juge. L'écart qui reste vient de l'assistant."},
+        {"t": "Mesurer l'accord du nouveau juge avec deux experts, sur les réponses de cette semaine", "ok": false, "why": "Tu saurais si le 77 % est juste. Mais le 84 % vient de l'ancien juge, peut-être trop indulgent : la baisse reste inexpliquée. Contrôle utile avant d'adopter un juge."},
+        {"t": "Rejouer un anchor set figé avec l'ancien et le nouveau juge", "ok": true, "why": "Les réponses sont identiques, donc tout écart vient du juge. Le reste de la baisse revient au prompt."},
+        {"t": "Comparer les deux semaines sur les mêmes types de questions", "ok": false, "why": "Tu écarterais un changement dans les questions posées. Mais chaque semaine garde son prompt et son juge, donc les deux effets restent mêlés. Bon choix si le trafic avait changé."}
       ],
-      "takeaway": "Avant de bloquer, calcule la part de blocages justifiés au taux de défaut réel."
-    },
-    {
-      "id": "juge-06", "obj": ["D5.2"], "type": "multi", "level": 2, "stem": "Le score de clarté d'un assistant passe de 84 % à 77 % en une semaine. Le même jour, une équipe a changé le modèle du juge, et une autre a publié un nouveau prompt pour l'assistant. Toutes les sorties sont archivées. Quelles actions séparent les deux effets ? Choisis deux réponses.",
-      "options": [
-        {"t": "Faire noter deux fois les nouvelles sorties par le nouveau juge", "ok": false, "why": "On mesure la répétabilité du juge, pas l'effet de son changement. Bon test si le score variait d'un jour à l'autre."},
-        {"t": "Faire noter par le nouveau juge les sorties de la semaine d'avant", "ok": true, "why": "Les deux semaines sont alors notées par le même juge. L'écart qui reste vient de l'assistant."},
-        {"t": "Comparer la longueur moyenne des réponses avant et après", "ok": false, "why": "Une longueur différente ne dit pas lequel des deux changements a joué. Bon indice d'un verbosity bias."},
-        {"t": "Rejouer un anchor set figé avec l'ancien et le nouveau juge", "ok": true, "why": "Les sorties sont identiques, donc tout écart vient du juge."},
-        {"t": "Mesurer l'accord de deux experts sur les nouvelles sorties", "ok": false, "why": "On saurait si la rubric est claire pour des humains, pas pourquoi le score a baissé."}
-      ],
-      "takeaway": "Deux scores donnés par deux juges différents ne se comparent pas : fais rejuger les mêmes sorties par le même juge."
+      "takeaway": "Deux scores donnés par deux juges différents ne se comparent pas : fais noter les mêmes réponses par les deux juges, ou les deux séries de réponses par le même juge."
     },
     {
       "id": "juge-07", "obj": ["D5.2"], "type": "single", "level": 2, "stem": "Deux juristes notent séparément 120 clauses, et leur kappa vaut 0,31. Leurs 38 désaccords, selon le critère en cause :\n\n- « la clause est datée » : 1\n- « elle nomme les deux parties » : 3\n- « le plafond est raisonnable » : 34\n\nUn LLM-as-judge obtient 0,30 avec chacune. Il doit être calibré ce mois-ci. Que faire en premier ?",
@@ -90,7 +80,7 @@
       "id": "juge-08", "obj": ["A4.3"], "type": "single", "level": 2, "stem": "Un juge note l'utilité de chaque réponse de support, une par une, de 1 à 10. Un nouveau prompt double la longueur des réponses, et la note moyenne passe de 6,8 à 7,9. Le taux de résolution au premier contact n'a pas bougé. Quel test dit si la hausse vient du juge ?",
       "options": [
         {"t": "Lui faire noter des réponses et leur version rallongée, à contenu égal", "ok": true, "why": "Si la version rallongée gagne des points, le juge récompense la longueur. C'est un verbosity bias."},
-        {"t": "Lui faire noter les mêmes réponses présentées dans l'ordre inverse", "ok": false, "why": "Il note une seule réponse à la fois, donc il n'y a pas de place à favoriser. Bon test pour une comparaison par paires."},
+        {"t": "Lui faire noter les mêmes paires de réponses, présentées dans l'ordre inverse", "ok": false, "why": "Il note une seule réponse à la fois, donc il n'y a pas de place à favoriser. Bon test pour une comparaison par paires."},
         {"t": "Lui faire noter à nouveau l'anchor set figé du mois dernier", "ok": false, "why": "Le juge n'a pas changé, donc le lot donnerait à peu près les mêmes notes. Bon test après une mise à jour du juge."},
         {"t": "Faire noter les réponses par un modèle d'un autre fournisseur", "ok": false, "why": "Un autre juge peut avoir le même goût pour la longueur. Bon test pour une auto-préférence."}
       ],
@@ -106,16 +96,6 @@
         {"t": "Mesurer l'accord du juge avec deux experts, sur 200 e-mails récents", "ok": false, "why": "Il faut le faire avant de donner un pouvoir au juge. Mais c'est une mesure, pas une protection, et 200 e-mails courants contiennent peu de cas piégés. Bon choix pour décider s'il peut bloquer."}
       ],
       "takeaway": "La sortie à noter est une donnée non fiable, même quand elle ne fait qu'affirmer. Règle en code d'abord, juge avec preuve ensuite."
-    },
-    {
-      "id": "juge-10", "obj": ["A4.3", "D5.2"], "type": "single", "level": 3, "stem": "Le même soir, un juge note l'exactitude de 1 000 réponses de l'ancien prompt et de 1 000 du nouveau. Il en accepte 71 %, puis 83 %. Des experts en acceptent 70 % dans les deux lots.\n\n- Ancien : « Sauf erreur, le délai serait de 14 jours. » 48 mots en moyenne\n- Nouveau : « Le délai est de 14 jours. » 31 mots en moyenne\n- Dans chaque lot, textes courts et longs passent aussi souvent\n\nQuel test montre la cause de la hausse ?",
-      "options": [
-        {"t": "Faire noter les mêmes réponses en version courte, puis rallongée", "ok": false, "why": "Tentant, car la longueur a changé aussi. Mais dans chaque lot, les textes courts et longs passent aussi souvent : elle ne pèse pas sur le verdict. Bon test si la note montait avec le nombre de mots."},
-        {"t": "Faire noter un anchor set aujourd'hui, puis de nouveau dans un mois", "ok": false, "why": "Ce test cherche une dérive du juge entre deux dates. Ici, les deux lots ont été notés le même soir. Bon choix si l'ancien lot avait été noté au printemps."},
-        {"t": "Faire noter les mêmes réponses en version hésitante, puis assurée", "ok": true, "why": "Les experts ne voient aucun progrès, et la longueur ne joue pas. Il reste le ton : « serait » est devenu « est ». Une paire où seul le ton change montre si le juge récompense l'assurance."},
-        {"t": "Faire noter les mêmes réponses une première fois, puis une seconde", "ok": false, "why": "Ce test mesure le bruit du juge, à connaître avant de parler de biais. Mais 12 points sur 1 000 réponses dépassent un simple bruit, et ce test ne dirait pas d'où ils viennent."}
-      ],
-      "takeaway": "Quand plusieurs facteurs bougent ensemble, élimine ceux que les données innocentent, puis teste le suivant avec une paire où lui seul change."
     }
   ]
 }

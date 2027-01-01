@@ -144,75 +144,6 @@
    "takeaway": "Claude peut proposer un identifiant. Le droit d'y accéder se vérifie dans le code, avec l'identité de la session."
   },
   {
-   "id": "outils-04",
-   "obj": [
-    "A3.1"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Un agent charge 60 outils de cinq MCP servers, soit 25 000 tokens de définitions. Depuis trois mois, tous ses appels vont à `get_ticket`, `search_docs`, `list_alerts` et `add_comment`. L'équipe sécurité s'inquiète des outils d'écriture inutiles. L'équipe produit veut réduire la place prise dans le contexte. Quelle action répond aux deux ?",
-   "options": [
-    {
-     "t": "Charger les définitions à la demande avec tool search",
-     "ok": false,
-     "why": "Le contexte maigrit, mais les 60 outils restent appelables. Bon choix si chaque demande utilisait des outils différents."
-    },
-    {
-     "t": "Exiger une approbation pour chaque outil d'écriture",
-     "ok": false,
-     "why": "Le risque baisse, mais les 60 définitions restent chargées. Bon choix pour une écriture dont la tâche a besoin."
-    },
-    {
-     "t": "Placer les définitions en tête du prompt, dans le cache",
-     "ok": false,
-     "why": "Leur prix baisse, mais ni leur place ni leurs droits ne changent."
-    },
-    {
-     "t": "N'activer que les outils appelés dans les traces",
-     "ok": true,
-     "why": "L'allowlist réduit à la fois le contexte et le pouvoir. Un outil ajouté plus tard par un fournisseur reste éteint."
-    }
-   ],
-   "takeaway": "Tool search économise des tokens. Pour retirer du pouvoir, il faut retirer l'outil ou ses droits."
-  },
-  {
-   "id": "outils-05",
-   "obj": [
-    "A3.1"
-   ],
-   "type": "multi",
-   "level": 3,
-   "stem": "Un agent lit des tickets écrits par des clients et leur répond seul, 2 000 fois par jour. Il utilise `run_sql`, avec un compte en lecture sur toutes les tables, et `send_email`, vers n'importe quelle adresse. Quels changements coupent le chemin d'exfiltration sans arrêter le service ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Limiter `send_email` à un seul message par ticket",
-     "ok": false,
-     "why": "Un seul message suffit pour faire sortir une donnée. Bon choix contre un envoi en boucle."
-    },
-    {
-     "t": "Remplacer `run_sql` par un outil qui lit la commande du ticket",
-     "ok": true,
-     "why": "Un ticket piégé ne peut plus demander les données d'un autre client."
-    },
-    {
-     "t": "Faire approuver chaque e-mail par un conseiller avant l'envoi",
-     "ok": false,
-     "why": "À 2 000 e-mails par jour, le service s'arrête ou personne ne lit. Bon choix pour quelques envois sensibles."
-    },
-    {
-     "t": "Fixer dans le code le destinataire à l'auteur du ticket",
-     "ok": true,
-     "why": "L'agent ne peut plus écrire à un tiers, même trompé. Et comme il ne lit plus que la commande de l'auteur, l'auteur ne reçoit que ses propres données."
-    },
-    {
-     "t": "Enregistrer chaque requête SQL et chaque e-mail envoyé",
-     "ok": false,
-     "why": "La trace aide l'enquête, une fois la donnée partie. Bon complément, pas une barrière."
-    }
-   ],
-   "takeaway": "Coupe la combinaison : ce que l'agent peut lire de sensible, et où il peut l'envoyer."
-  },
-  {
    "id": "outils-06",
    "obj": [
     "A3.1"
@@ -245,38 +176,6 @@
    "takeaway": "Isoler le contexte d'un subagent ne réduit pas ses droits. Écris la liste des outils permis, plutôt que celle des outils interdits."
   },
   {
-   "id": "outils-07",
-   "obj": [
-    "A3.1"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent corrige des dépôts avec `bash`, puis doit ouvrir une pull request. Sa sandbox contient une copie du dépôt, sans réseau ni secret. Ces dépôts contiennent du code tiers non relu. Hier, l'agent a effacé son dossier de travail avec `rm -rf`. La sécurité propose douze outils dédiés à la place de `bash` : la réussite aux evals passe de 91 à 84 %. Quelle décision est la plus solide ?",
-   "options": [
-    {
-     "t": "Garder `bash`, et ouvrir la pull request avec un outil lancé hors de la sandbox",
-     "ok": true,
-     "why": "Dans la sandbox, le pire dégât est une copie perdue. Le seul effet externe passe par un outil typé, que ton code contrôle, et le token reste loin du code tiers."
-    },
-    {
-     "t": "Garder `bash`, et placer dans la sandbox un token GitHub limité à ce dépôt",
-     "ok": false,
-     "why": "Simple, et le token a peu de droits. Mais il faudrait ouvrir le réseau, et un script tiers non relu pourrait lire ce token et s'en servir. Acceptable si tout le code exécuté était de confiance."
-    },
-    {
-     "t": "Garder `bash`, et faire valider par un développeur les suppressions et les envois",
-     "ok": false,
-     "why": "Le `rm -rf` fait peur, mais il n'a touché qu'une copie. Et une ligne `bash` cache facilement une suppression. Bon choix pour une action rare et irréversible, sur un vrai système."
-    },
-    {
-     "t": "Remplacer `bash` par les douze outils, et y ajouter celui de la pull request",
-     "ok": false,
-     "why": "Des outils typés se contrôlent mieux. Mais tu perdrais 7 points de réussite pour un danger que la sandbox borne déjà. Bon choix si `bash` tournait avec un réseau et des secrets."
-    }
-   ],
-   "takeaway": "Laisse `bash` explorer dans une limite imposée de l'extérieur. Sors de la sandbox l'action qui touche le monde réel, avec son secret."
-  },
-  {
    "id": "outils-08",
    "obj": [
     "A3.1",
@@ -284,141 +183,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un outil de virement a un schéma avec `strict: true` et un champ `montant_centimes` de type entier. Les montants varient à chaque virement. Aucun ne doit dépasser 500 euros, même si un document piégé trompe Claude. Où placer cette limite ?",
+   "stem": "Un agent règle des factures avec un outil en `strict: true`. Le montant est un entier, en centimes. En six mois, aucun appel mal formé n'est arrivé. Mais hier, Claude a lu 4 800 € au lieu de 480 €, et la personne qui approuve les virements a validé. Aucun virement ne doit dépasser 500 €. Où placer cette limite ?",
    "options": [
     {
-     "t": "Dans le schéma, avec `maximum: 50000` sur ce champ",
+     "t": "Dans le schéma de l'outil, avec `maximum: 50000`",
      "ok": false,
-     "why": "Le mode strict refuse les bornes numériques avec une erreur 400. Il garantit la forme : types, champs requis et `enum`."
+     "why": "Tentant, car `strict` tient ses promesses depuis six mois. Mais il garantit la forme : types, champs requis et `enum`. Il refuse les bornes numériques, avec une erreur 400."
     },
     {
      "t": "Dans le code de l'outil, avant l'appel au paiement",
      "ok": true,
-     "why": "Le contrôle s'exécute à chaque appel, quoi que Claude ait lu ou écrit."
+     "why": "Le contrôle s'exécute à chaque appel, quoi que Claude ait lu et quoi qu'une personne ait validé. C'est le seul endroit où 4 800 € ne passe pas."
     },
     {
-     "t": "Dans le schéma, avec un `enum` des montants autorisés",
+     "t": "À l'étape d'approbation, avec une alerte au-dessus de 500 €",
      "ok": false,
-     "why": "Le mode strict garantit un `enum`, mais les montants varient à chaque fois. Bon choix pour une liste fermée, comme un motif."
+     "why": "Une personne doit bien voir chaque virement. Mais elle vient de valider 4 800 €, et une alerte se valide aussi. Garde cette étape, en plus du plafond."
     },
     {
-     "t": "Dans la description du champ, avec un exemple de montant",
+     "t": "Dans la description du montant, avec le plafond et un exemple",
      "ok": false,
-     "why": "La description aide Claude à proposer un bon montant. Trompé, il peut en envoyer un autre."
+     "why": "La description aide Claude à proposer un bon montant. Mais s'il lit mal la facture, il peut encore en envoyer un autre. Utile en complément."
     }
    ],
-   "takeaway": "Le schéma guide le modèle. Le code impose la règle métier."
-  },
-  {
-   "id": "outils-09",
-   "obj": [
-    "A3.1"
-   ],
-   "type": "multi",
-   "level": 2,
-   "stem": "Vingt agents internes accumulent des outils depuis un an. Tu prépares une revue de moindre privilège. Quelles données te disent ce que chaque agent doit garder ? Choisis trois réponses.",
-   "options": [
-    {
-     "t": "Les appels de chaque outil dans les traces des 90 derniers jours",
-     "ok": true,
-     "why": "Ils révèlent les outils jamais utilisés, comme des logs d'audit révèlent les droits RBAC inutiles."
-    },
-    {
-     "t": "La taille en tokens de la définition de chaque outil",
-     "ok": false,
-     "why": "Elle dit ce qu'un outil coûte, pas s'il sert ni quels droits il donne. Bonne donnée pour alléger le contexte."
-    },
-    {
-     "t": "Les droits réels du compte ou du token derrière chaque outil",
-     "ok": true,
-     "why": "Un outil nommé `read_reports` peut utiliser un token administrateur. Le nom ne dit pas le pouvoir."
-    },
-    {
-     "t": "La date d'ajout de chaque outil et l'équipe qui l'a demandé",
-     "ok": false,
-     "why": "Un outil ancien peut servir tous les jours. Bonne donnée pour savoir qui prévenir."
-    },
-    {
-     "t": "Les résultats des evals de chaque agent, avant et après la coupe",
-     "ok": true,
-     "why": "Ils prouvent que l'agent réussit encore sa tâche avec le jeu réduit."
-    }
-   ],
-   "takeaway": "Usage constaté, droits réels, evals après la coupe : trois preuves pour une revue."
-  },
-  {
-   "id": "tools-01",
-   "obj": [
-    "A3.1"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Des clients connectés à un site interrogent un agent sur leurs commandes : statut, articles, total du mois. Il utilise `run_sql(query)`. En un mois, deux lectures sur 40 000 ont montré la commande d'un autre :\n\n- `WHERE order_id = 88412`\n- `WHERE client_id = 4412`, un numéro donné par le client dans son message\n\nQuel changement ferme cette fuite ?",
-   "options": [
-    {
-     "t": "Passer le compte SQL en lecture seule, limité à la table des commandes",
-     "ok": false,
-     "why": "Un bon réflexe de moindre privilège. Mais les deux fuites sont des lectures, dans cette table. Bon changement si le risque était une écriture, ou la lecture d'une autre table."
-    },
-    {
-     "t": "Remplacer `run_sql` par `get_order` et `list_orders`, liés à la session",
-     "ok": true,
-     "why": "Le code prend le client dans la session, et Claude ne remplit plus cette valeur. Les deux requêtes fautives ne peuvent plus être écrites, et ces deux outils couvrent les trois types de questions."
-    },
-    {
-     "t": "Refuser dans le code une requête qui ne filtre pas sur `client_id`",
-     "ok": false,
-     "why": "Ce contrôle arrête la première requête. La seconde filtre bien sur `client_id`, mais avec un numéro venu du message. Il faudrait que la valeur vienne de la session."
-    },
-    {
-     "t": "Masquer dans le code l'adresse et le téléphone contenus dans chaque résultat",
-     "ok": false,
-     "why": "La commande d'un autre resterait lisible, avec ses articles et son montant. Bon choix si l'outil renvoyait trop de champs au bon client."
-    }
-   ],
-   "takeaway": "Vérifier qu'un filtre est présent ne suffit pas : sa valeur doit venir de la session. Un outil étroit l'impose dans le code."
-  },
-  {
-   "id": "tools-02",
-   "obj": [
-    "A3.1"
-   ],
-   "type": "multi",
-   "level": 3,
-   "stem": "Un agent règle seul les litiges de moins de 50 € par un avoir, environ 900 par jour, pour des clients connectés. Un avoir vaut sur une prochaine commande, et il s'annule. L'agent juge un litige d'après l'état, la date et le montant de la commande. Ses outils : `create_credit(customer_id, amount)`, `get_all_customers()`, `delete_customer(customer_id)` et `get_order(order_id)`, qui renvoie ces trois champs pour une commande du client connecté. Quelles modifications appliquent le moindre privilège ? Choisis trois réponses.",
-   "options": [
-    {
-     "t": "Retirer `delete_customer` et `get_all_customers` de la liste d'outils",
-     "ok": true,
-     "why": "Aucune étape de la tâche n'en a besoin. Une capacité inutile se supprime, et son risque avec elle."
-    },
-    {
-     "t": "Faire valider chaque avoir par un conseiller avant l'envoi",
-     "ok": false,
-     "why": "Les montants sont bornés, un avoir s'annule, et il y en a 900 par jour. Bon choix pour un remboursement : l'argent qui sort ne revient pas toujours."
-    },
-    {
-     "t": "Prendre le client dans la session, et non dans les arguments de `create_credit`",
-     "ok": true,
-     "why": "Le code connaît déjà le client. Un texte piégé ne peut plus envoyer l'avoir sur un autre compte."
-    },
-    {
-     "t": "Réduire `get_order` à l'état de la commande, sans date ni montant",
-     "ok": false,
-     "why": "L'agent juge le litige avec ces trois champs, donc il ne pourrait plus décider. Bon choix s'il renseignait seulement sur l'avancement."
-    },
-    {
-     "t": "Refuser, dans le code de `create_credit`, tout montant de 50 € ou plus",
-     "ok": true,
-     "why": "Le plafond est imposé hors du modèle et vaut pour tous les appels."
-    },
-    {
-     "t": "Donner à tous les outils un compte en lecture seule",
-     "ok": false,
-     "why": "Créer un avoir est une écriture, donc la tâche échouerait. Bon choix pour un agent qui renseigne sans agir."
-    }
-   ],
-   "takeaway": "Retirer l'inutile, injecter ce que le code sait déjà, plafonner dans le code."
+   "takeaway": "Le schéma guide le modèle, la personne juge le cas. Le code impose la règle métier."
   }
  ]
 }

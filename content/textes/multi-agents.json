@@ -701,17 +701,12 @@
  },
  "indices": {
   "multi-01": "les-trois-raisons-valables",
-  "multi-02": "ou-couper",
   "multi-03": "la-synthese-et-la-communication",
   "multi-04": "le-brief-d-un-subagent",
   "multi-05": "la-hierarchie-et-le-flux-de-controle",
   "multi-06": "les-approbations-humaines-dans-la-hierarchie",
   "multi-07": "quand-rester-a-un-seul-agent",
-  "multi-08": "les-outils-actuels",
   "multi-09": "la-hierarchie-et-le-flux-de-controle",
-  "multi-10": "les-pannes-entre-agents",
-  "multi-11": "pieges-d-examen",
-  "multi-12": "la-hierarchie-et-le-flux-de-controle",
   "multi-13": "quand-rester-a-un-seul-agent"
  },
  "moqueries": [

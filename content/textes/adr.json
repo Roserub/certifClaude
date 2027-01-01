@@ -311,7 +311,6 @@
  },
  "indices": {
   "adr-01": "trouver-la-contrainte-ignoree",
-  "adr-04": "trouver-la-contrainte-ignoree",
   "adr-02": "dire-l-incertitude-sans-se-cacher-derriere",
   "adr-03": "dire-l-incertitude-sans-se-cacher-derriere",
   "adr-05": "ce-que-claude-change-dans-un-adr",

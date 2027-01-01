@@ -15,14 +15,14 @@
   ],
   "questions": [
     {
-      "id": "modeles-01", "obj": ["A2.1"], "type": "single", "level": 1, "stem": "Une plateforme de support doit ranger 300 000 tickets par jour dans dix catégories, en moins d'une seconde chacun. Le code vérifie que la catégorie renvoyée figure dans la liste, et une équipe relit un échantillon chaque jour. Aucune eval n'existe encore. Par quel modèle commencer ?",
+      "id": "modeles-01", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un transporteur reçoit 150 000 bons de livraison par jour, dont quelques-uns mal scannés. Claude doit y lire le numéro de commande et le nom du client. Le code vérifie dans la base que les deux vont ensemble, et une personne reprend les bons rejetés. L'équipe n'a encore aucune eval. Par quel modèle commencer ?",
       "options": [
-        {"t": "Fable, le plafond d'intelligence de la gamme", "ok": false, "why": "Rien ici ne demande un raisonnement exigeant. Fable se justifie quand Opus échoue encore à tes evals, même à `xhigh` ou `max`."},
-        {"t": "Haiku, le plus rapide et le moins cher de la gamme", "ok": true, "why": "300 000 tickets par jour, moins d'une seconde, une sortie facile à vérifier : c'est le profil de Haiku. L'eval dira s'il faut monter."},
-        {"t": "Opus, le point de départ de la plupart des usages", "ok": false, "why": "C'est le bon départ pour du code ou un agent. À ce volume et sous une seconde, une tâche simple ne justifie ni son prix ni sa latence."},
-        {"t": "Sonnet, l'équilibre entre vitesse et intelligence", "ok": false, "why": "Il serait le candidat suivant si une eval montrait un manque de Haiku. Il convient à un travail bien cadré avec moins de volume."}
+        {"t": "Fable, pour connaître la meilleure qualité possible avant de descendre", "ok": false, "why": "Mesurer le plafond a du sens quand on ne sait pas si la tâche est faisable. Ici, c'est une lecture simple. Fable se justifie quand Opus échoue encore à tes evals, même à `xhigh` ou `max`."},
+        {"t": "Haiku, pour voir d'abord jusqu'où va le tier le plus léger", "ok": true, "why": "Un gros volume, une lecture simple, et des erreurs que la base repère : tu peux partir du tier le plus léger sans danger. L'eval dira s'il faut monter."},
+        {"t": "Opus, pour partir du modèle conseillé dans la plupart des usages", "ok": false, "why": "C'est le bon départ pour du code ou un agent. Ici, tu paierais environ quarante fois plus cher au token pour recopier deux champs, 150 000 fois par jour."},
+        {"t": "Sonnet, pour garder de la marge sur les bons mal scannés", "ok": false, "why": "Les mauvais scans font hésiter. Mais ils sont rares, la base repère les erreurs et une personne les reprend. Sonnet sera le candidat suivant si l'eval montre que Haiku en rate trop."}
       ],
-      "takeaway": "Volume, latence serrée et sortie vérifiable : commence par le tier le plus léger et laisse l'eval te faire monter."
+      "takeaway": "Gros volume, tâche simple, sortie contrôlée par le code : commence par le tier le plus léger, et laisse l'eval te faire monter."
     },
     {
       "id": "modeles-02", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Une banque travaille sous Zero Data Retention, car ses contrats interdisent de conserver le moindre prompt. Elle passe d'Opus 5.5 à Opus 5.6. Toutes les requêtes échouent alors avec une erreur 400 : « your organization or workspace must have data retention enabled ». Que faire en premier ?",
@@ -35,25 +35,14 @@
       "takeaway": "La rétention exigée par un modèle est un filtre d'entrée. Elle passe avant la qualité."
     },
     {
-      "id": "modeles-03", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant écrit des appels à une API interne, d'après le guide joint à son prompt. Sur 60 demandes tests :\n\n- 20 appels sont rejetés avec `unknown field`\n- chacun de ces 20 recopie pourtant un exemple du guide\n- Opus, essayé à la place de Sonnet, réussit 3 demandes de plus\n\nQue faire en premier ?",
+      "id": "modeles-03", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant écrit des appels à une API interne, d'après le guide joint à son prompt. Sur 60 essais, 20 sont rejetés, tous comme celui-ci :\n\n- guide : « `client_ref` : référence client »\n- appel : `\"client_ref\": \"C-118\"`\n- réponse : `unknown field: client_ref`\n\nOpus, à la place de Sonnet, en rattrape 3. Que faire en premier ?",
       "options": [
         {"t": "Passer à Opus, qui réussit mieux ces demandes à prompt égal", "ok": false, "why": "Le gain attire, mais 17 appels restent rejetés : Opus lit le même guide. Bon choix si tous les faits étaient là et que la conclusion restait fausse, même à un effort plus haut."},
-        {"t": "Monter l'effort de Sonnet, pour qu'il relise le guide avant d'écrire", "ok": false, "why": "Sonnet lit déjà bien le guide, puisqu'il en recopie les exemples. Bon remède si ses appels s'écartaient d'un guide juste."},
-        {"t": "Fournir la documentation de l'API en service, à la place de ce guide", "ok": true, "why": "Les appels rejetés sont fidèles au guide : c'est donc le guide qui ne décrit plus l'API. L'information à jour manque dans le contexte, et aucun modèle ne peut la deviner."},
-        {"t": "Demander dans le prompt de signaler les champs absents du guide", "ok": false, "why": "Bon garde-fou contre un champ inventé. Ici, les champs rejetés figurent dans le guide : Claude n'aurait rien à signaler."}
+        {"t": "Renvoyer l'erreur de l'API à Claude, pour qu'il corrige son appel", "ok": false, "why": "Bon réflexe quand le message dit comment corriger. Celui-ci dit seulement que le champ est inconnu, et le guide redonne ce même champ : Claude ne pourrait que deviner."},
+        {"t": "Fournir la documentation de l'API en service, à la place de ce guide", "ok": true, "why": "Claude a écrit le champ du guide, et l'API ne le connaît pas : c'est le guide qui est périmé. Le bon nom manque dans le contexte, et c'est lui qu'il faut apporter."},
+        {"t": "Déclarer cet appel comme un outil `strict`, avec les champs du guide", "ok": false, "why": "`strict` empêche d'inventer un champ. Mais Claude n'invente rien : il suit le guide, et l'API refuse justement ce champ. Bon choix une fois le schéma tiré de l'API en service."}
       ],
-      "takeaway": "Une réponse fausse mais fidèle à sa source accuse la source. Ni un plus gros modèle ni plus d'effort ne créent une information absente."
-    },
-    {
-      "id": "modeles-04", "obj": ["A2.1"], "type": "multi", "level": 3, "stem": "Une équipe passe de Haiku 4.5 à Haiku 5.5 sans changer textes ni réglages. Mesures avec Haiku 4.5 :\n\n- `max_tokens` à 1 000, pour des réponses de 850 tokens au plus\n- nouveaux documents découpés tous les 500 tokens\n- plus long prompt : 180 000 tokens\n- limite de tokens d'entrée par minute : utilisée à 60 % en pointe\n\nQue va-t-elle observer ? Choisis trois réponses.",
-      "options": [
-        {"t": "Des réponses coupées avant leur dernière phrase", "ok": true, "why": "Le tokenizer de Haiku 5.5 produit environ 30 % de tokens en plus pour le même texte. 850 tokens en deviennent environ 1 105, et le plafond est resté à 1 000."},
-        {"t": "Des erreurs 429 en pointe, faute de tokens par minute", "ok": false, "why": "Le débit en tokens monte bien, mais 60 % d'usage deviennent environ 78 %. La limite tient. Ce serait juste avec un usage de 80 % en pointe."},
-        {"t": "Des extraits de documents qui portent moins de texte", "ok": true, "why": "500 tokens contiennent maintenant moins de mots. Le seuil garde sa valeur, son contenu rétrécit, et aucune erreur ne le signale."},
-        {"t": "Un rejet du plus long prompt, trop grand pour la fenêtre", "ok": false, "why": "180 000 tokens en deviennent environ 234 000. C'est trop pour les 200 000 de Haiku 4.5, mais Haiku 5.5 a une fenêtre d'un million. Ce serait juste à fenêtre égale."},
-        {"t": "Une facture plus haute que le prix au token ne l'annonçait", "ok": true, "why": "Le coût est le prix au token multiplié par le nombre de tokens, et ce nombre monte d'environ 30 %. Comparer les deux prix ne suffit donc pas."}
-      ],
-      "takeaway": "Quand le tokenizer change, recompte tes prompts et tes réponses avec l'ID du modèle cible. Regarde ensuite, limite par limite, s'il reste de la marge."
+      "takeaway": "Une réponse fausse mais fidèle à sa source accuse la source. Ni un plus gros modèle ni un schéma strict ne créent une information absente."
     },
     {
       "id": "modeles-05", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un auditeur lit `claude-opus-5-6` dans ta configuration de production. Il demande ce qui te garantit que le modèle ne changera pas sans ton accord. Quelle réponse est exacte ?",
@@ -66,16 +55,6 @@
       "takeaway": "Un ID de modèle se comporte comme un digest d'image, pas comme un tag mobile."
     },
     {
-      "id": "modeles-06", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Un service appelle un modèle sur Amazon Bedrock. Son secours est le même modèle, sur l'API Claude. Nous sommes le 1er février.\n\n- retrait annoncé par Anthropic : 15 février\n- fin de vie sur la fiche d'AWS : 30 avril\n- bascule prévue vers le successeur : 20 mars, à la fin des evals\n\nQue faire en premier ?",
-      "options": [
-        {"t": "Passer Bedrock au successeur avant le 15 février, avec des evals abrégées", "ok": false, "why": "L'annonce d'Anthropic semble presser, mais Bedrock suit son propre calendrier et sert ce modèle jusqu'au 30 avril. Bon choix si le service principal tournait sur l'API Claude."},
-        {"t": "Déplacer le secours vers une autre région de Bedrock, jusqu'à la bascule", "ok": true, "why": "Le 15 février, l'API Claude répondra 404 : le service n'aurait plus de secours pendant cinq semaines. Bedrock sert encore le modèle jusqu'au 30 avril, donc le même modèle y reste possible."},
-        {"t": "Garder le plan, car la bascule du 20 mars précède la fin de vie du modèle", "ok": false, "why": "C'est vrai pour Bedrock, avec six semaines de marge. Mais le secours, lui, dépend de la date d'Anthropic. Bon choix si les deux appels passaient par Bedrock."},
-        {"t": "Écrire un alias sans date, pour que les appels suivent le successeur", "ok": false, "why": "Un ID sans date reste une pinned version, et un retrait ne redirige aucun appel. Ton code doit changer d'ID, après des evals."}
-      ],
-      "takeaway": "Un même modèle a une date de retrait par plateforme. Vérifie-la pour chaque appel, y compris celui du secours."
-    },
-    {
       "id": "modeles-07", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un agent sur Opus 5.6 à l'effort `low` atteint 97 % à l'eval (seuil : 90 %), mais répond en 6 s au lieu de 3. Un développeur envoie `thinking: {\"type\": \"disabled\"}` et reçoit un 400. Quelle est la suite ?",
       "options": [
         {"t": "Retirer ce champ, baisser l'effort d'un niveau, puis relancer l'eval", "ok": false, "why": "`low` est déjà le niveau le plus bas. C'est le premier geste quand l'agent tourne à `medium` ou plus haut."},
@@ -84,36 +63,6 @@
         {"t": "Retirer ce champ, essayer Sonnet 5.6 à `medium`, puis relancer l'eval", "ok": true, "why": "Le thinking d'Opus 5.6 ne se coupe pas et l'effort est au minimum. Il reste 7 points de marge pour descendre d'un tier plus rapide."}
       ],
       "takeaway": "Quand le thinking ne se coupe pas, baisse l'effort. S'il est déjà au plus bas et que la qualité a de la marge, descends d'un tier."
-    },
-    {
-      "id": "modeles-08", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Une équipe passe de Sonnet 4.6 à Sonnet 5.6 sans toucher aux réglages. L'assistant lit 300 000 tokens de documents par question.\n\n- sur 100 questions test, 22 réponses oublient les derniers documents\n- ces 22, et elles seules, s'arrêtent à 2 000 tokens de sortie, thinking compris\n\nUn architecte veut passer à Opus « pour sa grande fenêtre ». Que faire d'abord ?",
-      "options": [
-        {"t": "Passer à Opus, pour que les documents et la réponse tiennent ensemble", "ok": false, "why": "Sonnet 5.6 a la même fenêtre d'un million de tokens, et elle est remplie à moins de la moitié. La place ne manque pas."},
-        {"t": "Trier les documents, pour n'envoyer que les passages utiles à la question", "ok": false, "why": "Les réponses qui vont au bout n'oublient rien, donc Claude retrouve ce qu'il a lu. Bon choix si des réponses complètes oubliaient des documents."},
-        {"t": "Monter l'effort, pour que Claude relise tous les documents avant de citer", "ok": false, "why": "Le thinking prendrait encore plus de place dans la même limite. Bon choix si les réponses complètes concluaient mal."},
-        {"t": "Relever la limite de sortie, réglée au plus juste pour l'ancien modèle", "ok": true, "why": "Le nouveau tokenizer compte environ 30 % de tokens en plus, et le thinking entre dans `max_tokens`. Les réponses sont coupées avant les dernières citations."}
-      ],
-      "takeaway": "Une grande fenêtre est commune à toute la gamme. Avant de changer de tier, regarde si la réponse est mauvaise ou coupée."
-    },
-    {
-      "id": "modeles-09", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Deux modèles extraient des clauses. Avec le premier, un essai coûte 0,06 $, il en faut deux par document en moyenne, et 8 % des documents finissent chez un juriste. Avec le second, un essai coûte 0,10 $, un seul suffit, et 1 % des documents finissent chez un juriste. Une reprise par un juriste coûte 5 $. Que conclure ?",
-      "options": [
-        {"t": "Le premier revient moins cher, car son prix par essai est presque deux fois plus bas", "ok": false, "why": "Deux essais coûtent déjà 0,12 $, plus que l'essai unique du second. Le prix par essai suffirait si les deux réussissaient aussi souvent."},
-        {"t": "Les deux se valent, car les essais en plus du premier effacent son avantage de prix", "ok": false, "why": "C'est à peu près vrai pour la facture d'API : 0,12 $ contre 0,10 $. Il manque les reprises, qui pèsent bien plus."},
-        {"t": "Le second revient moins cher, car les reprises du premier pèsent plus que l'API", "ok": true, "why": "Les reprises coûtent 0,40 $ par document avec le premier, 0,05 $ avec le second. Total : 0,52 $ contre 0,15 $."},
-        {"t": "On ne peut pas conclure, car les deux modèles ne découpent pas le texte de la même façon", "ok": false, "why": "Les prix sont donnés par essai, donc le tokenizer est déjà compté. L'objection vaudrait face à des prix au million de tokens."}
-      ],
-      "takeaway": "Compare des coûts par tâche réussie : prix × tokens × tentatives, plus le coût des échecs."
-    },
-    {
-      "id": "modeles-10", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Données de santé, aucune conservation permise. Exigences : 95 % d'exactitude, p95 de 3 s.\n\n- Opus 5.6 (Covered Model) `medium` : 98 %, 2,5 s\n- Opus 5.5 `high` : 97 %, 4,1 s\n- Haiku 5.5 `max` : 91 %, 1,2 s\n\nQuelle mesure faire ensuite ?",
-      "options": [
-        {"t": "Opus 5.6 à `medium`, dans un workspace où la rétention de 30 jours est activée", "ok": false, "why": "Un Covered Model exige 30 jours de rétention, ce que le contrat interdit dans tous les workspaces. Il serait le meilleur choix si ces données pouvaient être conservées."},
-        {"t": "Opus 5.5 à `high`, avec un `max_tokens` réduit pour tenir sous les 3 s", "ok": false, "why": "Claude ne voit pas `max_tokens` : ses réponses seraient coupées au milieu, et le client recevrait un résultat incomplet."},
-        {"t": "Haiku 5.5 à `xhigh`, puisqu'il lui reste presque 2 s de marge en latence", "ok": false, "why": "`xhigh` est le niveau juste en dessous de `max` : il ne rendra pas les 4 points qui manquent. Monter l'effort aiderait si la mesure avait été faite à `low`."},
-        {"t": "Opus 5.5 à `medium`, puisqu'il lui reste 2 points de marge en exactitude", "ok": true, "why": "Il est permis sous ce contrat et assez exact. Seule la latence dépasse, et baisser l'effort agit dessus."}
-      ],
-      "takeaway": "Filtre d'abord (rétention), élimine sur les limites dures, puis règle l'effort du candidat le plus proche."
     }
   ]
 }

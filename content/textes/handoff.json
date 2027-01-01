@@ -366,11 +366,8 @@
   "adr-09": "trouver-l-element-qui-bloque",
   "adr-07": "transferer-les-acces",
   "adr-15": "transferer-les-acces",
-  "adr-08": "des-runbooks-propres-a-claude",
   "adr-17": "des-runbooks-propres-a-claude",
-  "adr-12": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites",
-  "adr-18": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites",
-  "adr-16": "figer-ce-qui-definit-le-comportement"
+  "adr-12": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites"
  },
  "moqueries": [
   "L'astreinte t'a appelé. Devine l'heure.",

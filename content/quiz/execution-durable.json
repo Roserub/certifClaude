@@ -73,94 +73,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent rembourse des clients. Il note chaque demande dans un journal externe, appelle le service de paiement, puis note le résultat. Un nœud spot disparaît juste après l'appel, ce qui arrive plusieurs fois par nuit. À la reprise, le client est remboursé deux fois. Ce vieux service exécute tout ce qu'il reçoit, même en double, mais il affiche aussitôt chaque remboursement dans le dossier. Que doit faire le code à la reprise, face à une demande sans résultat ?",
+      "stem": "Un agent rembourse des clients. Il note chaque demande dans un journal, appelle le service de paiement, puis note le résultat. Plusieurs fois par nuit, un nœud spot disparaît juste après l'appel. Le service de paiement tient un dossier par client, que ton code peut lire. En voici un :\n\n- 2 h 14 : 40 € rendus, clé `commande-812`\n- 2 h 19, après la reprise : 40 € rendus, clé `commande-812`\n\nQue doit faire le code à la reprise, face à une demande sans résultat ?",
       "options": [
         {
-          "t": "Renvoyer l'appel, avec une clé déduite du numéro de remboursement",
+          "t": "Renvoyer l'appel, avec une clé tirée du numéro de commande",
           "ok": false,
-          "why": "Le service exécute tout, même en double, donc il ignorerait cette clé. C'est la bonne réaction quand l'API reconnaît les doublons."
+          "why": "C'est la bonne réaction quand le service reconnaît les doublons. Mais le dossier montre deux paiements avec la même clé : ce service l'ignore, et le client serait encore payé deux fois."
         },
         {
           "t": "Interroger le service, puis renvoyer l'appel si rien n'a abouti",
           "ok": true,
-          "why": "Le dossier dit si le premier appel est passé. Le code note alors le résultat trouvé, ou refait l'appel sans risque de doublon."
+          "why": "La clé n'arrête rien ici, mais le dossier dit tout de suite si le premier appel est passé. Le code note alors le résultat trouvé, ou refait l'appel sans risque de doublon."
         },
         {
           "t": "Suspendre le dossier, puis demander à une personne de vérifier",
           "ok": false,
-          "why": "Le code peut vérifier seul, et une personne serait appelée plusieurs fois par nuit. Bonne réaction si rien ne permet de vérifier une action irréversible."
+          "why": "Prudent, car un remboursement est difficile à reprendre. Mais le code peut lire la réponse lui-même, et cela arrive plusieurs fois par nuit. Bonne réaction si rien ne permet de vérifier."
         },
         {
           "t": "Répondre « état inconnu » avec `is_error: true`, puis laisser Claude décider",
           "ok": false,
-          "why": "L'état peut être connu : il suffit de le lire. Ce message convient quand le résultat reste introuvable."
+          "why": "L'historique reste valide, et c'est un bon message quand le résultat est introuvable. Mais ici l'état est connu : il suffit de lire le dossier."
         }
       ],
-      "takeaway": "La persistance sauve la conversation, pas l'effet. Face à une demande sans résultat, regarde d'abord ce qui existe vraiment."
-    },
-    {
-      "id": "exd-02",
-      "obj": [
-        "D1.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un assistant suit des sinistres sur Opus 5.6, dans des conversations de quatre jours. L'équipe ajoute au `system` une mention légale, obligatoire dans chaque courrier dès aujourd'hui. Au déploiement, les conversations en cours renvoient une erreur 400 : leurs blocs de thinking sont liés à l'ancien préfixe. L'équipe tient à ce que Claude garde le raisonnement déjà fait. Que faire pour ces conversations ?",
-      "options": [
-        {
-          "t": "Reprendre l'ancien `system`, et réserver la mention légale aux conversations suivantes",
-          "ok": false,
-          "why": "Les courriers des quatre prochains jours partiraient sans la mention. Cette stratégie convient quand rien ne presse, comme pour un changement de ton."
-        },
-        {
-          "t": "Reprendre l'ancien `system`, et ajouter la mention dans un message `system` à la fin",
-          "ok": true,
-          "why": "Le préfixe d'origine rend les blocs valides, donc le raisonnement reste. La consigne ajoutée s'applique dès le courrier suivant."
-        },
-        {
-          "t": "Garder le nouveau `system`, et résumer chaque conversation pour en ouvrir une autre",
-          "ok": false,
-          "why": "La mention s'appliquerait, mais un résumé perd du détail et tout le thinking. Cette bascule se justifie quand l'ancien modèle va être retiré."
-        },
-        {
-          "t": "Garder le nouveau `system`, et activer `prefix_mismatch_behavior: \"drop_block\"`",
-          "ok": false,
-          "why": "Les requêtes passeraient, mais l'API écarterait les blocs, donc le raisonnement. Cette option convient quand on accepte cette perte."
-        }
-      ],
-      "takeaway": "Une conversation garde son préfixe. Une consigne nouvelle s'ajoute à la fin, dans un message `system`."
-    },
-    {
-      "id": "exd-03",
-      "obj": [
-        "D1.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Pendant une panne, un agent bascule en pleine tâche d'un modèle à un autre, dans la même organisation. Le service renvoie l'historique, le `system` et les `tools` à l'identique. Les requêtes réussissent, mais l'agent revient sur des pistes qu'il avait écartées. Quelle cause est la plus probable ?",
-      "options": [
-        {
-          "t": "Une compaction a résumé l'historique, et les pistes écartées ont disparu",
-          "ok": false,
-          "why": "L'historique est renvoyé à l'identique. Une compaction serait suspecte dans une longue session tenue par le SDK."
-        },
-        {
-          "t": "Les blocs de thinking sont illisibles pour ce modèle, et l'API les a écartés",
-          "ok": true,
-          "why": "Le raisonnement passé disparaît sans erreur quand le nouveau modèle ne sait pas le lire. Des décisions écrites en clair auraient survécu."
-        },
-        {
-          "t": "Les blocs de thinking sont liés au compte, et l'API les a écartés",
-          "ok": false,
-          "why": "La bascule reste dans la même organisation. Ce lien jouerait en passant à un autre compte ou à un autre cloud."
-        },
-        {
-          "t": "Le préfixe ne correspond plus aux blocs de thinking, et l'API les a écartés",
-          "ok": false,
-          "why": "Le `system`, les `tools` et les messages sont identiques. Ce serait la piste après un changement de prompt, le plus souvent avec une erreur 400."
-        }
-      ],
-      "takeaway": "Changer de modèle peut coûter le raisonnement passé. Écris les décisions importantes en clair."
+      "takeaway": "La persistance sauve la conversation, pas l'effet. Une clé ne protège que si le service la vérifie ; sinon, regarde d'abord ce qui existe vraiment."
     },
     {
       "id": "exd-04",
@@ -227,97 +163,33 @@
       "takeaway": "Dans un moteur durable, tout ce qui n'est pas déterministe va dans une activité."
     },
     {
-      "id": "exd-06",
-      "obj": [
-        "D1.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent de trésorerie propose des virements en devises. Une directrice signe chaque montant exact, connu seulement en fin d'analyse. Elle répond en deux jours en moyenne. Aujourd'hui, le pod reste actif pendant ce temps, et chaque mise à jour du cluster perd la demande. Quelle conception convient ?",
-      "options": [
-        {
-          "t": "Enregistrer la demande, arrêter le processus, et contrôler le taux quand l'accord arrive",
-          "ok": true,
-          "why": "Rien ne dépend plus d'un processus vivant. Le contrôle protège d'un taux qui a changé depuis la demande."
-        },
-        {
-          "t": "Enregistrer la demande, arrêter le processus, et refaire l'analyse quand l'accord arrive",
-          "ok": false,
-          "why": "Une nouvelle analyse donnerait un autre montant, que la directrice n'a pas signé. Bon choix quand l'accord porte sur l'intention, pas sur le chiffre."
-        },
-        {
-          "t": "Garder le pod actif avec un PodDisruptionBudget, et contrôler le taux quand l'accord arrive",
-          "ok": false,
-          "why": "Ce réglage limite les évictions volontaires, mais une panne de nœud perd encore la demande. Il convient à une tâche courte qu'on ne veut pas couper."
-        },
-        {
-          "t": "Demander un accord de principe avant l'analyse, et contrôler le taux au moment du virement",
-          "ok": false,
-          "why": "La directrice signe un montant exact, et il n'existe qu'en fin d'analyse. Bonne idée quand l'opération est connue d'avance."
-        }
-      ],
-      "takeaway": "Une attente longue se stocke, elle ne se tient pas en mémoire. À la reprise, revérifie."
-    },
-    {
-      "id": "exd-07",
-      "obj": [
-        "D1.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent traite 300 tickets dans une seule longue session, car il compare le détail des tickets entre eux. Après une compaction, il traite à nouveau des tickets déjà fermés, et des clients reçoivent deux réponses. Quelle modification garantit qu'un ticket fermé le reste, sans gêner la comparaison ?",
-      "options": [
-        {
-          "t": "Garder la session, et faire écrire chaque fermeture dans une table que le code consulte",
-          "ok": true,
-          "why": "Le fait « ticket fermé » vit hors de la conversation, écrit et relu par du code. Ni la compaction ni un oubli de Claude ne l'effacent."
-        },
-        {
-          "t": "Garder la session, et faire conserver les numéros fermés par la consigne de compaction",
-          "ok": false,
-          "why": "Le résumé reste rédigé par le modèle, donc un numéro peut y manquer. Une telle consigne aide à garder le fil d'une analyse."
-        },
-        {
-          "t": "Ouvrir une session par ticket, et faire tenir la file d'attente par le code",
-          "ok": false,
-          "why": "L'agent ne pourrait plus comparer le détail des tickets. C'est le bon découpage quand les tâches sont indépendantes."
-        },
-        {
-          "t": "Ouvrir une session par lot de vingt, et faire tenir un fichier de suivi par l'agent",
-          "ok": false,
-          "why": "Claude peut oublier une ligne du fichier, et un seul oubli suffit pour écrire deux fois à un client. Ce fichier convient à des notes de travail."
-        }
-      ],
-      "takeaway": "La conversation est compressible. L'avancement ne l'est pas : tiens-le dehors, par du code."
-    },
-    {
       "id": "exd-08",
       "obj": [
         "D1.2"
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un superviseur relance sur un autre pod toute session silencieuse depuis cinq minutes. Hier, un nœud surchargé a figé un pod pendant six minutes, puis le pod a continué son travail. Deux pods ont écrit dans la même session, et le journal mêle deux suites de décisions. Que mettre en place ?",
+      "stem": "Un superviseur relance sur un autre pod toute session d'agent silencieuse depuis cinq minutes. Parfois, un nœud surchargé fige un pod, de deux à quarante minutes. Journal d'une session, hier :\n\n- pod B, 14 h 06 : « dépôt API : on garde Maven »\n- pod A, 14 h 07 : « dépôt API : on passe à Gradle »\n\nQue mettre en place ?",
       "options": [
         {
           "t": "Une idempotency key par action, déduite de la session et de l'étape",
           "ok": false,
-          "why": "Elle évite un effet en double sur un service externe. Deux pods continueraient d'écrire deux suites de décisions."
+          "why": "Elle évite de créer deux fois le même objet dans un service externe. Mais ici, deux pods prennent des décisions contraires, et rien n'empêche leurs lignes de se mêler dans le journal."
         },
         {
-          "t": "Un signal de vie toutes les trente secondes, lu par le superviseur",
+          "t": "Un signal de vie toutes les trente secondes, lu avant chaque relance",
           "ok": false,
-          "why": "Un pod figé n'envoie plus rien, donc il aurait été relancé aussi. Ce signal aide à reconnaître un pod qui travaille en silence."
+          "why": "Il distingue un pod qui travaille en silence d'un pod mort. Mais un pod figé n'envoie rien non plus : il serait relancé ailleurs, puis se réveillerait. Bon ajout contre les relances inutiles."
         },
         {
-          "t": "Un journal en ajout seul, qui permet de recalculer l'état à tout moment",
+          "t": "Un délai de quinze minutes avant la relance, au lieu de cinq",
           "ok": false,
-          "why": "Il conserverait fidèlement deux suites contradictoires. Il sert à l'audit et au retour à un point donné."
+          "why": "C'est le réglage le plus simple. Mais un pod reste parfois figé quarante minutes : deux pods écriraient encore, et une vraie panne attendrait plus longtemps. Bon choix si les pauses restaient courtes."
         },
         {
           "t": "Un bail par session, avec un numéro de version contrôlé à l'écriture",
           "ok": true,
-          "why": "Le second pod prend le bail et la version augmente. L'écriture du premier, faite avec une version dépassée, est refusée."
+          "why": "Figé, le pod A a été remplacé par B, puis s'est réveillé sans le savoir. Avec un bail, B fait monter la version. L'écriture de A porte l'ancien numéro, et le journal la refuse."
         }
       ],
       "takeaway": "« Silencieux » ne veut pas dire « mort ». Un bail et une version vérifiée laissent un seul écrivain dans le journal."
@@ -360,137 +232,36 @@
       "takeaway": "Épingler, drainer, écrire en clair. Et ne jamais réécrire l'historique."
     },
     {
-      "id": "exd-10",
-      "obj": [
-        "D1.2"
-      ],
-      "type": "multi",
-      "level": 2,
-      "stem": "Une application cliente de Managed Agents exécute des custom tools dans ton cluster. Son pod redémarre pendant un appel qui crée une facture. La session continue côté serveur. Quelles mesures permettent de reprendre sans rater d'événement ni créer deux factures ? Choisis deux réponses.",
-      "options": [
-        {
-          "t": "Recharger la conversation depuis un `sessionStore`, puis ouvrir une session",
-          "ok": false,
-          "why": "La conversation est conservée côté serveur, et une nouvelle session doublerait le travail. C'est la démarche avec l'Agent SDK."
-        },
-        {
-          "t": "Rouvrir le flux, puis relire `events.list()` en écartant les doublons",
-          "ok": true,
-          "why": "Le flux ne rejoue rien. La liste donne ce qui s'est passé pendant l'absence du client."
-        },
-        {
-          "t": "Rouvrir le flux à partir de l'identifiant du dernier événement reçu",
-          "ok": false,
-          "why": "Le flux SSE d'une session ne rejoue pas les événements manqués. Il faut relire la liste."
-        },
-        {
-          "t": "Monter un volume persistant dans le conteneur où tourne la session",
-          "ok": false,
-          "why": "Les fichiers de la session n'ont pas été touchés : c'est ton client qui est tombé. Un volume sert quand l'agent tourne dans ton pod."
-        },
-        {
-          "t": "Donner l'identifiant de l'appel comme idempotency key au service de facturation",
-          "ok": true,
-          "why": "La session attend toujours la réponse à cet appel, avec le même identifiant. Le client peut le rejouer : le service reconnaît la clé et ne crée pas de seconde facture."
-        }
-      ],
-      "takeaway": "La boucle survit chez Anthropic. Le custom tool reste sous ta responsabilité."
-    },
-    {
-      "id": "exd-11",
-      "obj": [
-        "D1.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent migre des dépôts sur des nœuds spot, avec 5 $ au plus par tâche. Ton code passe `maxBudgetUsd: 5`, et un superviseur reprend la session après chaque arrêt. Une tâche a coûté 38 $ :\n\n- lancement : 5,10 $, `error_max_budget_usd`\n- reprise 1 : 0,90 $, nœud perdu\n- reprise 2 : 5,20 $, `error_max_budget_usd`\n- reprises 3 à 9 : 26,80 $\n\nQue corriger ?",
-      "options": [
-        {
-          "t": "Placer ces agents sur des nœuds à la demande, et garder le superviseur tel quel",
-          "ok": false,
-          "why": "La perte du nœud se voit dans le journal, mais elle n'a coûté que 0,90 $. L'argent part dans les appels arrêtés à 5 $, puis repris. Bon choix si les pertes de nœud dominaient."
-        },
-        {
-          "t": "Ajouter `maxTurns: 40` à chaque appel, et alerter quand un agent l'atteint",
-          "ok": false,
-          "why": "Une seconde limite rassure. Mais elle vaut pour un appel, comme la première : la reprise suivante repart à zéro. Elle borne bien une exécution que rien ne relance."
-        },
-        {
-          "t": "Cumuler la dépense dans une base, et passer à chaque appel le budget qui reste",
-          "ok": true,
-          "why": "Le journal montre 5 $ dépensés, puis 5 $ encore : le plafond vaut pour un appel, pas pour la tâche. Un cumul gardé hors du pod survit aux reprises. Quand il ne reste rien, on alerte."
-        },
-        {
-          "t": "Limiter le superviseur à trois reprises, et alerter un humain à la quatrième",
-          "ok": false,
-          "why": "Borner les reprises semble viser juste. Mais un lancement et trois reprises à 5 $ laissent passer 20 $, et un nœud perdu userait un essai. Bon filet contre un crash qui se répète."
-        }
-      ],
-      "takeaway": "Un plafond posé par appel renaît à chaque reprise. Le budget d'une tâche se range hors du processus, comme son avancement."
-    },
-    {
       "id": "exd-12",
       "obj": [
         "D1.2"
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant rédige des rapports avec 300 analystes. Il faut conserver :\n\n- les goûts de chacun, devinés d'après ses corrections, pour chaque nouvelle analyse\n- les rapports déjà partis : l'agent les note lui-même, et deux clients ont reçu un doublon\n- les échanges et les résultats d'outils d'une analyse interrompue hier\n\nOù ranger ces trois informations, dans cet ordre ?",
+      "stem": "Un assistant rédige des rapports avec 300 analystes. Le mois dernier, deux clients ont reçu deux fois le même rapport. L'équipe ajoute une mémoire à l'agent : il y écrit ses propres notes, et les relit au début de chaque analyse. Aux essais, il a oublié une note sur cinquante. Que confier à cette mémoire ?",
       "options": [
         {
-          "t": "La mémoire de l'agent, une base écrite par le code, la session enregistrée",
+          "t": "Les tournures que préfère chaque analyste, pour le rapport suivant",
           "ok": true,
-          "why": "Les goûts servent d'une analyse à l'autre et supportent un oubli. Un envoi n'en supporte pas : le code qui envoie doit l'écrire. Et seule la session garde les échanges complets."
+          "why": "Elles servent d'une analyse à l'autre, et un oubli ne coûte qu'une correction de plus. C'est ce qu'une mémoire tenue par le modèle peut porter."
         },
         {
-          "t": "La mémoire de l'agent, la session enregistrée, une base écrite par le code",
+          "t": "Les rapports déjà partis, pour ne pas les envoyer deux fois",
           "ok": false,
-          "why": "L'envoi passe par un outil, donc il figure dans la session. Mais l'analyse suivante ouvre une autre session, et la compaction peut effacer ce détail. Le doublon reviendrait."
+          "why": "L'incident y fait penser tout de suite. Mais une note oubliée sur cinquante suffit pour un nouveau doublon. Cette liste va dans une base, écrite par le code qui envoie."
         },
         {
-          "t": "Une base écrite par le code, la mémoire de l'agent, la session enregistrée",
+          "t": "Les résultats d'outils d'une analyse coupée, pour la finir le lendemain",
           "ok": false,
-          "why": "Pour 300 analystes, une base paraît sérieuse. Mais les envois resteraient notés par le modèle, et c'est ce qui a produit les doublons. Une note suffit pour ce qui supporte un oubli."
+          "why": "L'agent relit ses notes au départ, donc l'idée se défend. Mais des notes choisies ne valent pas les échanges complets : c'est la session enregistrée qui les garde."
         },
         {
-          "t": "La session enregistrée, une base écrite par le code, la mémoire de l'agent",
+          "t": "Les clients dont le rapport doit être signé, pour prévenir un directeur",
           "ok": false,
-          "why": "Les envois sont bien placés. Mais les goûts resteraient dans une seule analyse, alors que chaque nouvelle en a besoin. Et la mémoire garde des notes choisies, pas tous les résultats d'outils."
+          "why": "C'est stable et utile à chaque analyse, comme une convention. Mais si la note manque, un rapport part sans signature. Cette liste va dans une base, et le code bloque l'envoi."
         }
       ],
       "takeaway": "Session pour la conversation, base écrite par le code pour les faits qui engagent, mémoire pour les habitudes. Demande-toi ce que coûte une ligne oubliée."
-    },
-    {
-      "id": "exd-13",
-      "obj": [
-        "D1.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent construit la nuit un outil interne de 40 écrans, une session après l'autre. Chacune lit le dépôt, les commits et un fichier de progression. Extraits de ce fichier :\n\n- session 6 : « écran Congés livré et testé »\n- session 9 : « composant Tableau remanié, écran Paie livré et testé »\n- session 14 : « application complète, 31 écrans en place »\n\nAu matin, l'écran Congés est blanc. Quelle organisation évite ces défauts ?",
-      "options": [
-        {
-          "t": "Un fichier de progression qui liste aussi les écrans restants, mis à jour à chaque session",
-          "ok": false,
-          "why": "Il aurait montré les 9 écrans manquants. Mais personne n'aurait rouvert Congés après le remaniement de la session 9. Suffisant si les écrans ne partageaient aucun code."
-        },
-        {
-          "t": "Un commit par écran, précédé du test de cet écran et suivi d'un résumé des décisions",
-          "ok": false,
-          "why": "Chaque session testait déjà son propre écran, et Congés a cassé quand même. Ces traces disent ce qui est fait, pas ce qui manque. Elles servent à revenir à un état sain."
-        },
-        {
-          "t": "Une liste des 40 écrans, cochés après test, et un essai de l'application à chaque départ",
-          "ok": true,
-          "why": "Deux défauts : 9 écrans oubliés, et Congés cassé, sans doute par le nouveau Tableau. La liste montre les écrans non cochés. L'essai au départ révèle la casse dès la session 10."
-        },
-        {
-          "t": "Une session finale de contrôle, qui ouvre les écrans du dépôt et répare ceux qui sont cassés",
-          "ok": false,
-          "why": "Elle réparerait Congés. Mais elle part du dépôt, où les 9 écrans manquants ne se voient pas, et cinq sessions ont déjà bâti sur le défaut. Utile en plus, avant une livraison."
-        }
-      ],
-      "takeaway": "Sur un long travail, il faut deux contrôles : une liste de ce qui doit exister, et un essai de l'existant avant de continuer."
     }
   ]
 }

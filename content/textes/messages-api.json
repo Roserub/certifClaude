@@ -550,15 +550,10 @@
  },
  "indices": {
   "messages-01": "stop-reason-pourquoi-claude-s-est-arrete",
-  "messages-02": "les-erreurs-http",
   "messages-03": "anatomie-d-une-reponse-et-de-sa-facture",
   "messages-04": "stop-reason-pourquoi-claude-s-est-arrete",
   "messages-05": "anatomie-d-une-requete",
-  "messages-06": "citations-pdf-et-images",
-  "messages-07": "les-erreurs-http",
-  "messages-08": "compter-avant-d-envoyer-ou-envoyer-plus-tard",
-  "messages-09": "le-streaming",
-  "messages-10": "quand-reessayer-ne-suffit-plus"
+  "messages-09": "le-streaming"
  },
  "moqueries": [
   "L'API a déjà oublié ta réponse. Profites-en.",

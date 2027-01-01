@@ -238,38 +238,6 @@
       "takeaway": "Un plafond fixe protège les petits tenants, mais gaspille la capacité libre. Une file commune fait l'inverse. Une file équitable réunit les deux."
     },
     {
-      "id": "debit-06",
-      "obj": [
-        "A3.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un assistant documentaire répond en streaming. Son premier mot arrive en 5 s ; l'objectif est 2 s. Deux questions proches, posées de suite :\n\n- lus en cache : 2 000 tokens, les deux fois\n- hors cache : 30 000 tokens, 40 passages dont 31 communs, dans un autre ordre\n\nSur 500 bonnes réponses, 480 citent un passage classé de 1 à 8.\n\nQue changer d'abord ?",
-      "options": [
-        {
-          "t": "Mettre aussi les 40 passages en cache, avec un breakpoint après le dernier",
-          "ok": false,
-          "why": "31 passages communs, c'est tentant. Mais le cache relit un début de prompt identique, et l'ordre change d'une question à l'autre. Bon geste si le même document servait à toute la conversation."
-        },
-        {
-          "t": "Raccourcir les réponses de 600 à 200 tokens, et suivre l'effet sur l'eval",
-          "ok": false,
-          "why": "La réponse finirait plus tôt, mais commencerait au même moment : c'est l'attente du premier mot qui dépasse. Bon levier quand la durée totale ou l'OTPM pose problème."
-        },
-        {
-          "t": "Ajouter un reranker pour mieux trier les 40 passages, et suivre l'effet sur l'eval",
-          "ok": false,
-          "why": "Un bon tri aide à garder moins de passages. Mais le tri actuel place déjà la source dans les 8 premiers, et Claude lirait encore 30 000 tokens. À ajouter si la source arrivait souvent au rang 25."
-        },
-        {
-          "t": "Envoyer moins de passages à chaque question, et suivre l'effet sur l'eval",
-          "ok": true,
-          "why": "Les 30 000 tokens hors cache retardent le premier mot. Dans 96 % des cas, la source est dans les 8 premiers : on retire l'essentiel de la lecture, pour une perte faible que l'eval mesure."
-        }
-      ],
-      "takeaway": "Si le premier token est lent et que l'entrée change à chaque question, réduis ce que le modèle doit lire, avec une eval pour fixer la limite."
-    },
-    {
       "id": "debit-07",
       "obj": [
         "D2.2"
@@ -300,38 +268,6 @@
         }
       ],
       "takeaway": "Une régression de cache est une panne de capacité, pas seulement une hausse de facture."
-    },
-    {
-      "id": "debit-08",
-      "obj": [
-        "D2.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "À la pointe, l'attente s'allonge. Pourtant :\n\n- ni 429 ni 529, 60 % de quota libre\n- chaque appel dure 18 s, comme d'habitude\n- 8 requêtes par seconde, 5 réplicas de 20 connexions\n\nOù est le goulot ?",
-      "options": [
-        {
-          "t": "Dans les requêtes par minute, qui montent à 480 avec les cinq réplicas",
-          "ok": false,
-          "why": "Il reste 60 % de quota, et une limite atteinte donnerait des 429. Ce serait la piste avec un compteur plein."
-        },
-        {
-          "t": "Dans les réponses de Claude, qui s'allongent quand la demande augmente",
-          "ok": false,
-          "why": "Chaque appel dure 18 secondes comme d'habitude. Il faudrait voir cette durée monter à la pointe."
-        },
-        {
-          "t": "Dans les appels simultanés, limités à 100 par les cinq réplicas",
-          "ok": true,
-          "why": "Débit × durée : 8 × 18 = 144 appels simultanés. Au-delà de 100, les requêtes attendent dans l'application, sans erreur de l'API."
-        },
-        {
-          "t": "Dans les retries du SDK, qui cachent une surcharge du service",
-          "ok": false,
-          "why": "L'API ne renvoie pas de 529, et des retries allongeraient les appels. Cette piste vaut quand les traces montrent des tentatives répétées."
-        }
-      ],
-      "takeaway": "De l'attente sans 429 : cherche la limite dans ton propre pool avant d'accuser le quota."
     },
     {
       "id": "debit-09",
@@ -366,138 +302,36 @@
       "takeaway": "Une limite de workspace plafonne. Pour protéger un usage, limite les autres."
     },
     {
-      "id": "debit-10",
-      "obj": [
-        "A3.3",
-        "D2.2"
-      ],
-      "type": "multi",
-      "level": 3,
-      "stem": "Le chat d'un assureur reçoit des 429. Limites de l'organisation : 4 000 RPM, 2 M ITPM, 1,2 M OTPM. En une minute, sans cache :\n\n- chat : 200 requêtes de 3 000 tokens, réponses de 1 500\n- tri du courrier, lu deux jours après : 340 requêtes de 6 200 tokens, dont 6 000 de consignes, réponses de 10\n\nPris un par un, quels changements font cesser les 429 ? Choisis deux réponses.",
-      "options": [
-        {
-          "t": "Placer les consignes du chat en tête, avec un breakpoint de cache",
-          "ok": false,
-          "why": "Tentant, car le chat envoie 600 000 tokens par minute. Mais le tri en demande 340 × 6 200 = 2,1 M à lui seul, au-dessus des 2 M. Bon choix si le chat dominait l'entrée."
-        },
-        {
-          "t": "Confier le tri à Message Batches, avec un `custom_id` par lettre",
-          "ok": true,
-          "why": "Le tri remplit l'ITPM à lui seul, et personne ne le lit avant deux jours. Le batch a ses propres limites : il ne reste que les 600 000 tokens du chat."
-        },
-        {
-          "t": "Faire partir le tri d'un autre workspace, avec sa clé et sa facture",
-          "ok": false,
-          "why": "Tentant, car les deux usages semblent séparés. Mais les 2 M sont ceux de l'organisation : le tri les dépasse toujours. Utile pour lire son coût à part, ou pour lui poser un plafond."
-        },
-        {
-          "t": "Placer les consignes du tri en tête, avec un breakpoint de cache",
-          "ok": true,
-          "why": "6 000 des 6 200 tokens se répètent. Lus depuis le cache, ils ne comptent plus dans l'ITPM : le tri tombe à 68 000 tokens, et le total à 668 000."
-        },
-        {
-          "t": "Réduire d'un tiers les réponses du chat, après un contrôle sur l'eval",
-          "ok": false,
-          "why": "Tentant, car le chat écrit presque toute la sortie. Mais l'OTPM n'est qu'à 25 %, et l'entrée ne bougerait pas. Bon choix si la sortie était le compteur plein."
-        }
-      ],
-      "takeaway": "Calcule chaque compteur, puis cherche quel trafic le remplit. Un bon levier posé sur l'autre trafic ne libère rien."
-    },
-    {
       "id": "debit-11",
       "obj": [
         "D2.2"
       ],
       "type": "single",
       "level": 3,
-      "stem": "À la pointe, le chat d'un musée, ouvert sans compte, reçoit deux fois plus de questions que son quota ne le permet. Aucune hausse n'est possible avant un mois. Depuis hier, il met en attente tout ce qui dépasse. Les 429 ont disparu. Mais au bout de vingt minutes, 9 000 questions attendent, et les réponses arrivent avec huit minutes de retard, à des visiteurs déjà partis. Que changer en premier ?",
+      "stem": "À la pointe, le chat d'un musée reçoit 900 questions par minute. Son quota en permet 450, et aucune hausse n'est possible avant un mois. Depuis hier, le surplus attend dans une file, et les 429 ont disparu. Au bout de vingt minutes :\n\n- 9 000 questions sont en file\n- les réponses ont dix minutes de retard\n- sept sur dix arrivent sur une page déjà fermée\n\nQue changer en premier ?",
       "options": [
         {
           "t": "Donner une taille maximale à la file, et refuser le surplus dès l'arrivée",
           "ok": true,
-          "why": "La saturation devient visible à l'entrée. Le visiteur sait tout de suite qu'il doit réessayer, et le quota sert des personnes encore présentes."
+          "why": "Il arrive deux fois plus de questions que le quota n'en sert : la file grandit sans fin. Si elle est bornée, le visiteur sait tout de suite qu'il doit réessayer, et le quota sert des gens encore présents."
         },
         {
-          "t": "Donner une priorité à chaque client, et réserver une part du quota aux abonnés",
+          "t": "Donner la priorité aux questions sur les billets, et garder les autres en file",
           "ok": false,
-          "why": "Le chat est ouvert sans compte : rien ne distingue un visiteur d'un autre. Bon réglage quand un trafic payant partage le quota avec un trafic gratuit."
+          "why": "Les visiteurs pressés seraient mieux servis. Mais le surplus reste de 450 questions par minute, et les autres attendraient encore plus longtemps. Bon complément une fois la file bornée."
         },
         {
-          "t": "Donner la file à Message Batches, et afficher chaque réponse à son arrivée",
+          "t": "Donner la file à Message Batches, qui a ses propres limites, séparées du chat",
           "ok": false,
-          "why": "Un batch peut prendre 24 heures, et les visiteurs partent après quelques minutes. Ce serait le bon choix pour un travail de fond."
+          "why": "Ces limites séparées soulagent vraiment le quota. Mais un batch peut prendre 24 heures, et les visiteurs partent déjà au bout de dix minutes. Bon choix pour un travail de fond."
         },
         {
           "t": "Donner plus de workers à la file, et relancer les 429 avec un délai croissant",
           "ok": false,
-          "why": "Le goulot est le quota : plus de workers ramèneraient les 429. C'est le bon geste quand le quota est libre et le pool trop petit."
+          "why": "Une file qui s'allonge fait penser à un manque de workers. Mais c'est le quota qui limite à 450 : plus d'envois ramèneraient les 429. Bon choix quand il reste du quota."
         }
       ],
       "takeaway": "Une file sans limite transforme une saturation en retard. Borne-la et refuse tôt."
-    },
-    {
-      "id": "debit-12",
-      "obj": [
-        "D2.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un service reçoit trois fois plus de commentaires que sa limite de requêtes par minute. Il en envoie donc 25 par appel, et rend les verdicts en une minute, comme promis. Des auteurs contestent. Deux appels relus :\n\n- 24 verdicts ; dès le 8e, chacun juge le commentaire suivant\n- 25 verdicts, dont deux pour le 12e commentaire\n\nQue corriger ?",
-      "options": [
-        {
-          "t": "Envoyer un seul commentaire par appel, en étalant les envois sur la minute",
-          "ok": false,
-          "why": "Tentant, car aucun mélange n'est alors possible. Mais le trafic vaut trois fois la limite : étaler ne suffit pas. Bon choix si seule une rafale dépassait."
-        },
-        {
-          "t": "Déposer les commentaires en batch, où chaque résultat porte son `custom_id`",
-          "ok": false,
-          "why": "Tentant, car chaque résultat retrouve son commentaire. Mais un batch peut prendre 24 heures, et le service promet une minute. Bon choix pour une modération faite le lendemain."
-        },
-        {
-          "t": "Faire rendre l'identifiant avec chaque verdict, et comparer les listes",
-          "ok": true,
-          "why": "Le rang ne prouve rien : un oubli décale tout, un doublon aussi. Avec l'identifiant, le code voit ce qui manque et le relance, et les groupes de 25 restent sous la limite."
-        },
-        {
-          "t": "Compter les verdicts de chaque appel, et relancer ceux dont le total est faux",
-          "ok": false,
-          "why": "Tentant, car ce contrôle attrape le premier appel. Mais le second rend bien 25 verdicts, avec un doublon et un oubli. Suffisant si l'oubli était la seule erreur possible."
-        }
-      ],
-      "takeaway": "Regrouper soulage le RPM. Mais un compte juste ne prouve pas que chaque réponse est à sa place : il faut un identifiant par élément."
-    },
-    {
-      "id": "debit-13",
-      "obj": [
-        "D2.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Le 20 du mois, une application reçoit des 429 sur toutes ses requêtes. Ces réponses n'ont pas d'en-tête `retry-after`. Juste avant, RPM, ITPM et OTPM étaient sous 40 %. Le trafic a triplé depuis l'ouverture au public, le 5. Les retries avec un délai croissant échouent depuis deux heures, même à une requête par minute. Que faire ?",
-      "options": [
-        {
-          "t": "Relever la limite de dépense que l'équipe a fixée dans la Console",
-          "ok": false,
-          "why": "Une limite fixée par l'équipe renvoie une erreur 400, pas un 429. Bonne action quand le message parle d'une limite que tu as définie."
-        },
-        {
-          "t": "Demander un usage tier dont le plafond de dépense convient",
-          "ok": true,
-          "why": "Un 429 sans `retry-after`, loin des limites par minute, est l'indice du plafond mensuel du palier, et le code `enforced_spend_limit_reached` le confirme. Ce plafond tient jusqu'au mois suivant, ou jusqu'à un palier plus haut."
-        },
-        {
-          "t": "Remonter le débit par étapes, avec un pas de plus chaque minute",
-          "ok": false,
-          "why": "La ramp limit laisserait passer une requête par minute. Bonne action quand un job démarre d'un coup sur un modèle peu utilisé."
-        },
-        {
-          "t": "Allonger le délai entre deux retries, jusqu'à dix minutes au plus",
-          "ok": false,
-          "why": "Aucune attente courte ne rouvre l'accès avant le mois suivant. Bonne action pour un compteur par minute ou une surcharge passagère."
-        }
-      ],
-      "takeaway": "Un 429 sans `retry-after`, avec des compteurs bas : pense au plafond de dépense du mois, et cherche le code `enforced_spend_limit_reached` pour en être sûr."
     }
   ]
 }

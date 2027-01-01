@@ -441,14 +441,10 @@
  },
  "indices": {
   "tools-03": "quand-un-outil-echoue",
-  "tools-04": "la-boucle-dans-le-detail",
-  "tools-05": "les-outils-lents-et-les-longues-chaines",
   "tools-07": "les-outils-lents-et-les-longues-chaines",
   "tools-08": "ecrire-un-outil-que-claude-utilise-bien",
-  "tools-10": "les-outils-lents-et-les-longues-chaines",
   "tools-11": "ecrire-un-outil-que-claude-utilise-bien",
-  "tools-12": "la-boucle-dans-le-detail",
-  "tools-13": "ou-s-execute-l-outil"
+  "tools-12": "la-boucle-dans-le-detail"
  },
  "moqueries": [
   "Argument manquant : la bonne réponse.",

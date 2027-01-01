@@ -292,14 +292,9 @@
  },
  "indices": {
   "mcpp-01": "atteindre-un-serveur-prive",
-  "mcpp-14": "atteindre-un-serveur-prive",
   "mcpp-02": "voir-ce-qui-se-passe",
   "mcpp-07": "qui-a-le-droit-trois-allowlists",
-  "mcpp-09": "qui-a-le-droit-trois-allowlists",
-  "mcpp-15": "qui-a-le-droit-trois-allowlists",
-  "mcpp-08": "gateway-routing-et-parite-entre-plateformes",
-  "mcpp-13": "gateway-routing-et-parite-entre-plateformes",
-  "mcpp-12": "ce-qui-change-quand-mcp-passe-en-production"
+  "mcpp-09": "qui-a-le-droit-trois-allowlists"
  },
  "moqueries": [
   "Le tunnel était ouvert. Pas la bonne porte.",

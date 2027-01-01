@@ -29,16 +29,6 @@
       "takeaway": "Lire beaucoup pour rendre peu : c'est le meilleur cas d'usage d'un subagent."
     },
     {
-      "id": "multi-02", "obj": ["A1.4"], "type": "single", "level": 2, "stem": "Une équipe construit une fonctionnalité avec quatre agents : planificateur, développeur, testeur, relecteur. Chacun rend un livrable distinct, décrit dans un brief précis. Mais chacun relit d'abord tout le dépôt et les décisions déjà prises. Le coût vaut six fois celui d'un agent seul, pour une qualité égale. Quelle est la cause principale ?",
-      "options": [
-        {"t": "Les quatre agents partagent le même modèle, donc les mêmes angles morts", "ok": false, "why": "Des erreurs communes feraient baisser la qualité, qui est égale ici. Bon diagnostic si tous validaient le même défaut."},
-        {"t": "Les briefs laissent les périmètres se recouvrir, donc le travail se répète", "ok": false, "why": "Chaque livrable est distinct et décrit avec précision. Bon diagnostic devant deux rapports presque identiques."},
-        {"t": "Les agents se suivent au lieu de travailler en même temps", "ok": false, "why": "On ne teste pas un code qui n'est pas écrit. Et le parallélisme réduit la durée, pas le coût."},
-        {"t": "Les quatre travaux demandent le même contexte, que le découpage sépare", "ok": true, "why": "Chaque agent doit reconstruire ce que le précédent savait déjà. On paie la coordination sans rien isoler."}
-      ],
-      "takeaway": "Découpe selon le contexte nécessaire. Un organigramme n'est pas une architecture."
-    },
-    {
       "id": "multi-03", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Un orchestrateur lance huit subagents, un par base documentaire, et reçoit huit rapports. La synthèse affirme qu'une base ne contient rien sur le sujet, ce qui est faux. Le rapport de ce subagent disait « aucun document pertinent », alors que son outil avait dépassé son délai. Quelle correction rend cette panne visible ?",
       "options": [
         {"t": "Comparer, dans le code, les rapports reçus aux huit attendus", "ok": false, "why": "Les huit rapports sont arrivés, donc le compte est bon. Ce contrôle attrape un subagent qui n'a rien rendu."},
@@ -90,16 +80,6 @@
       "takeaway": "Cherche des lots indépendants qui lisent beaucoup et rendent peu."
     },
     {
-      "id": "multi-08", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Après l'ajout de subagents avec l'Agent SDK, la facture triple. Le tableau de bord est branché sur le champ `usage` du message de résultat, et ce chiffre n'a pas bougé. Le trafic et les types de demandes sont stables. Que faire d'abord ?",
-      "options": [
-        {"t": "Suivre les tours de la boucle principale, et chercher l'outil qui l'allonge", "ok": false, "why": "Une boucle principale plus longue se verrait dans `usage`. Bonne piste si ce champ montait avec le nombre de tours."},
-        {"t": "Suivre le cache de la boucle principale, et chercher ce qui change son préfixe", "ok": false, "why": "Une perte de cache dans la boucle principale se verrait dans `usage`. Bonne piste si ce champ montrait plus d'écritures."},
-        {"t": "Suivre `modelUsage`, et chercher le modèle qui consomme le plus", "ok": true, "why": "`usage` ne couvre que la boucle principale. `modelUsage` compte aussi les subagents, donc on saura où part l'argent."},
-        {"t": "Suivre le coût par tâche réussie, et chercher le type de demande en cause", "ok": false, "why": "Les types de demandes n'ont pas changé, et ce coût serait calculé sur un total incomplet. Bonne mesure une fois le total réparé."}
-      ],
-      "takeaway": "Avec des subagents, vérifie ce que compte ta métrique avant de chercher à la réduire."
-    },
-    {
       "id": "multi-09", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Dix subagents analysent chacun un marché, et l'orchestrateur les attend tous. Neuf finissent en 45 secondes. Le dixième, jamais le même, se bloque parfois dix minutes. Relancé à la main, il finit lui aussi en 45 secondes. Les utilisateurs acceptent trois minutes d'attente. Ils comparent les dix marchés entre eux, et un tableau incomplet ne leur sert à rien. Le budget peut monter de 20 %. Quelle règle choisir ?",
       "options": [
         {"t": "Couper au bout de 90 secondes, et relancer le seul marché en retard", "ok": true, "why": "Le second essai finit en 45 secondes : le tableau est complet en moins de trois minutes, pour un subagent de plus sur dix."},
@@ -108,37 +88,6 @@
         {"t": "Livrer les marchés au fil de l'eau, et ajouter le dernier à son arrivée", "ok": false, "why": "Le dernier arriverait parfois après dix minutes, et rien n'est utile sans lui. Bon choix si chaque marché se lisait seul."}
       ],
       "takeaway": "En fan-out synchrone, le plus lent commande. Décide d'avance du délai et du sort des retardataires."
-    },
-    {
-      "id": "multi-10", "obj": ["A1.4", "D1.1"], "type": "multi", "level": 3, "stem": "Hier, un système multi-agent a donné une réponse fausse à un client. La bonne information existait dans une des sources. L'équipe veut trouver quel maillon l'a perdue, sans relancer la demande. Quelles données consulter ? Choisis trois réponses.",
-      "options": [
-        {"t": "Le brief envoyé à chaque subagent", "ok": true, "why": "Il dit si l'information était demandée. Sinon, la faute revient à l'orchestrateur."},
-        {"t": "La durée et le nombre de tokens de chaque subagent", "ok": false, "why": "Un rapport faux peut avoir une durée et un coût normaux. Bonnes données pour une lenteur ou une facture."},
-        {"t": "Les tool calls et la stop reason de chaque subagent", "ok": true, "why": "Ils révèlent une source jamais lue, une erreur d'outil ou un résultat tronqué."},
-        {"t": "Le rapport de chaque subagent, à côté de la synthèse", "ok": true, "why": "La comparaison montre si l'information manque déjà dans le rapport, ou si la synthèse l'a oubliée."},
-        {"t": "Le score d'eval de chaque subagent sur le dernier mois", "ok": false, "why": "Une moyenne ne dit rien de cette demande. Bonne donnée pour repérer un agent qui faiblit."}
-      ],
-      "takeaway": "Brief, trace, rapport, synthèse : avec ces quatre étapes, on trouve l'endroit où l'information disparaît."
-    },
-    {
-      "id": "multi-11", "obj": ["A1.4"], "type": "single", "level": 2, "stem": "Un agent rédige 300 rapports financiers par jour à partir de tableaux CSV. Un analyste a classé 50 erreurs :\n\n- 38 du type : hausse de 12 % écrite 14 %, valeurs de départ justes\n- 9 : chiffre pris sur la ligne voisine\n- 3 : phrase ambiguë\n\nUn agent vérificateur, essayé sur ces cas, en a signalé 31. Que recommandes-tu ?",
-      "options": [
-        {"t": "Garder ce vérificateur, avec une liste fermée de contrôles et plus d'effort", "ok": false, "why": "Tentant : il trouve déjà 31 erreurs sur 50, et une liste l'aiderait. Mais il refait les calculs comme le premier, sans garantie. Bon choix pour des critères à juger, comme la clarté d'une phrase."},
-        {"t": "Afficher à côté de chaque chiffre la cellule du tableau dont il vient", "ok": false, "why": "Tentant, et utile pour les 9 erreurs de ligne. Mais dans les 38 autres, les valeurs de départ étaient bonnes : c'est le calcul qui est faux. Bon choix pour des chiffres recopiés."},
-        {"t": "Faire relire les passages chiffrés par deux analystes avant l'envoi", "ok": false, "why": "Tentant pour des rapports financiers. Mais deux personnes auraient moins de 3 minutes par rapport, pour refaire des pourcentages. Bon choix pour quelques rapports à fort enjeu."},
-        {"t": "Recalculer les chiffres par script, et bloquer le rapport en cas d'écart", "ok": true, "why": "47 erreurs sur 50 portent sur un chiffre qui se recalcule depuis le CSV, ligne voisine comprise. Le script tranche à coup sûr, pour presque rien. Les 3 phrases se traitent à part."}
-      ],
-      "takeaway": "Avant d'ajouter ou de renforcer un agent qui vérifie, classe les erreurs. Ce qui se recalcule revient à une fonction."
-    },
-    {
-      "id": "multi-12", "obj": ["A1.4"], "type": "single", "level": 2, "stem": "Un orchestrateur lance 30 subagents, un par contrat. Chaque client reçoit le rapport de son contrat, et la direction reçoit un bilan des 30. Journal d'hier :\n\n- 9 h 00 : 30 lancements\n- 9 h 01 : 24 rapports prêts\n- 9 h 05 : 29 rapports prêts\n- 9 h 20 : le dernier, 400 pages aux clauses liées\n- 9 h 21 : envois et bilan\n\nLes clients se plaignent du délai. Que recommandes-tu ?",
-      "options": [
-        {"t": "Envoyer chaque rapport dès qu'il est prêt, et garder le bilan pour la fin", "ok": true, "why": "Chaque client n'a besoin que de son rapport, et 24 étaient prêts à 9 h 01. Seul le bilan dépend des 30. En asynchrone, le contrat de 400 pages ne retarde plus que son propre client."},
-        {"t": "Fixer un timeout de cinq minutes, et relancer les contrats non terminés", "ok": false, "why": "Tentant : c'est le premier réflexe face à un retardataire. Mais lire 400 pages a pris vingt minutes, et chaque relance serait coupée. Bon choix quand le retard vient d'un blocage passager."},
-        {"t": "Découper les contrats en lots de 50 pages, pour obtenir des durées proches", "ok": false, "why": "Tentant, car des lots égaux réduisent l'attente. Mais les clauses de ce contrat sont liées, et un lot n'en verrait qu'une partie. Bon choix si les parties étaient indépendantes."},
-        {"t": "Confier les contrats longs à un modèle plus rapide, avec un effort réduit", "ok": false, "why": "Tentant pour raccourcir les vingt minutes. Mais les 29 autres clients attendraient toujours le plus long, et le contrat le plus dur serait lu moins bien. Bon choix si chaque lecture était trop lente."}
-      ],
-      "takeaway": "Demande qui a vraiment besoin de tous les rapports. Ceux qui servent seuls partent à leur arrivée, et seule la synthèse attend."
     },
     {
       "id": "multi-13", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Un agent migre un service en 80 étapes, chacune sur les fichiers de la précédente. Deux essais d'un modèle rapide :\n\n- erreurs aux étapes 12, 31 et 58, puis 9, 44 et 70\n- juste avant, dans la trace : « deux conceptions possibles, je prends la première »\n- 14 étapes refaites à chaque erreur\n\nLe modèle fort réussit tout, pour neuf fois le prix. Le budget permet le double. Quelle architecture choisir ?",

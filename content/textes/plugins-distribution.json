@@ -533,15 +533,12 @@
  },
  "indices": {
   "plugins-01": "choisir-la-bonne-brique",
-  "plugins-02": "separer-l-impose-du-libre",
   "plugins-03": "versionner-epingler-revenir-en-arriere",
   "plugins-04": "securite-des-plugins-tiers",
   "plugins-05": "separer-l-impose-du-libre",
   "plugins-06": "mesurer-le-cout-et-l-effet",
-  "plugins-07": "anatomie-d-un-plugin",
   "plugins-08": "separer-l-impose-du-libre",
   "plugins-09": "securite-des-plugins-tiers",
-  "plugins-10": "choisir-la-bonne-brique",
   "plugins-11": "du-bricolage-local-au-plugin"
  },
  "moqueries": [
