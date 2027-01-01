@@ -512,10 +512,13 @@ function moduleView(id, anchor) {
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
+  /* En bas de page : tant que le bâtiment n'est pas allumé, c'est lui qu'on met en avant, et le retour au menu reste à côté, en discret. */
+  const pied = $('.row.au-menu', main), peintPied = () => { const fini = lights(id).every(Boolean); pied.innerHTML = fini ? AU_MENU : '<button class="btn pri" data-sfx="suite">Allumer le bâtiment</button><a class="btn" href="#/">Retour au menu</a>'; if (!fini) pied.firstElementChild.onclick = () => vers('questions'); };
+  peintPied();
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); },
-    onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
+    onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); peintPied(); },
     end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();
   peins(main); S.read[id] ??= Date.now(); reveal();
