@@ -21,7 +21,7 @@ const glisse = (el, x = {}) => el.scrollIntoView({ behavior: calm() ? 'auto' : '
 /* ---------- État ---------- */
 const KEY = 'certifclaude.v1';
 const FRAMED = window.top !== window; // dans un artefact, ni téléchargement ni impression
-const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0 });
+const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0, lang: 'fr', langSe: null });
 let S = blank(), canSave = true;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { canSave = false; }
 /* Deux leçons ont été coupées en deux : l'ancienne adresse mène à la moitié la plus proche, et ce qui était lu le reste. */
@@ -76,18 +76,25 @@ const ENCORE = ['Toujours pas. Tu avances par élimination, je vois.', 'Non plus
 const GAGS = ["Ça grésille. C'est du néon, c'est son charme.", 'Je lis un million de tokens, et toi tu tripotes les enseignes.', "Je n'ai aucune mémoire entre deux requêtes. Tu peux recommencer.", 'stop_reason : curiosité.', "Cette enseigne n'ouvre rien. Les portes, si.", "Un sous-agent s'occupe déjà de ta question.", 'Tu cherches une fenêtre à allumer ? Réponds à une question.', "Interrupteur absent de l'allowlist.", 'Encore un clic et je facture la sortie.'];
 const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/programme/${o[0]}" title="${e(OBJ[o]?.en || '')}">${o}</a>`).join(' ');
 
+/* ---------- Langue des questions : le français pour apprendre, l'anglais pour s'entraîner ----------
+   « lang » (menu) vaut partout ; « langSe » (Ma séance) ne vaut que là, et suit le menu tant qu'on n'y a pas touché. Les explications restent en français. */
+const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${t}<small>${x}</small></button>`).join('')}</div>`;
+const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
 /* ---------- Sommaire ---------- */
 const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
     <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
+    <p class="seg-t" id="seg-lang">Langue des questions</p>
+    ${choixLangue('data-lang', S.lang, 'seg-lang')}
     ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
     <button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!(S.nuit && S.lune)}"${S.lune ? '' : ' disabled'}><span>Garder la nuit<small>${S.lune ? 'Tes lumières restent allumées' : 'À gagner : la moitié de la ville rallumée'}</small></span><i aria-hidden="true"></i></button><hr>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
       return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
+  const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
   const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (route()[0] === 'programme') history.replaceState(null, '', '#/programme'); if (['', 'fiches', 'programme'].includes(route()[0]) || route().join('/') === 'flashcards') render(); return; }
   if (ev.target.closest('a,[data-ferme]')) closeMenu();
 });
@@ -106,12 +113,15 @@ const isRight = (q, pick) => q.options.every((o, i) => o.ok === pick.includes(i)
 const LV = ['', 'Base', 'Niveau examen', 'Difficile'];
 /* Chaque réponse est un interrupteur. mode : 'learn' corrige tout de suite, 'exam' ne montre rien, 'review' montre la correction.
    onDone(ok) dit si la première réponse était juste ; onTry(ok) suit chaque essai. */
-function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, onPick, onTry, onDone } = {}) {
+function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, lang = () => S.lang, onPick, onTry, onDone } = {}) {
   const el = document.createElement('div'); el.className = `q ${q.type}`; let sel = [...pick0], done = mode === 'review', rates = 0;
   const seul = q.type === 'single', ord = q.fixe ? q.options.map((_, i) => i) : shuffle(q.options, hash(q.id) ^ (seed * 7919)), need = q.options.filter((o) => o.ok).length;
   el.innerHTML = `<div class="q-h"><b>${label}</b>${mode === 'exam' ? '' : `${q.titres ? '' : `<span>${LV[q.level]}</span>`}<span class="grow"></span>${chips(q.obj)}`}</div><div class="q-s">${q.stem}</div>
     <div class="ops" role="${seul ? 'radiogroup' : 'group'}" aria-label="Réponses">${ord.map((i) => `<button class="opt" role="${seul ? 'radio' : 'checkbox'}" aria-checked="${sel.includes(i)}" data-i="${i}"><span class="itr" aria-hidden="true"></span><span class="t">${q.options[i].t}</span></button>`).join('')}</div><div class="suite"></div><div class="ver" role="status"></div>`;
   const B = Object.fromEntries($$('.opt', el).map((b) => [b.dataset.i, b])), ver = $('.ver', el), ops = $('.ops', el);
+  /* L'énoncé et les réponses changent de langue sur place ; une question sans traduction (examens blancs : déjà en anglais) reste telle quelle. */
+  el.parle = () => { const en = lang() === 'en' && q.en, ecrit = (x, h) => { x.innerHTML = h; if (en) x.lang = 'en'; else x.removeAttribute('lang'); }; ecrit($('.q-s', el), en ? q.en.stem : q.stem); for (const i in B) ecrit($('.t', B[i]), en ? q.en.t[i] : q.options[i].t); };
+  if (q.en) el.parle();
   const why = (i) => { const b = B[i], o = q.options[i], c = sel.includes(i); if (!$('.why', b)) b.insertAdjacentHTML('beforeend', `<span class="why entre">${o.ok && !c ? '<span class="vd">Il fallait celle-ci.</span> ' : ''}${o.why}</span>`); };
   const montre = (i) => { const o = q.options[i], c = sel.includes(i); if (o.ok) B[i].classList.add('good'); else if (c) B[i].classList.add('wrong'); if (o.ok && !c) B[i].classList.add('rate-o'); };
   /* Fin de la question : la bonne réponse et les essais sont expliqués, le reste attend qu'on le demande. */
@@ -313,7 +323,7 @@ function home() {
     if (a === 'imp') { $('#paste', bas).hidden = false; $('textarea', bas).focus(); }
     if (a === 'file') $('input[type=file]', bas).click();
     if (a === 'load') charge($('textarea', bas).value);
-    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
+    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter, lang: S.lang, langSe: S.langSe }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
   secteur(); reveal(); let parti = false;
   const range = () => { if (!guide) return; guide.remove(); guide = null; removeEventListener('pointerdown', range, true); };
@@ -633,13 +643,13 @@ function result(i) {
 }
 
 /* Des questions à la suite, une à la fois, puis le bilan. Rend de quoi prévenir le son si l'on part avant la fin. */
-function enchaine(box, pool, bilan, apres) {
+function enchaine(box, pool, bilan, apres, lang) {
   let i = 0, g = 0; const res = []; sfx('quiz-start', { mode: 'module', total: pool.length });
   const step = () => {
     if (i) sfx(i < pool.length ? 'question' : 'quiz-end', { index: i + 1, score: g / pool.length });
     if (i >= pool.length) { box.innerHTML = `<div class="verdict">${bilan(g)}</div>`; apres?.(g); suivre(box); return; }
     const q = pool[i]; box.innerHTML = `<div class="fc-suite" aria-hidden="true">${pool.map((_, k) => `<i class="${res[k] === true ? 'on' : res[k] === false ? 'ko' : k === i ? 'ici' : ''}"></i>`).join('')}</div>`;
-    box.append(question(q, { label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; res[i] = ok; $$('.fc-suite i', box)[i].className = ok ? 'on' : 'ko';
+    box.append(question(q, { lang, label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; res[i] = ok; $$('.fc-suite i', box)[i].className = ok ? 'on' : 'ko';
       const r = h(`<div class="row next entre"><button class="btn pri">${i + 1 === pool.length ? 'Voir le bilan' : 'Question suivante'}</button>${D.mods[q.src] ? `<a class="btn" href="#/m/${q.src}">Revoir la leçon</a>` : ''}</div>`);
       const b = $('button', r); b.onclick = () => { i++; step(); suivre(box); }; $('.suite', box).append(r); b.focus({ preventScroll: true }); } })); $('.q', box).classList.add('entre');
   };
@@ -676,11 +686,12 @@ function seance() {
   const tableau = () => {
     const P = tirage(), objs = Object.keys(OBJ).filter((o) => (S.filter === 'all' || o[0] === S.filter) && QOBJ[o]?.length).map((o) => ({ o, m: mastery(o) })).sort((a, b) => a.m.v - b.m.v || b.m.n - a.m.n).slice(0, 5);
     const detail = [P.r && pl(P.r, 'erreur'), P.d && pl(P.d, 'à revoir', 'à revoir'), P.nv && pl(P.nv, 'nouvelle')].filter(Boolean).join(', ');
-    z.innerHTML = `<div class="se-lance"><p><b>${P.pool.length}</b> questions prêtes</p><p class="crumb">${detail || 'De quoi entretenir la mémoire.'}</p><button class="btn pri" data-go>Lancer ma séance</button></div>
+    z.innerHTML = `<div class="se-lance"><p><b>${P.pool.length}</b> questions prêtes</p><p class="crumb">${detail || 'De quoi entretenir la mémoire.'}</p><p class="seg-t" id="se-lang">Langue des questions, pour Ma séance seulement</p>${choixLangue('data-se-lang', langueSeance(), 'se-lang')}<button class="btn pri" data-go>Lancer ma séance</button></div>
       <div class="se-choix"><label>Ou un domaine précis<br><select id="t-d">${Object.values(DOM).map((d) => `<option value="${d.id}">${d.id}. ${e(d.fr)}</option>`).join('')}</select></label><label>Nombre<br><select id="t-n"><option>10</option><option>20</option><option>40</option></select></label><button class="btn pri" data-dom>Lancer la série</button></div>
       <div class="jouets lib">${SERIES.map(([v, d, c, t, x]) => `<button class="jouet" data-s="${v}">${signe(d, { c })}<b>${t}</b><span>${x}</span></button>`).join('')}</div><div id="vide" role="status"></div>
       <h2>Tes cinq points les plus faibles</h2><ol class="se-faibles">${objs.map(({ o, m }) => { const l = ORDER.find((i) => D.mods[i].o[0] === o) || ORDER.find((i) => D.mods[i].o.includes(o)); return `<li><span class="chip ${o[0]}">${o}</span><div><b>${e(OBJ[o].fr)}</b><span class="bar ${o[0]}"><i style="width:${Math.round(m.v * 100)}%"></i></span><small>${m.n ? `Maîtrise : ${pct(m.v)}` : 'Pas encore testé'}</small></div><p>${l ? `<a class="btn sm" href="#/m/${l}">La leçon</a>` : ''}<button class="btn sm" data-o="${o}">Questions</button></p></li>`; }).join('')}</ol>`;
     const nombre = () => +$('#t-n', z).value;
+    $$('[data-se-lang]', z).forEach((b) => { b.onclick = () => { S.langSe = b.dataset.seLang; save(); $$('[data-se-lang]', z).forEach((x) => x.setAttribute('aria-pressed', x === b)); }; });
     $('[data-go]', z).onclick = () => lance(P.pool);
     $('[data-dom]', z).onclick = () => lance(serie($('#t-d', z).value, nombre()));
     $$('[data-s]', z).forEach((b) => { b.onclick = () => lance(serie(b.dataset.s, nombre()), b.dataset.s); });
@@ -693,7 +704,7 @@ function seance() {
     const pool = shuffle(choix, Date.now() % 1e6).map((i) => choix[i]).map((q) => D.quiz[q.src].find((x) => x.id === q.id));
     z.innerHTML = '<div id="serie"></div>';
     cleanup = enchaine($('#serie', z), pool, (g) => `<b>${g} sur ${pool.length}.</b> ${g === pool.length ? 'Sans faute.' : g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les ratées restent à revoir ; les autres reviendront plus tard.'}<p class="row"><button class="btn pri" data-encore>Encore une série</button><a class="btn" href="#/">Retour à la ville</a></p>`,
-      (g) => { if (g / pool.length >= 0.8) party(); $('[data-encore]', z).onclick = () => { tableau(); scrollTo(0, 0); }; });
+      (g) => { if (g / pool.length >= 0.8) party(); $('[data-encore]', z).onclick = () => { tableau(); scrollTo(0, 0); }; }, langueSeance);
     scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   }
   tableau();
