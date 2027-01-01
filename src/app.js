@@ -97,7 +97,7 @@ function drawSide() {
     <div class="seg" role="group" aria-labelledby="seg-exam">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
     <p class="seg-t" id="seg-lang">Langue des questions</p>
     ${choixLangue('data-lang', S.lang, 'seg-lang')}
-    <p class="seg-t" id="seg-chrono">Chrono au hasard</p>
+    <p class="seg-t" id="seg-chrono">Chrono «\u00a0Au hasard\u00a0»</p>
     <div class="seg lang" role="group" aria-labelledby="seg-chrono">${[[false, 'Stress', 'le temps serré'], [true, 'Chill', '+20 secondes']].map(([v, t, x]) => `<button data-chill="${+v}" aria-pressed="${!!S.chill === v}">${t}<small>${x}</small></button>`).join('')}</div></div>
     <h3 class="side-cours">Le cours</h3>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
