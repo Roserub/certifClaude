@@ -429,7 +429,7 @@ function preparerPiste(mode = 'module') { prochaine[mode] ??= TIRAGES[mode]((p) 
 function changerAir(mode) {
   const vieux = mu.air, dejaLa = preparerPiste(mode), p = prochaine[mode]; prochaine[mode] = null; mu.air = p;
   /* Pas encore chargée : la musique entre dès qu'elle arrive. Introuvable (pas de réseau) : une autre déjà prête, sinon celle de la page. */
-  if (!prete(p)) dejaLa.then(() => { if (prete(p) || mu.air !== p) return; const la = PISTES.filter((x) => prete(x) && (mode !== 'exam' || !x.r)), autres = la.filter((x) => x !== vieux); mu.air = pioche(autres.length ? autres : la); });
+  if (!prete(p)) dejaLa.then(() => { if (mu.air !== p) return; if (prete(p)) { /* sinon un long morceau attendrait sa mesure suivante, jusqu'à 12 s de silence */ if (mu.on && mu.state === 'open' && mu.mode !== 'exam') mu.question(now()); return; } const la = PISTES.filter((x) => prete(x) && (mode !== 'exam' || !x.r)), autres = la.filter((x) => x !== vieux); mu.air = pioche(autres.length ? autres : la); });
   /* Une musique décodée pèse lourd : on ne garde que celles qui vont servir. */
   if (vieux !== p && vieux !== PISTES[0] && !Object.values(prochaine).includes(vieux)) { delete banque[vieux.i]; delete demandes[vieux.i]; }
   preparerPiste(mode);
