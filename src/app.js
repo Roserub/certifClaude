@@ -1033,5 +1033,5 @@ function dessiner(r) {
 /* Dès qu'on pose le doigt ou la souris sur le lien d'une leçon, elle se charge. */
 document.addEventListener('pointerover', (ev) => { const m = ev.target.closest?.('a[href^="#/m/"]')?.getAttribute('href').split('/')[2]; if (m && D.mods[m]) CC.charge(paquet(m)).catch(() => {}); }, { passive: true });
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });
-render();
+LANCEMENT(render); // tout de suite, ou à la fin de l'animation de lancement (lancement.js)
 })();
