@@ -47,7 +47,7 @@ npm run build   # produit index.html et donnees/ (les deux sont commités)
 node tools/build.mjs --un          # la même page en un seul fichier, dans .cache/index-un.html
 npm run scene -- prompt-caching    # contrôle un schéma animé et rend sa planche dans /tmp/scenes
 npm run textes -- prompt-caching   # contrôle les textes courts d'un module
-node tools/icones.mjs              # redessine les icônes de l'application
+node tools/icones.mjs              # refait les icônes de l'application à partir de icons/source/
 node tools/sound.mjs /tmp/sons   # contrôle les sons et les écrit en WAV pour les écouter
 npm test        # contrôle, construction, puis test de toutes les pages dans Chromium
 ```

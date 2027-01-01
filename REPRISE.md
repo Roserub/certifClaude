@@ -109,5 +109,8 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - Une pression sur une flèche avance d'un bâtiment, des pressions rapprochées vont de cinq en cinq.
 - Une leçon finit toujours par « Retour au menu ».
 
+**Logo**
+- Le logo (le Raclette Palace et sa tablée, devant la ville) est choisi : `icons/source/`, d'où `tools/icones.mjs` tire les icônes. N'en propose pas d'autres. Le petit dessin au trait de l'en-tête reste les deux tours : le logo complet y serait illisible.
+
 **Sons**
 - Seules ses notes comptent : 5 sur 5 joué 60 % du temps, 4 sur 5 38 %, 3 sur 5 2 %, le reste supprimé.

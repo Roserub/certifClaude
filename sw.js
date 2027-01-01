@@ -13,7 +13,8 @@ const complete = async (c, urls) => { for (const u of urls) if (!(await c.match(
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE), r = await fetch(PAGE, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
-  await complete(c, [...FIXE, ...await donnees(r)]); await c.put(PAGE, r); await self.skipWaiting();
+  /* Le manifest et les icônes gardent leur nom quand ils changent : ils sont redemandés au site, sinon l'appareil garderait les anciens. */
+  await c.addAll(FIXE.map((u) => new Request(u, { cache: 'no-cache' }))); await complete(c, await donnees(r)); await c.put(PAGE, r); await self.skipWaiting();
 })()));
 /* Ce qui ne sert plus quitte l'appareil : données d'anciennes versions, musiques retirées du site, voix gardées sans leur version (?v=…), qui peuvent être périmées. */
 const menage = async (garder) => {
