@@ -1,0 +1,169 @@
+[
+  {
+    "id": "permissions",
+    "titre": "Un tool call est jugé toujours dans cet ordre",
+    "avant": "Avant tout, l'outil doit être proposé à Claude : l'option `tools` choisit les outils intégrés, et un `deny` sur l'outil entier le retire.",
+    "etapes": [
+      { "id": "hook", "t": "Hook `PreToolUse`", "d": "Ton code, avant tout le reste. Il peut refuser, demander une confirmation ou suspendre (`defer`). Son `allow` ne saute ni `deny` ni `ask`.", "r": "code" },
+      { "id": "deny", "t": "Règles `deny`", "d": "Refusé, même en `bypassPermissions`.", "r": "danger" },
+      { "id": "ask", "t": "Règles `ask`", "d": "Demande à l'humain, même en `bypassPermissions`. Refus en `dontAsk`.", "r": "human" },
+      { "id": "mode", "t": "Permission mode", "d": "`bypassPermissions` approuve presque tout. `acceptEdits` approuve les modifications du dossier.", "r": "data" },
+      { "id": "allow", "t": "Règles `allow`", "d": "Approuvé sans demander, comme les lectures du dossier.", "r": "ok" },
+      { "id": "reste", "t": "`canUseTool`, ou une demande", "d": "Pour ce que rien n'a tranché. En `auto`, un classifier juge. En `dontAsk`, c'est refusé.", "r": "human" }
+    ],
+    "note": "Un hook qui plante laisse l'appel continuer, sauf avec `onFailure: \"block\"`. S'il dépasse son délai, un script laisse passer, un callback du SDK bloque.",
+    "questions": {
+      "ccb-01": ["deny", "reste"], "ccb-02": ["hook"], "ccb-03": ["deny", "mode"], "ccb-12": ["deny"], "config-12": ["mode", "reste"],
+      "garde-fous-03": ["hook"], "hitl-06": ["hook"], "outils-02": ["avant", "allow"], "plugins-11": ["hook"], "sma-06": ["hook", "allow", "reste"],
+      "a1-054": ["hook"], "a2-042": ["allow", "reste"], "a3-019": ["hook"], "a4-049": ["allow", "reste"]
+    }
+  },
+  {
+    "id": "reglages",
+    "titre": "Un même réglage écrit à plusieurs endroits : le plus haut l'emporte",
+    "etapes": [
+      { "id": "managed", "t": "Managed settings", "d": "Posés par l'organisation. Rien ne passe au-dessus.", "r": "danger" },
+      { "id": "cli", "t": "Ligne de commande", "d": "`--settings` ou un flag comme `--model`, pour une session.", "r": "human" },
+      { "id": "local", "t": "`.claude/settings.local.json`", "d": "À toi, pour ce projet.", "r": "code" },
+      { "id": "projet", "t": "`.claude/settings.json`", "d": "Toute l'équipe, par git.", "r": "data" },
+      { "id": "user", "t": "`~/.claude/settings.json`", "d": "À toi, pour tous tes projets.", "r": "plain" }
+    ],
+    "note": "Les listes, comme les règles de permission, s'additionnent : un `deny` posé à n'importe quel niveau bloque.",
+    "questions": { "ccb-06": ["local", "user"] }
+  },
+  {
+    "id": "canaux",
+    "titre": "Managed settings : le premier canal qui livre un réglage s'applique seul",
+    "etapes": [
+      { "id": "console", "t": "Console claude.ai (server-managed)", "d": "Ou une Claude apps gateway. Elle suit l'identifiant de connexion.", "r": "claude" },
+      { "id": "mdm", "t": "MDM", "d": "Préférences gérées de macOS, registre `HKLM` de Windows.", "r": "code" },
+      { "id": "fichier", "t": "Fichier `managed-settings.json`", "d": "Déposé sur la machine ou dans l'image du runner.", "r": "data" },
+      { "id": "hkcu", "t": "Registre `HKCU` de Windows", "d": "L'utilisateur peut le modifier, donc il passe en dernier.", "r": "plain" }
+    ],
+    "note": "Quelques clés sont lues dans les trois premiers canaux, comme `forceRemoteSettingsRefresh`. Avec `managedSourcesBehavior: \"merge\"`, ces trois-là se combinent au lieu de s'écarter.",
+    "questions": { "config-01": ["console", "mdm"], "config-03": ["console", "fichier"], "d1-017": ["console", "mdm"] }
+  },
+  {
+    "id": "identifiants",
+    "titre": "Le SDK cherche ses identifiants dans cet ordre, et le premier trouvé gagne",
+    "etapes": [
+      { "id": "code", "t": "Argument passé dans le code", "d": "Une clé, un token ou des `credentials`.", "r": "code" },
+      { "id": "env", "t": "`ANTHROPIC_API_KEY` ou `ANTHROPIC_AUTH_TOKEN`", "d": "Elle passe avant la fédération : une ancienne clé oubliée reste utilisée.", "r": "danger" },
+      { "id": "profil", "t": "`ANTHROPIC_PROFILE`", "d": "Le profil nommé.", "r": "data" },
+      { "id": "fed", "t": "Variables de fédération (WIF)", "d": "La règle, l'organisation et le token d'identité.", "r": "ok" },
+      { "id": "actif", "t": "Profil actif", "d": "Celui d'`active_config`, sinon `default`.", "r": "plain" }
+    ],
+    "questions": { "identite-03": ["env"] }
+  },
+  {
+    "id": "cache",
+    "titre": "Le prompt caching lit un préfixe, assemblé toujours dans cet ordre",
+    "etapes": [
+      { "id": "tools", "t": "`tools`", "d": "Changer un outil chargé fait tout perdre. Un outil en `defer_loading` reste hors du préfixe.", "r": "code" },
+      { "id": "system", "t": "`system`", "d": "Le changer fait perdre `system` et `messages`.", "r": "data" },
+      { "id": "messages", "t": "`messages`", "d": "Ajouter à la fin ne casse rien. Retoucher un ancien message perd tout ce qui le suit.", "r": "human" }
+    ],
+    "note": "Un breakpoint met en cache tout ce qui le précède : le stable d'abord, ce qui varie après.",
+    "questions": {
+      "caching-03": ["messages"], "caching-05": ["tools", "system"], "caching-06": ["messages"], "debit-07": ["system"], "decouv-06": ["messages"],
+      "tools-06": ["tools"], "mcpp-05": ["tools"], "rag-01": ["system"], "a2-015": ["system", "messages"], "a3-064": ["tools", "messages"],
+      "a4-036": ["system", "messages"], "d3-025": ["tools", "messages"], "d3-032": ["system", "messages"]
+    }
+  },
+  {
+    "id": "boucle",
+    "titre": "La boucle d'outils tourne toujours dans cet ordre",
+    "etapes": [
+      { "id": "envoi", "t": "Tu envoies `messages` et `tools`", "d": "La question et la liste des outils.", "r": "code" },
+      { "id": "tooluse", "t": "Claude répond par un `tool_use`", "d": "`stop_reason` vaut `tool_use`.", "r": "claude" },
+      { "id": "exec", "t": "Ton code contrôle, puis exécute", "d": "Les appels d'un même tour peuvent partir en parallèle.", "r": "code" },
+      { "id": "resultat", "t": "Tu renvoies un `tool_result` par appel", "d": "Relié par son `tool_use_id`, tous dans un seul message `user`, avec l'historique. Un texte ajouté derrière peut donner une réponse vide. En cas d'échec : `is_error`.", "r": "human" },
+      { "id": "fin", "t": "Claude continue ou termine", "d": "Un nouveau `tool_use` ramène à l'étape 3. `end_turn` marque la fin.", "r": "claude" }
+    ],
+    "questions": {
+      "latence-05": ["exec", "resultat"], "tools-03": ["resultat"], "tools-07": ["resultat"], "tools-12": ["resultat"],
+      "injection-07": ["resultat"], "d4-006": ["resultat"], "d4-069": ["resultat"]
+    }
+  },
+  {
+    "id": "streaming",
+    "titre": "Les événements d'un flux arrivent toujours dans cet ordre",
+    "etapes": [
+      { "id": "mstart", "t": "`message_start`", "d": "La réponse commence, son `content` est encore vide.", "r": "plain" },
+      { "id": "bstart", "t": "`content_block_start`", "d": "Un bloc s'ouvre : thinking, texte ou `tool_use`.", "r": "data" },
+      { "id": "bdelta", "t": "`content_block_delta`", "d": "Son contenu arrive par morceaux.", "r": "data" },
+      { "id": "bstop", "t": "`content_block_stop`", "d": "Le bloc est fini. Le bloc suivant reprend à l'étape 2.", "r": "data" },
+      { "id": "mdelta", "t": "`message_delta`", "d": "`stop_reason` n'arrive qu'ici, avec le `usage` final.", "r": "human" },
+      { "id": "mstop", "t": "`message_stop`", "d": "Le flux est complet. Sans lui, la réponse est coupée.", "r": "ok" }
+    ],
+    "questions": { "messages-09": ["mdelta", "mstop"], "d1-024": ["bstart", "bdelta"], "d1-070": ["mstop"], "d3-037": ["mstop"] }
+  },
+  {
+    "id": "skill",
+    "titre": "Une Skill se charge en trois niveaux, toujours dans cet ordre",
+    "etapes": [
+      { "id": "desc", "t": "Nom et description", "d": "Toujours dans le contexte, environ 100 tokens. C'est elle qui déclenche la Skill.", "r": "claude" },
+      { "id": "corps", "t": "Le corps de `SKILL.md`", "d": "Lu quand la tâche correspond à la description.", "r": "ok" },
+      { "id": "fichiers", "t": "Les fichiers et scripts joints", "d": "Lus ou exécutés seulement si `SKILL.md` y renvoie.", "r": "data" }
+    ],
+    "note": "La liste des descriptions a un budget : quand il déborde, les Skills les moins utilisées n'ont plus que leur nom.",
+    "questions": { "decouv-09": ["corps"], "a1-033": ["desc", "corps"], "a4-068": ["desc"], "d4-044": ["desc"], "plugins-01": ["desc", "corps"] }
+  },
+  {
+    "id": "incident",
+    "titre": "Un incident se traite toujours dans cet ordre",
+    "etapes": [
+      { "id": "detecter", "t": "Détecter", "d": "Un signal technique, de qualité, ou une action anormale.", "r": "data" },
+      { "id": "trier", "t": "Trier", "d": "La gravité et le périmètre.", "r": "human" },
+      { "id": "mitiger", "t": "Mitiger", "d": "Arrêter le dommage, sans attendre la cause.", "r": "danger" },
+      { "id": "communiquer", "t": "Communiquer", "d": "L'effet, quoi faire, le prochain message. En même temps que la mitigation.", "r": "human" },
+      { "id": "retablir", "t": "Rétablir", "d": "Retour progressif et vérifié, données réparées.", "r": "ok" },
+      { "id": "comprendre", "t": "Comprendre", "d": "Rejouer, trouver la cause racine.", "r": "code" },
+      { "id": "apprendre", "t": "Apprendre", "d": "Un test, une alerte, des actions.", "r": "ok" }
+    ],
+    "questions": {
+      "incidents-01": ["mitiger"], "incidents-04": ["mitiger", "communiquer"], "incidents-05": ["apprendre"], "incidents-06": ["apprendre"],
+      "incidents-08": ["mitiger"], "incidents-09": ["detecter"], "incidents-10": ["communiquer"], "incidents-11": ["retablir"],
+      "d2-054": ["mitiger"], "d2-063": ["retablir"], "d4-012": ["mitiger"]
+    }
+  },
+  {
+    "id": "fuite",
+    "titre": "Un secret a fuité : on agit toujours dans cet ordre",
+    "etapes": [
+      { "id": "couper", "t": "Couper la clé chez son émetteur", "d": "Tout de suite, même sans usage suspect.", "r": "danger" },
+      { "id": "usage", "t": "Chercher son usage depuis la fuite", "d": "Qui s'en est servi, et pour quoi.", "r": "data" },
+      { "id": "portee", "t": "Délimiter ce qu'elle ouvrait", "d": "Les données et les actions à portée.", "r": "data" },
+      { "id": "voisins", "t": "Remplacer les secrets voisins", "d": "Ceux du même fichier, du même environnement ou du même journal.", "r": "human" },
+      { "id": "voie", "t": "Fermer la voie de fuite", "d": "Filtrer à la source. Si la fuite continue, fais-le avant d'émettre les nouveaux secrets.", "r": "ok" }
+    ],
+    "questions": { "identite-09": ["couper"], "adr-07": ["couper"], "a1-036": ["couper", "voie"], "a3-018": ["voisins"] }
+  },
+  {
+    "id": "controles",
+    "titre": "Pour empêcher une action, préfère toujours dans cet ordre",
+    "etapes": [
+      { "id": "retirer", "t": "Retirer la capacité", "d": "Un outil absent ne peut rien faire.", "r": "ok" },
+      { "id": "borner", "t": "Borner les droits", "d": "Moins de portée, un plafond, la lecture seule.", "r": "data" },
+      { "id": "regle", "t": "Poser une règle déterministe", "d": "Du code : le même verdict pour la même action. Indispensable pour l'irréversible.", "r": "code" },
+      { "id": "classifier", "t": "Ajouter un classifier", "d": "Un modèle qui trie : il laisse passer une part des cas.", "r": "claude" },
+      { "id": "surveiller", "t": "Surveiller", "d": "On voit après coup, on n'empêche rien.", "r": "plain" }
+    ],
+    "questions": {
+      "garde-fous-05": ["borner", "regle"], "garde-fous-11": ["regle"], "outils-01": ["retirer"], "outils-03": ["borner", "regle"], "outils-06": ["retirer"],
+      "outils-08": ["regle"], "a1-019": ["borner", "surveiller"], "a1-045": ["retirer", "borner"], "a3-009": ["retirer"],
+      "a3-028": ["retirer", "classifier"], "a4-070": ["borner"]
+    }
+  },
+  {
+    "id": "catalogue",
+    "titre": "Un catalogue d'outils trop gros se traite dans cet ordre",
+    "etapes": [
+      { "id": "retirer", "t": "Retirer l'inutile", "d": "Un outil que la tâche n'appelle plus.", "r": "danger" },
+      { "id": "fusionner", "t": "Fusionner les doublons", "d": "Deux outils que rien ne sépare n'en font qu'un.", "r": "data" },
+      { "id": "cloisonner", "t": "Cloisonner par rôle", "d": "Chaque agent ne voit que ses outils.", "r": "code" },
+      { "id": "differer", "t": "Différer le reste", "d": "Avec `defer_loading`. Rare ne veut pas dire inutile : lis les logs.", "r": "ok" }
+    ],
+    "questions": { "decouv-02": ["differer"], "decouv-08": ["retirer"], "tools-08": ["fusionner"] }
+  }
+]

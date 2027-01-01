@@ -111,6 +111,11 @@ const shuffle = (a, seed) => { const r = a.map((_, i) => i); let x = seed >>> 0 
 const hash = (s) => { let x = 2166136261; for (const c of s) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
 const isRight = (q, pick) => q.options.every((o, i) => o.ok === pick.includes(i));
 const LV = ['', 'Base', 'Niveau examen', 'Difficile'];
+/* La chaîne à savoir par cœur, sous la correction (content/chaines.json) : les étapes que la question met en jeu sont allumées et dépliées, les autres se touchent. */
+const chaine = (q) => { const c = q.ch && D.chaines[q.ch[0]]; if (!c) return ''; const on = q.ch[1].split(' '), la = (k) => on.includes(k);
+  return `<figure class="chn"><figcaption><small>À savoir par cœur</small><b>${c.titre}</b></figcaption>${c.avant && la('avant') ? `<p class="chn-av">${c.avant}</p>` : ''}<ol>${c.etapes.map((x, i) => `<li class="r-${x.r}${la(x.id) ? ' ici' : ''}" style="--i:${i}"><details${la(x.id) ? ' open' : ''}><summary data-sfx="flip"><i aria-hidden="true">${i + 1}</i><b>${x.t}${la(x.id) ? ' <em>ici</em>' : ''}</b></summary><p>${x.d}</p></details></li>`).join('')}</ol>${c.note ? `<p class="chn-n">${c.note}</p>` : ''}</figure>`; };
+/* La lumière descend la chaîne quand elle arrive à l'écran, pas avant. */
+const OEIL_CHN = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('go'); OEIL_CHN.unobserve(x.target); } }), { threshold: 0.3 });
 /* Chaque réponse est un interrupteur. mode : 'learn' corrige tout de suite, 'exam' ne montre rien, 'review' montre la correction.
    onDone(ok) dit si la première réponse était juste ; onTry(ok) suit chaque essai. */
 function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, lang = () => S.lang, onPick, onTry, onDone } = {}) {
@@ -127,7 +132,8 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
   /* Fin de la question : la bonne réponse et les essais sont expliqués, le reste attend qu'on le demande. */
   function explique() { ord.forEach((i) => { B[i].disabled = true; montre(i); if (q.options[i].ok || B[i].classList.contains('wrong')) why(i); }); }
   function verdict(html) {
-    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = html + (reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : '');
+    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = html + (reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : '') + chaine(q);
+    const c = $('.chn', ver); if (c) OEIL_CHN.observe(c);
     const f = $('.fold', ver); if (f) f.onclick = () => { reste.forEach(why); f.parentNode.remove(); };
   }
   function clot(ok, titre, extra = '') { done = true; explique(); verdict(`<b class="entre">${q.titres ? q.titres[+!ok] : titre}</b><p class="entre">${q.seule ? '' : extra}${q.takeaway}</p>`); onDone?.(ok); }

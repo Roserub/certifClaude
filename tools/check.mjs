@@ -122,5 +122,14 @@ if (process.argv.includes('--all')) {
     if (inconnus.length) E(id, `façade : objet(s) inconnu(s) ${inconnus.join(', ')}`); if (new Set(o).size < n) E(id, `façade : ${new Set(o).size} objets pour ${n} questions`);
   }
 }
+/* Les chaînes à savoir par cœur : chaque question citée existe, une seule fois, et les étapes aussi. */
+if (process.argv.includes('--all')) {
+  const ids = new Set(['quiz', 'exams'].flatMap((d) => fs.readdirSync(`content/${d}`).flatMap((f) => JSON.parse(fs.readFileSync(`content/${d}/${f}`)).questions.map((q) => q.id)))), vus = new Set();
+  console.log('\nchaînes');
+  for (const c of JSON.parse(fs.readFileSync('content/chaines.json'))) {
+    const etapes = new Set([...c.etapes.map((x) => x.id), ...(c.avant ? ['avant'] : [])]); style(`chaîne ${c.id}`, JSON.stringify({ ...c, questions: undefined }));
+    for (const [q, on] of Object.entries(c.questions)) { if (!ids.has(q)) E(c.id, `question inconnue ${q}`); if (vus.has(q)) E(c.id, `${q} déjà rattachée à une autre chaîne`); vus.add(q); for (const k of on) if (!etapes.has(k)) E(c.id, `${q} : étape inconnue ${k}`); }
+  }
+}
 console.log(`\n${errors} erreur(s), ${warnings} avis`);
 process.exit(errors ? 1 : 0);
