@@ -24,6 +24,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 |---|---|
 | `content/modules/` | Un fichier Markdown par module ; `videoSeule: true` (hors examen) : une vidéo et des questions, sans cours, schéma ni flashcards |
 | `content/quiz/` | QCM et flashcards de chaque module |
+| `content/en/` | Énoncés et réponses des QCM en anglais (menu « Langue des questions » ; les explications restent en français). Une question dont le français change reste en français tant que sa traduction n'est pas refaite : efface son champ `src`, corrige le texte, puis `node tools/anglais.mjs --signe <id>`. `node tools/anglais.mjs` les contrôle |
 | `content/scenes/` | Schéma animé de chaque module : enseignes, tubes, lumières et écran |
 | `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module ; `lien` et `voir` (objet à toucher de chaque partie) |
 | `content/exams/` | Examens blancs |
