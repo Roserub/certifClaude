@@ -224,6 +224,8 @@ function allumage(id, tour, fin) {
   $$('.d-bat img, .bati-t img', main).forEach((i) => { i.src = jour.url; });
   const vu = new IntersectionObserver(([x]) => { if (x.isIntersecting) { z.classList.add('on'); vu.disconnect(); } }, { threshold: 0.6 }); vu.observe(z);
 }
+/* Le toit de la façade des QCM : le bâtiment de la leçon, éclairé autant que ses fenêtres. */
+const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2);
 /* On rejoue : la façade des QCM revient à sa place. */
 const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
@@ -396,7 +398,7 @@ function moduleView(id, anchor) {
     <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${FACADE(false, etat, enseigne(id, { off: !etat.some(Boolean) }))}${FACADE(true, etat)}</div><div id="deck"></div></section>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
     <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <p class="row au-menu">${AU_MENU}</p>${FOOT}</div></div>`));
@@ -460,7 +462,7 @@ function moduleView(id, anchor) {
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
     end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   S.read[id] ??= Date.now(); reveal();

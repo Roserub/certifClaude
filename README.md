@@ -32,7 +32,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json` ou `<id>-femme.mots.json`) ; les voix sont dans `videos/` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
-| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon, `espaces.js` pour ce qui sépare les quartiers), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
+| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon, `espaces.js` pour ce qui sépare les quartiers), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js` : pour chaque leçon, le haut de son bâtiment, sa forme de fenêtre, son mur et les objets de `vignettes.js` qu'une bonne réponse fait découvrir), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
 | `tools/` | Construction, schémas, icônes et contrôles |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
 
@@ -78,6 +78,8 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
 
 **À la fin d'une leçon**, quand toutes ses questions sont réussies, son bâtiment s'allume en grand, comme l'hôtel : à la place de la façade des QCM sur PC, au-dessus de « Tout est allumé » sur téléphone (`allumage`, `src/app.js`).
+
+**Chaque leçon a ses fenêtres de QCM** : la façade à côté des questions est le haut de son bâtiment, avec une forme de fenêtre, un mur et des objets à elle, un par question, cachés tant qu'elle n'est pas réussie (`src/facade.js`, dessins dans `src/vignettes.js`). Une nouvelle leçon doit y avoir sa ligne : `npm run check -- --all` le vérifie.
 
 **Chaque leçon a son décor** (`src/decors.js` et `src/decors-*.js`, `src/decors.css`) : derrière le titre et la vidéo, une scène tirée de son bâtiment, affiché en grand. « gens » n'y met que les personnages que la leçon présente pour la première fois. Le décor ne bouge pas, mais la vidéo posée dedans garde ses animations : une règle `animation:none` ne doit viser que `.d-art` et `.d-gens`. La page de l'hôtel garde son hall et ses hôtes (`ambiance` dans `src/app.js`).
 

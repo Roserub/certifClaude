@@ -112,5 +112,14 @@ else if (args[0] === '--all') {
   const cov = new Set(); for (const id of ALL) { const f = `content/modules/${id}.md`; if (fs.existsSync(f)) parseModule(fs.readFileSync(f, 'utf8')).meta.objectives?.forEach((o) => cov.add(o)); }
   for (const o of OBJ) if (!cov.has(o)) E('couverture', `objectif ${o} dans aucun module`);
 } else for (const id of args) await checkModule(id);
+/* Chaque leçon a sa façade de QCM, avec assez d'objets différents pour ses questions. */
+if (process.argv.includes('--all')) {
+  await import('../src/vignettes.js'); await import('../src/facade.js');
+  for (const id of ALL) {
+    const f = globalThis.FACADE.L[id], n = JSON.parse(fs.readFileSync(`content/quiz/${id}.json`)).questions.length; if (!f) { E(id, 'pas de façade de QCM (src/facade.js)'); continue; }
+    const o = f[4].split(' '), inconnus = o.filter((k) => !globalThis.VIG.G[k]);
+    if (inconnus.length) E(id, `façade : objet(s) inconnu(s) ${inconnus.join(', ')}`); if (new Set(o).size < n) E(id, `façade : ${new Set(o).size} objets pour ${n} questions`);
+  }
+}
 console.log(`\n${errors} erreur(s), ${warnings} avis`);
 process.exit(errors ? 1 : 0);

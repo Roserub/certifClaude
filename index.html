@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="2ea2247a5725">
+<meta name="version" content="f0f0319eebd9">
 <meta name="donnees" content="m-intro:c5adfdb13f8a m-deux-examens:230fe95b2a7f m-modeles:c40d80049ea0 m-messages-api:ef90aeda0875 m-tool-use:fb995b1ef9d5 m-mcp-bases:8fbb98dcb9fd m-claude-code-bases:e099fddc45f8 m-sdk-managed-agents:b6c33c0080b3 m-prompts:021726194adb m-contexte-memoire:5b9738b63e6a m-prompt-caching:ab1c8cb2ee5f m-decouverte-progressive:8912ba1daa23 m-choix-modele-effort:2d4dd1e11fbd m-delegation:ccbdd826b3c5 m-patterns:9741c7ad9a96 m-multi-agents:8327f170f92b m-surfaces-runtimes:0b219de844fd m-architecture-valeur:45cdf84759e3 m-connexions:9e3fb5dbeae6 m-rag:e6946834636e m-ancrage:928f0a824740 m-outils-moindre-privilege:63bcab71eabb m-identite-secrets:f7102ba619aa m-fiabilite:e4e7c134c7a3 m-execution-durable:56be0fcdb2ed m-debit-capacite:240bb9d1a377 m-latence:49d68cc7e1d1 m-cout:d31d327c5e8d m-mcp-production:df3c334c88e2 m-evals:91cba7a52462 m-juge-llm:c08610697a60 m-experiences:94ac248bfb96 m-changements:87cbff4b6685 m-migration-modele:a80426c07915 m-telemetrie:5d7bcf6f3eea m-monitoring:2e4fb26193f7 m-diagnostic:010ccb04c290 m-incidents:7e152288da33 m-injection-menaces:4b328d331f3e m-garde-fous:a76fb2ceff58 m-hitl:86132e88b94c m-risques:1973db896f67 m-conformite:3cbce3d706a8 m-biais:1d1ccbc01529 m-exigences-sla:3b3ece4a77f0 m-adr:8e20cdf028aa m-handoff:c837ebaa95b5 m-config-entreprise:13e8af1429bc m-plugins-distribution:f900c5cb8a78 m-flotte-parallele:d52c572ac95b m-revue-responsabilite:5744ef178276 m-sans-surveillance:3b743196ec9e examens:b455ede3ff9c cartes:4cb5afea91c1 glossaire:cbc48a8c3f81 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -3194,28 +3194,357 @@ globalThis.RUE = (() => {
   return { monte, batie: () => !!V || essai };
 })();
 
-/* La façade du QCM, vue de près : une fenêtre habitée par question. etat : liste de booléens ; large : version couchée pour le téléphone. */
-globalThis.FACADE = (large, etat, embleme) => {
-  /* Couchée, avec deux ou trois questions : un seul rang et de larges murs, sinon ses fenêtres remplissent l'écran. */
-  const n = etat.length, peu = large && n <= 3, co = large ? (peu ? n : Math.ceil(n / 2)) : n > 10 ? 3 : 2, li = Math.ceil(n / co), fw = large ? 52 : co > 2 ? 98 : 128, fh = large ? 62 : 98, gx = large ? 30 : co > 2 ? 30 : 44, gy = large ? 26 : 34, mx = peu ? (346 - co * fw - (co - 1) * gx) / 2 : large ? 24 : co > 2 ? 40 : 60, ht = large ? 26 : 168, W = mx * 2 + co * fw + (co - 1) * gx, H = ht + li * (fh + gy) + (large ? 14 : 30), u = large ? 'l' : 'h', cor = large ? 7 : 34;
-  let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), T = [['#fff0c8', '#ffb35c', '#a4482e'], ['#ffe6d2', '#ff8f6b', '#8c2f4c'], ['#ffe0ee', '#ff6fae', '#6d2068'], ['#e2fffb', '#5fd6d2', '#1f5a74'], ['#fff3d8', '#ffc777', '#9a4a34']];
-  let o = `<svg class="fac ${large ? 'fl-l' : 'fl-h'}" viewBox="0 0 ${W} ${H}" style="--r:${(W / H).toFixed(3)}"><defs><linearGradient id="m${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in oklab,#7c3a78 var(--p,100%),#3a1b46)"/><stop offset=".5" style="stop-color:color-mix(in oklab,#4b2566 var(--p,100%),#26123c)"/><stop offset="1" style="stop-color:color-mix(in oklab,#2a1549 var(--p,100%),#170b2b)"/></linearGradient><linearGradient id="v${u}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" style="stop-color:color-mix(in oklab,#e2608f var(--p,100%),#6d3263)"/><stop offset=".34" style="stop-color:color-mix(in oklab,#7a3585 var(--p,100%),#3d1c52)"/><stop offset=".36" style="stop-color:color-mix(in oklab,#432363 var(--p,100%),#22113a)"/><stop offset="1" style="stop-color:color-mix(in oklab,#1c0f38 var(--p,100%),#120924)"/></linearGradient><pattern id="b${u}" width="24" height="16" patternUnits="userSpaceOnUse"><path d="M0 .5h24M0 8.500h24M6 0v8M18 8v8" stroke="#1a0b33" stroke-opacity=".5"/><path d="M0 1.600h24M0 9.600h24" stroke="#ffb0c0" stroke-opacity=".07"/></pattern>${T.map((c, i) => `<radialGradient id="i${u}${i}" cx=".5" cy=".28" r=".85"><stop offset="0" stop-color="${c[0]}"/><stop offset=".42" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><radialGradient id="h${u}${i}"><stop offset="0" stop-color="${c[1]}" stop-opacity=".6"/><stop offset=".5" stop-color="${c[1]}" stop-opacity=".17"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient>`).join('')}</defs><rect width="${W}" height="${H}" fill="url(#m${u})"/><rect width="${W}" height="${H}" fill="url(#b${u})"/>`;
-  for (let i = 0; i < 40; i++) o += `<rect x="${Math.floor(r() * W / 12) * 12}" y="${Math.floor(r() * H / 8) * 8}" width="12" height="8" fill="${r() < 0.5 ? '#160828' : '#ff9fb4'}" opacity="${(0.05 + r() * 0.1).toFixed(2)}"/>`;
-  o += `<path d="M0 0h${W}v${cor}H0z" fill="#2b1548"/><path d="M0 ${cor}h${W}v5H0z" fill="#e67aa0"/><path d="M0 ${cor + 5}h${W}v9H0z" fill="#1a0b33" opacity=".5"/>`; if (!large) for (let x = 10; x < W; x += 22) o += `<path d="M${x} ${cor - 13}h11v13h-11z" fill="#3c1f5c"/><path d="M${x} ${cor - 13}h11v2h-11z" fill="#a4548c"/>`;
-  if (!large && embleme) { const g = 104, X = (W - g) / 2, Y = cor + 16; o += `<path d="M${W / 2 - 30} ${cor + 6}v20M${W / 2 + 30} ${cor + 6}v20" stroke="#120726" stroke-width="4"/><svg x="${X}" y="${Y}" width="${g}" height="${g}" class="enseigne">${embleme}</svg>`; }
-  for (let k = 0; k < n; k++) {
-    const c = k % co, l = Math.floor(k / co), manque = l === li - 1 ? li * co - n : 0, x = mx + (c + manque / 2) * (fw + gx), y = ht + l * (fh + gy), t = (k * 3 + 1) % 5, [, moy, omb] = T[t], S = '#2a0f33', cx = x + fw / 2, z = fw / 128, dedans = [
-      `<path d="M${cx} ${y}v${fh * 0.24}" stroke="${S}" stroke-width="1.500"/><path d="M${cx - 15 * z} ${y + fh * 0.36}q${15 * z} ${-20 * z} ${30 * z} 0z" fill="${S}"/><ellipse cx="${cx}" cy="${y + fh * 0.37}" rx="${13 * z}" ry="2.500" fill="#fffbe8"/><path d="M${x + fw * 0.12} ${y + fh}v${-fh * 0.24}h${fw * 0.5}v${fh * 0.24}" fill="${S}" opacity=".72"/><path d="M${x + fw * 0.2} ${y + fh * 0.76}v${-fh * 0.17}h${fw * 0.24}v${fh * 0.17}" fill="${S}" opacity=".9"/>`,
-      `<g fill="${S}" opacity=".8"><path d="M${x + fw * 0.56} ${y + fh * 0.2}h${fw * 0.36}v2.500h${-fw * 0.36}zM${x + fw * 0.56} ${y + fh * 0.46}h${fw * 0.36}v2.500h${-fw * 0.36}z"/>${[0.58, 0.63, 0.67, 0.74, 0.79, 0.85].map((q, i) => `<path d="M${x + fw * q} ${y + fh * (i % 2 ? 0.2 : 0.46)}v${-fh * (0.13 + (i % 3) * 0.02)}h${fw * 0.036}v${fh * (0.13 + (i % 3) * 0.02)}z"/>`).join('')}</g><path d="M${x + fw * 0.26} ${y + fh}v${-fh * 0.46}" stroke="${S}" stroke-width="2"/><path d="M${x + fw * 0.13} ${y + fh * 0.56}l${fw * 0.06} ${-fh * 0.17}h${fw * 0.14}l${fw * 0.06} ${fh * 0.17}z" fill="#fff6dc"/>`,
-      `<g stroke="${S}" stroke-width="${2.2 * z + 0.6}" stroke-linecap="round" fill="none">${[-1, -0.6, -0.2, 0.25, 0.65, 1].map((a) => `<path d="M${x + fw * 0.7} ${y + fh * 0.82}q${a * 8 * z} ${-26 * z} ${a * 24 * z} ${(-44 + Math.abs(a) * 17) * z}"/>`).join('')}</g><path d="M${x + fw * 0.61} ${y + fh * 0.8}h${fw * 0.18}l${-fw * 0.03} ${fh * 0.2}h${-fw * 0.12}z" fill="${S}"/><path d="M${x + fw * 0.12} ${y + fh * 0.16}h${fw * 0.3}v${fh * 0.28}h${-fw * 0.3}z" fill="none" stroke="${S}" stroke-width="2" opacity=".7"/>`,
-      `<g fill="${omb}" opacity=".55">${Array.from({ length: Math.round(fh / 8) }, (_, i) => `<path d="M${x} ${y + i * 8}h${fw}v4.400h${-fw}z"/>`).join('')}</g><path d="M${x + fw * 0.8} ${y}v${fh * 0.72}" stroke="${S}" stroke-width="1"/>`,
-    ][k % 4];
-    const rideau = k % 3 === 1 ? '' : `<path d="M${x} ${y}h${fw * 0.2}q${-fw * 0.02} ${fh * 0.5} ${-fw * 0.09} ${fh}H${x}zM${x + fw} ${y}h${-fw * 0.17}q${fw * 0.03} ${fh * 0.5} ${fw * 0.08} ${fh}H${x + fw}z" fill="${moy}" opacity=".85"/><path d="M${x + fw * 0.06} ${y}q0 ${fh * 0.5} ${-fw * 0.02} ${fh}M${x + fw * 0.13} ${y}q0 ${fh * 0.5} ${-fw * 0.05} ${fh}M${x + fw * 0.93} ${y}q0 ${fh * 0.5} ${fw * 0.03} ${fh}" stroke="${omb}" stroke-opacity=".6" fill="none"/>`;
-    o += `<g class="fe${etat[k] ? ' on' : ''}" data-f="${k}"><ellipse class="ha" cx="${cx}" cy="${y + fh * 0.55}" rx="${fw * 1.05}" ry="${fh * 1.05}" fill="url(#h${u}${t})"/><path d="M${x - 7} ${y - 9}h${fw + 14}v${fh + 14}h${-fw - 14}z" fill="#20103c"/><path d="M${x - 7} ${y - 9}h${fw + 14}v3h${-fw - 14}z" fill="#c76a9c"/><rect x="${x}" y="${y}" width="${fw}" height="${fh}" fill="url(#v${u})"/><g class="in"><rect x="${x}" y="${y}" width="${fw}" height="${fh}" fill="url(#i${u}${t})"/>${dedans}${rideau}</g><path d="M${cx} ${y}v${fh}M${x} ${y + fh * (k % 2 ? 0.34 : 0.5)}h${fw}" stroke="#20103c" stroke-width="${large ? 2.5 : 4}"/><path d="M${x} ${y}h${fw}v5h${-fw}z" fill="#120726" opacity=".5"/><path d="M${x + fw * 0.08} ${y + fh}L${x + fw * 0.34} ${y}h${fw * 0.1}L${x + fw * 0.18} ${y + fh}z" fill="#fff" opacity=".07"/><path d="M${x - 11} ${y + fh + 4}h${fw + 22}v7h${-fw - 22}z" fill="#8d4a8c"/><path d="M${x - 11} ${y + fh + 4}h${fw + 22}v2h${-fw - 22}z" fill="#ffa7b8"/><path d="M${x - 9} ${y + fh + 11}h${fw + 18}v5h${-fw - 18}z" fill="#120726" opacity=".55"/><rect class="cu" x="${x - 12}" y="${y - 14}" width="${fw + 24}" height="${fh + 30}" rx="5" fill="none" stroke="#ffcb8c" stroke-width="2.500"/></g>`;
-    if (!large && k % 5 === 3) o += `<g transform="translate(${x + fw * 0.5} ${y + fh + 5})"><path d="M0 0h46v24H0z" fill="#5d3277"/><path d="M0 0h46v3H0z" fill="#d57ba4"/><circle cx="15" cy="13" r="8" fill="#241141"/><path d="M28 8h13M28 12h13M28 16h13" stroke="#241141" stroke-width="2"/></g>`;
-  }
-  return o + '</svg>';
-};
+/* Ce qu'on découvre derrière une fenêtre de QCM : un objet par question, choisi pour la leçon (facade.js).
+   Chaque dessin tient dans un carré de 100, posé en bas, au même trait que les bâtiments. */
+globalThis.VIG = (() => {
+  const O = '#1a0b2e', J = '#ffd166', OR = '#ff9f43', RO = '#ff5fa2', CO = '#ff6b6b', VI = '#9b6bff', TU = '#3ddbd9', BL = '#4d96ff', VE = '#57d68d', W = '#fff6e5', GR = '#b8b0d8', BR = '#a8683f', RG = '#ef476f';
+  const s = (d, f, w = 4.5) => `<path d="${d}" fill="${f}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const l = (d, c = O, w = 4.5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const c = (x, y, r, f, w = 4.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${O}" stroke-width="${w}"/>`;
+  const p = (x, y, r, f = O) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const e = (x, y, a, b, f, w = 4.5) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${O}" stroke-width="${w}"/>`;
+  const b = (x, y, a, h, r, f, w = 4.5) => `<rect x="${x}" y="${y}" width="${a}" height="${h}" rx="${r}" fill="${f}" stroke="${O}" stroke-width="${w}"/>`;
+  const t = (x, y, txt, n, f = O) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Mona Sans Variable',sans-serif" font-weight="850" font-size="${n}" fill="${f}">${txt}</text>`;
+  const yeux = (x, y, d = 9, r = 3.4) => p(x - d, y, r) + p(x + d, y, r);
+  const star = (x, y, r, f, w = 4) => s('M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.46 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('L') + 'z', f, w);
+  const roue = (x, y, r, n, f) => s('M' + Array.from({ length: n * 4 }, (_, i) => { const a = (i * Math.PI) / (n * 2), q = i % 4 < 2 ? r : r * 0.76; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('L') + 'z', f);
+  const G = {
+    /* La mer */
+    poisson: s('M14 56Q40 26 68 56Q40 86 14 56z', OR) + s('M66 56l22-18v36z', J) + p(30, 50, 4) + l('M44 42q8 14 0 28'),
+    poisson2: s('M86 44Q62 20 34 44Q62 70 86 44z', TU) + s('M36 44L14 28v32z', BL) + p(70, 40, 4) + s('M70 76q14-13 14-13l4 10v-1l-4 10-14-6z', J, 3.5),
+    meduse: s('M20 50Q20 14 50 14t30 36q-8-6-15 0t-15 0-15 0-15 0z', RO) + yeux(50, 34) + l('M30 56q-8 12 0 20t0 16M50 56q8 12 0 20t0 16M70 56q8 12 0 20t0 16', RO, 6),
+    coquillage: s('M50 90L14 46q4-20 20-22q6-12 16-10q10-2 16 10q16 2 20 22z', J) + l('M50 86L30 34M50 86V24M50 86l20-52M50 86L19 48M50 86l31-38', O, 3.5) + b(36, 82, 28, 12, 4, OR),
+    crabe: e(50, 66, 28, 20, CO) + l('M26 72L10 82M28 80L18 94M74 72l16 10M72 80l10 14M28 54L18 42M72 54l10-12') + s('M6 30q2-20 20-14l-10 10 12 4q-8 14-22 0zM94 30q-2-20-20-14l10 10-12 4q8 14 22 0z', CO) + l('M42 48V34M58 48V34') + c(42, 32, 6, W) + c(58, 32, 6, W) + p(42, 32, 2.5) + p(58, 32, 2.5) + l('M42 70q8 6 16 0'),
+    etoilemer: star(50, 54, 44, OR, 4.5) + yeux(50, 52, 8) + l('M44 63q6 6 12 0') + p(50, 24, 2.5, W) + p(22, 45, 2.5, W) + p(78, 45, 2.5, W),
+    sousmarin: l('M58 38V18h14', O, 6) + e(50, 62, 38, 24, J) + b(38, 30, 26, 16, 6, J) + c(34, 62, 8, TU) + c(58, 62, 8, TU) + s('M12 62L2 46v32z', OR) + p(80, 56, 3) + c(86, 20, 5, W, 3),
+    ancre: l('M50 24v62M30 38h40M16 62q4 26 34 28q30-2 34-28', BL, 11) + l('M50 24v62M30 38h40M16 62q4 26 34 28q30-2 34-28', W, 3) + c(50, 17, 9, 'none', 6) + s('M8 66l10-16 10 14zM92 66L82 50 72 64z', BL),
+    baleine: s('M8 58Q10 30 44 30q34 0 34 26l12-14q-6-10 2-18 2 10 10 8-2 16-14 18-6 36-42 36Q10 86 8 58z', BL) + p(26, 52, 4) + l('M10 68q22 10 44 0') + l('M34 24q-2-14-12-12M34 24q2-16 14-14M34 24v-6', TU, 4),
+    bateau: s('M12 66h76l-12 22H26z', RG) + l('M48 66V10', O, 5) + s('M52 14q30 18 30 44H52z', W) + s('M44 22L18 58h26z', J) + s('M48 10h16l-16 8z', RO, 3) + l('M8 94q10-6 20 0t20 0 20 0 20 0', TU),
+    bouee: c(50, 52, 38, W) + c(50, 52, 18, 'none') + s('M50 14a38 38 0 0 1 27 11L63 39a18 18 0 0 0-13-5zM88 52a38 38 0 0 1-11 27L63 65a18 18 0 0 0 5-13zM50 90a38 38 0 0 1-27-11l14-14a18 18 0 0 0 13 5zM12 52a38 38 0 0 1 11-27l14 14a18 18 0 0 0-5 13z', RG),
+    corail: l('M50 94V40M50 68q-24 0-24-28M50 54q20 0 22-30M26 52q-14-2-14-16M72 40q14 0 14-14M50 40q-8-6-6-22', O, 16) + l('M50 94V40M50 68q-24 0-24-28M50 54q20 0 22-30M26 52q-14-2-14-16M72 40q14 0 14-14M50 40q-8-6-6-22', RO, 8),
+    hippocampe: s('M44 16q22-6 26 14l18 6-4 10H68q-4 10 2 20 10 22-8 28-20 6-22-12 0-12 12-10 6 2 4 8 8-2 4-14-14-14-12-30-10 0-6-10 6-2 8-2z', OR) + p(58, 28, 4) + l('M38 48q-14 4-8 18 4-10 12-8'),
+    tresor: s('M16 48q0-26 34-26t34 26z', BR) + b(16, 48, 68, 40, 3, BR) + b(16, 46, 68, 10, 2, J) + b(42, 52, 16, 18, 4, J) + p(50, 60, 3) + c(28, 40, 6, J, 3) + c(40, 36, 7, J, 3) + c(66, 38, 6, TU, 3),
+    phare: s('M36 90l6-52h16l6 52z', W) + s('M39 66h22l2 12H37zM41 48h18l1 9H40z', RG, 3) + b(38, 26, 24, 14, 2, J) + s('M36 26L50 10l14 16z', RG) + l('M36 30L8 22M36 36L8 44M64 30l28-8M64 36l28 8', J, 5) + e(50, 92, 32, 7, GR),
+    /* La nuit */
+    lune: s('M62 12a40 40 0 1 0 24 62 34 34 0 0 1-24-62z', J) + yeux(40, 48, 7) + l('M36 64q7 6 14 0') + star(82, 26, 9, W, 3),
+    hibou: s('M22 30L18 10l18 10q14-6 28 0l18-10-4 20q8 16 6 34-4 28-34 28T16 64q-2-18 6-34z', VI) + c(37, 42, 13, W) + c(63, 42, 13, W) + yeux(50, 42, 13, 5.5) + s('M43 54h14l-7 12z', OR, 3.5) + l('M30 70q6 6 12 0M44 78q6 6 12 0M58 70q6 6 12 0', W, 3.5),
+    chauvesouris: s('M50 36q6 0 8-10l5 12q14-16 33-14-10 8-8 28-12-10-18 4-10-10-14 6l-6 8-6-8q-4-16-14-6-6-14-18-4 2-20-8-28 19-2 33 14l5-12q2 10 8 10z', VI) + yeux(50, 48, 5, 2.8) + l('M46 56q4 3 8 0', W, 3),
+    bougie: b(36, 40, 28, 52, 4, W) + l('M36 52q8 12 10 0t8 4', O, 3) + l('M50 40V32') + s('M50 6q14 18 0 28-14-10 0-28z', J) + p(50, 26, 5, OR) + e(50, 92, 28, 6, OR),
+    telescope: l('M50 58L30 94M50 58l20 36M50 58v36', O, 6) + `<g transform="rotate(-28 50 44)">` + b(14, 32, 54, 24, 6, TU) + b(68, 28, 20, 32, 5, BL) + b(6, 37, 10, 14, 3, J) + '</g>' + star(20, 18, 9, J, 3),
+    lit: l('M10 30v60M90 56v34', BR, 8) + b(10, 60, 80, 20, 5, VI) + e(28, 58, 16, 9, W) + s('M40 60q24-16 50 0v8H40z', RO) + t(52, 38, 'z', 20, J) + t(66, 24, 'z', 26, J),
+    chat: s('M24 44L18 14l20 14q12-4 24 0l20-14-6 30q8 14 0 28l-4 22H28l-4-22q-8-14 0-28z', OR) + yeux(50, 50, 12, 4.5) + s('M45 60h10l-5 7z', RO, 3) + l('M50 67q-6 8-12 2M50 67q6 8 12 2M34 62l-22-4M34 68l-20 6M66 62l22-4M66 68l20 6', O, 3) + l('M72 92q24 0 18-26', OR, 9),
+    papillon: s('M48 50Q30 10 12 20q-8 24 24 36Q8 58 20 80q18 14 28-20zM52 50q18-40 36-30 8 24-24 36 28 2 16 24-18 14-28-20z', RO) + c(26, 34, 6, J, 3) + c(74, 34, 6, J, 3) + e(50, 58, 6, 24, VI) + l('M48 34q-4-16-14-18M52 34q4-16 14-18'),
+    etoile: star(50, 52, 44, J, 4.5) + yeux(50, 52, 8) + l('M43 63q7 6 14 0'),
+    reveil: l('M28 86l-8 8M72 86l8 8') + s('M8 34a18 18 0 0 1 28-18zM92 34a18 18 0 0 0-28-18z', RG) + c(50, 56, 34, W) + c(50, 56, 25, TU, 3) + l('M50 56V38M50 56l13 8') + l('M50 22V12'),
+    lanterne: l('M50 6v10', O, 5) + s('M30 28h40l-8-14H38z', VI) + b(28, 28, 44, 52, 10, J) + l('M50 28v52M36 28q-10 26 0 52M64 28q10 26 0 52', OR, 3.5) + b(34, 78, 32, 12, 4, VI),
+    /* La cuisine */
+    marmite: b(20, 40, 60, 50, 12, RG) + b(14, 32, 72, 12, 5, GR) + c(50, 26, 6, J, 3.5) + l('M20 54H8M80 54h12', O, 7) + l('M34 18q-8-6 0-14M64 18q-8-6 0-14', W, 5),
+    poele: l('M64 66l30 18', O, 12) + l('M66 67l26 16', BR, 5) + e(38, 60, 34, 22, GR) + e(38, 58, 26, 15, O, 0) + e(34, 56, 15, 10, W, 3) + c(36, 55, 5.5, J, 2.5),
+    fouet: l('M50 52v38', BR, 13) + l('M50 52v38', J, 5) + e(50, 30, 22, 24, 'none', 4) + e(50, 30, 10, 24, 'none', 4) + l('M50 6v48', GR, 3.5) + b(42, 50, 16, 10, 3, GR),
+    fromage: s('M10 66L58 24q26 6 32 28v34H10z', J) + l('M10 66h80', O, 4) + c(32, 76, 6, OR, 3) + c(62, 78, 8, OR, 3) + c(60, 48, 7, OR, 3) + c(80, 70, 4, OR, 2.5),
+    tomate: c(50, 58, 32, RG) + s('M50 32l-18-8 12 14-16 8 22-4 22 4-16-8 12-14z', VE, 3.5) + l('M50 28V16', VE, 6) + e(38, 50, 6, 9, W, 0),
+    pain: s('M12 58q0-28 38-28t38 28q0 6-6 8v22H18V66q-6-2-6-8z', OR) + l('M30 42l10 14M48 38l10 14M66 42l10 14', J, 5),
+    toque: s('M30 66q-22 0-18-22 6-18 24-10 6-22 30-16 16 6 12 20 18-6 14 14-4 16-22 14z', W) + b(30, 64, 40, 24, 4, W) + l('M40 70v12M50 70v12M60 70v12', GR, 3),
+    minuteur: b(44, 8, 12, 12, 3, GR) + c(50, 56, 36, RG) + c(50, 56, 25, W, 3.5) + l('M50 56V38', O, 5) + p(50, 56, 5) + l('M50 34v4M72 56h-4M50 78v-4M28 56h4'),
+    gateau: b(16, 58, 68, 32, 6, J) + s('M16 58q0-14 34-14t34 14q-8 12-17 2-9 14-17 0-9 12-17 0-9 12-17-2z', RO) + l('M50 44V28', TU, 7) + s('M50 10q10 12 0 18-10-6 0-18z', J, 3.5) + e(50, 92, 44, 5, GR),
+    tasse: s('M20 40h50v34q0 18-25 18T20 74z', TU) + l('M70 48q18 0 16 14t-18 12', O, 7) + e(45, 40, 25, 7, BR) + l('M34 26q-8-8 0-16M52 26q-8-8 0-16', W, 5),
+    theiere: s('M26 44q24-14 48 0 10 20 0 40H26q-10-20 0-40z', VI) + s('M72 54q16-2 20-22l-8-2q-4 14-14 12z', VI) + l('M26 52Q8 50 10 66t18 14', O, 7) + e(50, 40, 20, 6, J) + c(50, 31, 6, RG, 3.5),
+    piment: s('M30 22q30-6 40 24t20 36q-38 14-52-18-8-20-8-42z', RG) + s('M24 26q2-16 20-12l-2 12z', VE) + l('M34 16q0-10 10-12', VE, 6),
+    oeuf: e(50, 66, 40, 22, W) + c(50, 60, 17, J) + p(43, 55, 4, W),
+    /* L'argent */
+    piece: c(50, 52, 38, J) + c(50, 52, 28, OR, 3) + t(50, 66, '$', 42, W),
+    billet: b(8, 30, 84, 46, 6, VE) + c(50, 53, 14, W, 3.5) + t(50, 60, '$', 20, O) + p(22, 53, 4) + p(78, 53, 4) + l('M14 84h78', VE, 5),
+    tirelire: e(48, 58, 36, 27, RO) + b(22, 76, 10, 16, 3, RO) + b(62, 76, 10, 16, 3, RO) + e(84, 58, 10, 12, CO) + p(82, 58, 2.5) + p(87, 58, 2.5) + s('M64 36l10-14 6 22z', RO) + p(68, 50, 3.5) + l('M34 34h22', O, 6) + c(45, 18, 11, J, 3.5),
+    calculatrice: b(22, 8, 56, 84, 8, VI) + b(30, 16, 40, 18, 3, TU) + [0, 1, 2].map((i) => [0, 1, 2].map((j) => b(30 + i * 15, 42 + j * 15, 10, 10, 2.5, j === 2 && i === 2 ? RG : W, 3)).join('')).join(''),
+    recu: s('M24 8h52v84l-9-7-9 7-8-7-8 7-9-7-9 7z', W) + l('M34 26h32M34 40h32M34 54h20', VI, 4) + t(60, 76, '€', 20, RG),
+    diamant: s('M26 20h48l18 22-42 50L8 42z', TU) + l('M8 42h84M26 20l10 22 14-22 14 22 10-22M36 42l14 50 14-50', O, 3.5),
+    sac: s('M36 28q-26 24-24 48 2 16 38 16t38-16q2-24-24-48z', BR) + s('M36 28L28 10q22 10 44 0l-8 18z', BR) + l('M32 30h36', J, 7) + t(50, 72, '$', 34, J),
+    etiquette: s('M10 14h38l42 42-34 34L10 48z', J) + c(28, 32, 7, W, 3.5) + t(55, 66, '%', 30, O),
+    sablier: l('M24 10h52M24 92h52', BR, 10) + s('M30 16h40q0 22-16 35 16 13 16 35H30q0-22 16-35-16-13-16-35z', W) + s('M36 28h28q-4 12-14 19-10-7-14-19zM34 84q2-12 16-18 14 6 16 18z', J, 3),
+    graphe: l('M12 10v80h80', O, 6) + b(22, 58, 14, 30, 2, TU) + b(44, 42, 14, 46, 2, J) + b(66, 20, 14, 68, 2, RO),
+    courbe: b(8, 14, 84, 68, 8, W) + l('M18 68l18-20 14 10 30-34', RG, 7) + s('M68 20h18v18z', RG, 3) + l('M36 92h28M50 82v10', O, 6),
+    coffre: b(14, 14, 72, 70, 8, BL) + b(22, 22, 56, 54, 5, TU) + c(50, 49, 16, J) + l('M50 33v32M34 49h32M39 38l22 22M61 38L39 60', O, 3) + c(50, 49, 5, RG, 3) + b(20, 84, 12, 10, 2, GR) + b(68, 84, 12, 10, 2, GR),
+    /* Le bureau */
+    ordinateur: b(18, 16, 64, 48, 6, GR) + b(25, 23, 50, 34, 3, TU) + s('M6 82l12-18h64l12 18q0 8-8 8H14q-8 0-8-8z', W) + l('M30 74h40', GR, 5) + l('M33 32h20M33 42h32', W, 4),
+    terminal: b(8, 14, 84, 72, 8, O) + b(8, 14, 84, 16, 7, GR) + p(19, 22, 3.5, RG) + p(31, 22, 3.5, J) + p(43, 22, 3.5, VE) + l('M20 46l12 10-12 10', VE, 6) + l('M42 70h28', VE, 6),
+    clavier: b(6, 40, 88, 44, 8, VI) + [0, 1, 2].map((j) => [0, 1, 2, 3, 4, 5].map((i) => b(14 + i * 12.5 + j * 1.5, 47 + j * 11, 8, 7, 2, j === 1 && i === 2 ? J : W, 2.5)).join('')).join(''),
+    lampe: l('M52 88L72 54 48 30', O, 9) + l('M52 88L72 54 48 30', GR, 3) + s('M22 46l8-30q20 0 30 12z', RG) + p(26, 58, 0) + l('M26 54l-6 14M38 54v14M14 48L4 58', J, 5) + e(52, 90, 24, 6, RG),
+    plante: s('M30 62h40l-7 30H37z', OR) + b(26, 54, 48, 11, 3, OR) + s('M50 54Q20 52 16 24q30 0 34 30zM50 54q30-6 34-36-30 4-34 36zM50 54Q34 28 50 8q16 22 0 46z', VE),
+    enveloppe: b(10, 28, 80, 54, 6, W) + l('M12 32l38 30 38-30M12 80l28-28M88 80L60 52') + c(50, 62, 8, RG, 3),
+    dossier: s('M10 24h28l8 10h44v52H10z', OR) + b(22, 28, 52, 30, 2, W, 3.5) + s('M8 44h84l-6 44H14z', J),
+    pile: [0, 1, 2, 3].map((i) => b(18 + [0, 5, -3, 3][i], 74 - i * 17, 62, 14, 3, [BL, RG, J, TU][i])).join('') + l('M30 81h18M35 64h18M27 47h18M33 30h18', W, 4),
+    stylo: `<g transform="rotate(40 50 50)">` + b(40, 6, 20, 66, 6, BL) + s('M40 72h20L50 94z', W) + p(50, 89, 3) + b(40, 14, 20, 10, 0, J) + l('M64 10v28', J, 6) + '</g>',
+    trombone: l('M62 34v40q0 16-16 16t-16-16V28q0-18 20-18t20 18v48', O, 11) + l('M62 34v40q0 16-16 16t-16-16V28q0-18 20-18t20 18v48', GR, 4),
+    postit: s('M14 16h72v56L66 90H14z', J) + s('M86 72H66v18z', OR) + l('M26 34h46M26 48h46M26 62h28') + c(50, 14, 7, RG, 3.5),
+    horloge: c(50, 52, 40, W) + c(50, 52, 31, J, 3) + l('M50 52V28M50 52l18 10', O, 6) + p(50, 52, 5, RG) + l('M50 22v4M50 78v4M20 52h4M76 52h4'),
+    tampon: s('M40 10h20q6 0 4 10l-4 18q0 8 14 12 12 4 12 18H14q0-14 12-18 14-4 14-12l-4-18q-2-10 4-10z', RG) + b(14, 68, 72, 12, 3, BR) + l('M20 91h60', RG, 5),
+    feuille: s('M22 8h40l18 18v66H22z', W) + s('M62 8v18h18z', GR, 3.5) + l('M34 38h34M34 52h34M34 66h34M34 80h20', VI, 4),
+    liste: b(20, 14, 60, 78, 6, W) + b(36, 6, 28, 16, 5, J) + [0, 1, 2].map((i) => l(`M30 ${38 + i * 18}l5 5 9-10`, VE, 5) + l(`M50 ${40 + i * 18}h20`, O, 4)).join(''),
+    calendrier: b(14, 20, 72, 70, 7, W) + b(14, 20, 72, 20, 7, RG) + l('M32 10v18M68 10v18', O, 7) + t(50, 76, '17', 32),
+    /* La bibliothèque */
+    livre: s('M50 30Q30 12 8 22v60q22-8 42 8 20-16 42-8V22q-22-10-42 8z', W) + l('M50 30v60') + l('M18 36q12-3 22 3M18 50q12-3 22 3M18 64q12-3 22 3M82 36q-12-3-22 3M82 50q-12-3-22 3M82 64q-12-3-22 3', VI, 3.5),
+    livres: b(10, 30, 18, 62, 3, RG) + b(28, 16, 20, 76, 3, TU) + b(48, 36, 16, 56, 3, J) + `<g transform="rotate(-18 76 92)">` + b(66, 24, 18, 68, 3, VI) + '</g>' + l('M14 44h10M33 30h10M53 50h6', W, 4),
+    loupe: l('M62 62l28 28', O, 14) + l('M64 64l24 24', BR, 6) + c(42, 42, 30, TU) + c(42, 42, 21, W, 3) + l('M30 36q4-10 16-10', TU, 5),
+    lunettes: c(28, 58, 21, TU) + c(72, 58, 21, TU) + l('M49 56q1-8 2 0M7 54l8-26M93 54l-8-26', O, 5.5) + l('M18 52q4-8 12-8M62 52q4-8 12-8', W, 4),
+    globe: c(48, 44, 32, BL) + s('M28 28q14-10 22 0t-4 14q-12 2-8 14-14-4-10-28zM62 44q14-4 14 8t-14 14q-6-12 0-22z', VE, 3) + l('M78 18q22 26 0 52-20 18-46 6', J, 6) + l('M48 80v8M30 92h36', J, 7),
+    parchemin: b(22, 16, 56, 66, 2, W) + b(14, 10, 72, 14, 7, J) + b(14, 76, 72, 14, 7, J) + l('M34 36h32M34 48h32M34 60h20', BR, 4) + c(64, 66, 7, RG, 3),
+    plume: s('M80 8Q30 14 30 62l-6 18 14-12q46-4 42-60z', TU) + l('M72 18L14 94', O, 5) + l('M46 48l-2-16M56 38V24M44 54l18-2', W, 3.5),
+    carton: b(14, 36, 72, 54, 4, BR) + b(10, 24, 80, 18, 4, OR) + b(36, 52, 28, 16, 3, W, 3.5) + l('M42 60h16'),
+    /* Les machines */
+    robot: l('M50 20V10', O, 5) + p(50, 9, 6, RG) + b(24, 20, 52, 40, 12, TU) + b(32, 30, 36, 20, 8, O, 0) + p(42, 40, 5, J) + p(58, 40, 5, J) + b(30, 64, 40, 28, 8, VI) + l('M30 72l-14 10M70 72l14-14', O, 7) + c(50, 78, 6, J, 3),
+    robot2: l('M50 22l-8-12M50 22l8-12') + c(50, 44, 28, GR) + b(30, 34, 40, 18, 9, O, 0) + p(42, 43, 5, VE) + p(58, 43, 5, VE) + l('M40 62q10 6 20 0') + b(28, 74, 44, 18, 6, OR) + c(22, 44, 6, RG, 3.5) + c(78, 44, 6, RG, 3.5),
+    engrenage: roue(44, 56, 34, 8, J) + c(44, 56, 11, W) + roue(76, 24, 19, 6, RO) + c(76, 24, 6, W, 3.5),
+    colis: s('M50 16l38 16v44L50 92 12 76V32z', OR) + s('M12 32l38 16 38-16-38-16z', J) + l('M50 48v44') + s('M26 26l38 16v16l-10-2V46L16 30z', RG, 3),
+    batterie: b(40, 8, 20, 12, 3, GR) + b(24, 18, 52, 74, 9, W) + b(31, 64, 38, 20, 3, VE, 3) + b(31, 42, 38, 20, 3, VE, 3) + s('M54 22L38 46h12l-4 16 18-24H52z', J, 3.5),
+    ampoule: s('M34 62q-16-12-16-28 0-26 32-26t32 26q0 16-16 28v10H34z', J) + l('M42 44l8 10 8-10M50 54v18', OR, 4) + b(34, 72, 32, 16, 5, GR) + l('M42 94h16') + l('M8 34h-6M14 12l-6-4M92 34h6M86 12l6-4', J, 5),
+    aimant: s('M16 16h22v40q0 14 12 14t12-14V16h22v40q0 36-34 36T16 56z', RG) + b(16, 16, 22, 16, 0, GR) + b(62, 16, 22, 16, 0, GR) + l('M46 6l4 10 4-10', J, 4),
+    puce: b(24, 24, 52, 52, 8, VE) + b(38, 38, 24, 24, 4, O, 0) + l('M36 24V10M50 24V10M64 24V10M36 90V76M50 90V76M64 90V76M24 36H10M24 50H10M24 64H10M90 36H76M90 50H76M90 64H76', J, 5.5),
+    bras: b(14, 78, 44, 14, 4, GR) + l('M36 78L24 44l36-20 14 18', O, 17) + l('M36 78L24 44l36-20 14 18', J, 9) + c(24, 44, 8, OR, 3.5) + c(60, 24, 8, OR, 3.5) + l('M74 42l-8 12 6 8M74 42l14 4 2 12', O, 6),
+    cle: `<g transform="rotate(45 50 50)">` + s('M38 8q-14 8-12 22t16 18v34q0 12 8 12t8-12V48q14-4 16-18T62 8v18H38z', GR) + p(50, 82, 4) + '</g>',
+    marteau: `<g transform="rotate(-35 50 50)">` + b(43, 30, 14, 64, 5, BR) + b(20, 14, 60, 26, 6, GR) + '</g>',
+    tournevis: `<g transform="rotate(40 50 50)">` + b(46, 48, 8, 36, 2, GR) + s('M44 82h12l-2 14h-8z', GR, 3) + b(36, 8, 28, 44, 10, RG) + l('M44 16v28M56 16v28', J, 4) + '</g>',
+    /* Le réseau */
+    serveur: [0, 1, 2].map((i) => b(16, 12 + i * 27, 68, 22, 5, VI) + p(28, 23 + i * 27, 4, VE) + p(40, 23 + i * 27, 4, i === 1 ? J : VE) + l(`M54 ${23 + i * 27}h20`, O, 4)).join(''),
+    cable: l('M14 18q34-6 26 24t30 26q22 14 6 24-20 10-34-2', O, 13) + l('M14 18q34-6 26 24t30 26q22 14 6 24-20 10-34-2', RO, 6) + b(4, 8, 18, 20, 4, J) + b(26, 82, 22, 14, 4, TU),
+    prise: l('M50 76v18', O, 9) + s('M26 40h48v14q0 22-24 22T26 54z', TU) + l('M38 40V16M62 40V16', O, 11) + l('M38 38V18M62 38V18', J, 5) + yeux(50, 54, 9) + l('M44 64q6 4 12 0'),
+    antenne: l('M50 40L30 94M50 40l20 54M38 72h24M43 56h14', O, 5.5) + c(50, 34, 8, RG) + l('M32 18q-12 16 0 32M20 8q-20 26 0 52M68 18q12 16 0 32M80 8q20 26 0 52', TU, 5),
+    satellite: `<g transform="rotate(-25 50 50)">` + b(4, 38, 28, 24, 2, BL) + b(68, 38, 28, 24, 2, BL) + l('M12 38v24M22 38v24M78 38v24M88 38v24', W, 2.5) + b(34, 32, 32, 36, 6, GR) + c(50, 50, 9, J, 3.5) + l('M50 32V18') + p(50, 16, 5, RG) + '</g>' + star(20, 84, 8, J, 3),
+    jauge: s('M8 70a42 42 0 0 1 84 0v10H8z', W) + l('M18 68a32 32 0 0 1 16-26', VE, 9) + l('M40 39a32 32 0 0 1 20 0', J, 9) + l('M66 42a32 32 0 0 1 16 26', RG, 9) + l('M50 70l20-22', O, 6) + c(50, 70, 7, VI),
+    ecran: b(8, 14, 84, 60, 8, GR) + b(15, 21, 70, 46, 4, O, 0) + l('M20 46h14l6-16 10 30 8-20 6 6h16', VE, 5) + l('M50 74v14M30 90h40', O, 7),
+    sirene: b(20, 70, 60, 20, 5, GR) + s('M28 70V48q0-22 22-22t22 22v22z', RG) + l('M40 44q2-8 10-8', W, 5) + l('M50 14V4M18 24l-8-8M82 24l8-8M12 52H2M88 52h10', J, 6),
+    wifi: l('M12 38q38-34 76 0M26 54q24-22 48 0M40 70q10-10 20 0', O, 15) + l('M12 38q38-34 76 0M26 54q24-22 48 0M40 70q10-10 20 0', TU, 8) + c(50, 84, 8, TU),
+    base: s('M18 22v58q0 12 32 12t32-12V22z', VI) + e(50, 22, 32, 12, RO) + l('M18 42q0 12 32 12t32-12M18 62q0 12 32 12t32-12', O, 4) + p(70, 70, 4, J),
+    nuage: s('M26 76q-20 0-20-18t20-18q4-22 26-22t26 20q18 0 18 18t-20 20z', W) + yeux(50, 52, 10) + l('M43 62q7 6 14 0'),
+    /* Les secours */
+    helico: l('M10 20h72M46 20v12', O, 6) + e(44, 56, 30, 24, RG) + s('M72 50l24-12v16L72 66z', RG) + s('M22 46q10-14 24-14v24H16z', TU, 3.5) + b(40, 60, 16, 6, 1, W, 2.5) + b(45, 55, 6, 16, 1, W, 2.5) + l('M28 80l-4 10M60 80l4 10M14 92h64'),
+    extincteur: b(34, 30, 34, 62, 14, RG) + b(42, 18, 18, 14, 3, GR) + l('M42 20H26q-14 8-10 30', O, 7) + l('M52 18l20-8', O, 7) + b(40, 48, 22, 18, 3, W, 3),
+    trousse: l('M36 30V18h28v12', O, 7) + b(10, 28, 80, 60, 10, W) + s('M42 40h16v12h12v16H58v12H42V68H30V52h12z', RG, 3.5),
+    feu: s('M50 6q4 22 20 34 16 16 10 34-6 20-30 20T20 74q-6-18 8-34 2 12 10 12-2-26 12-46z', OR) + s('M50 46q4 12 12 18 8 24-12 26-20-2-12-24 2 6 6 6 0-14 6-26z', J, 3),
+    casque: s('M12 68q0-46 38-46t38 46z', J) + b(6, 66, 88, 14, 6, J) + b(42, 18, 16, 26, 5, OR) + l('M24 46q6-12 16-16', W, 5),
+    talkie: l('M36 28V6', O, 7) + b(28, 26, 44, 68, 9, VI) + b(36, 34, 28, 20, 3, TU) + l('M38 62h24M38 70h24M38 78h24', O, 4) + l('M74 12q10 8 4 20M84 6q16 14 6 34', J, 5),
+    cone: s('M40 14h20l20 66H20z', OR) + s('M34 36h32l5 17H29z', W, 3) + b(8, 78, 84, 14, 5, OR),
+    torche: s('M44 34L94 8v44L58 52z', J, 0) + `<g transform="rotate(-28 36 62)">` + b(8, 52, 44, 22, 6, BL) + b(50, 46, 14, 34, 4, GR) + b(20, 49, 12, 6, 2, RG, 2.5) + '</g>',
+    /* La sécurité */
+    cadenas: l('M30 48V30q0-20 20-20t20 20v18', O, 13) + l('M30 48V30q0-20 20-20t20 20v18', GR, 5) + b(18, 46, 64, 46, 10, J) + c(50, 64, 7, O, 0) + l('M50 66v12', O, 6),
+    clef: c(30, 34, 22, J) + c(30, 34, 8, W, 3.5) + s('M42 46l8-8 40 40v14H76v-10H66V72z', J),
+    bouclier: s('M50 6l36 12v28c0 24-16 38-36 46-20-8-36-22-36-46V18z', BL) + l('M32 48l13 14 24-28', W, 9),
+    badge: l('M36 6l14 22L64 6', RG, 7) + b(22, 26, 56, 66, 8, W) + b(40, 22, 20, 10, 3, GR) + c(50, 50, 11, OR, 3.5) + s('M34 76q2-14 16-14t16 14z', VI, 3.5) + l('M36 84h28'),
+    empreinte: e(50, 50, 36, 42, W) + l('M26 60q-6-34 24-36t24 34M34 72q-4-16-2-22 2-16 18-16t16 18q0 14 4 20M44 80q-4-16-2-30 2-8 8-8t8 10q0 18 6 26M50 52q0 18 6 32', VI, 4),
+    camera: l('M28 66L14 84M14 72v22', O, 7) + `<g transform="rotate(12 50 44)">` + b(14, 24, 62, 36, 8, W) + s('M76 32l18-10v40L76 52z', GR) + c(30, 42, 10, TU) + p(30, 42, 4) + p(62, 34, 4, RG) + '</g>',
+    oeil: s('M4 52q22-34 46-34t46 34q-22 34-46 34T4 52z', W) + c(50, 52, 20, TU) + p(50, 52, 9) + p(56, 46, 4, W),
+    stop: s('M32 8h36l24 24v36L68 92H32L8 68V32z', RG) + t(50, 60, 'STOP', 25, W),
+    masque: s('M8 28q42-16 84 0 2 44-22 46-14 0-20-16-6 16-20 16Q6 72 8 28z', VI) + e(31, 46, 11, 8, O, 0) + e(69, 46, 11, 8, O, 0) + p(34, 44, 2.5, W) + p(72, 44, 2.5, W),
+    chien: s('M26 34Q6 24 10 56l16 6zM74 34q20-10 16 22l-16 6z', BR) + e(50, 54, 28, 30, OR) + yeux(50, 46, 11, 4) + e(50, 70, 16, 12, W) + p(50, 64, 5.5) + l('M50 68v8q-6 4-10 0') + b(26, 84, 48, 10, 4, RG) + c(50, 93, 5, J, 3),
+    /* La mesure */
+    maillet: `<g transform="rotate(-38 46 44)">` + b(40, 30, 12, 56, 4, BR) + b(18, 16, 56, 24, 6, OR) + l('M28 16v24M64 16v24', J, 5) + '</g>' + b(46, 82, 46, 12, 4, BR),
+    note: l('M50 66v28', BR, 10) + b(16, 10, 68, 58, 10, W) + t(50, 53, '9', 42, RG),
+    trophee: s('M28 10h44v28q0 24-22 24T28 38z', J) + l('M28 18H12q0 24 20 26M72 18h16q0 24-20 26', O, 6) + b(43, 60, 14, 18, 1, J) + b(28, 76, 44, 16, 4, BR) + star(50, 32, 11, W, 3),
+    chrono: b(43, 4, 14, 12, 3, GR) + l('M76 24l8-8', O, 7) + c(50, 56, 37, TU) + c(50, 56, 28, W, 3.5) + l('M50 56l14-18', RG, 6) + p(50, 56, 5),
+    medaille: s('M24 6h18l12 34-14 6zM76 6H58L46 40l14 6z', RG) + c(50, 66, 26, J) + star(50, 66, 14, W, 3),
+    cible: c(46, 54, 38, W) + c(46, 54, 27, RG, 3) + c(46, 54, 16, W, 3) + c(46, 54, 6, RG, 3) + l('M47 53L82 18', O, 6) + s('M76 14l4-12 8 10 10 8-12 4-10-2z', TU, 3),
+    regle: `<g transform="rotate(-30 50 50)">` + b(2, 36, 96, 28, 4, J) + l('M14 36v14M26 36v9M38 36v14M50 36v9M62 36v14M74 36v9M86 36v14', O, 3.5) + '</g>',
+    de: s('M50 8l36 18v40L50 92 14 66V26z', W) + l('M14 26l36 20 36-20M50 46v46') + p(50, 26, 5, RG) + p(26, 48, 4) + p(38, 70, 4) + p(62, 58, 4) + p(73, 55, 4) + p(62, 75, 4) + p(73, 72, 4),
+    balance: l('M50 14v72M30 90h40M16 28h68', O, 6) + c(50, 14, 6, J, 3.5) + l('M16 28L6 58M16 28l10 30M84 28L74 58M84 28l10 30', O, 3) + s('M4 58h24q-2 14-12 14T4 58zM72 58h24q-2 14-12 14T72 58z', J),
+    drapeau: l('M20 8v86', BR, 8) + s('M24 12h64L74 30l14 20H24z', W) + [0, 1, 2].map((i) => b(28 + i * 16, 14 + (i % 2) * 17, 14, 17, 0, O, 0)).join('') + b(28, 31, 14, 17, 0, W, 0) + e(20, 94, 14, 4, GR),
+    gant: s('M22 44q0-30 30-30t30 30v14q0 14-14 16H34q-14-2-12-16-8-4-6-12t8-6z', RG) + b(30, 72, 40, 20, 5, W) + l('M38 82h24'),
+    question: c(50, 52, 40, VI) + l('M38 40q0-14 13-14t13 12q0 8-9 12-5 4-5 12', W, 10) + p(50, 76, 6.5, W),
+    /* Le voyage */
+    avion: s('M6 58l14-4 12 10 20-8-22-30 12-2 34 22 12-4q10-2 10 6t-16 12L34 78q-14 2-28-20z', W) + p(70, 50, 3) + p(60, 54, 3) + p(50, 57, 3) + l('M8 86h30M46 92h30', TU, 5),
+    valise: l('M36 28V14h28v14', O, 7) + b(12, 28, 76, 60, 10, OR) + l('M30 28v60M70 28v60', BR, 7) + c(50, 50, 9, TU, 3.5) + b(44, 66, 18, 12, 2, J, 3),
+    ticket: `<g transform="rotate(-14 50 50)">` + s('M8 28h84v14q-10 2-10 10t10 10v14H8V62q10-2 10-10T8 42z', J) + l('M34 30v44', O, 3) + star(62, 52, 13, RG, 3) + '</g>',
+    boussole: c(50, 52, 40, BR) + c(50, 52, 31, W, 3.5) + s('M50 24l9 28H41z', RG, 3) + s('M50 80l9-28H41z', GR, 3) + p(50, 52, 5) + c(50, 9, 5, J, 3),
+    carte: s('M8 22l28-10 28 10 28-10v66L64 88 36 78 8 88z', W) + l('M36 12v66M64 22v66', GR, 3) + l('M18 70q10-30 26-22t32-18', RG, 4.5) + s('M76 16q-12 0-12 12 0 8 12 22 12-14 12-22 0-12-12-12z', RG, 3) + p(76, 28, 4, W),
+    train: b(20, 10, 60, 68, 14, TU) + b(28, 20, 44, 26, 5, W) + l('M50 20v26') + c(34, 62, 6, J, 3) + c(66, 62, 6, J, 3) + l('M30 78L18 94M70 78l12 16M26 86h48', O, 5.5),
+    bus: b(8, 22, 84, 56, 12, RG) + [0, 1, 2].map((i) => b(16 + i * 24, 32, 20, 20, 3, TU, 3.5)).join('') + l('M8 62h84', J, 5) + c(28, 80, 11, GR) + c(72, 80, 11, GR),
+    velo: c(24, 68, 20, 'none', 6) + c(76, 68, 20, 'none', 6) + l('M24 68l18-30h28M42 38l14 30H24M56 68l18-36M34 38h14M70 30h12', TU, 5.5),
+    fusee: s('M50 4q22 18 20 56H30Q28 22 50 4z', W) + s('M30 44L14 66v14l18-12zM70 44l16 22v14L68 68z', RG) + c(50, 34, 10, TU) + b(36, 60, 28, 10, 3, RG) + s('M40 70q10 28 10 28t10-28z', J, 3.5),
+    montgolfiere: s('M50 6C10 6 10 48 38 68h24C90 48 90 6 50 6z', RO) + s('M50 6C34 18 34 52 44 68h12C66 52 66 18 50 6z', J, 3) + l('M40 68l4 12M60 68l-4 12', O, 3.5) + b(40, 78, 20, 16, 3, BR),
+    panneau: l('M50 38v56', BR, 10) + s('M14 10h58l16 15-16 15H14z', J) + s('M86 46H30L16 59l14 13h56z', TU) + l('M26 24h36M40 58h34'),
+    /* Le chantier */
+    grue: l('M30 92V14M30 14h62M30 14L12 28M30 30l40-16', O, 7) + l('M30 92V14M30 14h62', J, 3) + l('M76 14v32', O, 3.5) + b(64, 46, 24, 20, 3, RG) + b(8, 26, 14, 14, 3, GR) + b(18, 86, 26, 8, 2, OR),
+    briques: [[10, 70], [38, 70], [66, 70], [24, 51], [52, 51], [38, 32]].map(([x, y], i) => b(x, y, 26, 18, 3, [OR, RG, CO][i % 3])).join('') + l('M50 30V12', O, 4) + s('M52 12h18l-6 7 6 7H52z', TU, 3),
+    niveau: `<g transform="rotate(-8 50 60)">` + b(4, 46, 92, 30, 6, J) + b(36, 52, 28, 16, 8, W) + e(52, 60, 7, 5, VE, 2.5) + l('M44 52v16M60 52v16', O, 3) + '</g>',
+    pelle: `<g transform="rotate(30 50 50)">` + b(45, 14, 10, 56, 3, BR) + l('M34 12h32', O, 11) + s('M32 66h36v10q0 14-18 22-18-8-18-22z', GR) + '</g>',
+    plan: b(10, 20, 80, 62, 4, BL) + l('M22 70V42l16-12 16 12v28zM62 70V34h18v36', W, 4) + l('M34 70V56h10v14', W, 3) + b(4, 16, 12, 70, 6, W),
+    camion: b(6, 26, 56, 46, 5, W) + s('M62 40h18l14 18v14H62z', TU) + c(24, 76, 12, GR) + c(76, 76, 12, GR) + p(24, 76, 4) + p(76, 76, 4) + l('M16 40h34M16 52h24', VI, 5),
+    echelle: l('M28 6L18 94M72 6l10 88M27 22h46M25 38h50M23 54h54M21 70h58M19 86h62', O, 9) + l('M28 6L18 94M72 6l10 88M27 22h46M25 38h50M23 54h54M21 70h58M19 86h62', J, 3.5),
+    seau: l('M18 40Q20 6 50 6t32 34', O, 5.5) + s('M14 40h72l-10 52H24z', TU) + e(50, 40, 36, 9, GR),
+    /* L'énergie et le ciel */
+    eclair: s('M60 4L16 56h28l-8 40 48-58H54z', J),
+    interrupteur: b(22, 8, 56, 84, 10, W) + b(36, 22, 28, 56, 14, GR) + c(50, 38, 14, VE) + l('M50 60v10') + t(50, 20, 'ON', 11),
+    eolienne: l('M50 40l-6 54h12z', GR, 6) + s('M50 40Q40 20 50 4q8 16 0 36zM50 40q22 2 34 18-20 2-34-18zM50 40Q38 58 16 58q12-18 34-18z', W) + c(50, 40, 7, RG),
+    compteur: b(8, 28, 84, 46, 8, VI) + [0, 1, 2].map((i) => b(16 + i * 24, 36, 20, 30, 3, W, 3.5) + t(26 + i * 24, 59, [9, 9, 9][i], 22)).join('') + l('M30 86h40M50 74v12', O, 6),
+    parachute: s('M8 44Q10 6 50 6t42 38q-10-8-21 0-10-8-21 0-10-8-21 0-11-8-21 0z', RO) + s('M50 6q-16 10-21 38 10-8 21 0 10-8 21 0Q66 16 50 6z', J, 3) + l('M10 46l34 28M50 46v26M90 46L56 74', O, 3) + b(38, 72, 24, 20, 3, OR) + l('M50 72v20M38 82h24', J, 4),
+    oiseau: s('M22 56q0-30 28-30t28 30-28 30-28-30z', TU) + s('M74 44l22 6-20 8z', OR) + p(62, 44, 4.5) + s('M26 52Q4 46 8 24q20 4 28 24z', BL) + l('M42 86v8M58 86v8', OR, 5),
+    cerfvolant: s('M58 6l28 30-34 36-24-32z', RG) + s('M58 6L52 72 28 40z', J, 3) + l('M52 72q-20 4-14 14t-24 8', O, 3.5) + s('M36 80l10 8-12 2zM20 92l-10-6-2 10z', TU, 3),
+    avionpapier: s('M6 44l88-30-30 72-16-26z', W) + l('M48 60l46-46M48 60v24l12-16') + l('M8 78h22M14 90h30', TU, 5),
+    arcenciel: l('M10 74a40 40 0 0 1 80 0', RG, 11) + l('M21 74a29 29 0 0 1 58 0', J, 11) + l('M32 74a18 18 0 0 1 36 0', TU, 11) + s('M4 82q0-12 12-10 6-12 16-2 10 0 8 12zM60 82q-2-12 8-12 10-10 16 2 12-2 12 10z', W, 3.5),
+    parapluie: l('M50 44v38q0 10-10 10t-10-10', O, 6) + s('M8 50Q10 10 50 10t42 40q-10-9-21 0-10-9-21 0-10-9-21 0-11-9-21 0z', VI) + l('M50 10V4') + l('M14 66l-4 10M84 62l-4 10M72 78l-4 10', TU, 5),
+    soleil: l('M50 4v12M50 88v8M4 52h12M84 52h12M17 19l9 9M74 76l9 9M83 19l-9 9M26 76l-9 9', OR, 7) + c(50, 52, 25, J) + yeux(50, 48, 8) + l('M42 60q8 8 16 0'),
+    /* La fête */
+    ballon: s('M50 6q30 0 30 32T50 72Q20 70 20 38T50 6z', RG) + s('M45 72h10l4 8H41z', RG, 3) + l('M50 80q-10 6 0 10t-4 10', O, 3) + e(36, 28, 6, 11, W, 0),
+    ballons: l('M30 46l18 48M56 38l-8 56M74 56L48 94', O, 2.5) + e(28, 32, 18, 22, TU) + e(76, 42, 16, 20, J) + e(54, 24, 19, 23, RO),
+    glace: s('M30 46h40L50 96z', OR) + l('M38 54l20 24M62 54L42 78', BR, 3) + c(36, 40, 16, RO) + c(64, 40, 16, TU) + c(50, 24, 17, J) + c(54, 10, 5, RG, 3),
+    popcorn: c(32, 34, 13, J, 4) + c(50, 24, 14, W, 4) + c(68, 34, 13, J, 4) + c(44, 38, 12, W, 4) + c(60, 40, 12, W, 4) + s('M24 42h52l-8 52H32z', W) + s('M36 42h10l-2 52h-6zM56 42h10l-4 52h-6z', RG, 2.5),
+    cadeau: b(16, 44, 68, 48, 4, VI) + b(10, 30, 80, 18, 4, RO) + b(43, 30, 14, 62, 0, J, 3.5) + s('M50 30Q20 28 28 12q14-8 22 18 8-26 22-18 8 16-22 18z', J, 3.5),
+    diplome: s('M4 36l46-22 46 22-46 22z', VI) + s('M22 48v20q28 22 56 0V48L50 62z', VI) + l('M84 42v30', J, 5) + c(84, 78, 7, J, 3.5),
+    coeur: s('M50 90Q8 62 10 36 12 14 31 14q13 0 19 12 6-12 19-12 19 0 21 22 2 26-40 54z', RG) + e(28, 32, 6, 9, W, 0),
+    fleur: l('M50 52v42', VE, 7) + s('M50 82q-22 2-26-18 22-2 26 18z', VE, 3.5) + [0, 72, 144, 216, 288].map((a) => `<g transform="rotate(${a} 50 34)">` + e(50, 18, 11, 15, RO, 3.5) + '</g>').join('') + c(50, 34, 10, J),
+    manette: s('M26 30h48q18 0 20 36t-12 22q-10-6-16-14H34q-6 8-16 14-14 14-12-22t20-36z', VI) + l('M30 44v18M21 53h18', W, 6) + p(68, 46, 5.5, RG) + p(78, 56, 5.5, J),
+    quille: s('M50 6q14 0 12 20-2 12 6 26 10 24-4 42H36q-14-18-4-42 8-14 6-26Q36 6 50 6z', W) + l('M40 32h20M39 40h22', RG, 5),
+    boule: c(50, 54, 38, VI) + p(42, 38, 6) + p(60, 36, 6) + p(53, 54, 6) + l('M22 62q8 18 26 20', W, 5),
+    raclette: b(8, 66, 84, 12, 4, GR) + l('M50 78v14M26 94h48', O, 6) + s('M18 44h50l-6 16H24z', J) + s('M30 60q0 12 6 12t6-12', J, 3) + l('M66 46h28', BR, 8) + l('M26 30q-6-8 0-16M46 30q-6-8 0-16', W, 5),
+    ordonnance: s('M22 10h56v82H22z', W) + t(40, 38, 'A', 24, RG) + t(62, 38, 'B', 24, BL) + l('M32 52h36M32 66h36M32 80h22', GR, 4),
+    porte: b(22, 8, 56, 86, 4, BR) + b(30, 16, 40, 32, 3, OR, 3) + b(30, 56, 40, 30, 3, OR, 3) + p(66, 52, 4.5, J),
+    boiteoutils: l('M34 38V24h32v14', O, 8) + b(8, 36, 84, 54, 7, RG) + l('M8 54h84', O, 5) + b(40, 46, 20, 16, 3, J, 3.5),
+    bulle: s('M8 14h84v54H50L26 90V68H8z', W) + p(30, 42, 6, VI) + p(50, 42, 6, VI) + p(70, 42, 6, VI),
+    dialogue: s('M6 10h58v40H32L16 66V50H6z', TU) + s('M36 40h58v38H84v16L68 78H36z', RO) + l('M18 24h32M18 36h20', W, 4.5) + l('M48 54h32M48 66h20', W, 4.5),
+  };
+  /* Une vignette posée dans une boîte : (x, y) son coin, t sa taille. */
+  const pose = (nom, x, y, n) => (G[nom] ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(n / 100).toFixed(3)})">${G[nom]}</g>` : '');
+  return { G, pose };
+})();
+
+/* La façade du QCM, vue de près : c'est le haut du bâtiment de la leçon, et une fenêtre par question. Chaque leçon a sa forme de fenêtre, son mur et ses objets (vignettes.js),
+   qu'on ne découvre qu'en répondant juste. etat : liste de booléens ; large : version couchée pour le téléphone ; toit : la photo du bâtiment (BATIMENTS.photo). */
+globalThis.FACADE = (() => {
+  /* Leçon : [forme des fenêtres, matière du mur, teinte, bas de la partie du bâtiment montrée (0 = le trottoir), objets, dans l'ordre des fenêtres]. */
+  const L = {
+    intro: ['carre', 'briques', 'violet', 130, 'eclair ampoule prise interrupteur batterie eolienne compteur robot porte boussole fusee carte cable soleil lanterne drapeau'],
+    'deux-examens': ['arche', 'pierres', 'indigo', 130, 'diplome porte raclette trophee livre medaille plume coeur chrono question'],
+    modeles: ['ecran', 'verre', 'nuit', 170, 'plume diamant livre fusee balance eclair jauge etoile robot piece chrono ampoule trophee lune cible compteur'],
+    'messages-api': ['carre', 'verre', 'bleu', 140, 'enveloppe dialogue bulle avionpapier colis parchemin ticket oiseau antenne cable feuille ordinateur camion recu prise wifi'],
+    'tool-use': ['nacelle', 'losanges', 'prune', 55, 'marteau cle tournevis boiteoutils loupe calculatrice engrenage terminal base ballon glace popcorn ticket manette telescope ballons'],
+    'mcp-bases': ['ecran', 'metal', 'corail', 105, 'prise talkie cable base antenne dossier serveur boiteoutils puce wifi bulle ordinateur satellite clef enveloppe robot'],
+    'claude-code-bases': ['carre', 'planches', 'ocre', 55, 'terminal clavier dossier stop porte tasse loupe badge engrenage liste cone chien feuille clef ordinateur camera'],
+    'sdk-managed-agents': ['theatre', 'rayures', 'rouge', 95, 'robot masque ticket robot2 lanterne popcorn horloge boiteoutils lampe manette etoile cadeau ballon engrenage base cle'],
+    prompts: ['carre', 'carreaux', 'turquoise', 55, 'stylo feuille bulle cible liste ampoule plume postit clavier dialogue loupe parchemin livre lunettes enveloppe ordinateur'],
+    'contexte-memoire': ['hublot', 'pois', 'rose', 80, 'fromage marmite pain carton poele postit minuteur raclette fouet tomate dossier toque oeuf theiere gateau piment'],
+    'prompt-caching': ['casier', 'planches', 'brun', 110, 'livres pile carton chrono piece eclair livre sablier lampe dossier plante loupe lunettes calendrier parchemin trombone'],
+    'decouverte-progressive': ['octo', 'ondes', 'ocre', 55, 'carte porte loupe boussole torche tresor question clef panneau telescope lanterne drapeau echelle dossier livre cible'],
+    'choix-modele-effort': ['ecran', 'metal', 'violet', 80, 'jauge balance chrono piece fusee velo ampoule cible diamant sablier eclair compteur interrupteur robot trophee plume'],
+    delegation: ['octo', 'metal', 'turquoise', 100, 'robot dialogue liste robot2 talkie postit bras enveloppe tasse dossier ordinateur coeur stylo casque ampoule engrenage'],
+    patterns: ['wagon', 'carreaux', 'bleu', 80, 'train ticket panneau carte bus horloge velo valise boussole fusee avion montgolfiere camion bateau avionpapier drapeau'],
+    'multi-agents': ['hublot', 'ondes', 'mer', 105, 'poisson meduse crabe sousmarin coquillage baleine etoilemer tresor hippocampe ancre corail poisson2 bouee bateau phare coeur'],
+    'surfaces-runtimes': ['wagon', 'metal', 'nuit', 140, 'avion valise ticket globe panneau montgolfiere helico nuage satellite fusee avionpapier bus soleil ordinateur carte velo'],
+    'architecture-valeur': ['carre', 'briques', 'orange', 145, 'briques plan piece graphe balance diamant cible grue regle casque trophee niveau echelle courbe marteau seau pelle'],
+    connexions: ['nacelle', 'pierres', 'bleu', 120, 'cable prise aimant wifi cadenas clef satellite porte nuage antenne base serveur oiseau montgolfiere avion arcenciel'],
+    rag: ['casier', 'planches', 'orange', 110, 'loupe livre livres pile lunettes parchemin echelle globe lampe carton plume feuille dossier boussole chat hibou'],
+    ancrage: ['hublot', 'planches', 'mer', 10, 'ancre bateau bouee phare boussole carte poisson baleine telescope crabe coquillage oiseau tresor etoilemer poisson2 sousmarin'],
+    'outils-moindre-privilege': ['ecusson', 'metal', 'or', 135, 'clef cadenas bouclier porte badge stop boiteoutils empreinte coffre chien tournevis marteau cle masque oeil camera'],
+    'identite-secrets': ['octo', 'metal', 'turquoise', 25, 'coffre empreinte clef badge cadenas masque diamant bouclier sac enveloppe tresor camera oeil lunettes chien piece'],
+    fiabilite: ['bulle', 'ondes', 'rose', 75, 'parachute parapluie bouclier bouee trousse batterie casque oiseau nuage cerfvolant arcenciel soleil montgolfiere cadeau avionpapier coeur'],
+    'execution-durable': ['arche', 'rayures', 'rouge', 185, 'phare lanterne sablier base horloge parchemin bateau reveil bougie ancre calendrier serveur bouee drapeau poisson coquillage'],
+    'debit-capacite': ['ecran', 'metal', 'prune', 90, 'jauge compteur serveur sablier camion chrono stop colis graphe batterie courbe cone puce wifi eclair lit'],
+    latence: ['carre', 'carreaux', 'ocre', 70, 'sablier chrono fusee horloge eclair tasse reveil velo minuteur lit talkie ticket lunettes postit dossier calendrier'],
+    cout: ['hublot', 'pois', 'rose', 30, 'piece tirelire billet recu calculatrice sac etiquette graphe balance coffre diamant tresor courbe cadeau sablier loupe'],
+    'mcp-production': ['arche', 'pierres', 'corail', 75, 'serveur cadenas badge prise bouclier jauge nuage camion casque cable antenne base porte stop chrono grue'],
+    evals: ['octo', 'carreaux', 'rose', 65, 'cible note regle loupe balance chrono medaille trophee graphe courbe liste ordonnance jauge quille boule de'],
+    'juge-llm': ['ogive', 'pierres', 'indigo', 80, 'maillet balance note loupe robot2 lunettes trophee liste dialogue oeil medaille parchemin stop plume regle question'],
+    experiences: ['carre', 'rayures', 'rouge', 70, 'ordonnance gant de graphe balance chrono courbe trophee drapeau cible medaille note boule quille tasse question'],
+    changements: ['carre', 'briques', 'ocre', 145, 'grue casque cone echelle pelle niveau plan seau briques marteau camion calendrier liste boiteoutils talkie regle'],
+    'migration-modele': ['bulle', 'ondes', 'violet', 185, 'ballons camion carton valise carte montgolfiere colis ballon cadeau robot2 boussole echelle panneau porte plante oiseau'],
+    telemetrie: ['ecran', 'metal', 'nuit', 55, 'ecran graphe courbe antenne loupe wifi compteur satellite jauge terminal serveur camera cable feuille puce chrono'],
+    monitoring: ['octo', 'verre', 'mer', 200, 'oeil sirene jauge camera ecran graphe antenne avion satellite talkie lunettes torche hibou courbe helico feu'],
+    diagnostic: ['carre', 'metal', 'ocre', 100, 'loupe chat serveur cable ecran terminal tournevis ordonnance puce torche empreinte prise question cle engrenage tasse'],
+    incidents: ['carre', 'briques', 'rouge', 90, 'sirene extincteur trousse helico feu casque talkie cone torche stop chrono liste camion tasse reveil lune'],
+    'injection-menaces': ['ogive', 'planches', 'brun', 80, 'cadeau masque feu chien bouclier enveloppe stop cadenas camera question chat colis loupe clef oeil tresor'],
+    'garde-fous': ['arche', 'losanges', 'prune', 75, 'quille boule stop cone bouclier cadenas chien casque porte panneau niveau regle manette ancre trophee liste'],
+    hitl: ['arche', 'verre', 'indigo', 55, 'manette oeil interrupteur stylo tampon stop dialogue badge loupe casque robot2 coeur liste note horloge bulle'],
+    risques: ['bulle', 'ondes', 'rose', 90, 'de parapluie bouclier balance extincteur trousse casque parachute cerfvolant stop jauge feu oiseau etoile echelle arcenciel'],
+    conformite: ['ogive', 'pierres', 'bleu', 90, 'tampon maillet parchemin liste cadenas dossier calendrier bouclier ordonnance balance loupe badge feuille coffre oeil plume'],
+    biais: ['arche', 'pierres', 'or', 135, 'balance lunettes loupe niveau globe regle oeil dialogue masque de graphe question fleur papillon pain note'],
+    'exigences-sla': ['ecran', 'carreaux', 'turquoise', 55, 'chrono liste jauge cible horloge compteur calendrier trophee stylo regle courbe sablier badge medaille note calculatrice'],
+    adr: ['casier', 'planches', 'violet', 65, 'livre plume parchemin tampon dossier calendrier balance panneau postit ampoule carton stylo feuille lampe tasse lunettes'],
+    handoff: ['carre', 'briques', 'orange', 70, 'dossier enveloppe clef cadeau livre liste talkie carte dialogue coeur carton colis porte feuille boiteoutils tasse'],
+    'config-entreprise': ['carre', 'verre', 'bleu', 175, 'engrenage drapeau badge cadenas porte dossier ordinateur clef plante tasse calendrier interrupteur liste coffre lampe bus'],
+    'plugins-distribution': ['carre', 'metal', 'violet', 80, 'colis cadeau boiteoutils camion prise puce engrenage bras carton robot cle valise batterie ampoule terminal etiquette'],
+    'flotte-parallele': ['arche', 'metal', 'prune', 65, 'robot robot2 fusee bus velo train talkie terminal engrenage liste chrono cone ballons avion camion poisson'],
+    'revue-responsabilite': ['arche', 'carreaux', 'corail', 125, 'toque loupe marmite tampon liste poele balance fouet note tomate minuteur gateau tasse theiere piment oeuf'],
+    'sans-surveillance': ['ogive', 'plumes', 'nuit', 125, 'lune hibou reveil etoile chauvesouris bougie lit chat lanterne telescope papillon camera torche sirene robot2 horloge'],
+  };
+
+  /* Teintes du mur, du haut vers le bas, puis le liseré des fenêtres. La nuit, tout s'assombrit avec --p. */
+  const T = {
+    violet: ['#7c3a78', '#4b2566', '#2a1549', '#c76a9c'], prune: ['#8e2f6b', '#571c55', '#2b103f', '#e070a8'], rose: ['#a8407e', '#6a2a6c', '#31154a', '#ff9ac0'], corail: ['#a8485a', '#6c2a54', '#2e1342', '#ff9f8a'],
+    rouge: ['#9a2c48', '#601a46', '#2a0e36', '#ff7f8f'], orange: ['#a55434', '#692e48', '#2d1341', '#ffb070'], ocre: ['#8d6636', '#593449', '#291440', '#f0c070'], or: ['#98722c', '#5c384c', '#2a1642', '#ffd880'],
+    brun: ['#7c4830', '#4d2640', '#250f39', '#d89060'], bleu: ['#34549e', '#2a2e74', '#191347', '#7fa8ff'], indigo: ['#4c3a9c', '#2e2270', '#180e41', '#a890ff'], turquoise: ['#1f7684', '#22486e', '#161946', '#6fe0d8'],
+    mer: ['#135f7c', '#163a68', '#0e1944', '#5fc8e0'], nuit: ['#33306e', '#1d184c', '#0f0a2c', '#8f86e0'],
+  };
+  /* Matières : un carreau répété sur tout le mur. */
+  const S = '#0d0420', W = '#ffd6e6';
+  const p = (w, h, corps) => [w, h, corps], trait = (d, c, o, e = 1.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="${e}"/>`;
+  const M = {
+    briques: p(36, 24, trait('M0 .5h36M0 12.5h36M9 0v12M27 12v12', S, 0.5) + trait('M0 2h36M0 14h36', W, 0.08)),
+    planches: p(26, 120, trait('M.5 0v120', S, 0.55, 2) + trait('M3 0v120', W, 0.09) + trait('M9 12q5 20 0 44M17 66q-4 18 2 40', S, 0.3) + `<ellipse cx="14" cy="96" rx="2.6" ry="5" fill="${S}" opacity=".35"/>`),
+    pierres: p(68, 48, trait('M0 1h68M0 25h68M22 1v24M56 25v23', S, 0.5, 2.2) + trait('M2 4h18M26 4h40M2 28h52', W, 0.1, 2)),
+    verre: p(40, 56, trait('M.5 0v56M0 .5h40', W, 0.16) + `<path d="M8 56L26 0h6L14 56z" fill="${W}" opacity=".05"/>`),
+    metal: p(64, 64, trait('M0 .5h64M.5 0v64', S, 0.5, 2) + trait('M2 3h60M3 2v60', W, 0.1) + [[9, 9], [55, 9], [9, 55], [55, 55]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${W}" opacity=".2"/>`).join('')),
+    carreaux: p(22, 22, trait('M0 .5h22M.5 0v22', S, 0.42, 1.8) + `<rect x="3" y="3" width="7" height="2" fill="${W}" opacity=".13"/>`),
+    rayures: p(12, 64, `<rect width="12" height="32" fill="${W}" opacity=".075"/>` + trait('M0 32h12M0 .5h12', S, 0.35)),
+    pois: p(34, 34, [[9, 9], [26, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${W}" opacity=".1"/>`).join('')),
+    ondes: p(48, 24, trait('M0 12q12-10 24 0t24 0', W, 0.14, 2) + trait('M0 15q12-10 24 0t24 0', S, 0.3, 2)),
+    plumes: p(30, 40, trait('M0 0q0 20 15 20T30 0M-15 20q0 20 15 20t15-20M15 20q0 20 15 20t15-20', W, 0.12, 2)),
+    losanges: p(32, 32, trait('M0 16L16 0l16 16-16 16z', W, 0.1, 1.6) + `<circle cx="16" cy="16" r="1.8" fill="${W}" opacity=".18"/>`),
+  };
+  /* La lumière des pièces : cœur, milieu, bord. */
+  const LUM = [['#fff4d2', '#ffc46c', '#b0564a'], ['#fff0e6', '#ffab8c', '#9c3e5e'], ['#fff0f8', '#f7a1d0', '#82307a'], ['#effffd', '#93e6e0', '#2f6e8a'], ['#f8f3ff', '#c4aeff', '#55399a']];
+  /* La forme d'une vitre dans la boîte (x, y, w, h). */
+  const f = (n) => +n.toFixed(1);
+  const rr = (x, y, w, h, r) => `M${f(x + r)} ${f(y)}h${f(w - 2 * r)}q${f(r)} 0 ${f(r)} ${f(r)}v${f(h - 2 * r)}q0 ${f(r)} ${f(-r)} ${f(r)}h${f(2 * r - w)}q${f(-r)} 0 ${f(-r)} ${f(-r)}v${f(2 * r - h)}q0 ${f(-r)} ${f(r)} ${f(-r)}z`;
+  const F = {
+    carre: (x, y, w, h) => rr(x, y, w, h, 3),
+    casier: (x, y, w, h) => rr(x, y, w, h, 2),
+    theatre: (x, y, w, h) => rr(x, y, w, h, 3),
+    ecran: (x, y, w, h) => rr(x, y, w, h, h * 0.16),
+    wagon: (x, y, w, h) => rr(x + w * 0.05, y - h * 0.03, w * 0.9, h * 1.06, Math.min(w, h) * 0.36),
+    arche: (x, y, w, h) => { const r = Math.min(w / 2, h * 0.55); return `M${f(x)} ${f(y + h)}v${f(r - h)}a${f(w / 2)} ${f(r)} 0 0 1 ${f(w)} 0v${f(h - r)}z`; },
+    ogive: (x, y, w, h) => `M${f(x)} ${f(y + h)}v${f(-h * 0.56)}Q${f(x)} ${f(y + h * 0.1)} ${f(x + w / 2)} ${f(y - h * 0.05)}Q${f(x + w)} ${f(y + h * 0.1)} ${f(x + w)} ${f(y + h * 0.44)}v${f(h * 0.56)}z`,
+    hublot: (x, y, w, h) => { const a = Math.min(w, h * 1.08) / 2 + 2, b = h / 2 + 4; return `M${f(x + w / 2 - a)} ${f(y + h / 2)}a${f(a)} ${f(b)} 0 1 0 ${f(2 * a)} 0a${f(a)} ${f(b)} 0 1 0 ${f(-2 * a)} 0z`; },
+    octo: (x, y, w, h) => { const c = Math.min(w, h) * 0.24; return `M${f(x + c)} ${f(y)}h${f(w - 2 * c)}l${f(c)} ${f(c)}v${f(h - 2 * c)}l${f(-c)} ${f(c)}h${f(2 * c - w)}l${f(-c)} ${f(-c)}v${f(2 * c - h)}z`; },
+    ecusson: (x, y, w, h) => `M${f(x)} ${f(y)}h${f(w)}v${f(h * 0.6)}q0 ${f(h * 0.26)} ${f(-w / 2)} ${f(h * 0.46)}q${f(-w / 2)} ${f(-h * 0.2)} ${f(-w / 2)} ${f(-h * 0.46)}z`,
+    nacelle: (x, y, w, h) => { const r = h * 0.4; return `M${f(x)} ${f(y)}h${f(w)}v${f(h - r)}q0 ${f(r)} ${f(-r)} ${f(r)}h${f(2 * r - w)}q${f(-r)} 0 ${f(-r)} ${f(-r)}z`; },
+    bulle: (x, y, w, h) => { const cx = x + w / 2; return `M${f(cx)} ${f(y + h * 1.06)}C${f(x - w * 0.14)} ${f(y + h * 0.76)} ${f(x - w * 0.08)} ${f(y - h * 0.06)} ${f(cx)} ${f(y - h * 0.06)}S${f(x + w * 1.14)} ${f(y + h * 0.76)} ${f(cx)} ${f(y + h * 1.06)}z`; },
+  };
+
+  const dessine = (large, etat, id, toit) => {
+    const [forme, mur, teinte, bas, objets] = L[id] || L.intro, [c1, c2, c3, lisere] = T[teinte], liste = objets.split(' ');
+    /* Couchée, avec deux ou trois questions : un seul rang et de larges murs, sinon ses fenêtres remplissent l'écran. */
+    const n = etat.length, peu = large && n <= 3, co = large ? (peu ? n : Math.ceil(n / 2)) : n > 10 ? 3 : 2, li = Math.ceil(n / co), fw = large ? 62 : co > 2 ? 98 : 128, fh = large ? 72 : 98, gx = large ? 16 : co > 2 ? 30 : 44, gy = large ? 22 : co > 2 ? 32 : 36, plein = co * fw + (co - 1) * gx, W = Math.max(plein + (large ? 28 : co > 2 ? 80 : 120), large ? 500 : 0), mx = (W - plein) / 2, ht = large ? 132 : 236, H = ht + li * (fh + gy) + (large ? 12 : 30), u = (large ? 'l-' : 'h-') + id;
+    const sombre = (c) => `style="stop-color:color-mix(in oklab,${c} var(--p,100%),color-mix(in oklab,${c} 46%,#0b0618))"`;
+    let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const [mw, mh, corps] = M[mur];
+    let o = `<svg class="fac ${large ? 'fl-l' : 'fl-h'}" viewBox="0 0 ${W} ${H}" style="--r:${(W / H).toFixed(3)}"><defs><linearGradient id="fm${u}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" ${sombre(c1)}/><stop offset=".5" ${sombre(c2)}/><stop offset="1" ${sombre(c3)}/></linearGradient><linearGradient id="fc${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0720"/><stop offset="1" ${sombre(c3)}/></linearGradient><linearGradient id="fv${u}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" ${sombre('#d2608f')}/><stop offset=".34" ${sombre('#6e3282')}/><stop offset=".36" ${sombre('#3c205c')}/><stop offset="1" ${sombre('#1a0e36')}/></linearGradient><pattern id="fp${u}" width="${mw}" height="${mh}" patternUnits="userSpaceOnUse">${corps}</pattern>${LUM.map((c, i) => `<radialGradient id="fi${u}${i}" cx=".5" cy=".36" r=".74"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><radialGradient id="fh${u}${i}"><stop offset="0" stop-color="${c[1]}" stop-opacity=".55"/><stop offset=".5" stop-color="${c[1]}" stop-opacity=".16"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
+    /* Le ciel, et sur le toit le haut du bâtiment de la leçon : il s'éclaire avec les réponses. */
+    const toiture = ht - (large ? 10 : 22);
+    o += `<rect width="${W}" height="${ht}" fill="url(#fc${u})"/>`;
+    for (let i = 0; i < (large ? 22 : 34); i++) o += `<circle cx="${f(r() * W)}" cy="${f(r() * toiture)}" r="${f(0.7 + r() * 1.3)}" fill="#fff" opacity="${(0.2 + r() * 0.5).toFixed(2)}"/>`;
+    if (toit) {
+      const l = toit.l - 60, h = toit.h - 30, v = toit.h - 6 - bas, k = Math.min((toiture - (large ? 2 : 8)) / v, (W - 16) / (l + 20)), la = (l + 20) * k, ha = v * k;
+      o += `<svg x="${f((W - la) / 2)}" y="${f(toiture - ha + 2)}" width="${f(la)}" height="${f(ha)}" viewBox="20 6 ${l + 20} ${v}" preserveAspectRatio="xMidYMax meet"><image class="toit" href="${toit.url}" width="${toit.l}" height="${toit.h}"/></svg>`;
+    }
+    o += `<rect y="${toiture}" width="${W}" height="${H - toiture}" fill="url(#fm${u})"/><rect y="${toiture}" width="${W}" height="${H - toiture}" fill="url(#fp${u})"/>`;
+    for (let i = 0; i < 26; i++) o += `<rect x="${Math.floor(r() * W / 12) * 12}" y="${f(ht + Math.floor(r() * (H - ht) / 12) * 12)}" width="12" height="12" fill="${r() < 0.5 ? '#160828' : lisere}" opacity="${(0.04 + r() * 0.08).toFixed(2)}"/>`;
+    /* La corniche. */
+    const ec = large ? 6 : 10;
+    o += `<path d="M0 ${toiture}h${W}v${ec}H0z" fill="#241040"/><path d="M0 ${toiture}h${W}v2.500H0z" fill="${lisere}"/><path d="M0 ${toiture + ec}h${W}v5H0z" fill="#0b0419" opacity=".5"/>`;
+    for (let x = 8; x < W; x += 24) o += `<path d="M${x} ${toiture + ec}h11v${large ? 4 : 7}h-11z" fill="#241040"/>`;
+    for (let k = 0; k < n; k++) {
+      const c = k % co, rang = Math.floor(k / co), manque = rang === li - 1 ? li * co - n : 0, x = mx + (c + manque / 2) * (fw + gx), y = ht + rang * (fh + gy) + (large ? 2 : 4), cx = x + fw / 2, t = (k * 2 + teinte.length) % 5, d = F[forme](x, y, fw, fh), rond = forme === 'hublot' || forme === 'bulle' || forme === 'octo';
+      const cadre = large ? 8 : 12, objet = liste[k % liste.length], taille = Math.min(fw * 0.92, fh * (rond ? 0.76 : forme === 'ecusson' ? 0.74 : 0.86)), ox = cx - taille / 2, oy = rond ? y + (fh - taille) / 2 + fh * 0.01 : forme === 'ecusson' ? y + fh * 0.1 : y + fh - taille - fh * 0.05;
+      let avant = '', apres = '';
+      if (forme === 'nacelle') avant = `<path d="M${cx} ${y - (large ? 20 : 30)}v${large ? 12 : 18}" stroke="#d9c8ff" stroke-width="2.500"/><circle cx="${cx}" cy="${y - (large ? 20 : 30)}" r="3" fill="#d9c8ff"/>`, apres = `<path d="M${x - 8} ${y - 1}Q${cx} ${y - (large ? 22 : 34)} ${x + fw + 8} ${y - 1}z" fill="${lisere}" stroke="#1a0b2e" stroke-width="2.500" stroke-linejoin="round"/>` + [0, 1, 2, 3, 4].map((i) => `<path d="M${f(x - 8 + i * (fw + 16) / 5)} ${y - 1}a${f((fw + 16) / 10)} ${large ? 4 : 6} 0 0 0 ${f((fw + 16) / 5)} 0z" fill="${i % 2 ? '#fff0dc' : lisere}" stroke="#1a0b2e" stroke-width="2"/>`).join('');
+      else if (forme === 'hublot') apres = Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) * Math.PI / 4, ra = Math.min(fw, fh * 1.08) / 2 + 2 + cadre / 2, rb = fh / 2 + 4 + cadre / 2; return `<circle cx="${f(cx + Math.cos(a) * ra)}" cy="${f(y + fh / 2 + Math.sin(a) * rb)}" r="${large ? 1.6 : 2.6}" fill="${lisere}"/>`; }).join('');
+      else if (forme === 'bulle') avant = `<path d="M${cx} ${f(y + fh * 1.1)}q-10 ${large ? 6 : 10} 0 ${large ? 12 : 20}t-2 ${large ? 6 : 12}" fill="none" stroke="${lisere}" stroke-opacity=".7" stroke-width="2"/>`, apres = `<path d="M${cx} ${f(y + fh * 1.05)}l-6 ${large ? 6 : 9}h12z" fill="${lisere}"/>`;
+      else if (forme === 'casier') apres = `<path d="M${x - gx / 2 - 1} ${y + fh + 3}h${fw + gx + 2}v${large ? 7 : 11}h${-fw - gx - 2}z" fill="#8a4c34"/><path d="M${x - gx / 2 - 1} ${y + fh + 3}h${fw + gx + 2}v2.500h${-fw - gx - 2}z" fill="#e0a070"/><path d="M${x - gx / 2 - 1} ${y + fh + (large ? 10 : 14)}h${fw + gx + 2}v5h${-fw - gx - 2}z" fill="#0b0419" opacity=".45"/>`;
+      else if (forme === 'theatre') apres = `<path d="M${x} ${y}h${fw * 0.17}q${-fw * 0.01} ${fh * 0.55} ${-fw * 0.12} ${fh * 0.66}q${-fw * 0.03} ${fh * 0.18} ${fw * 0.03} ${fh * 0.34}H${x}zM${x + fw} ${y}h${-fw * 0.17}q${fw * 0.01} ${fh * 0.55} ${fw * 0.12} ${fh * 0.66}q${fw * 0.03} ${fh * 0.18} ${-fw * 0.03} ${fh * 0.34}H${x + fw}z" fill="#c22c56" stroke="#1a0b2e" stroke-width="2"/><path d="M${x - 4} ${y}h${fw + 8}v${fh * 0.08}${Array.from({ length: 5 }, () => `q${f(-(fw + 8) / 10)} ${f(fh * 0.1)} ${f(-(fw + 8) / 5)} 0`).join('')}z" fill="#e2486e" stroke="#1a0b2e" stroke-width="2"/>`;
+      if (forme !== 'casier' && forme !== 'hublot' && forme !== 'bulle' && forme !== 'nacelle' && forme !== 'ecusson') apres += `<path d="M${x - (large ? 7 : 11)} ${y + fh + (large ? 4 : 5)}h${fw + (large ? 14 : 22)}v${large ? 5 : 7}h${-fw - (large ? 14 : 22)}z" fill="${lisere}"/><path d="M${x - (large ? 5 : 9)} ${y + fh + (large ? 9 : 12)}h${fw + (large ? 10 : 18)}v5h${-fw - (large ? 10 : 18)}z" fill="#0b0419" opacity=".5"/>`;
+      o += `<g class="fe${etat[k] ? ' on' : ''}" data-f="${k}" data-o="${objet}"><clipPath id="fq${u}${k}"><path d="${d}"/></clipPath><ellipse class="ha" cx="${cx}" cy="${y + fh * 0.55}" rx="${fw}" ry="${fh}" fill="url(#fh${u}${t})"/>${avant}<path d="${d}" fill="#1e0f3a" stroke="${lisere}" stroke-width="${cadre + 3}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#1e0f3a" stroke-width="${cadre}" stroke-linejoin="round"/><path d="${d}" fill="url(#fv${u})"/><g clip-path="url(#fq${u}${k})"><path d="M${x + fw * 0.06} ${y + fh}L${x + fw * 0.36} ${y - 6}h${fw * 0.11}L${x + fw * 0.17} ${y + fh}z" fill="#fff" opacity=".08"/><g class="in"><rect x="${x - 14}" y="${y - 14}" width="${fw + 28}" height="${fh + 28}" fill="url(#fi${u}${t})"/><rect x="${x - 14}" y="${y + fh * 0.87}" width="${fw + 28}" height="${fh * 0.3}" fill="${LUM[t][2]}" opacity=".5"/>${VIG.pose(objet, ox, oy, taille)}</g></g><path d="${d}" fill="none" stroke="#1a0b2e" stroke-width="3" stroke-linejoin="round"/>${apres}<path class="cu" d="${rr(x - (large ? 9 : 15), y - (large ? 10 : 18), fw + (large ? 18 : 30), fh + (large ? 22 : 36), large ? 7 : 11)}" fill="none" stroke="#ffcb8c" stroke-width="2.500"/></g>`;
+    }
+    return o + '</svg>';
+  };
+  return Object.assign(dessine, { L });
+})();
 
 /* Des rubans métallisés : chaque bande tourne sur elle-même et sa face éclairée change de teinte.
    CONFETTIS(points, combien) les fait jaillir de chaque point [x, y] de l'écran ; tout s'arrête seul. */
@@ -4130,6 +4459,8 @@ function allumage(id, tour, fin) {
   $$('.d-bat img, .bati-t img', main).forEach((i) => { i.src = jour.url; });
   const vu = new IntersectionObserver(([x]) => { if (x.isIntersecting) { z.classList.add('on'); vu.disconnect(); } }, { threshold: 0.6 }); vu.observe(z);
 }
+/* Le toit de la façade des QCM : le bâtiment de la leçon, éclairé autant que ses fenêtres. */
+const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2);
 /* On rejoue : la façade des QCM revient à sa place. */
 const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
@@ -4302,7 +4633,7 @@ function moduleView(id, anchor) {
     <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${FACADE(false, etat, enseigne(id, { off: !etat.some(Boolean) }))}${FACADE(true, etat)}</div><div id="deck"></div></section>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
     <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <p class="row au-menu">${AU_MENU}</p>${FOOT}</div></div>`));
@@ -4366,7 +4697,7 @@ function moduleView(id, anchor) {
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
     end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   S.read[id] ??= Date.now(); reveal();
