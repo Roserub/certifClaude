@@ -261,22 +261,34 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .voir .retenir{margin:.8rem 0 0;padding-left:1.1rem;line-height:1.45}.voir .retenir li{margin:.3rem 0}.voir .retenir li::marker{color:var(--lampe)}
 .cours.suivi section{margin-top:0;padding-top:1.2rem}.cours.suivi section+section{border-top:1px solid var(--line)}.etape{margin:0 0 .2rem;font-weight:700;color:var(--lampe)}.cours.suivi section h2{margin:0 0 .6rem}.lien{margin:0 0 .9rem;font-size:1.08rem}.cours.suivi>.row{display:none}.cours.suivi .fold{margin-bottom:1.4rem;font-size:.9rem;opacity:.78}
 @media print{.voir{display:none!important}}
+/* Une leçon se lit partie par partie, au menu numéroté. Sur téléphone, trois volets en plus sous la vidéo. */
+.mod>[hidden],.lecon [hidden],.aux-cartes[hidden]{display:none!important}
+/* La page réserve déjà la barre du haut (scroll-padding) : on n'ajoute ici que ce qui vient en plus. */
+.lecon{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px + 1.4rem - 16px)}
+.menu{margin-bottom:1.4rem}.menu>div{display:flex;flex-wrap:wrap;gap:.3rem}.menu>p{display:none}
+.menu button,.volets button{min-width:36px;height:44px;padding:0 .35rem;border-radius:11px;border:1.5px solid var(--line-strong);background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}.menu button.vu{color:var(--lampe)}.menu button[aria-current],.volets button[aria-current]{background:var(--lampe);border-color:var(--lampe);color:#2b1040}
+.lecon .cours.suivi section{border-top:0;padding-top:0}.lecon .cours.suivi .etape{margin-top:0}
+.pied{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.8rem}.pied .btn{flex:1 1 auto}
+.volets-haut{scroll-margin-top:calc(env(safe-area-inset-top,0px) - 16px)}
+.volets{position:sticky;top:calc(var(--haut) + env(safe-area-inset-top,0px));z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:0 calc(-1*var(--g)) 1.4rem;padding:.6rem var(--g);background:var(--bg);border-bottom:1px solid var(--line)}
+/* Sous les volets, l'écart entre les blocs de la leçon ferait descendre le contenu pour rien. */
+.mod.a-volets{gap:0}.a-volets>.decor,.a-volets>.ambiance{margin-bottom:0}.a-volets>.coupure{display:none}.a-volets>.page{margin-top:2.6rem!important}
 /* Leçon sur PC : plus de largeur, un menu numéroté, le schéma à gauche et le texte à droite. */
 @media screen and (min-width:1100px){
   .mod{max-width:96rem}.mod .tete:not(.etroit){padding-left:max(var(--g),calc(50vw - 48rem));padding-right:max(var(--g),calc(50vw - 48rem))}
-  .lecon{scroll-margin-top:var(--haut)}.lecon [hidden]{display:none!important}
+  .lecon{scroll-margin-top:var(--haut)}
   .menu{position:sticky;top:calc(var(--haut) + env(safe-area-inset-top,0px));z-index:10;background:var(--bg);display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;justify-content:space-between;padding:.8rem 0;margin-bottom:1.6rem;border-bottom:1px solid var(--line)}
-  .menu>div{display:flex;flex-wrap:wrap;gap:.45rem}.menu button{min-width:46px;height:46px;padding:0 .8rem;border-radius:11px;border:1.5px solid var(--line-strong);background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}.menu button:hover{border-color:var(--lampe)}.menu button.vu{color:var(--lampe)}.menu button[aria-current]{background:var(--lampe);border-color:var(--lampe);color:#2b1040}
-  .menu>p{margin:0;font-weight:700;font-stretch:108%;color:var(--ink-2)}
+  .menu>div{gap:.45rem}.menu button{min-width:46px;height:46px;padding:0 .8rem}.menu button:hover{border-color:var(--lampe)}
+  .menu>p{display:block;margin:0;font-weight:700;font-stretch:108%;color:var(--ink-2)}
   .animee>.sc-t,.animee>.intro{margin-top:0}
   .film{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 2.6rem;align-items:start}.film.seul{max-width:none}
   .film>.scene{grid-column:1;grid-row:1/5}.film>.sc-tete{grid-column:2;grid-row:1}.film>.panneau{grid-column:2;grid-row:3;grid-template-rows:auto 0;margin-top:1.2rem}.film>.panneau>i{display:none}.film>.legende{grid-column:2;grid-row:2;margin-top:0;grid-template-columns:minmax(0,1fr);gap:.6rem}
   .sc-tete .intro{font-size:1.05rem;margin-bottom:.8rem}
-  .cours>.page{max-width:none}.cours.suivi section,.cours.suivi section+section{border-top:0;padding-top:0}.cours.suivi .etape{margin-top:0}
+  .cours>.page{max-width:none}
   .duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 2.6rem;align-items:start}.duo>.cv>*:first-child{margin-top:0}.duo>.cv>.voir{padding:1.5rem 1.7rem}.duo>.cv .voyants svg{max-width:6.5rem}.duo>.cv .voyants b{font-size:.95rem}.duo>.pied{grid-column:1/-1}
   .cours section:not(.duo)>:not(.pied){max-width:52rem;margin-left:auto;margin-right:auto}
   .voir-t{margin:0 0 1.2rem}.voir-t .retenir{margin:0;padding-left:1.1rem;line-height:1.5}.voir-t .retenir li{margin:.45rem 0}.voir-t .retenir li::marker{color:var(--lampe)}.voir-t .note-v{margin:.8rem 0 0;font-size:.9rem;color:var(--ink-2)}.voir-t .ecoute{margin-top:.8rem}
-  .pied{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:flex-end;margin-top:1.8rem}
+  .pied{justify-content:flex-end}.pied .btn{flex:0 1 auto}
 }
 /* Les quartiers : les enseignes des bâtiments de la ville, toujours en couleur ; elles brillent quand une fenêtre est allumée. */
 .bati{display:block;flex:none;width:calc(var(--l)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);max-width:none;margin:calc(-30px*var(--z)) calc(-30px*var(--z)) 0}.bati.noir{filter:brightness(1.7)}.quartiers summary .rangee{--z:.24;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.7rem;margin-top:.8rem}.quartiers summary .mini{grid-row:1/3}

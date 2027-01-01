@@ -23,6 +23,8 @@ await Promise.all([[1360, 900], [390, 844]].map(async ([w, hgt]) => {
     const s = await p.evaluate(() => ({ h: document.querySelector('main h1')?.textContent, over: Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main > *, .mod > *, #body > section, .q')].map((x) => x.getBoundingClientRect().right - innerWidth)), labs: [...document.querySelectorAll('.lab')].filter((l) => !l.children.length || l.querySelector('noscript')).length,
       dead: [...document.querySelectorAll('main a[href^="#/m/"]')].filter((a) => { const [, , id, an] = a.getAttribute('href').split('/'); const t = document.getElementById('m-' + id); return !t || (an && an !== 'qcm' && !t.content.getElementById(id + '--' + an)); }).map((a) => a.getAttribute('href')) }));
     if (!s.h || /introuvable/.test(s.h) || s.over > 1 || s.labs || s.dead.length || err.length) { bad++; console.log(w, r || 'accueil', JSON.stringify(s), err.splice(0).join(' | ')); }
+    /* Sur téléphone, une leçon a trois volets : un seul affiché à la fois, et aucun ne déborde. */
+    if (w < 700 && r.startsWith('m/')) { const v = await p.evaluate(() => [...document.querySelectorAll('.volets button')].map((x) => { x.click(); const vu = (s) => [...document.querySelectorAll(s)].some((y) => y.getClientRects().length); return { v: x.dataset.v, seul: [vu('.mod > .lecon, .mod > .cours'), vu('.mod > .retourne'), vu('.mod > .jeu')].filter(Boolean).length === 1, over: Math.round(document.documentElement.scrollWidth - innerWidth) }; })); const mal = v.filter((x) => !x.seul || x.over > 1); if (mal.length) { bad++; console.log(w, r, 'volets', JSON.stringify(mal)); } }
   }
   await p.close();
 }));
