@@ -362,7 +362,10 @@
      ]
     }
    ],
-   "decor": "coffre"
+   "decor": "coffre",
+   "qui": [
+    "gardien"
+   ]
   },
   {
    "titre": "Le silence du mardi",
@@ -550,6 +553,9 @@
    "couvre": [
     "pieges-d-examen"
    ],
+   "qui": [
+    "leon"
+   ],
    "dit": [
     "À toi, maintenant.",
     "L'équipe réseau a creusé un tunnel jusqu'aux dossiers des clients. Elle annonce : tout est chiffré, plus besoin de badge. Que réponds-tu ?",
@@ -608,7 +614,11 @@
      "a": "Retiens la"
     }
    ],
-   "decor": "resto"
+   "decor": "resto",
+   "qui": [
+    "albert",
+    "client"
+   ]
   },
   {
    "titre": "Pour aller plus loin",

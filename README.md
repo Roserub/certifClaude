@@ -97,7 +97,7 @@ Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour
 Les quatre points que Corentin avait notés sont faits sur la branche `V2`, en attendant son avis :
 
 - [x] **Décor en haut de chaque leçon** : le bâtiment de la leçon, immobile, à la place des personnages.
-- [x] **Personnages des vidéos** : seulement ceux des comparaisons, et immobiles.
+- [ ] **Personnages des vidéos** : laissés comme sur le site en ligne ; Corentin les retirera au cas par cas.
 - [x] **Relief des bâtiments** : un flanc du côté du soleil sur leurs volumes (`flanc`, `src/batiments.js`).
 - [x] **Chargement** : la page passe de 10 Mo à 1 Mo, le reste arrive à la demande (`donnees/`), et les musiques ne sont plus prises d'avance sur forfait mobile.
 

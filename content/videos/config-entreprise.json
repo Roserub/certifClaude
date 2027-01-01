@@ -165,7 +165,11 @@
      ]
     }
    ],
-   "decor": "bureau"
+   "decor": "bureau",
+   "qui": [
+    "albert",
+    "robot"
+   ]
   },
   {
    "titre": "Le règlement de l'immeuble",
