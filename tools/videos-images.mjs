@@ -11,7 +11,7 @@ const [id, ou = '.cache/videos'] = process.argv.slice(2), V = caler(id), pw = cr
 const moments = V.plans.flatMap((p, k) => { const fin = V.plans[k + 1]?.t ?? V.duree; return [...new Set([...p.blocs.map((b) => b.fin).filter((x) => x != null), fin])].sort((a, b) => a - b).map((t) => +(t - 0.02).toFixed(2)); });
 const code = ['neon', 'scene', 'batiments', 'tableau', 'video'].map((f) => fs.readFileSync(`src/${f}.js`, 'utf8')).join('\n'), style = css(); fs.mkdirSync(ou, { recursive: true });
 const b = await pw.chromium.launch(); let n = 0;
-await Promise.all([['paysage', 960, 540, 0.5, 3], ['portrait', 540, 720, 0.4, 6]].map(async ([forme, W, H, z, col]) => {
+await Promise.all([['paysage', 960, 540, 0.5, 3], ['portrait', 480, 720, 0.45, 6]].map(async ([forme, W, H, z, col]) => {
   const p = await b.newPage({ viewport: { width: Math.round((W * z + 8) * col + 16), height: 1000 }, reducedMotion: 'reduce' }); p.on('pageerror', (e) => { n++; console.log(forme, 'ERREUR', e.message); });
   await p.setContent(`<style>${style}\nbody{margin:0;padding:8px;background:#000}#r{display:flex;flex-wrap:wrap;gap:8px}.c{width:${W * z}px;height:${H * z}px;overflow:hidden}.c>div{width:${W}px;transform:scale(${z});transform-origin:0 0}.v-go,.v-barre,.v-st,.v-credit{display:none!important}</style><div id="r"></div>`);
   await p.addScriptTag({ content: code });

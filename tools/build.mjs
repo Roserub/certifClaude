@@ -8,6 +8,7 @@ import { parseModule, renderBody, inline, md } from './md.mjs';
 import { esc } from './diagrams.mjs';
 import { videos, adresse } from './videos.mjs';
 import { anglais } from './anglais.mjs';
+import { typo, typoTout, typoJS } from './typo.mjs';
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const json = (f) => JSON.parse(read(f));
 export const wrapSections = (html) => html.split(/(?=<h2 )/).map((s) => {
@@ -26,16 +27,20 @@ function brique() {
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${T}">${o}<path d="${j}" stroke="#080316" stroke-opacity=".5"/></svg>`).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%22/g, "'").replace(/%2F/g, '/')}"),`;
 }
 export function css() {
-  const face = (fam, file, w, extra = '') => `@font-face{font-family:'${fam}';font-weight:${w};${extra}font-display:swap;src:url(data:font/woff2;base64,${b64(file)}) format('woff2')}`, M = `${N}-variable/mona-sans/files/mona-sans-latin-standard`;
+  const face = (fam, file, w, extra = '') => `@font-face{font-family:'${fam}';font-weight:${w};${extra}font-display:swap;src:url(data:font/woff2;base64,${b64(file)}) format('woff2')}`, M = `${N}-variable/mona-sans/files/mona-sans-latin-standard`, J = `${N}-variable/jetbrains-mono/files/jetbrains-mono`, SIGNES = 'unicode-range:U+2070,U+2074-208E,U+2190,U+2192,U+2194,U+2200-22FF,U+2500-257F,U+25A0-25FF,U+2713;';
   return [
     face('Mona Sans Variable', `${M}-normal.woff2`, '200 900', 'font-stretch:75% 125%;'), face('Mona Sans Variable', `${M}-italic.woff2`, '200 900', 'font-stretch:75% 125%;font-style:italic;'),
-    face('JetBrains Mono Variable', `${N}-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2`, '100 800'),
+    face('JetBrains Mono Variable', `${J}-latin-wght-normal.woff2`, '100 800'),
+    /* Flèches, ≤ ≥ ≠ ≈ √ ✓, exposants et traits d'arborescence, puis les lettres grecques (δ, κ, μ) : sans eux, chaque appareil prend sa propre police. */
+    face('Mona Sans Variable', `${N}-variable/mona-sans/files/mona-sans-extra-wght-normal.woff2`, '200 900', SIGNES), face('JetBrains Mono Variable', `${J}-extra-wght-normal.woff2`, '100 800', SIGNES), face('JetBrains Mono Variable', `${J}-greek-wght-normal.woff2`, '100 800', 'unicode-range:U+0370-03FF;'),
     read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'), read('src/video.css'), read('src/tableau.css'), read('src/decors.css'),
   ].join('\n');
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
 export const sons = () => JSON.stringify(json('src/sons/index.json').map((x) => ({ ...x, d: b64(`src/sons/${x.f}.mp3`) })));
-const enonce = (s) => (s.includes('\n') ? md.render(s) : inline(s));
+/* L'énoncé se lit en texte courant ; seule la question, sa dernière phrase interrogative, est en gras. */
+const question = (s) => { const f = s.lastIndexOf('?'); if (f < 0) return s; let d = 0; for (const m of s.slice(0, f).matchAll(/[.!?:;»"”)]\s+(?=[\p{Lu}«“`])|\n+/gu)) { const i = m.index + m[0].length; if (!((s.slice(0, i).match(/`/g) || []).length % 2)) d = i; } return d || s.length > 160 ? `${s.slice(0, d)}<b class="qf">${s.slice(d, f + 1)}</b>${s.slice(f + 1)}` : s; };
+const enonce = (s) => (s.includes('\n') ? md.render(question(s)) : inline(question(s)));
 /* « en » : l'énoncé et les réponses en anglais, quand la traduction est à jour (tools/anglais.mjs). */
 /* Les chaînes à savoir par cœur (content/chaines.json) : chaque question rattachée porte « ch », son identifiant puis les étapes en jeu. */
 const CHAINES = json('content/chaines.json');
@@ -46,9 +51,9 @@ const renderQ = (q, en, reflexion) => ({ ...q, ...(chaineDe[q.id] && { ch: chain
 async function main() {
   /* La page de travail des sons, quand elle est sur cet ordinateur. */
   if (fs.existsSync('tools/catalogue-sons.mjs')) await import('./catalogue-sons.mjs');
-  const parts = json('content/parts.json'), bp = json('content/blueprint.json');
-  const textesDe = (id) => fs.existsSync(`content/textes/${id}.json`) ? json(`content/textes/${id}.json`) : (console.warn(`textes : il manque ${id}`), undefined);
-  const films = videos(), PALACE = 'raclette-palace';
+  const parts = typoTout(json('content/parts.json')), bp = typoTout(json('content/blueprint.json'));
+  const textesDe = (id) => fs.existsSync(`content/textes/${id}.json`) ? typoTout(json(`content/textes/${id}.json`)) : (console.warn(`textes : il manque ${id}`), undefined);
+  const films = typoTout(videos()), PALACE = 'raclette-palace';
   /* Le chrono du mode Flash : les secondes de réflexion (calcul compris) de chaque question. Sans entrée, la page en compte 9. */
   const reflexions = json('content/chrono.json');
   /* paquets : un fichier par nom, avec ce qu'il contient. « mods, quiz, cards… » : ce que la page garde d'emblée. */
@@ -58,7 +63,7 @@ async function main() {
     const f = `content/modules/${id}.md`; if (!fs.existsSync(f)) { console.warn('absent :', id); continue; }
     const { meta, body } = parseModule(read(f));
     const r = await renderBody(body, null, `${id}--`);
-    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id, v: meta.videoSeule ? 1 : undefined };
+    mods[id] = { t: typo(meta.title), s: typo(meta.summary || ''), i: typo(meta.intro || ''), m: meta.minutes, o: meta.objectives, p: p.id, v: meta.videoSeule ? 1 : undefined };
     const q = json(`content/quiz/${id}.json`), T = textesDe(id);
     /* Les questions suivent l'ordre des parties du cours qui les enseignent. */
     const ou = T?.indices || {}, rang = (x) => r.html.indexOf(`id="${id}--${ou[x.id]}"`);
@@ -67,14 +72,14 @@ async function main() {
     const cartes = q.cards.map((c) => { if (!uniques.has(c.q)) uniques.set(c.q, uniques.size); return { q: inline(c.q), a: inline(c.a), u: uniques.get(c.q) }; });
     quiz[id] = complet.map((x) => ({ id: x.id, obj: x.obj })); cards[id] = cartes.map((c) => ({ u: c.u })); lus[id] = cartes;
     textes[id] = { embleme: T?.embleme }; nq += complet.length; nc += cartes.length;
-    const scene = fs.existsSync(`content/scenes/${id}.json`) ? json(`content/scenes/${id}.json`) : (meta.videoSeule || console.warn(`scenes : il manque ${id}`), undefined);
+    const scene = fs.existsSync(`content/scenes/${id}.json`) ? typoTout(json(`content/scenes/${id}.json`)) : (meta.videoSeule || console.warn(`scenes : il manque ${id}`), undefined);
     paquets[`m-${id}`] = { html: wrapSections(r.html), quiz: complet, textes: T, scene, video: films[id], src: meta.sources };
   }
   const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map((q) => renderQ(q)) }; });
   for (const f of fs.existsSync('content/pages') ? fs.readdirSync('content/pages') : []) {
     const id = path.basename(f, '.md'); const r = await renderBody(read('content/pages/' + f), null, `${id}--`); tpl.push(`<template id="p-${id}">${r.html}</template>`);
   }
-  const glo = fs.existsSync('content/glossary.json') ? json('content/glossary.json').map((g) => ({ ...g, def: inline(g.def) })) : [];
+  const glo = fs.existsSync('content/glossary.json') ? json('content/glossary.json').map((g) => ({ ...g, term: typo(g.term), ...(g.fr && { fr: typo(g.fr) }), def: inline(g.def) })) : [];
   paquets.examens = exams; paquets.cartes = lus; paquets.glossaire = glo;
   if (films[PALACE]) paquets.palace = films[PALACE];
   const tous = JSON.parse(sons()), touche = (x) => /^(n-|piano-|pizz|harpe|entree)/.test(x.i);
@@ -92,7 +97,7 @@ async function main() {
   const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
   const page = (dedans) => read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
-    .replace('/*JS*/', () => JS.map((f) => read(`src/${f}.js`)).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
+    .replace('/*JS*/', () => JS.map((f) => typoJS(read(`src/${f}.js`))).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
   const signe = (html) => html.replace('/*V*/', empreinte(html)); /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
   const html = page('');
   fs.writeFileSync('index.html', signe(html));

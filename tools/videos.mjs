@@ -12,6 +12,17 @@ const mots = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().spli
 /* « {dit|écrit} » : la voix lit le premier, le sous-titre montre le second. */
 const dit = (s) => s.replace(/\{([^|}]*)\|[^}]*\}/g, '$1'), ecrit = (s) => s.replace(/\{[^|}]*\|([^}]*)\}/g, '$1');
 
+/* Un sous-titre tient en trois lignes sur un téléphone : au-delà de LIGNES signes, la phrase est coupée en deux, à la ponctuation la plus proche du milieu ou, à défaut, devant un mot de liaison, puis à une espace. */
+const LIGNES = 110;
+const coupe = (s) => {
+  if (ecrit(s).length <= LIGNES) return [s];
+  const ou = (re) => [...s.matchAll(re)].map((m) => m.index + m[0].length).filter((i) => (s.slice(0, i).match(/\{/g)?.length || 0) === (s.slice(0, i).match(/\}/g)?.length || 0)).map((i) => [Math.abs(ecrit(s.slice(0, i)).length / ecrit(s).length - 0.5), i]).sort((a, b) => a[0] - b[0])[0];
+  const c = [ou(/[,;:.?!»]\s+(?![:;?!»])/g), ou(/\s+(?=(?:et|ou|mais|que|qui|quand|si|pour|parce|car|puis|dans|avec|sans|sur|dont|où)\s)/g), ou(/[^\s«]\s+(?![:;?!»%])/g)], i = (c[0]?.[0] < 0.28 ? c[0] : c[1]?.[0] < 0.25 ? c[1] : c[2])?.[1];
+  return i ? [...coupe(s.slice(0, i).trim()), ...coupe(s.slice(i).trim())] : [s];
+};
+/* Un terme officiel reste au moins ce temps à l'écran, quitte à paraître un peu avant que la voix le dise : il faut trois secondes pour lire le mot et son explication. */
+const TERME = 2.5;
+
 /* Alignement du texte écrit et des mots entendus (Needleman-Wunsch) : rend l'heure de chaque mot écrit, et la part retrouvée. */
 function aligne(texte, entendu) {
   const n = texte.length, m = entendu.length, S = Array.from({ length: n + 1 }, () => new Float64Array(m + 1)), P = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
@@ -48,7 +59,7 @@ export function caler(id, dossier = 'content/videos') {
 function lecture(id, qui, dossier) {
   const V = JSON.parse(fs.readFileSync(`${dossier}/${id}.json`, 'utf8')), M = qui ? JSON.parse(fs.readFileSync(`${dossier}/${enregistre(id, dossier)}-${qui}.mots.json`, 'utf8')) : estime(V);
   const texte = [], phrases = [];
-  V.plans.forEach((p, k) => p.dit.forEach((s) => { const w = mots(dit(s)); phrases.push({ plan: k, de: texte.length, n: w.length, st: ecrit(s) }); texte.push(...w); }));
+  V.plans.forEach((p, k) => p.dit.forEach((s) => { const w = mots(dit(s)); let la = texte.length; phrases.push({ plan: k, de: la, n: w.length, st: coupe(s).map((x) => { const r = [la, ecrit(x)]; la += mots(dit(x)).length; return r; }) }); texte.push(...w); }));
   const { t, part } = aligne(texte, M.mots.flatMap(([w, h]) => mots(w).map((x) => [x, h])));
   if (part < 0.8) throw new Error(`vidéo ${id} : la voix ne suit pas le texte (${Math.round(part * 100)} % des mots retrouvés)`);
   const sec = (x) => Math.round(Math.max(0, x) * 100) / 100;
@@ -60,11 +71,12 @@ function lecture(id, qui, dossier) {
     const cale = (o) => (Array.isArray(o) ? o.map(cale) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([c, v]) => [c, CLES.includes(c) && typeof v === 'string' ? heure(v) : cale(v)])) : o);
     /* Une phrase seule à l'écran reste au centre : les images qui la suivent ne prennent leur place qu'à l'arrivée de leur premier élément. */
     const blocs = cale(p.blocs); if (blocs[0].t === 'rideau') blocs[0].txt = ecrit(p.dit[0]).replace(/\.$/, ''); for (const q of blocs) if (q.t === 'gros' && q.fin != null) blocs.filter((b) => ['cartes', 'rang', 'chaine', 'code'].includes(b.t) && (b.a ?? debut[k]) < q.fin).forEach((b) => { b.a = Math.max(b.a ?? 0, Math.min(...b.items.map((x) => x.a ?? b.a ?? debut[k]))); });
+    for (const b of blocs) if (b.t === 'terme') b.a = sec(Math.max(debut[k], Math.min(b.a ?? debut[k], Math.min(b.fin ?? Infinity, debut[k + 1] ?? M.duree) - TERME)));
     return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs };
   });
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
   if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, Math.max(0, tournees().indexOf(lecon(id))), V.sans);
-  return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.map((x) => [sec(t[x.de] - 0.15), x.st]), part, ...(V.manque && { manque: V.manque.length }) };
+  return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.flatMap((x) => x.st.map(([de, st]) => [sec(t[de] - 0.15), st])), part, ...(V.manque && { manque: V.manque.length }) };
 }
 
 export const videos = () => Object.fromEntries((fs.existsSync('content/videos') ? fs.readdirSync('content/videos') : []).filter((f) => /^[a-z0-9-]+\.json$/.test(f)).map((f) => f.slice(0, -5)).map((id) => [id, caler(id)]));

@@ -38,6 +38,8 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `tools/` | Construction, schémas, icônes et contrôles |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
 
+**Lisible partout.** Huit tailles (`--t1` à `--t8`) et cinq graisses (400 à 800) dans `src/styles.css` : on n'en ajoute pas. Une ligne de texte tient sous 75 signes environ, sur PC aussi. Dans un énoncé, seule la question est en gras (`question`, `tools/build.mjs`). Les espaces insécables, les apostrophes courbes et les lignes de code repliées sont posés à la construction (`tools/typo.mjs`, `tools/md.mjs`) : écris au clavier, sans y penser. Dans les vidéos, `tools/lisible.mjs` refuse un texte trop petit sur téléphone, un terme officiel reste 2,5 s à l'écran et un sous-titre ne dépasse pas 110 signes (`tools/videos.mjs`).
+
 **Écrire clair.** Les textes courts (`content/textes/`) se lisent avant le texte complet : ils doivent se comprendre seuls. Des phrases entières, pas des notes ; une idée par phrase ; qui fait quoi ; un terme expliqué à sa première apparition ; une case de tableau qui se comprend avec son en-tête. Un fait se vérifie dans la documentation officielle avant d'être écrit.
 
 ```bash
