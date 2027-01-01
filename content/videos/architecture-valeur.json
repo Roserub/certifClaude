@@ -687,6 +687,9 @@
             }
           ]
         }
+      ],
+      "qui": [
+        "albert"
       ]
     },
     {
@@ -761,7 +764,11 @@
           ]
         }
       ],
-      "decor": "hall"
+      "decor": "hall",
+      "qui": [
+        "virginie",
+        "client"
+      ]
     },
     {
       "titre": "Quatre montages",
@@ -828,7 +835,10 @@
           ]
         }
       ],
-      "decor": "bureau"
+      "decor": "bureau",
+      "qui": [
+        "albert"
+      ]
     },
     {
       "titre": "Lundi, neuf heures",

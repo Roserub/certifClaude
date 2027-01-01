@@ -1243,7 +1243,11 @@
      ]
     }
    ],
-   "decor": "bureau"
+   "decor": "bureau",
+   "qui": [
+    "albert",
+    "leon"
+   ]
   },
   {
    "titre": "À toi",

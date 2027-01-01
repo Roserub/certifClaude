@@ -126,6 +126,9 @@
           "a": "cette page a un"
         }
       ],
+      "qui": [
+        "virginie"
+      ],
       "decor": "reunion"
     },
     {
@@ -468,6 +471,9 @@
       "mot": "Défi",
       "couvre": [
         "pieges-d-examen"
+      ],
+      "qui": [
+        "albert"
       ],
       "dit": [
         "À toi, maintenant.",

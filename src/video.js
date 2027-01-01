@@ -66,9 +66,9 @@ globalThis.VIDEO = (() => {
     /* La fin, la même pour toutes les leçons : les rideaux se ferment sur la dernière image. La réplique est celle du scénario ; sans réplique, ils restent nus. */
     rideau: (b) => `<div class="v-rideau vi"${h({ a: b.a })}><u></u><i></i><i></i><s></s>${b.txt ? `<p>${e(b.txt)}</p>` : ''}</div>`,
   };
-  /* Les personnages d'un plan (tools/casting.mjs) : l'un à gauche, l'autre à droite, seulement quand le scénario les appelle. Ils restent immobiles. */
+  /* Les personnages d'un plan (tools/casting.mjs) : l'un à gauche, l'autre à droite, chacun entre quand la voix parle de lui. */
   const T = globalThis.TABLEAU;
-  const acteurs = (p) => (p.qui || []).map((x, k) => { const [nom, role] = x.nom ? [x.nom] : T.NOMS[x.o]; return `<div class="v-acteur ${x.cote} o-${x.o}" style="--k:${k + 1}" data-de="${x.a}" data-fin="${x.fin ?? 1e6}">${T.QUI[x.o](x)}<p><b>${nom}</b>${role ? `, ${role}` : ''}</p></div>`; }).join('');
+  const acteurs = (p) => (p.qui || []).map((x, k) => { const [nom, role] = x.nom ? [x.nom] : T.NOMS[x.o]; return `<div class="v-acteur ${x.cote} o-${x.o}" style="--k:${k + 1}" data-de="${x.a}" data-fin="${x.fin ?? 1e6}" data-dits="${(x.dits || []).join(' ')}">${T.QUI[x.o](x)}<p><b>${nom}</b>${role ? `, ${role}` : ''}</p></div>`; }).join('');
   const dessine = (p) => p.blocs.map((b) => `<div class="vb" data-de="${b.a ?? p.t}"${b.fin == null ? '' : ` data-fin="${b.fin}"`}>${BLOCS[b.t]({ ...b, a: b.a ?? p.t, items: b.items?.map((x) => ({ ...x, a: x.a ?? b.a ?? p.t })) })}</div>`).join('');
 
   /* Sans voix enregistrée (V.audio nul), une horloge tient la place du son et répond comme lui. */
@@ -100,9 +100,9 @@ globalThis.VIDEO = (() => {
     const vp = $('.vp'), ecran = $('.v-ecran'), toile = $('.v-toile'), cv = $('.v-mur'), st = $('.v-st'), msg = $('.v-msg'), chap = $('.v-chap'), go = $('.v-go'), apres = $('.v-apres'), pp = $('.v-pp'), temps = $('.v-temps'), curseur = $('.v-ligne input'), muet = !V.audio, son = muet ? new Horloge(fini) : new Audio();
     const plans = tous('.v-plan').map((n) => ({ n, blocs: tous('.vb', n).map((x) => ({ x, de: +x.dataset.de, fin: x.dataset.fin == null ? Infinity : +x.dataset.fin })), pieces: tous('.vi,[data-remplit]', n).map((x) => ({ x, a: +(x.dataset.a ?? 0), on: +(x.dataset.on ?? Infinity), mal: +(x.dataset.mal ?? Infinity), barre: +(x.dataset.barre ?? Infinity), pile: x.dataset.remplit == null ? null : [+x.dataset.remplit, +x.dataset.rot] })) }));
     const fonds = tous('.v-fond>div'), ecrit = (b) => ['gros', 'terme', 'pastilles'].includes(b.t);
-    plans.forEach((p, k) => { const q = p.n.nextElementSibling, V1 = V.plans[k]; p.qui = q?.classList.contains('v-qui') ? q : null;
-      p.acteurs = p.qui ? [...p.qui.children].map((x) => ({ x, de: +x.dataset.de, fin: +x.dataset.fin })) : [];
-      p.legers = V1.blocs.map(ecrit); });
+    plans.forEach((p, k) => { const q = p.n.nextElementSibling, V1 = V.plans[k]; p.qui = q?.classList.contains('v-qui') ? q : null; p.souci = V1.souci || [];
+      p.acteurs = p.qui ? [...p.qui.children].map((x) => ({ x, de: +x.dataset.de, fin: +x.dataset.fin, dits: x.dataset.dits ? x.dataset.dits.split(' ').map(Number) : [] })) : [];
+      p.gestes = [...new Set(p.pieces.filter((x) => !x.x.closest('.v-gros')).map((x) => x.a))]; p.legers = V1.blocs.map(ecrit); });
     let cur = -1, phrase = -2, image = 0, pret = null, url = null, vit = VITESSES.includes(vitesse) ? vitesse : 1, voulu = 0, verrou = null, mort = false, forme = '';
 
     /* L'image à l'instant t. Sous les rideaux, le dernier plan reste en place. */
@@ -121,9 +121,10 @@ globalThis.VIDEO = (() => {
     function image1(plan, t) {
       for (const b of plan.blocs) b.x.classList.toggle('la', t >= b.de && t < b.fin);
       if (plan.n.classList.contains('v-scene')) {
-        /* Une phrase seule : la scène s'éclaire et les personnages viennent devant. Sinon ils se rangent sur le côté. */
+        /* Une phrase seule : la scène s'éclaire et les personnages viennent devant. Sinon ils se rangent sur le côté et montrent ce qui arrive. */
         const cle = plan.blocs.map((b, i) => (t >= b.de && t < b.fin ? i : '')).join(), seul = plan.blocs.every((b, i) => plan.legers[i] || !(t >= b.de && t < b.fin)); if (cle !== plan.cle || forme !== plan.forme) { plan.cle = cle; plan.forme = forme; plan.n.classList.toggle('seul', seul); plan.qui?.classList.toggle('seul', seul); $('.v-fond').classList.toggle('clair', seul); ajuste(plan, seul); }
-        for (const q of plan.acteurs) { const c = q.x.classList; c.toggle('in', t >= q.de && t < q.fin); }
+        const montre = !seul && plan.gestes.some((g) => t >= g && t < g + 1.9), souci = plan.souci.some(([a, b]) => t >= a && t < b);
+        for (const q of plan.acteurs) { const c = q.x.classList; c.toggle('in', t >= q.de && t < q.fin); c.toggle('parle', q.dits.some((d) => t >= d && t < d + 1.7)); c.toggle('montre', montre); c.toggle('souci', souci); }
       } else $('.v-fond')?.classList.remove('clair');
       for (const p of plan.pieces) {
         const c = p.x.classList;
