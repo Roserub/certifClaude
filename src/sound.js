@@ -402,8 +402,8 @@ for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () =>
 
 /* La question en cours est-elle à l'écran ? Sinon la musique se tait : on ne lit pas un cours sous pression. */
 /* La question en cours attend-elle encore une réponse ? */
-const ouverte = () => !!document.querySelector(document.querySelector('#jeu[open]') ? '#jeu .opt:not(:disabled)' : '#deck .opt:not(:disabled),#t .opt:not(:disabled),#zone .opt:not(:disabled)');
-const shown = () => { const q = document.querySelector('#jeu[open] .q') || document.querySelector('#deck .q,#t .q,#zone .q'); if (!q) return false; const b = q.getBoundingClientRect(); return b.height > 0 && b.bottom > 90 && b.top < innerHeight - 90; };
+const ouverte = () => !!document.querySelector(document.querySelector('#jeu[open]') ? '#jeu .opt:not(:disabled)' : '#deck .opt:not(:disabled),#serie .opt:not(:disabled),#zone .opt:not(:disabled)');
+const shown = () => { const q = document.querySelector('#jeu[open] .q') || document.querySelector('#deck .q,#serie .q,#zone .q'); if (!q) return false; const b = q.getBoundingClientRect(); return b.height > 0 && b.bottom > 90 && b.top < innerHeight - 90; };
 let gone = 0, seenAt = 0, index = 0;
 function loop() {
   if (!mu.on) { clearInterval(timer); timer = 0; return; }
