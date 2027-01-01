@@ -193,6 +193,7 @@ function decor(id) {
   const gens = D.gens.map(([o, nom]) => `<figure>${TABLEAU.QUI[o]({})}<figcaption>${e(nom)}</figcaption></figure>`).join('');
   const z = h(`<div class="decor d-${id}"><div class="d-art" aria-hidden="true">${D.art()}</div>${gens ? `<div class="d-gens" aria-hidden="true">${gens}</div>` : ''}</div>`).firstElementChild;
   $('.neons', tete).replaceWith(h(`<div class="d-bat"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
+  if (D.fond) z.style.setProperty('--fond', D.fond);
   tete.before(z); z.prepend(tete); $('.d-art', z).after(film);
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
