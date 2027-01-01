@@ -73,18 +73,6 @@ node tools/build.mjs
 
 L'adresse de chaque voix porte l'empreinte du fichier (`?v=…`, écrite par `tools/videos.mjs`). Sans elle, les téléphones rejouaient l'ancien enregistrement, gardé par `sw.js`. Ne la retire pas.
 
-### Phrases à réenregistrer
-
-Trouvées le 1er janvier 2027 en vérifiant les leçons dans la documentation officielle. Les textes des leçons sont corrigés, pas les voix. Rien d'urgent : ce sont des raccourcis, pas des erreurs graves.
-
-| Vidéo, plan | Phrase dite | À dire |
-|---|---|---|
-| `claude-code-bases` (Deux noms qui trompent) | « Seul ce qui est prévu d'avance passe. » | « Seuls passent la lecture du dossier et ce qui est prévu d'avance. » |
-| `config-entreprise` (Le mode sans frein) | « ce qui est sur la liste passe, le reste est refusé, sans attendre » | « il peut lire le dossier et faire ce qui est sur la liste, le reste est refusé, sans attendre » |
-| `plugins-distribution` (D'abord la cuisine) | « Quand une deuxième équipe la demande, pas avant. » | « Quand une deuxième équipe ou un deuxième projet en a besoin, pas avant. » |
-| `telemetrie` (Deux guichets) | « Il voit tes propres outils. » | « Il voit tes propres outils, quand c'est lui qui les lance. » |
-| `cout` (Le homard, c'était le frigo) | « Claude relit tout, au plein tarif. » | « Claude relit tout, et tu paies même un peu plus que le plein tarif. » |
-
 ## Tester
 
 ```bash
