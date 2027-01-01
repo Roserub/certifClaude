@@ -82,7 +82,7 @@ async function main() {
   for (const [n, x] of Object.entries(sources)) if (!fs.existsSync(`donnees/${n}.js`) || read(`donnees/${n}.js`) !== x) fs.writeFileSync(`donnees/${n}.js`, x);
   const liste = Object.entries(sources).map(([n, x]) => `${n}:${empreinte(x)}`).join(' ');
 
-  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'];
+  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
   const page = (dedans) => read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
     .replace('/*JS*/', () => JS.map((f) => read(`src/${f}.js`)).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
