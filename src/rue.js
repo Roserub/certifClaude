@@ -14,8 +14,6 @@ globalThis.RUE = (() => {
   function monte(zone, o) {
     const v = ville(o.mods); if (!v) return null;
     const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq');
-    /* L'étiquette ne monte pas sur le sous-titre. */
-    const bandeau = zone.querySelector('.sous'); let plafond = 76;
     let tenu = 0, cache = false, part = 0, onde = 0, elan = 0, roule = false, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false, pos = null;
     zone.prepend(toile); toile.className = ''; const premier = cam == null || calme;
     const large = () => toile.clientWidth, milieu = () => { const m = (v.etat.cam + large() * (large() < 900 ? 0.5 : 0.6)) / v.FS; return T.reduce((a, x, i) => (Math.abs(x.x + x.w / 2 - m) < Math.abs(T[a].x + T[a].w / 2 - m) ? i : a), 0); }, centre = (i) => { const b = T[i], W = large(); return borne((b.x + b.w / 2) * v.FS - W * (W < 900 ? 0.5 : 0.6), v.min(), v.max()); };
@@ -29,10 +27,10 @@ globalThis.RUE = (() => {
       if (b) e.sel = [b.x / v.FW, (b.x + b.w) / v.FW, ((b.h + globalThis.VILLE.SOL + 60) / globalThis.VILLE.FH) * doux(onde)];
       v.dessine(calme ? 12 : t, d);
       const W = large(); if (prise || elan || roule) { const k = milieu(); if (T[k].q !== q) { q = T[k].q; o.quartier(q); } }
-      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(plafond, v.HL - (b.h + globalThis.VILLE.SOL + 34) * v.FS - etiq.offsetHeight - 14);
+      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(76, v.HL - (b.h + globalThis.VILLE.SOL + 34) * v.FS - etiq.offsetHeight - 14);
       etiq.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; etiq.style.setProperty('--x', borne(cx - x, 14, w - 14).toFixed(1) + 'px'); etiq.style.opacity = cache || cx < -30 || cx > W + 30 ? 0 : 1; etiq.style.pointerEvents = cache || cx < 0 || cx > W ? 'none' : '';
     }
-    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); plafond = bandeau ? bandeau.offsetTop + bandeau.offsetHeight + 6 : 76; }
+    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); }
     /* Une image sur deux quand rien ne bouge : l'eau et les enseignes n'en demandent pas plus, la batterie dit merci. */
     const tour = (n) => {
       if (!vivant || !vu || document.hidden) { der = 0; return; } requestAnimationFrame(tour); if (but == null && !prise && !elan && t - actif > 2.5 && (passe = !passe)) return;
