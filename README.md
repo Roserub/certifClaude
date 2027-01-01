@@ -76,6 +76,8 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
 
+**À la fin d'une leçon**, quand toutes ses questions sont réussies, son bâtiment s'allume en grand, comme l'hôtel : à la place de la façade des QCM sur PC, au-dessus de « Tout est allumé » sur téléphone (`allumage`, `src/app.js`).
+
 **Chaque leçon se passe dans une pièce de l'hôtel** : hall, bureau, salle des serveurs, coffre, cuisine, restaurant ou salle de réunion, derrière le titre et autour de la vidéo. `PIECE` (`src/app.js`) associe la leçon à sa pièce, `PIECES` dit ce qu'on y voit, les dessins sont dans `src/tableau.js` et les murs dans `src/tableau.css`. Au mur, à côté du titre, le bâtiment de la leçon avec les fenêtres déjà gagnées (`devanture`). Pas de personnages dans les leçons, et rien ne bouge. La page de l'hôtel garde son hall et ses hôtes, immobiles.
 
 **Décors à l'essai** (`src/decors.js`, `src/decors.css`) : quatre leçons remplacent la pièce par une scène tirée de leur bâtiment, affiché en grand : l'hélicoptère (`incidents`), la pieuvre (`multi-agents`), la grande roue (`tool-use`) et la machine à écrire (`prompts`). « gens » n'y met que les personnages que la leçon présente pour la première fois. Rien n'y bouge.

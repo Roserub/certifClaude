@@ -203,6 +203,19 @@ function devanture(id) {
   $('.tete', main).classList.add('a-bati');
   $('.tete .neons', main).before(h(`<div class="bati-t"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
 }
+/* La fin d'une leçon, comme à l'hôtel : son bâtiment, d'abord éteint, s'allume dès qu'on le voit. Sur PC il prend la place de la façade des QCM (tour) ; sur téléphone, où elle est restée en haut, il est dans le bloc de fin (fin). */
+function allumage(id, tour, fin) {
+  const plan = LECONS_BAT[id]; if (!plan) return;
+  const [noir, jour] = [0, 1].map((k) => BATIMENTS.photo(plan, k, 3.5));
+  const z = h(`<div class="cliche bat"><div><img src="${noir.url}" width="${noir.l}" height="${noir.h}" alt=""><img src="${jour.url}" width="${jour.l}" height="${jour.h}" alt="Le bâtiment de la leçon, tout allumé"></div></div>`).firstElementChild;
+  rallie(tour);
+  if (matchMedia('(max-width:900px)').matches) $(':scope > .neon', fin).replaceWith(z); else { tour.classList.add('fini'); tour.append(z); }
+  /* Celui du haut de la leçon ne reste pas en arrière. */
+  $$('.d-bat img, .bati-t img', main).forEach((i) => { i.src = jour.url; });
+  const vu = new IntersectionObserver(([x]) => { if (x.isIntersecting) { z.classList.add('on'); vu.disconnect(); } }, { threshold: 0.6 }); vu.observe(z);
+}
+/* On rejoue : la façade des QCM revient à sa place. */
+const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
 function map(k) {
@@ -343,7 +356,7 @@ const suivre = (el) => { if (el && el.getBoundingClientRect().top < 70) glisse(e
 function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q); vise?.(k);
+  const show = () => { const q = line[0]; if (!q) return finish(); end?.rejoue?.(); const k = qs.indexOf(q); vise?.(k);
     const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
       onDone: (ok) => { line.shift();
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
@@ -357,6 +370,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
     const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
     $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
   show(); return () => on && sfx('quiz-leave');
 }
@@ -438,7 +452,7 @@ function moduleView(id, anchor) {
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
-    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU } });
+    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
   goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
