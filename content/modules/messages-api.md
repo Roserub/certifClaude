@@ -24,19 +24,19 @@ sources:
 
 ## En une minute
 
-- Par défaut, l'API est **sans état** (*stateless*). À chaque tour, tu renvoies les outils, le system prompt et tout l'historique, et tu repaies tout en entrée, à prix réduit si c'est en cache.
+- Par défaut, l'API est **sans état** (*stateless*). À chaque tour, tu renvoies les outils, le system prompt et tout l'historique. Tu repaies donc tout en entrée, à prix réduit si c'est en cache.
 - Une réponse est une **liste de blocs** : `thinking` pour le raisonnement, `text` pour la réponse, `tool_use` pour une demande d'outil, et d'autres. Lis-la par type de bloc, jamais par position.
 - Un HTTP 200 ne veut pas dire que le travail est fait. Le champ **`stop_reason`** dit pourquoi Claude s'est arrêté, et chaque valeur a son propre remède.
-- **Ne confonds jamais trois sortes d'échec** : l'erreur HTTP (429 si tu envoies trop, 529 si le service est surchargé), le refusal (`refusal`, en HTTP 200) et la troncature (*truncation*), c'est-à-dire une réponse coupée (`max_tokens`, `model_context_window_exceeded`, en HTTP 200 aussi).
+- **Ne confonds jamais trois sortes d'échec.** L'erreur HTTP : 429 si tu envoies trop, 529 si le service est surchargé. Le refusal : un contrôle de sûreté refuse, en HTTP 200. La troncature (*truncation*) : la réponse est coupée, en HTTP 200 aussi (`max_tokens` ou `model_context_window_exceeded`).
 - Les **structured outputs** imposent la forme d'une réponse complète, à de rares exceptions près. Ils ne garantissent ni que le contenu est vrai, ni que la réponse arrive en entier.
 
 ## Une fonction sans mémoire
 
-Tu demandes à Claude « Quelle est la capitale du Pérou ? », puis « Et sa population ? ». Claude comprend la deuxième question parce que ton code a renvoyé la première, sa réponse, puis la nouvelle question. L'API n'a rien retenu de la conversation entre les deux.
+Tu demandes à Claude « Quelle est la capitale du Pérou ? », puis « Et sa population ? ». Claude comprend la deuxième question parce que ton code a renvoyé la première, sa réponse, puis la nouvelle question. L'API n'a rien retenu entre les deux.
 
 ```stack
 title: À chaque tour, tu renvoies tout ce qui précède
-caption: Q veut dire question, R réponse. Une couleur garde son sens d'un tour à l'autre. Les outils et le system prompt reviennent à chaque tour, et l'historique s'allonge.
+caption: Q veut dire question, R réponse. Une couleur garde son sens d'un tour à l'autre : les outils et le system prompt reviennent, l'historique s'allonge.
 row "Tour 1"
 seg "outils et system prompt" 30 claude
 seg "question du tour" 14 human
@@ -52,10 +52,10 @@ seg "Q1 + R1 + Q2 + R2" 36 data
 seg " " 14 human
 ```
 
-Cette absence de mémoire a un avantage : n'importe quelle instance de ton service peut traiter le tour suivant, comme un backend HTTP classique, à condition que l'historique soit dans un stockage partagé. Elle a aussi un prix : le coût d'entrée cumulé d'une conversation augmente à peu près comme le **carré** du nombre de tours.
+Cette absence de mémoire a un avantage : si l'historique est dans un stockage partagé, n'importe quelle instance de ton service peut traiter le tour suivant. Elle a aussi un prix : chaque tour relit tous les précédents. Le coût d'entrée cumulé augmente donc à peu près comme le **carré** du nombre de tours.
 
 ::: note Une exception en bêta
-Les *message threads* gardent la conversation côté serveur pendant une courte durée : ton code n'envoie que les nouveaux messages. Le prix et la taille du contexte ne changent pas. Un thread expire vite (compte 5 minutes) et n'existe pas partout, par exemple sur Bedrock : ton code garde donc toujours l'historique complet.
+Les *message threads* gardent la conversation côté serveur pendant une courte durée : ton code n'envoie que les nouveaux messages. Le prix et la taille du contexte ne changent pas. Mais un thread expire vite (compte 5 minutes), et Bedrock n'en propose pas. Ton code garde donc toujours l'historique complet.
 :::
 
 ## Anatomie d'une requête
@@ -78,42 +78,42 @@ response = client.messages.create(
 
 | Champ | Rôle | À savoir |
 |---|---|---|
-| `model` | ID du modèle | Il désigne une pinned version (*snapshot*), sauf les alias des anciens modèles, comme `claude-haiku-4-5`. Voir [les modèles](#/m/modeles) |
+| `model` | ID du modèle | Il désigne une version figée du modèle (*pinned version*, *snapshot*). Exception : les alias d'anciens modèles, comme `claude-haiku-4-5`. Voir [les modèles](#/m/modeles) |
 | `max_tokens` | Plafond de sortie de **cette** requête | Obligatoire. Il compte aussi le thinking. Au plafond, la réponse est coupée net |
 | `system` | Consignes de l'opérateur, l'équipe qui déploie l'application | Ce champ est à part, et Claude le lit avant `messages` |
 | `messages` | Historique complet | Deux messages `user` de suite sont fusionnés, tout comme deux messages `assistant` |
 | `tools`, `tool_choice` | Outils disponibles et consigne de choix | Voir [les outils](#/m/tool-use) |
-| `output_config` | `effort` et `format` (schéma de sortie) | Changer `format` en cours de conversation invalide le cache. Changer `effort` peut l'invalider aussi |
+| `output_config` | `effort` (combien Claude travaille) et `format` (le schéma de la réponse) | Changer `format` en cours de conversation invalide le cache. Changer `effort` peut l'invalider aussi |
 | `stream` | Réponse envoyée morceau par morceau | À utiliser dès que la sortie peut être longue |
 
-Avec des server tools (*server tools*, exécutés par Anthropic), une requête peut appeler le modèle plusieurs fois. `max_tokens` borne alors chaque appel, et la sortie totale facturée peut le dépasser.
+Avec des **server tools**, des outils qu'Anthropic exécute pour toi, une requête peut appeler le modèle plusieurs fois. `max_tokens` borne alors chaque appel, et la sortie totale facturée peut le dépasser.
 
 ### Les rôles
 
 - **`user`** : ce que dit l'utilisateur, et aussi les **résultats des outils que ton code exécute**. Les résultats des server tools sont déjà dans la réponse de Claude.
 - **`assistant`** : ce que Claude a produit. Tu le renvoies tel quel.
-- **`system`** dans `messages` : une consigne d'opérateur ajoutée en cours de route, après un message `user`, sur la plupart des modèles récents. Elle a la même autorité que le champ `system`, et le début du prompt ne change pas : le [cache](#/m/prompt-caching) de ce qui précède reste valable.
+- **`system`** dans `messages` : une consigne d'opérateur ajoutée en cours de route, en général après un message `user`. La plupart des modèles récents l'acceptent. Elle l'emporte sur le champ `system` s'ils se contredisent. Le début du prompt ne change pas, donc le [cache](#/m/prompt-caching) reste valable. Modifier le champ `system`, en revanche, perd ce cache. Sur un modèle récent, cela peut aussi donner un 400 si l'historique contient du thinking.
 
-Un *prefill* est un dernier message `assistant` que tu commences à la place de Claude. À partir de la génération 4.6, il donne un 400. Pour obtenir du JSON, utilise un schéma de sortie. Pour un autre format, décris-le dans le system prompt et vérifie-le dans ton code.
+Un *prefill* est un dernier message `assistant` que tu commences à la place de Claude. Les modèles de la génération 4.6 et les suivants le refusent par un 400. Pour obtenir du JSON, utilise un schéma de sortie. Pour un autre format, décris-le dans le system prompt et vérifie-le dans ton code.
 
 ### Les blocs de contenu
 
-Dans une requête, `content` est une chaîne ou une liste de blocs typés. Dans une réponse, c'est une liste. Voici les blocs les plus courants :
+Dans une requête, `content` est une chaîne ou une liste de blocs typés. Dans une réponse, c'est toujours une liste. Les blocs les plus courants :
 
 | Bloc | Qui l'écrit | Contenu |
 |---|---|---|
 | `text` | toi ou Claude | Du texte. Dans une réponse, il peut porter des `citations` |
 | `image` | toi | Image en base64, par URL ou par `file_id`, l'identifiant d'un fichier déjà envoyé à la Files API |
-| `document` | toi | PDF, par les trois mêmes moyens, ou texte brut, écrit dans la requête ou par `file_id` |
+| `document` | toi | PDF (en base64, par URL ou par `file_id`) ou texte brut (dans la requête ou par `file_id`) |
 | `search_result` | toi | Extrait trouvé par ta recherche, que Claude peut citer |
-| `thinking` | Claude | Résumé du raisonnement, ou texte vide par défaut sur les modèles récents. La `signature` contient le raisonnement complet, chiffré |
+| `thinking` | Claude | Résumé du raisonnement, vide par défaut sur les modèles récents. La `signature` contient le raisonnement complet, chiffré |
 | `tool_use` | Claude | Demande d'appel : `id`, `name`, `input` |
 | `tool_result` | toi | Résultat, relié à la demande par `tool_use_id` |
 
-Bedrock et l'offre Google Cloud gérée par Google n'acceptent les images et les PDF qu'en base64.
+Google Cloud propose deux offres de Claude, l'une gérée par Google, l'autre par Anthropic. Bedrock et l'offre gérée par Google n'acceptent les images et les PDF qu'en base64.
 
 ::: trap `response.content[0].text`
-Avec le thinking actif, le premier bloc est souvent un bloc `thinking`. Ce raccourci, courant dans les vieux exemples, lève alors une erreur ou affiche du vide. Parcours les blocs et filtre sur `block.type == "text"`. Renvoie aussi `response.content` **entier** et sans retouche dans l'historique : même vide, un bloc `thinking` permet à Claude de reprendre son raisonnement. Dans une boucle d'outils, c'est obligatoire.
+Avec le thinking actif, le premier bloc est souvent un bloc `thinking`. Ce raccourci lève alors une erreur ou affiche du vide. Parcours les blocs et filtre sur `block.type == "text"`. Renvoie aussi `response.content` **entier** et sans retouche dans l'historique : même vide, un bloc `thinking` permet à Claude de reprendre son raisonnement. Dans une boucle d'outils, c'est obligatoire.
 :::
 
 ## Anatomie d'une réponse et de sa facture
@@ -145,18 +145,18 @@ Une conversation compte 20 tours. Les outils et le system prompt font 6 000 toke
 
 - **Outils et system prompt** : 20 × 6 000 = 120 000 tokens.
 - **Questions du tour courant** : 20 × 200 = 4 000 tokens.
-- **Historique relu** : 800 × (0 + 1 + … + 19) = 800 × 190 = 152 000 tokens.
-- **Entrée totale** : 276 000 tokens, pour seulement 12 000 tokens de sortie.
+- **Historique relu** : une question et sa réponse font 800 tokens. Le tour 1 n'en relit aucune, le tour 20 en relit 19. Total : 800 × (0 + 1 + … + 19) = 800 × 190 = 152 000 tokens.
+- **Entrée totale** : 276 000 tokens, pour seulement 12 000 tokens de sortie (20 × 600).
 
-À 10 000 conversations par jour, avec un modèle à 2 $ et 10 $ par million (tarif de Sonnet 5.6 en décembre 2026) : 5 520 $ d'entrée et 1 200 $ de sortie. **L'entrée fait 82 % de la facture.**
+À 10 000 conversations par jour, avec un modèle à 2 $ le million de tokens d'entrée et 10 $ en sortie (Sonnet 5.6, décembre 2026), cela fait 5 520 $ d'entrée et 1 200 $ de sortie. **L'entrée fait 82 % de la facture.**
 
-- **Avec des réponses deux fois plus courtes** (300 tokens), la sortie tombe à 600 $ et l'historique relu à 95 000 tokens, donc l'entrée à 4 380 $.
-- **Avec le cache automatique** (un seul champ `cache_control` au niveau de la requête), si les tours se suivent à moins de 5 minutes, seuls 21 400 tokens sont écrits en cache (à 1,25 fois le prix d'entrée). Les 254 600 autres sont relus (à 0,05 fois ce prix sur ce modèle). L'entrée d'une conversation coûte alors autant que 39 480 tokens au prix normal, soit 790 $ par jour en tout.
+- **Avec des réponses deux fois plus courtes** (300 tokens), la sortie tombe à 600 $. L'historique relu tombe à 500 × 190 = 95 000 tokens, donc l'entrée à 4 380 $.
+- **Avec le cache automatique** (un seul champ `cache_control` au niveau de la requête) et moins de 5 minutes entre deux tours, chaque token est écrit en cache une fois, puis relu. Les 6 000 tokens fixes, les 20 questions et 19 des réponses font 21 400 tokens écrits, à 1,25 fois le prix d'entrée. Les 254 600 autres sont relus, à 0,05 fois ce prix sur ce modèle. L'entrée coûte alors autant que 39 480 tokens au prix normal, soit 790 $ par jour.
 :::
 
 ```stack
 title: Le cache divise la facture par plus de trois, des réponses courtes l'allègent d'un quart
-caption: Coût par jour de 10 000 conversations de 20 tours. Le cache réduit l'entrée. Les réponses courtes réduisent la sortie, puis l'entrée de tous les tours suivants.
+caption: Coût par jour de 10 000 conversations de 20 tours. Les réponses courtes réduisent la sortie, puis l'entrée de tous les tours suivants.
 row "Sans rien changer : 6 720 $"
 seg "outils et system" 2400 claude "2 400 $"
 seg "historique et questions" 3120 data "3 120 $"
@@ -172,13 +172,13 @@ seg "sortie" 1200 code "1 200 $"
 seg "économisé" 4730 plain
 ```
 
-Pour réduire une facture, pose trois questions dans l'ordre. Quelle part se répète à l'identique ? Mets-la en cache. Quelle part s'accumule ? Raccourcis les réponses, ou résume l'historique (compaction). Quelle part est générée ? Baisse l'effort. Surveille aussi trois budgets de tokens : **par appel**, la context window, **par minute**, les rate limits, et **par mois**, la facture. La suite est dans [le prompt caching](#/m/prompt-caching) et [contexte et mémoire](#/m/contexte-memoire).
+Pour réduire une facture, pose trois questions dans l'ordre. Quelle part se répète à l'identique ? Mets-la en cache. Quelle part s'accumule ? Raccourcis les réponses, ou résume l'historique (compaction). Quelle part est générée ? Baisse l'effort. La suite est dans [le prompt caching](#/m/prompt-caching) et [contexte et mémoire](#/m/contexte-memoire).
 
 ### Prévoir la dépense
 
 Un coût moyen devient faux dès que le mélange des tâches (*task mix*) change. Prévois donc **par type de tâche** : volume total × part du type × coût du type, puis additionne. Reprends l'exemple, avec le cache et 10 000 conversations par jour :
 
-| Conversation | Coût | Prévu : 80 % courtes, 20 % longues | Réel : 60 % courtes, 40 % longues |
+| Type de conversation | Coût d'une conversation | Prévu : 80 % courtes, 20 % longues | Réel : 60 % courtes, 40 % longues |
 |---|---|---|---|
 | Courte, 5 tours | 0,0565 $ | 452 $ | 339 $ |
 | Longue, 20 tours | 0,199 $ | 398 $ | 796 $ |
@@ -186,9 +186,9 @@ Un coût moyen devient faux dès que le mélange des tâches (*task mix*) change
 
 Ni le volume, ni les prix, ni les tokens de chaque type de conversation n'ont bougé. Le mélange explique à lui seul les 285 $ d'écart.
 
-- **Compte les tours.** Chaque tour relit tous les précédents. De 20 à 40 tours, l'entrée passe de 276 000 à 872 000 tokens : deux fois plus de tours, 3,2 fois plus d'entrée. C'est pourquoi une longue session d'agent coûte si cher.
-- **Donne une fourchette.** Scénario bas : 850 $, avec le cache et sans appel refait. Scénario haut : 2 320 $, sans cache et avec 5 % d'appels refaits après une réponse coupée.
-- **Compare au réel chaque mois**, par modèle, par fonction et par client. Découpe l'écart en quatre causes : volume, mélange, tokens par tâche, lecture du cache. Chacune a son responsable et son remède. La formule complète est dans [le coût](#/m/cout).
+- **Compte les tours.** De 20 à 40 tours, l'entrée passe de 276 000 à 872 000 tokens : deux fois plus de tours, 3,2 fois plus d'entrée.
+- **Donne deux coûts, un bas et un haut** (une fourchette). Le bas : 850 $ par jour, avec le cache et sans appel refait. Le haut : 2 320 $, sans cache et avec 5 % d'appels refaits après une réponse coupée.
+- **Compare au réel chaque mois**, par modèle, par fonction et par client. Découpe l'écart en quatre causes : nombre de tâches, mélange des types, tokens par tâche, part lue en cache. Chacune a son remède. La formule complète est dans [le coût](#/m/cout).
 
 ## `stop_reason` : pourquoi Claude s'est arrêté
 
@@ -201,15 +201,15 @@ Une réponse en HTTP 200 se termine de l'une des huit façons suivantes, et chac
 | `stop_sequence` | Claude a écrit une de tes séquences d'arrêt | Lire le champ `stop_sequence` pour savoir laquelle |
 | `max_tokens` | Le plafond de la requête est atteint | Relever le plafond, baisser l'effort ou faire continuer. **Ne pas exécuter** un `tool_use` coupé |
 | `model_context_window_exceeded` | La context window est pleine | Traiter la réponse comme tronquée, puis réduire le contexte. Relever `max_tokens` n'y change rien |
-| `pause_turn` | La boucle de server tools a atteint sa limite d'itérations | Renvoyer la réponse telle quelle en `assistant`, avec les mêmes outils, sans ajouter de message `user`. Si la réponse porte un `container` (l'environnement où tournent ces outils), renvoyer son identifiant |
-| `refusal` | Un contrôle de sûreté a refusé la demande, avant ou pendant l'écriture | Jeter le texte partiel, ne rien exécuter, lire `stop_details.category` (parfois `null`), passer à un modèle de fallback (secours) ou à un humain. Pour `reasoning_extraction`, corriger plutôt le prompt, qui demande à Claude de recopier son raisonnement |
-| `schema_enforcement_failed` | La sortie ne respecte pas ton schéma. Rare, et signalé seulement après la génération 5.5 | Jeter la réponse, n'exécuter aucun outil, réessayer une fois, puis revoir le schéma et le prompt |
+| `pause_turn` | Claude enchaînait des server tools et a atteint la limite d'itérations. Il n'a pas fini | Renvoyer la réponse telle quelle en `assistant`, avec les mêmes outils, sans ajouter de message `user`. Si la réponse porte un `container` (l'environnement où tournent ces outils), renvoyer son identifiant |
+| `refusal` | Un contrôle de sûreté a refusé la demande, avant ou pendant l'écriture | Jeter le texte partiel, ne rien exécuter, lire `stop_details.category` (parfois `null`), passer à un modèle de fallback (secours) ou à un humain. Si la catégorie est `reasoning_extraction`, ton prompt demande à Claude de recopier son raisonnement : corrige-le |
+| `schema_enforcement_failed` | La sortie ne respecte pas ton schéma. C'est rare, et seuls les modèles postérieurs à la génération 5.5 le signalent | Jeter la réponse, n'exécuter aucun outil, réessayer une fois, puis revoir le schéma et le prompt |
 
-La liste peut s'allonger. Des fonctions en bêta ajoutent déjà leurs valeurs, comme `server_timeout`, pour une réponse coupée par la limite de temps du serveur. Prévois toujours une branche par défaut, qui s'arrête proprement et journalise la valeur inconnue.
+La liste peut s'allonger. Une fonction en bêta ajoute déjà `server_timeout`, pour une réponse coupée par la limite de temps du serveur. Prévois toujours une branche par défaut, qui s'arrête proprement et journalise la valeur inconnue.
 
 ```flow
 title: Lis d'abord le statut HTTP, ensuite stop_reason
-caption: stop_reason dit pourquoi Claude s'est arrêté. Une coupure, c'est max_tokens ou model_context_window_exceeded. En rouge, les échecs que l'attente ne répare pas.
+caption: Une coupure, c'est max_tokens ou model_context_window_exceeded. En rouge, les échecs que l'attente ne répare pas.
 dir: TB
 node h "Statut HTTP ?" plain
 node e4 "Corriger la requête\nsans réessayer" danger
@@ -254,9 +254,9 @@ Après des résultats d'outils, Claude peut rendre une réponse sans contenu. De
 
 ## Les erreurs HTTP
 
-Voici les codes que l'API Claude renvoie le plus souvent :
+Les codes les plus courants :
 
-| Code | Type | Classe | Réaction |
+| Code | Type | Ce qui est en cause | Réaction |
 |---|---|---|---|
 | 400 | `invalid_request_error` | Ta requête | La corriger avant de la renvoyer |
 | 401, 403 | `authentication_error`, `permission_error` | Tes droits | Corriger l'identifiant ou l'accès |
@@ -270,12 +270,12 @@ Voici les codes que l'API Claude renvoie le plus souvent :
 Retiens trois subtilités :
 
 - **Le SDK réessaie déjà.** Par défaut, il fait jusqu'à deux tentatives de plus après une erreur réseau, un timeout, un 408, un 409, un 429 ou un 5xx, en respectant `retry-after`. Si la réponse porte l'en-tête `x-should-retry`, il suit d'abord cette consigne. Si tu appelles l'API sans SDK, fais de même. Si ton code et ton maillage Istio réessaient aussi, les essais se multiplient d'un étage à l'autre. Garde un seul étage de retry, avec un plafond.
-- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, tu as atteint le plafond de dépense mensuel (*spend cap*) de ton usage tier. Ce 429 arrive sans `retry-after`, et attendre quelques secondes n'y changera rien. Managed Agents renvoie le même 429 sans ce code, donc borne toujours tes tentatives. Une limite de dépense que tu as fixée toi-même renvoie plutôt un 400 (sauf sur le workspace Claude Code, où elle peut renvoyer un 429).
-- **Dépasser la fenêtre dès l'entrée donne un 400** (« prompt is too long »). La remplir pendant la génération donne un 200 avec `model_context_window_exceeded`, depuis la génération 4.5.
+- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, tu as atteint le plafond de dépense mensuel (*spend cap*) de ton usage tier, le niveau qui fixe tes limites. Ce 429 arrive sans `retry-after`, et attendre quelques secondes n'y changera rien. Managed Agents, le service d'agents hébergé par Anthropic, renvoie le même 429 sans ce code. Borne donc toujours tes tentatives. Une limite de dépense que tu as fixée toi-même renvoie plutôt un 400 (sauf sur le workspace Claude Code, où elle peut renvoyer un 429).
+- **Dépasser la fenêtre dès l'entrée donne un 400** (« prompt is too long »). Sur les modèles 4.5 et suivants, la remplir pendant que Claude écrit donne un 200 avec `model_context_window_exceeded`.
 
 ```flow
 title: Trois étages de retry : un seul appel devient 45 requêtes si tout échoue
-caption: Tous les essais échouent, donc chaque étage épuise les siens : 5 × 3 × 3 = 45. Istio est ici le maillage réseau qui relaie tes appels.
+caption: Tous les essais échouent, donc chaque étage épuise les siens : 5 × 3 × 3 = 45.
 dir: LR
 node a "Ta boucle\n5 essais" code
 node b "Le SDK\n3 essais" code
@@ -313,11 +313,11 @@ Basculer vers un autre modèle, c'est migrer en urgence. Chaque modèle a son pr
 
 ## Le streaming
 
-En streaming, la réponse arrive par petits événements SSE (*server-sent events*), sauf sur `bedrock-runtime`, un point d'accès de Bedrock qui a son propre format. L'utilisateur voit le premier mot sans attendre la fin. Pendant une longue pause, des événements `ping` ou vides gardent la connexion active. Règle donc tes timeouts d'inactivité au-dessus de 30 secondes. Le SDK refuse d'ailleurs un appel sans streaming s'il estime que cet appel dépassera dix minutes.
+En streaming, la réponse arrive par petits événements SSE (*server-sent events*), sauf sur `bedrock-runtime`, un point d'accès de Bedrock qui a son propre format. L'utilisateur voit le premier mot sans attendre la fin. Pendant une longue pause, seuls des événements `ping` ou vides arrivent, parfois à 30 secondes d'intervalle. Règle donc tes timeouts d'inactivité au-dessus. Le SDK refuse d'ailleurs un appel sans streaming s'il estime que cet appel dépassera dix minutes.
 
 ```seq
 title: En streaming, stop_reason n'arrive qu'à la fin
-caption: Le texte arrive dans les événements content_block_delta, morceau par morceau. Avant message_delta, tu ne sais pas si la réponse est complète.
+caption: Le texte arrive dans les événements content_block_delta, morceau par morceau.
 actor c "Ton code" code
 actor a "API Messages" claude
 c -> a "requête, stream activé"
@@ -332,7 +332,7 @@ note c "n'agir qu'après stop_reason" danger
 
 - `stop_reason` n'est connu qu'à la fin, dans `message_delta`. Avant, tu ne sais pas si la réponse est complète.
 - Une erreur peut arriver **après** le HTTP 200, sous forme d'événement `error`. Le SDK lève alors une exception sans réessayer : c'est à ton code de le faire.
-- Après une coupure réseau, à partir de la génération 4.6, tu relances avec un message `user` qui contient le texte déjà reçu et demande de continuer. Un bloc `tool_use` ou `thinking` partiel ne se récupère pas. Avec un schéma de sortie ou un outil `strict`, jette le texte partiel et renvoie la requête.
+- Après une coupure réseau, sur les modèles 4.6 et suivants, relance avec un message `user` qui contient le texte déjà reçu et demande de continuer. Un bloc `tool_use` ou `thinking` partiel ne se récupère pas. Avec un schéma de sortie ou un outil `strict`, jette le texte partiel et renvoie la requête.
 
 ## Obtenir une forme fiable : structured outputs
 
@@ -369,13 +369,13 @@ else:
 Un schéma a six limites :
 
 - **Il ne garantit pas que la valeur est vraie.** Un montant faux au bon format passe.
-- **Il n'impose pas tout.** L'API accepte une longueur de chaîne mais ne la contrôle pas, et une borne numérique (`minimum`, `maximum`) dans un schéma brut donne un 400. Vérifie les deux dans ton code. Avec un modèle Pydantic, `messages.parse()` les vérifie pour toi.
+- **Il n'impose pas tout.** L'API accepte une longueur de chaîne mais ne la contrôle pas, et une borne numérique (`minimum`, `maximum`) dans un schéma écrit à la main donne un 400. Vérifie les deux dans ton code. Avec un modèle Pydantic, `messages.parse()` les vérifie pour toi.
 - **Il ne protège pas d'une réponse coupée ou refusée.** Vérifie `stop_reason` **avant** de lire le JSON : seul `end_turn` annonce une réponse complète. `messages.parse()` lit le JSON tout de suite, donc attrape son exception, ou passe par `create()`.
-- **Claude ne le respecte pas toujours.** Dans ces rares cas, les modèles postérieurs à la génération 5.5 peuvent renvoyer `schema_enforcement_failed`. Les autres, dont Haiku 5.5 et Fable 5.2, ne signalent rien, et peuvent changer une majuscule dans une valeur d'`enum` : valide la sortie dans ton code.
+- **Claude s'en écarte parfois.** C'est rare. Les modèles postérieurs à la génération 5.5 peuvent alors renvoyer `schema_enforcement_failed`. Les autres, dont Haiku 5.5 et Fable 5.2, ne signalent rien : ils peuvent par exemple changer une majuscule dans une valeur d'`enum`. Valide donc la sortie dans ton code.
 - **Il peut pousser Claude à inventer.** Si un champ n'accepte pas `null`, Claude risque d'inventer la valeur absente du document.
 - **L'API n'accepte pas toutes les structures.** Elle refuse un schéma **récursif**, où un objet contient un objet du même type (un arbre de catégories), et un schéma **trop complexe** à compiler.
 
-Le code HTTP te dit où chercher. Un 400 vient en général de ta requête : il revient à chaque envoi, tant que tu ne l'as pas corrigée. Un refusal ou une coupure arrive en HTTP 200, et se lit dans `stop_reason`.
+Un 400 vient en général de ta requête : il revient à chaque envoi, tant que tu ne l'as pas corrigée.
 
 | Échec d'une structured output | Où le voir | Remède |
 |---|---|---|
@@ -386,7 +386,7 @@ Le code HTTP te dit où chercher. Un 400 vient en général de ta requête : il 
 | Refusal ou coupure | 200, `refusal`, `max_tokens` ou `model_context_window_exceeded` | Pour un refusal, un autre modèle évalué ou un humain. Pour une coupure, un plafond plus haut ou un contexte réduit |
 | Sortie hors du schéma | 200, `schema_enforcement_failed`, mais 400 sur Bedrock | Jeter, réessayer une fois, puis revoir le schéma |
 
-Prends un catalogue de produits : chaque catégorie contient des sous-catégories, sans limite de profondeur. Une liste `{"id", "nom", "parent_id"}` porte la même information, sans récursion, et ton code reconstruit l'arbre. Pour réduire les champs facultatifs, on peut aussi les rendre obligatoires en acceptant `null`. Mais jusqu'à la génération 5.5, l'API accepte au plus 16 champs à plusieurs types par requête.
+Dans un catalogue, une catégorie contient des sous-catégories, sans limite de profondeur. Une liste `{"id", "nom", "parent_id"}` porte la même information sans récursion, et ton code reconstruit l'arbre. Pour réduire les champs facultatifs, tu peux aussi les rendre obligatoires en acceptant `null`. Mais un champ qui accepte `null` compte comme une union, et l'API en accepte au plus 16 par requête sur les modèles 5.5 et antérieurs.
 
 L'API compile le schéma avant de lancer Claude, ce qui peut ralentir la réponse, surtout après un changement dans un gros schéma. Ne crée donc pas un schéma différent à chaque requête.
 
@@ -398,11 +398,11 @@ L'API compile le schéma avant de lancer Claude, ce qui peut ralentir la répons
 
 **PDF.** Un PDF se met dans un bloc `document`. L'API en extrait le texte et convertit aussi chaque page en image, à une taille que tu ne choisis pas. Même une page presque vide coûte donc des tokens : compte-les avant d'envoyer. Claude peut citer le texte d'un PDF, pas ses images : un document scanné sans texte extractible ne donne aucune citation.
 
-**Images.** Le coût dépend des dimensions, pas du contenu : un token par carré de 28 × 28 pixels, même entamé. Une capture en 1280 × 720 coûte environ 1 200 tokens, une capture en 1920 × 1080 environ 2 700. Au-delà de 4 784 tokens ou de 2 576 pixels de long, l'API réduit en général l'image elle-même. Avant la génération 4.7, les deux limites valent 1 568. Pour payer moins, réduis toi-même l'image à la résolution dont la tâche a besoin.
+**Images.** Le coût dépend des dimensions, pas du contenu : un token par carré de 28 × 28 pixels, même entamé. Une capture en 1280 × 720 coûte environ 1 200 tokens, une capture en 1920 × 1080 environ 2 700. Au-delà de 4 784 tokens ou de 2 576 pixels sur le grand côté, l'API réduit en général l'image elle-même. Sur les modèles antérieurs à la 4.7, les deux limites valent 1 568. Pour payer moins, réduis toi-même l'image à la résolution dont la tâche a besoin.
 
 ## Compter avant d'envoyer, ou envoyer plus tard
 
-`POST /v1/messages/count_tokens` reçoit tes messages, ton system prompt et tes outils, et **estime** gratuitement les tokens d'entrée, **sans lancer le modèle** (*token counting*). Sers-t'en comme d'un admission controller : compte les tokens du document d'un utilisateur, puis refuse-le, découpe-le ou envoie-le vers un autre modèle avant de payer. Le compte dépend du modèle, donc passe l'ID que tu utiliseras. Il y a deux limites : les images et les PDF doivent être en base64, et la plupart des server tools sont refusés, tout comme le MCP connector, avec lequel l'API appelle elle-même un MCP server.
+`POST /v1/messages/count_tokens` reçoit tes messages, ton system prompt et tes outils, et **estime** gratuitement les tokens d'entrée, **sans lancer le modèle** (*token counting*). Sers-t'en comme d'un admission controller : compte les tokens du document d'un utilisateur, puis refuse-le, découpe-le ou envoie-le vers un autre modèle avant de payer. Le compte dépend du modèle, donc passe l'ID que tu utiliseras. Il y a deux limites : les images et les PDF doivent être en base64, et la plupart des server tools sont refusés, tout comme le MCP connector, qui laisse l'API appeler des outils distants.
 
 La **Message Batches API** (traitement par lots) accepte presque toutes les mêmes requêtes et les traite en différé, à moitié prix. La plupart des lots finissent en moins d'une heure, et ce qui n'est pas traité en 24 heures expire. Elle existe sur l'API Claude, Claude Platform on AWS et l'offre Google Cloud gérée par Anthropic. Les server tools y fonctionnent. En revanche, chaque appel à **ton** outil demande une nouvelle requête, donc un batch convient mal à une boucle d'agent : voir [débit et capacité](#/m/debit-capacite).
 
@@ -415,7 +415,7 @@ La **Message Batches API** (traitement par lots) accepte presque toutes les mêm
 
 **Décision.** Chaque cause a son remède. Pour `max_tokens`, on relève le plafond et on passe en streaming. Pour `refusal`, on ne réessaie pas le même modèle : on passe à un modèle de fallback déjà évalué, puis à une personne. Le code ne lit le JSON que si `stop_reason` vaut `end_turn`. On ajoute une métrique par valeur de `stop_reason`, avec une alerte quand sa part change.
 
-**Ce qu'on n'a pas fait.** Demander des rate limits plus élevés n'aurait pas supprimé la troncature. Durcir le prompt (« réponds toujours en JSON ») n'agit ni sur un plafond de tokens, ni sur un classifier.
+**Ce qu'on n'a pas fait.** Demander des rate limits plus élevés n'aurait pas supprimé la troncature. Durcir le prompt (« réponds toujours en JSON ») n'agit ni sur un plafond de tokens, ni sur un contrôle de sûreté.
 :::
 
 ## Pièges d'examen
@@ -433,24 +433,24 @@ La **Message Batches API** (traitement par lots) accepte presque toutes les mêm
 | À savoir | Valeur ou règle |
 |---|---|
 | État | Par défaut, l'API ne retient pas la conversation : tu renvoies tout l'historique |
-| Coût d'entrée cumulé | Il augmente à peu près comme le carré du nombre de tours |
-| Prévoir la dépense | Volume × part × coût de chaque type de tâche, un scénario bas et un haut, puis l'écart avec le réel |
-| Taille réelle de l'entrée | `input_tokens` + `cache_read_input_tokens` + `cache_creation_input_tokens` |
+| Coût d'entrée cumulé | Il croît à peu près comme le carré du nombre de tours, car chaque tour relit les précédents |
+| Prévoir la dépense | Additionne volume × part × coût de chaque type de tâche. Donne un scénario bas et un haut, puis compare au réel |
+| Taille réelle de l'entrée | Additionne `input_tokens`, `cache_read_input_tokens` et `cache_creation_input_tokens` |
 | Thinking | Il est facturé en sortie et compte dans `max_tokens` |
-| Lire la réponse | Parcours les blocs par type, sans te fier à `content[0]` |
+| Lire la réponse | Cherche le bloc par son type : `content[0]` est souvent du `thinking` |
 | Renvoyer l'historique | Renvoie `response.content` entier, blocs `thinking` compris |
-| `tool_use` | Exécute les outils et renvoie les résultats |
-| `pause_turn` | Renvoie la réponse telle quelle, sans message `user` |
-| `max_tokens` | Relève le plafond ou baisse l'effort. Ne relance pas à l'identique |
-| `model_context_window_exceeded` | Réduis le contexte |
-| `refusal` | Il arrive en HTTP 200. Lis `stop_details.category`, puis passe à un fallback évalué ou à un humain. Pour `reasoning_extraction`, corrige le prompt |
-| 429, 5xx | Réessaie, sauf si un plafond de dépense est atteint. Par défaut, le SDK le fait déjà jusqu'à deux fois : garde un seul étage de retry |
-| Panne qui dure | Ouvre un circuit breaker, puis bascule vers un fallback évalué, puis dégrade le service en le disant |
+| Arrêt (`stop_reason`) `tool_use` | Exécute les outils demandés et renvoie les résultats |
+| Arrêt `pause_turn` | Les server tools n'ont pas fini : renvoie la réponse telle quelle, sans message `user` |
+| Arrêt `max_tokens` | Réponse coupée : relève le plafond ou baisse l'effort. Ne relance pas à l'identique |
+| Arrêt `model_context_window_exceeded` | La fenêtre est pleine : réduis le contexte |
+| Arrêt `refusal` | Refus de sûreté, en HTTP 200. Lis `stop_details.category`, puis passe à un fallback évalué ou à un humain. Si ce champ vaut `reasoning_extraction`, corrige le prompt |
+| 429, 5xx | Réessaie, sauf si un plafond de dépense est atteint. Le SDK le fait déjà, deux fois au plus par défaut : n'ajoute pas un second étage de retry |
+| Panne qui dure | Cesse d'appeler ce modèle un moment (circuit breaker) et bascule vers un fallback évalué. Si rien ne répond, offre un service réduit et dis-le |
 | 400 à 404, 413 | Corrige la requête, l'accès ou le paiement, ne réessaie pas |
-| Erreur en plein stream | Elle arrive après un 200, et le SDK ne la réessaie pas |
-| Schéma de sortie | Il impose la forme quand `stop_reason` vaut `end_turn`, sauf rares exceptions, et jamais la vérité |
-| Schéma récursif ou trop complexe | 400 avant toute génération. Aplatis, réduis les champs facultatifs et les unions, ou coupe en deux appels |
-| Citations de tes documents et schéma JSON | Ils sont incompatibles : l'API répond 400 |
-| Image | Elle coûte environ largeur × hauteur / 784 tokens, jusqu'au plafond du modèle |
+| Erreur en plein stream | Elle arrive après un 200. Le SDK ne réessaie pas : ton code doit le faire |
+| Schéma de sortie | Il impose la forme, sauf rares exceptions, jamais la vérité. Ne lis le JSON que si `stop_reason` vaut `end_turn` |
+| Schéma récursif ou trop complexe | L'API répond 400 avant de générer. Aplatis, réduis les champs facultatifs et les unions, ou fais deux appels |
+| Citations de tes documents et schéma JSON | Incompatibles dans le même appel : l'API répond 400 |
+| Image | Elle coûte environ largeur × hauteur / 784 tokens (784 = 28 × 28 pixels), jusqu'au plafond du modèle |
 
 **Le réflexe** : à chaque appel, lis le statut HTTP, puis `stop_reason`, puis le contenu.

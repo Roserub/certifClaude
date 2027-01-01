@@ -41,7 +41,7 @@
       "on": ["wiki"],
       "mal": ["index"],
       "ecran": "[j]// ce que lit l'extracteur[/]\n<h2>Congés annuels</h2>\n[r]<table id=\"jours\"></table>[/]\n<script src=\"tableaux.js\">\n\n[j]// le tableau n'arrive[/]\n[j]// qu'avec JavaScript[/]" },
-    { "leg": "Répare <b>la première étape où le bon passage disparaît</b>, et elle seule. Puis rejoue ton golden set pour le vérifier.",
+    { "leg": "Répare <b>la première étape où le bon passage disparaît</b>, et elle seule. Puis rejoue tes questions de référence (golden set).",
       "flux": [["wiki", "index", "turq", "1 100 pages"], ["index", "passages", "turq"], ["passages", "claude", "turq", "27 jours"]],
       "on": ["wiki", "index", "passages", "claude", "recall", "ground", "erreurs"],
       "val": {"recall": 0.93},

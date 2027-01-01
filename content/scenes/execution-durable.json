@@ -25,11 +25,11 @@
       "flux": [["pod1", "journal", "orange", "demande"], ["pod1", "git", "turq", "ouvrir la PR"], ["git", "prs", "violet"], ["git", "pod1", "rouge", "stop"]], "on": ["journal", "git", "prs", "pod1"], "mal": ["pod1"],
       "blocs": { "journal": "jjjjo...", "prs": "vvvvv..." },
       "ecran": "[j]// journal[/]\nlivraison   demande\nlivraison   [v]PR 511[/]\npaie        demande\npaie        [r]aucun résultat[/]\n\n[j]// API Git[/]\npaie        [v]PR 512, ouverte[/]" },
-    { "leg": "Le pod 2 lit le journal et voit une demande sans résultat. Il ne rejoue pas : <b>il interroge l'API avec la même clé</b>, puis note la réponse.",
+    { "leg": "Le pod 2 voit une demande sans résultat. Il ne refait rien : <b>il demande à l'API si la PR existe</b>, avec la clé qui désigne cette action, puis note la réponse.",
       "flux": [["journal", "pod2", "orange"], ["pod2", "git", "turq", "clé connue ?"], ["git", "pod2", "violet", "oui, PR 512"], ["pod2", "journal", "jaune", "résultat"]], "on": ["pod2", "journal", "git", "prs"],
       "blocs": { "journal": "jjjjj..." },
       "ecran": "cle = [v]\"migration-ci/paie\"[/]\n\npr = chercher_pr(cle)\nif pr is None:\n    pr = ouvrir_pr(cle)\n\njournal.noter(cle, pr.numero)\n[j]# PR 512, déjà ouverte[/]" },
-    { "leg": "Huit dépôts, huit pull requests, malgré un crash. La règle : <b>note la demande, agis avec une clé stable, note le résultat</b>.",
+    { "leg": "Huit dépôts, huit pull requests, malgré un crash. La règle : <b>note la demande, agis avec la même clé à chaque essai, note le résultat</b>.",
       "flux": [["pod2", "journal", "orange", "demande"], ["pod2", "git", "turq", "avec sa clé"], ["git", "prs", "violet"], ["pod2", "journal", "jaune", "résultat"]], "on": ["pod2", "journal", "git", "prs"],
       "blocs": { "journal": "jjjjjjjj", "prs": "vvvvvvvv" },
       "ecran": "[j]# 1. avant tout effet[/]\njournal.ajouter(demande)\n\n[j]# 2. la même clé à la reprise[/]\nexecuter(appel, cle)\n\n[j]# 3. avant le tour suivant[/]\njournal.ajouter(resultat)" }

@@ -30,9 +30,9 @@
   "ce-que-ton-apm-ne-voit-pas": {
    "dessin": "code",
    "accroche": "Statut 200, et une date de livraison inventée",
-   "lien": "Ton agent répond, tout est en 200, et pourtant il s'est trompé. Pourquoi ne le vois-tu pas ?",
+   "lien": "Tout est en 200, et pourtant ton agent s'est trompé. Il te manque une trace : le récit de ses étapes.",
    "voir": {
-    "q": "Que dois-tu pouvoir lire dans la trace ?",
+    "q": "Ton agent s'est trompé. Que doit montrer sa trace ?",
     "signes": [
      [
       "Outil",
@@ -54,35 +54,35 @@
     "cas": [
      {
       "b": "Mauvais numéro cherché",
-      "s": "Quel outil Claude a choisi, avec quels arguments, et ce qu'il a reçu.",
+      "s": "L'agent a cherché la mauvaise commande. La trace montre quel outil Claude a choisi, avec quels arguments, et ce qu'il a reçu en retour.",
       "oui": [
        0
       ]
      },
      {
       "b": "Réponse coupée",
-      "s": "Pourquoi la boucle s'est arrêtée : réponse finie, limite de tokens, refusal ou nombre maximal de tours.",
+      "s": "La trace montre pourquoi l'agent s'est arrêté : réponse finie, limite de tokens atteinte, refus de Claude (refusal) ou nombre maximal de tours.",
       "oui": [
        1
       ]
      },
      {
       "b": "Date inventée",
-      "s": "Quels documents Claude avait reçus quand il l'a affirmée.",
+      "s": "La trace montre quels documents Claude avait reçus quand il a annoncé cette date.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Depuis un déploiement",
-      "s": "Quelle version du prompt, des outils et du modèle était en service.",
+      "b": "Ça rate depuis un déploiement",
+      "s": "La trace montre quelle version du prompt, des outils et du modèle était en service.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Dans un microservice, le chemin est dans le code. Dans un agent, c'est le modèle qui le choisit à chaque exécution : la trace doit le raconter."
+     "Dans un microservice, le chemin est écrit dans le code. Dans un agent, le modèle choisit son chemin, et il change à chaque exécution. La trace doit donc le raconter."
     ]
    }
   },
@@ -91,7 +91,7 @@
    "accroche": "Deux oublis coûtent cher",
    "lien": "La réponse à ces questions, c'est une trace découpée en étapes, les spans.",
    "voir": {
-    "q": "Quel span porte l'information ?",
+    "q": "Dans quel span trouves-tu la réponse ?",
     "signes": [
      [
       "Tâche",
@@ -113,36 +113,36 @@
     "cas": [
      {
       "b": "Coupure ou refusal ?",
-      "s": "Le span d'appel modèle : stop_reason, modèle demandé et modèle qui a répondu, tokens.",
+      "s": "Ouvre le span d'appel modèle. Il donne le stop_reason (la raison de l'arrêt), les tokens, le modèle demandé et celui qui a vraiment répondu.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Résultat vide en succès",
-      "s": "Le span d'outil : la taille du résultat, sinon Claude peut inventer ce qui manque.",
+      "b": "Outil en succès, mais vide",
+      "s": "Ouvre le span d'outil, et regarde la taille du résultat. Si elle est nulle, Claude n'a rien reçu, et il a pu inventer ce qui manque.",
       "oui": [
        2
       ]
      },
      {
       "b": "Depuis quel déploiement ?",
-      "s": "Le span de tâche, la racine : version du prompt et des outils, tenant (entreprise cliente) opaque, issue finale.",
+      "s": "Ouvre le span de tâche, qui contient tous les autres. Il donne la version du prompt et des outils, l'entreprise cliente (tenant) et l'issue finale.",
       "oui": [
        0
       ]
      },
      {
       "b": "La bonne source était là ?",
-      "s": "Le span de recherche : id et version des documents, scores, nombre de résultats.",
+      "s": "Ouvre le span de recherche de documents. Il donne l'identifiant, la version et le score de chaque document trouvé.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Une tâche, une trace : le subagent est une branche, pas une trace à part.",
-     "Sans stop_reason, une réponse coupée ressemble à une complète. Une issue finale dans une liste fermée permet d'alerter."
+     "Une tâche donne une seule trace. Quand un subagent y travaille, ses étapes forment une branche de cette trace, pas une trace à part.",
+     "Sans stop_reason, une réponse coupée ressemble à une réponse complète. Note aussi l'issue finale de la tâche, choisie dans une liste fermée : tu peux alors la compter et créer une alerte."
     ],
     "schema": true
    }
@@ -152,7 +152,7 @@
    "accroche": "Même nom, deux spans : lequel est de trop ?",
    "lien": "Qui écrit ces spans ? Deux observateurs, qui ne voient pas la même chose.",
    "voir": {
-    "q": "Qui peut voir cela ?",
+    "q": "Qui peut tracer cela, le SDK ou l'API ?",
     "signes": [
      [
       "SDK",
@@ -166,7 +166,7 @@
     "cas": [
      {
       "b": "Ton propre outil",
-      "s": "Lancé par le tool runner du SDK : seul le SDK le voit.",
+      "s": "Il tourne chez toi, donc l'API ne le voit pas. Le SDK le trace quand son tool runner (sa boucle d'outils) le lance.",
       "oui": [
        0
       ],
@@ -175,8 +175,8 @@
       ]
      },
      {
-      "b": "Une recherche web serveur",
-      "s": "Seule l'API voit ce qui se passe de son côté : server tools, chaque passage du modèle, tours Managed Agents.",
+      "b": "Une recherche web de l'API",
+      "s": "L'API lance cette recherche de son côté, donc elle seule la voit. C'est pareil pour tous les server tools et pour les sessions Managed Agents.",
       "oui": [
        1
       ],
@@ -186,7 +186,7 @@
      },
      {
       "b": "Via Bedrock ou Foundry",
-      "s": "Seul le SDK le trace.",
+      "s": "Les traces de l'API n'existent pas sur ces plateformes. Seul le SDK, dans ton code, trace l'appel.",
       "oui": [
        0
       ],
@@ -196,7 +196,7 @@
      },
      {
       "b": "Une requête Messages",
-      "s": "Les deux la voient : deux spans du même nom, anthropic.messages.create, reliés par traceparent.",
+      "s": "Les deux la voient, et chacun écrit un span du même nom, anthropic.messages.create. L'en-tête traceparent relie ces deux spans.",
       "oui": [
        0,
        1
@@ -204,9 +204,9 @@
      }
     ],
     "retenir": [
-     "Vide le tampon avant la fin du processus : shutdown() pour un job ou sur SIGTERM, force_flush() à chaque appel sur AWS Lambda, après la fermeture du span racine."
+     "Les spans attendent dans un tampon avant de partir. Vide-le avant que ton programme s'arrête : shutdown() à la fin d'un job ou d'un pod, force_flush() à la fin de chaque appel sur AWS Lambda."
     ],
-    "note": "Sans ce vidage, les derniers spans sont perdus sans aucune erreur.",
+    "note": "Sans cela, les derniers spans sont perdus sans aucune erreur. Ferme d'abord le span de tâche : un span encore ouvert ne part pas.",
     "schema": true
    }
   },
@@ -215,7 +215,7 @@
    "accroche": "Quatre traces, aucun lien, une erreur en fuite",
    "lien": "Pour que ces spans se relient, un identifiant doit voyager avec le travail.",
    "voir": {
-    "q": "Que devient la trace à cette frontière ?",
+    "q": "Le travail change de main. La trace suit-elle ?",
     "signes": [
      [
       "Relié",
@@ -229,29 +229,29 @@
     "cas": [
      {
       "b": "File sans traceparent",
-      "s": "Le subagent ouvre une trace orpheline, sans lien avec la tâche. Mets traceparent dans les métadonnées du message.",
+      "s": "Le subagent reçoit son travail par une file de messages, sans l'identifiant de la trace. Il ouvre une trace orpheline. Mets l'en-tête traceparent dans les métadonnées du message.",
       "oui": [
        1
       ]
      },
      {
       "b": "Drapeau sampled à zéro",
-      "s": "L'API n'émet aucun span : échantillonner 10 % au départ perd aussi ces spans. Trie plutôt dans le collecteur, une fois la trace finie.",
+      "s": "Ton application ne garde que 10 % des traces, et le dit à l'API par ce drapeau. L'API n'émet alors aucun span pour les 90 % restants. Émets tout, et trie une fois la trace finie.",
       "non": [
        0
       ]
      },
      {
       "b": "Conversation de 3 semaines",
-      "s": "Une trace par demande, fermée quand la réponse part, avec le même identifiant de session sur chaque racine.",
+      "s": "Un span ne part qu'une fois fermé. Fais donc une trace par demande, fermée quand la réponse part, avec le même identifiant de session sur chacune.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "« On ne sait pas quel agent a échoué » : la réponse est la propagation du contexte, pas plus de logs.",
-     "Frontières à surveiller : threads, files de messages, clients HTTP maison. Session Managed Agents : regroupe par anthropic.session.id."
+     "Si tu ne sais pas quel agent a échoué, plus de logs n'y changent rien. Transmets plutôt l'identifiant de la trace (l'en-tête traceparent) d'un agent à l'autre.",
+     "Le contexte se perd aux frontières : threads, files de messages, clients HTTP maison. Une session Managed Agents peut donner plusieurs traces : regroupe-les par anthropic.session.id."
     ],
     "schema": true
    }
@@ -268,7 +268,7 @@
     "cas": [
      {
       "b": "L'entrée du span seule",
-      "s": "10 000 : juste. Dans les spans, l'entrée inclut déjà le cache.",
+      "s": "10 000 : c'est juste. Dans un span, l'entrée compte déjà les tokens lus dans le cache.",
       "v": [
        [
         26,
@@ -278,7 +278,7 @@
      },
      {
       "b": "Entrée plus lectures de cache",
-      "s": "19 000 : le cache est compté deux fois.",
+      "s": "19 000 : les 9 000 tokens du cache sont comptés deux fois.",
       "v": [
        [
         50,
@@ -288,7 +288,7 @@
      },
      {
       "b": "SDK et API additionnés",
-      "s": "38 000 : prends une seule source par requête et un seul niveau de l'arbre.",
+      "s": "38 000 : le SDK et l'API décrivent la même requête, donc tout est encore doublé. Prends une seule source par requête, et un seul niveau de l'arbre des spans.",
       "v": [
        [
         100,
@@ -298,9 +298,9 @@
      }
     ],
     "retenir": [
-     "Dans usage de l'API et la télémétrie de Claude Code, input_tokens exclut le cache ; dans gen_ai.usage, il l'inclut. Facturation : Usage and Cost API ou facture du cloud.",
-     "Peu de valeurs en label de métrique (équipe, client), beaucoup en attribut de span (campagne, conversation).",
-     "Envoie diagnostics à chaque tour : lecture à zéro et null veut dire cache expiré (essaie la durée d'une heure) ou préfixe trop court."
+     "Dans un span, l'entrée inclut le cache. Dans la réponse de l'API (usage) et dans Claude Code, elle l'exclut. Pour facturer, prends la Usage and Cost Analytics API ou la facture du cloud, pas les spans.",
+     "Un label de métrique prend peu de valeurs, comme l'équipe ou le client. Une information presque unique, comme un numéro de campagne ou de conversation, va sur un span.",
+     "Envoie l'objet diagnostics à chaque tour : l'API dit ce qui a cassé le cache. S'il vaut null avec zéro lecture, la copie a expiré (essaie la durée d'une heure), ou le prompt est trop court."
     ],
     "schema": true
    }
@@ -328,15 +328,15 @@
     "cas": [
      {
       "b": "« 60 jours » contesté",
-      "s": "Garde l'identifiant du passage et sa version ou son hash : l'index d'aujourd'hui peut dire 30 jours.",
+      "s": "Le client affirme qu'on lui a promis 60 jours, et l'index dit 30 aujourd'hui. Garde l'identifiant du passage reçu, avec sa version ou son hash (son empreinte).",
       "oui": [
        0,
        1
       ]
      },
      {
-      "b": "Refusal sous une politique",
-      "s": "Garde l'id et la version du texte que l'outil a renvoyé.",
+      "b": "Remboursement refusé",
+      "s": "L'agent a lu le règlement, puis il a refusé. Garde l'identifiant et la version du texte que l'outil lui a renvoyé : c'est ta preuve.",
       "oui": [
        0,
        1
@@ -344,15 +344,15 @@
      },
      {
       "b": "Le résumé du thinking",
-      "s": "Un indice pour orienter l'enquête, pas une preuve d'audit : ne fonde rien dessus.",
+      "s": "Le thinking est la réflexion de Claude, et tu n'en reçois au mieux qu'un résumé. C'est un indice pour orienter l'enquête, pas une preuve d'audit.",
       "non": [
        2
       ]
      }
     ],
     "retenir": [
-     "Piste d'audit : des faits observables (tool calls, résultats, documents fournis), pas le raisonnement, chiffré ou résumé.",
-     "Demander à Claude tout son raisonnement risque un refusal reasoning_extraction."
+     "Fonde ta piste d'audit sur des faits observables : les tool calls, leurs résultats, les documents fournis. Le raisonnement de Claude n'en fait pas partie, car il est chiffré ou résumé.",
+     "Ne demande pas à Claude d'écrire tout son raisonnement. Un modèle récent peut refuser de répondre, avec un refusal de catégorie reasoning_extraction."
     ],
     "schema": true
    }
@@ -360,7 +360,7 @@
   "evenements-structures": {
    "dessin": "liste",
    "accroche": "« Montant trop élevé » : personne ne pourra le compter",
-   "lien": "Certains faits ne durent pas : un refusal, une décision, un clic. On les enregistre autrement.",
+   "lien": "Un refus, une décision, un clic n'ont pas de durée. Ils s'enregistrent comme des événements.",
    "voir": {
     "q": "Comment noter le motif d'une décision ?",
     "signes": [
@@ -376,7 +376,7 @@
     "cas": [
      {
       "b": "Un code dans une liste fermée",
-      "s": "Il se compte et se filtre, comme amount_above_limit.",
+      "s": "Un code comme amount_above_limit se compte et se filtre.",
       "oui": [
        0
       ]
@@ -390,7 +390,7 @@
      }
     ],
     "retenir": [
-     "Un span décrit une durée, un événement décrit un fait daté : nom stable, trace_id et champs typés."
+     "Un span décrit une durée. Un événement décrit un fait daté : donne-lui un nom stable, le trace_id de la tâche et des champs typés."
     ]
    }
   },
@@ -417,29 +417,29 @@
     "cas": [
      {
       "b": "Production, par défaut",
-      "s": "Métadonnées seules : ids opaques des documents, tailles, stop_reason, durées, noms d'outils.",
+      "s": "N'exporte que des métadonnées : identifiants des documents, tailles, durées, stop_reason, noms d'outils. Aucun texte n'y figure.",
       "oui": [
        0
       ]
      },
      {
       "b": "Contenu vraiment requis",
-      "s": "Masque-le dans ton processus, range-le à part (chiffré, accès restreint, peu de temps) et ne laisse qu'une référence.",
+      "s": "Masque d'abord les données personnelles, dans ton processus. Range ensuite le texte à part, chiffré, pour peu de temps et peu de lecteurs. Le span n'en garde que la référence.",
       "oui": [
        2
       ]
      },
      {
       "b": "« On est en ZDR »",
-      "s": "La rétention zéro d'Anthropic ne couvre pas ton backend d'observabilité : exporter les prompts recrée la rétention.",
+      "s": "La ZDR (aucune conservation) engage Anthropic, pas l'outil où tu envoies tes traces. Si tu y exportes les prompts, cet outil les conserve.",
       "non": [
        1
       ]
      }
     ],
     "retenir": [
-     "Masque le plus tôt possible : dans un collecteur distant, le texte brut a déjà circulé.",
-     "Désigne l'utilisateur par un identifiant opaque, jamais par une adresse e-mail."
+     "Masque les données sensibles le plus tôt possible, dans ton processus. Dans un collecteur distant, il est trop tard : le texte brut a déjà circulé.",
+     "Désigne l'utilisateur par un identifiant opaque, qui ne dit rien de lui, jamais par une adresse e-mail."
     ],
     "schema": true
    }
@@ -447,7 +447,7 @@
   "claude-code-et-l-agent-sdk": {
    "dessin": "cadenas",
    "accroche": "Une variable en allume une autre, sans le dire",
-   "lien": "Dernier cas : Claude Code et l'Agent SDK exportent eux-mêmes leurs données.",
+   "lien": "Dernier cas : Claude Code et l'Agent SDK exportent leurs propres traces, si tu l'actives.",
    "voir": {
     "q": "Tu poses cette variable. Qu'est-ce qui sort ?",
     "signes": [
@@ -471,7 +471,7 @@
     "cas": [
      {
       "b": "OTEL_LOG_USER_PROMPTS",
-      "s": "Les prompts, et aussi les réponses de Claude, sauf OTEL_LOG_ASSISTANT_RESPONSES=0.",
+      "s": "Le texte des prompts sort, et aussi les réponses de Claude. Pour garder les réponses masquées, pose OTEL_LOG_ASSISTANT_RESPONSES=0.",
       "oui": [
        0,
        1
@@ -479,14 +479,14 @@
      },
      {
       "b": "OTEL_LOG_TOOL_DETAILS",
-      "s": "Les commandes et les arguments d'outils, qui peuvent contenir un secret.",
+      "s": "Les commandes et les arguments des outils sortent. Un argument peut contenir un secret, comme un mot de passe.",
       "oui": [
        2
       ]
      },
      {
       "b": "Logs seuls, sans OTEL_LOG_*",
-      "s": "Décisions sur les outils sans le contenu. Ajoute enduser.id et tenant.id opaques dans OTEL_RESOURCE_ATTRIBUTES.",
+      "s": "Les décisions sur les outils sortent, sans aucun texte. Pour savoir quel utilisateur a agi, ajoute enduser.id et tenant.id dans OTEL_RESOURCE_ATTRIBUTES, sous forme d'identifiants opaques.",
       "oui": [
        3
       ],
@@ -496,8 +496,8 @@
      }
     ],
     "retenir": [
-     "L'export est éteint tant que CLAUDE_CODE_ENABLE_TELEMETRY=1 et un exporteur ne sont pas posés. Un échec d'export est silencieux : alerte si les données cessent.",
-     "tool_decision dit accepté ou refusé et qui a tranché, pas quelle règle, et manque la plupart des fichiers bloqués."
+     "Claude Code n'exporte rien tant que tu n'as pas posé CLAUDE_CODE_ENABLE_TELEMETRY=1 et choisi un exporteur. Si l'export échoue, il ne dit rien : crée une alerte quand les données cessent d'arriver.",
+     "L'événement tool_decision dit si un appel d'outil a été accepté et ce qui a tranché, sans nommer la règle. La plupart des accès aux fichiers bloqués par une règle n'y figurent pas."
     ]
    }
   },

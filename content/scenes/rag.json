@@ -11,7 +11,7 @@
   },
   "tubes": [["toi", "vecteurs", {"tel": "hv"}], ["toi", "bm25", {"ord": "vh", "tel": "hv"}], ["vecteurs", "candidats"], ["bm25", "candidats", {"ord": "h"}], ["candidats", "claude", {"tel": "v"}], ["candidats", "reranker", {"tel": "v"}], ["reranker", "gardes"], ["gardes", "claude"]],
   "etapes": [
-    { "leg": "Claude n'a jamais lu tes documents. Le <b>RAG</b> cherche d'abord les passages proches de la question, puis les met dans le prompt.",
+    { "leg": "Claude n'a jamais lu tes documents. Le <b>RAG</b> cherche d'abord les passages au sens proche de la question, puis les met dans le prompt.",
       "flux": [["toi", "vecteurs", "orange"], ["vecteurs", "candidats", "turq"], ["candidats", "claude", "turq"]],
       "on": ["toi", "vecteurs", "candidats", "claude"],
       "blocs": {"candidats": "tvvvvvvvvvvv"},
@@ -22,18 +22,18 @@
       "mal": ["claude"],
       "blocs": {"candidats": "xvvvvvvvvvvv"},
       "ecran": "question\n  \"Que signifie ERR-[v]4471[/] ?\"\n\npassage trouvé, rang 1\n  \"ERR-[r]4417[/] : délai dépassé\"\n\n[j]// un autre code :[/]\n[j]// la réponse sera fausse[/]" },
-    { "leg": "<b>BM25</b> cherche les mots exacts. On lance les deux recherches et on fusionne les rangs : le bon passage est là, noyé parmi 150 candidats.",
+    { "leg": "<b>BM25</b> cherche les mots exacts. Ton code fusionne les deux classements : le bon passage est là, noyé parmi 150 candidats.",
       "flux": [[["toi", "vecteurs", "orange"], ["toi", "bm25", "orange", "ERR-4471"]], [["vecteurs", "candidats", "violet"], ["bm25", "candidats", "turq"]]],
       "on": ["toi", "vecteurs", "bm25", "candidats"],
       "blocs": {"candidats": "vvvvvvvtvvvv"},
       "nom": {"candidats": "150 candidats"},
-      "ecran": "[j]// score = 1 / (60 + rang)[/]\n\n            guide   ERR-4471\nBM25            3          [v]1[/]\nvecteurs        3     [r]absent[/]\nscore      0,0317     0,0164" },
+      "ecran": "[j]// score = 1 / (60 + rang)[/]\n\nrang        guide   ERR-4471\nBM25            3          [v]1[/]\nvecteurs        3     [r]absent[/]\nscore      0,0317     0,0164" },
     { "leg": "Le <b>reranker</b> relit chaque candidat avec la question sous les yeux. Il remonte le bon passage en tête et n'en garde que vingt.",
       "flux": [["candidats", "reranker", "violet", "150"], ["reranker", "gardes", "turq", "20"], ["gardes", "claude", "turq"]],
       "on": ["candidats", "reranker", "gardes", "claude"],
       "blocs": {"gardes": "tvvv"},
       "ecran": "[j]// note du reranker[/]\n1  [v]ERR-4471[/]            [v]0,94[/]\n2  guide des erreurs   0,41\n3  ERR-4417            0,12\n\n[j]// Claude cite le rang 1[/]\n[v]\"ERR-4471 : paiement refusé\"[/]" },
-    { "leg": "Le corpus ne contient pas toujours la réponse, mais le moteur renvoie toujours des passages. Sous un seuil, dis <b>« non trouvé »</b>.",
+    { "leg": "Le corpus ne contient pas toujours la réponse, mais le moteur renvoie toujours des passages. Si leurs notes sont trop basses, dis <b>« non trouvé »</b>.",
       "flux": [[["toi", "vecteurs", "orange"], ["toi", "bm25", "orange"]], [["vecteurs", "candidats", "violet"], ["bm25", "candidats", "violet"]], ["candidats", "reranker", "violet"], ["reranker", "gardes", "rouge", "stop"], ["gardes", "claude", "jaune", "non trouvé"]],
       "on": ["toi", "vecteurs", "bm25", "candidats", "reranker", "claude"],
       "blocs": {"candidats": "vvvvvvvvvvvv", "gardes": "...."},
@@ -44,6 +44,6 @@
       "on": ["toi", "vecteurs", "bm25", "candidats", "reranker", "gardes", "claude"],
       "blocs": {"candidats": "vvvvvvvtvvvv", "gardes": "tvvv"},
       "nom": {"gardes": "20 gardés"},
-      "ecran": "[j]// bon passage absent[/]\n[j]// des 20 premiers[/]\n\nembeddings seuls        [r]5,7 %[/]\n+ contextual retrieval  3,7 %\n+ BM25                  2,9 %\n+ reranking             [v]1,9 %[/]\n\n[j]// mesures d'Anthropic[/]" }
+      "ecran": "[j]// bon passage absent[/]\n[j]// des 20 premiers[/]\n\nembeddings seuls        [r]5,7 %[/]\n+ phrase de contexte    3,7 %\n+ BM25                  2,9 %\n+ reranking             [v]1,9 %[/]\n\n[j]// mesures d'Anthropic[/]" }
   ]
 }

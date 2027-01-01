@@ -2,7 +2,7 @@
 id: deux-examens
 title: Les deux examens, mode d'emploi
 summary: "Ce que demandent Architect Professional et Developer Professional, et comment ce site t'y prépare."
-intro: "Avant d'apprendre, regarde où tu vas : les deux examens, puis les outils de la ville."
+intro: "Avant d'apprendre, regarde où tu vas : les deux examens, puis comment réviser sur ce site."
 minutes: 3
 horsExamen: true
 videoSeule: true

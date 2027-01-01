@@ -42,7 +42,7 @@
     },
     {
       "q": "Avec Managed Agents, que déplace l'environnement `self_hosted`, et que déplace le serveur auto-hébergé ?",
-      "a": "`self_hosted` déplace l'exécution des outils. Le serveur auto-hébergé déplace aussi la boucle et l'historique, dans ta base PostgreSQL."
+      "a": "`self_hosted` déplace chez toi le shell et les fichiers. Le serveur auto-hébergé déplace aussi la boucle et l'historique, dans ta base PostgreSQL."
     },
     {
       "q": "Un accord ZDR couvre l'API Messages. Quelles trois vérifications restent à faire avant un nouvel usage ?",

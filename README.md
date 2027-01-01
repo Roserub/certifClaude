@@ -36,6 +36,8 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `tools/` | Construction, schémas, icônes et contrôles |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
 
+**Écrire clair.** Les textes courts (`content/textes/`) se lisent avant le texte complet : ils doivent se comprendre seuls. Des phrases entières, pas des notes ; une idée par phrase ; qui fait quoi ; un terme expliqué à sa première apparition ; une case de tableau qui se comprend avec son en-tête. Un fait se vérifie dans la documentation officielle avant d'être écrit.
+
 ```bash
 npm install
 npm run check   # qualité du contenu

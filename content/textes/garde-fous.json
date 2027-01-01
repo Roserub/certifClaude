@@ -50,28 +50,28 @@
     "cas": [
      {
       "b": "Consigne dans le prompt",
-      "s": "Elle rend l'abus plus rare, mais passe par le même canal que l'attaque : du texte lu par un modèle probabiliste.",
+      "s": "La consigne rend l'abus plus rare, sans l'empêcher. Claude lit ta règle et le message de l'attaquant dans le même texte, et il peut croire l'attaquant.",
       "non": [
        0
       ]
      },
      {
       "b": "Classifier",
-      "s": "Un modèle qui trie les textes : il est mesurable et gère les cas flous, mais laisse passer une part des cas.",
+      "s": "Un classifier est un modèle qui trie les textes, par exemple « abus » ou « normal ». Il gère bien les cas flous, mais il laisse passer une partie des abus.",
       "oui": [
        1
       ]
      },
      {
       "b": "Plafond dans l'API",
-      "s": "Une règle dans le code ou les droits s'applique quoi qu'ait lu Claude : c'est ce qu'il faut pour l'irréversible.",
+      "s": "Le service de remboursement vérifie lui-même le montant. Le plafond s'applique, quoi que Claude ait lu. C'est ce qu'il faut pour une action irréversible.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Un guardrail est un contrôle hors du modèle. Ordre de préférence : retirer la capacité, borner les droits, règle déterministe, classifier, surveillance."
+     "Un guardrail est un contrôle placé hors du modèle. Préfère, dans cet ordre : retirer l'outil, borner les droits, poser une règle dans le code, ajouter un classifier, surveiller."
     ]
    }
   },
@@ -80,7 +80,7 @@
    "accroche": "Mêmes mots, mauvaise personne",
    "lien": "Tu sais qu'il faut un contrôle. Reste à choisir où le poser.",
    "voir": {
-    "q": "Salaire d'un collègue : où contrôler ?",
+    "q": "Un salarié veut le salaire d'un collègue. Où contrôler ?",
     "signes": [
      [
       "Mot",
@@ -98,29 +98,29 @@
     "cas": [
      {
       "b": "Mot interdit « salaire »",
-      "s": "Il bloque aussi « comment est calculé mon salaire pendant un congé ? », la question la plus fréquente.",
+      "s": "Ce filtre bloque aussi « comment est calculé mon salaire pendant un congé ? », la question la plus fréquente.",
       "non": [
        0
       ]
      },
      {
       "b": "Filtre de sortie sur montants",
-      "s": "Il abîme la réponse légitime, et un montant écrit en toutes lettres passe.",
+      "s": "Masquer les montants abîme aussi les réponses légitimes. Et un montant écrit en toutes lettres passe quand même.",
       "non": [
        1
       ]
      },
      {
       "b": "Identité dans l'outil",
-      "s": "get_payroll prend l'identifiant de la session : Claude ne le choisit plus. L'abus devient impossible, l'usage normal ne change pas.",
+      "s": "L'outil qui lit la paie prend l'identité de la personne connectée. Claude ne peut plus choisir un autre salarié, et l'usage normal ne change pas.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Écris le chemin d'abus et l'usage légitime le plus proche, puis contrôle là où ils divergent, de la façon la plus déterministe possible.",
-     "Mêmes mots mais autre personne concernée : le contrôle porte sur l'identité, dans le code de l'outil."
+     "Écris le chemin de l'abus, puis l'usage légitime qui lui ressemble le plus. Place le contrôle là où les deux se séparent, sous forme de règle dans le code si possible.",
+     "Ici, les mots sont les mêmes, mais pas la personne concernée. Le contrôle porte donc sur l'identité, dans le code de l'outil."
     ],
     "schema": true
    }
@@ -152,7 +152,7 @@
     "cas": [
      {
       "b": "Écriture par Bash dans /infra",
-      "s": "Un hook sur Write ne voit pas Bash. Monte le dossier en lecture seule, ou retire les outils shell.",
+      "s": "Un hook est du code lancé avant les outils que tu désignes par leur nom. Réglé sur Write, il ne voit pas Bash. Monte le dossier en lecture seule dans la sandbox, ou retire les outils shell.",
       "oui": [
        1
       ],
@@ -162,7 +162,7 @@
      },
      {
       "b": "Douze fois 95 euros",
-      "s": "Un plafond par appel passe à chaque fois : le service de paiement compte le cumul par personne et par période.",
+      "s": "Avec un plafond de 100 euros par appel, chaque remboursement passe. Le service de paiement, lui, peut compter le total par personne et par période.",
       "oui": [
        2
       ],
@@ -172,23 +172,23 @@
      },
      {
       "b": "Demande en portugais ou photo",
-      "s": "Un filtre d'entrée ne garde qu'une porte. Mets la règle au point de passage obligé : le service qui exécute l'action.",
+      "s": "Un filtre réglé sur du texte français ne voit ni l'un ni l'autre. Mets la règle au point de passage obligé : le service qui rembourse, par où passent toutes les demandes.",
       "oui": [
        2
       ]
      },
      {
       "b": "Abus découpé en messages",
-      "s": "Le classifier doit lire la conversation entière et la réponse en préparation, pas le dernier message seul.",
+      "s": "Chaque message semble banal : c'est la suite qui révèle l'abus. Donne au classifier la conversation entière et la réponse que Claude prépare.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Sandbox : isole fichiers et réseau ensemble, garde la clé dans un proxy extérieur. Une injection trompe Claude : borne la lecture et les destinations.",
-     "PII (données personnelles) : pseudonymes stables avant Claude, résultats d'outils compris ; la vraie valeur est remise par le code de l'outil.",
-     "Choisis les couches d'après le pire cas réaliste de chaque système. Quand un raté coûte très cher, passe à une liste fermée de bénéficiaires."
+     "Une sandbox isole les fichiers et le réseau ensemble. Garde les clés dehors, dans un proxy. Et limite ce que l'agent peut lire et où il peut envoyer, au cas où un texte piégé le trompe.",
+     "Remplace les données personnelles (PII) par des pseudonymes stables avant Claude, même dans les résultats d'outils. Le code de l'outil remet la vraie valeur.",
+     "Choisis les couches d'après le pire cas réaliste de chaque système. Si un seul virement frauduleux coûte très cher, n'autorise que des bénéficiaires déjà enregistrés."
     ],
     "schema": true
    }
@@ -203,11 +203,11 @@
      "Coût par jour",
      "Precision"
     ],
-    "note": "Une barre sans valeur montre seulement le sens.",
+    "note": "Une barre sans chiffre donne seulement une idée de la valeur.",
     "cas": [
      {
       "b": "Aucun filtre",
-      "s": "Les 500 abus passent : 20 000 euros par jour.",
+      "s": "Les 500 abus du jour passent. À 40 euros chacun, ils coûtent 20 000 euros.",
       "v": [
        [
         100,
@@ -221,7 +221,7 @@
      },
      {
       "b": "Seuil large",
-      "s": "95 % détectés, 2 % de faux positifs : la precision n'est que 19 %, car 475 blocages sont justes sur 2 465.",
+      "s": "Ce filtre attrape 475 abus sur 500, mais il bloque aussi 1 990 messages honnêtes. Seuls 19 % des blocages sont justes : c'est sa precision.",
       "v": [
        [
         35,
@@ -235,7 +235,7 @@
      },
      {
       "b": "Seuil strict",
-      "s": "80 % détectés, 0,2 % de faux positifs : moins de bloqués à tort, 4 597 euros par jour.",
+      "s": "Ce filtre ne bloque plus que 199 messages honnêtes, mais il laisse passer 100 abus. Le coût descend à 4 597 euros par jour.",
       "v": [
        [
         23,
@@ -249,7 +249,7 @@
      },
      {
       "b": "Cascade avec second examen",
-      "s": "Un filtre large puis un examen plus coûteux sur les seuls signalés : 2 157 euros, le meilleur réglage.",
+      "s": "Un filtre large signale les messages suspects, puis un examen plus poussé relit seulement ceux-là. Même en payant cet examen, c'est le réglage le moins cher.",
       "v": [
        [
         11,
@@ -263,9 +263,9 @@
      }
     ],
     "retenir": [
-     "Precision = vrais abus / tous les bloqués ; elle s'effondre quand l'abus est rare. Seuil = coût d'un faux positif / somme des deux coûts.",
-     "Avant service : un lot d'attaques et un lot limite (demandes légitimes proches de l'abus). Puis observation, blocage partiel, général ; l'incertain part à une personne.",
-     "Si un raté coûte énorme, le filtre n'est pas le bon outil : retire la capacité ou pose une règle."
+     "La precision est la part de vrais abus parmi les messages bloqués. Elle s'effondre quand l'abus est rare, même si le filtre a l'air excellent.",
+     "Teste le filtre sur des attaques, et sur des demandes légitimes qui leur ressemblent. Laisse-le ensuite observer sans bloquer, puis bloquer une partie du trafic, puis tout.",
+     "Seuil de blocage : coût d'un blocage à tort / (ce coût + coût d'un abus manqué). Si un abus manqué coûte énormément, un filtre ne suffit pas : retire la capacité ou pose une règle."
     ],
     "schema": true
    }
@@ -288,38 +288,38 @@
     ],
     "cas": [
      {
-      "b": "Callback qui plante",
-      "s": "Par défaut l'appel continue. onFailure: \"block\" (on_failure en Python) le bloque.",
+      "b": "Le hook plante",
+      "s": "Le hook devait vérifier l'appel d'un outil. S'il plante, l'appel continue par défaut. Avec le réglage onFailure: \"block\" (on_failure en Python), l'appel est bloqué.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Callback trop lent",
-      "s": "Un callback PreToolUse qui dépasse son délai bloque l'appel. Un script en ligne de commande, lui, le laisse continuer.",
+      "b": "Le hook dépasse son délai",
+      "s": "Si ce hook est une fonction appelée par l'Agent SDK (un callback PreToolUse), l'appel est bloqué. Si c'est un script en ligne de commande, l'appel continue par défaut.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Exception attrapée, {} renvoyé",
-      "s": "Le hook n'est pas en échec, donc on_failure ne se déclenche pas : laisse l'erreur remonter.",
+      "b": "Le hook cache son erreur",
+      "s": "Il attrape l'exception et renvoie {}, qui veut dire « pas d'avis ». Il n'est donc pas en échec, et l'appel continue malgré on_failure. Laisse l'erreur remonter.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Classifier qui refuse",
-      "s": "stop_reason: \"refusal\" au lieu du JSON : compte ce refusal comme « à bloquer », puis lis la catégorie.",
+      "b": "Le classifier refuse de classer",
+      "s": "Sur un message dangereux, il peut répondre stop_reason: \"refusal\" au lieu de son verdict. Compte ce refus comme « à bloquer », puis lis la catégorie du refus.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Irréversible : fail closed (on bloque). Ton ou télémétrie : fail open (on laisse passer) avec alerte.",
+     "Pour une action irréversible, une panne du contrôle doit bloquer : c'est le fail closed. Pour un filtre de ton ou la télémétrie, laisse passer avec une alerte : c'est le fail open.",
      "Teste la panne : coupe le service de vérification en préproduction et regarde si l'action part.",
-     "Script PreToolUse : seuls le code de sortie 2 ou un JSON deny bloquent."
+     "Par défaut, un hook PreToolUse écrit en script ne bloque qu'avec le code de sortie 2 ou un JSON qui contient deny. Le code 1 laisse passer."
     ],
     "schema": true
    }
@@ -334,11 +334,11 @@
      "Attente",
      "Tokens perdus"
     ],
-    "note": "La barre des tokens perdus montre seulement le sens.",
+    "note": "La barre des tokens perdus donne seulement une idée, sans mesure.",
     "cas": [
      {
       "b": "En série",
-      "s": "L'utilisateur attend 1 300 ms, mais aucune génération n'est payée pour une demande bloquée.",
+      "s": "Le classifier finit, puis Claude commence. L'utilisateur attend 1 300 ms, mais tu ne paies aucune réponse pour une demande bloquée.",
       "v": [
        [
         100,
@@ -352,7 +352,7 @@
      },
      {
       "b": "En parallèle",
-      "s": "900 ms avant le premier mot, mais tu retiens réponse et outils jusqu'au verdict, et tu paies les demandes bloquées.",
+      "s": "Les deux partent ensemble, et le premier mot arrive en 900 ms. Retiens la réponse et les outils jusqu'au verdict. Tu paies aussi les réponses que tu bloques.",
       "v": [
        [
         69,
@@ -366,7 +366,7 @@
      },
      {
       "b": "Blocages fréquents",
-      "s": "En parallèle, tu paies les tokens des requêtes bloquées. S'il y en a beaucoup et que le délai tient en série, garde le classifier en série.",
+      "s": "En parallèle, tu paierais beaucoup de réponses pour rien. Si 1,3 seconde d'attente reste acceptable, garde le classifier en série.",
       "v": [
        [
         100,
@@ -380,8 +380,8 @@
      }
     ],
     "retenir": [
-     "Parallèle si les blocages sont rares ; série quand les abus sont fréquents et que le délai tient.",
-     "Aucun effet externe ne part avant le verdict. En sortie, vérifie par morceaux."
+     "Lance le classifier en parallèle si les blocages sont rares. Garde-le en série quand les abus sont fréquents et que l'attente reste acceptable.",
+     "Aucun effet externe (e-mail, paiement) ne part avant le verdict. Pour contrôler la réponse de Claude, vérifie-la par morceaux avant de l'afficher."
     ],
     "schema": true
    }

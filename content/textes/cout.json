@@ -7,7 +7,7 @@
   },
   {
    "dessin": "compteur",
-   "devant": "Que compte-t-on, et où se cache le thinking ?"
+   "devant": "Quels tokens se paient, et où se cache le thinking ?"
   },
   {
    "dessin": "graphe",
@@ -28,16 +28,16 @@
    "accroche": "Le moins cher des deux coûte presque six fois plus",
    "lien": "Commence par le chiffre à suivre : ce que te coûte une tâche vraiment réussie.",
    "voir": {
-    "q": "Quelle configuration coûte le moins par ticket ?",
+    "q": "Deux configurations d'un agent : laquelle coûte le moins ?",
     "jauges": [
      "Configuration 1",
      "Configuration 2"
     ],
-    "note": "Coût moyen par ticket. Dans le dernier cas, les barres montrent seulement le sens.",
+    "note": "Coût moyen par ticket. Les barres sont à la même échelle dans les trois cas.",
     "cas": [
      {
       "b": "Regarder les tokens seuls",
-      "s": "0,04 $ contre 0,09 $ : la première semble gagner. Mais elle ne réussit que 55 % des tickets, contre 95 % pour la seconde.",
+      "s": "Un ticket coûte 0,04 $ avec la première, 0,09 $ avec la seconde. La première semble gagner. Mais elle ne réussit que 55 % des tickets, contre 95 % pour l'autre.",
       "v": [
        [
         3,
@@ -51,7 +51,7 @@
      },
      {
       "b": "Compter la reprise humaine",
-      "s": "Chaque ticket raté est repris pour 3 $. La première revient alors à 1,39 $ par ticket, la seconde à 0,24 $.",
+      "s": "Un humain reprend chaque ticket raté, pour 3 $. La première revient alors à 1,39 $ par ticket, la seconde à 0,24 $.",
       "v": [
        [
         100,
@@ -65,22 +65,22 @@
      },
      {
       "b": "Sans aucun humain",
-      "s": "Le raisonnement tient quand même : une tâche ratée paie ses tokens, puis ceux de la nouvelle tentative. Compare les coûts avec les taux de réussite.",
+      "s": "Ici, un ticket raté est rejoué jusqu'à réussir. La première revient à 0,04 / 0,55 = 0,073 $, la seconde à 0,09 / 0,95 = 0,095 $. La première redevient la moins chère : tout dépend du prix d'un échec.",
       "v": [
        [
-        100,
-        ""
+        5,
+        "0,073 $"
        ],
        [
-        60,
-        ""
+        7,
+        "0,095 $"
        ]
       ]
      }
     ],
     "retenir": [
-     "L'unité est le coût par tâche réussie : ajoute le prix de l'échec avant de comparer deux modèles.",
-     "Un échec qui ne se voit que tard coûte cher : un grand modèle plus fiable peut revenir bien moins cher qu'un petit."
+     "Compare le coût par tâche réussie, pas le prix des tokens : ajoute le prix des échecs avant de comparer deux modèles.",
+     "Un échec découvert tard coûte cher à réparer. Un grand modèle plus fiable peut donc revenir bien moins cher qu'un petit."
     ],
     "schema": true
    }
@@ -95,25 +95,25 @@
      "Coût d'une tâche",
      "Facture du mois"
     ],
-    "note": "Valeurs du module. La barre du dernier cas est la dépense du mois de pointe.",
+    "note": "600 000 tâches par mois dans les trois premiers cas. Le dernier cas est un autre service.",
     "cas": [
      {
       "b": "Avec cache",
-      "s": "Le préfixe stable est relu depuis le cache : la tâche coûte 0,211 $, soit environ 127 000 $ pour 600 000 tâches par mois.",
+      "s": "Le début du prompt ne change pas : Claude le relit depuis le cache, à prix réduit. La tâche coûte 0,211 $, soit environ 127 000 $ pour 600 000 tâches par mois.",
       "v": [
        [
-        27,
+        22,
         "0,211 $"
        ],
        [
-        27,
+        22,
         "127 000 $"
        ]
       ]
      },
      {
       "b": "Sans cache",
-      "s": "La même tâche coûte 0,773 $ et le mois environ 464 000 $. Supprimer le cache multiplie la facture par 3,7.",
+      "s": "La même tâche coûte 0,773 $, et le mois environ 464 000 $. Supprimer le cache multiplie la facture par 3,7.",
       "v": [
        [
         82,
@@ -127,7 +127,7 @@
      },
      {
       "b": "Début du prompt changeant",
-      "s": "Chaque appel paie une écriture jamais relue : la facture est 4,5 fois celle avec cache, et aucune erreur ne s'affiche.",
+      "s": "Le début du prompt contient l'heure, qui change à chaque appel. Chaque appel paie alors une écriture en cache, jamais relue. La facture est 4,5 fois celle avec cache, et aucune erreur ne s'affiche.",
       "v": [
        [
         100,
@@ -135,29 +135,29 @@
        ],
        [
         100,
-        ""
+        "565 000 $"
        ]
       ]
      },
      {
       "b": "Plafond : mois de pointe",
-      "s": "Juge un plafond mensuel au mois de pointe : 320 000 demandes à 0,20 $ font 64 000 $, au-dessus d'un plafond de 50 000 $. Volume maximal : plafond divisé par coût.",
+      "s": "Décembre amène 320 000 demandes à 0,20 $, soit 64 000 $. C'est au-dessus du plafond de 50 000 $ par mois. Volume maximal : le plafond divisé par le coût, donc 250 000 demandes.",
       "v": [
        [
-        82,
-        ""
+        21,
+        "0,20 $"
        ],
        [
-        100,
+        11,
         "64 000 $"
        ]
       ]
      }
     ],
     "retenir": [
-     "Cinq compteurs : entrée hors cache, écritures 5 minutes et 1 heure, lecture de cache, sortie. Le thinking est facturé en sortie, et la sortie coûte cinq fois l'entrée sur la gamme actuelle.",
-     "Prévois avec le coût moyen (pas la médiane), tous les appels annexes (juge, retries, subagents) et le bon tokenizer : depuis les modèles 4.7, environ 30 % de tokens en plus.",
-     "Un levier proposé contre un plafond mensuel se recalcule au volume de pointe. Un plafond annuel, lui, laisse les mois creux compenser."
+     "Tu paies cinq compteurs de tokens : l'entrée hors cache, deux écritures de cache (5 minutes ou 1 heure), la lecture du cache et la sortie. La sortie, thinking compris, coûte cinq fois l'entrée sur la gamme actuelle.",
+     "Pour prévoir, prends le coût moyen, pas la médiane. Compte aussi le juge, les nouvelles tentatives et les subagents. Depuis les modèles 4.7, le même texte fait environ 30 % de tokens en plus.",
+     "Un plafond mensuel se vérifie sur le mois le plus chargé. Avec un plafond annuel, les mois creux peuvent compenser."
     ]
    }
   },
@@ -166,7 +166,7 @@
    "accroche": "5 % des tâches, la moitié de la facture ?",
    "lien": "Tu sais calculer : cherche maintenant quel poste pèse le plus avant de toucher à quoi que ce soit.",
    "voir": {
-    "q": "Quel levier agit sur ce profil ?",
+    "q": "Ta dépense vient surtout de là : quel levier tirer ?",
     "signes": [
      [
       "Cache",
@@ -188,7 +188,7 @@
     "cas": [
      {
       "b": "Entrée hors cache répétée",
-      "s": "Beaucoup d'entrée plein tarif avec un préfixe commun : active le prompt caching. Réduire l'effort n'y fera presque rien.",
+      "s": "Tes requêtes commencent toutes par le même texte, payé chaque fois au plein tarif. Active le prompt caching. Réduire l'effort n'y fera presque rien.",
       "oui": [
        0
       ],
@@ -198,7 +198,7 @@
      },
      {
       "b": "Sortie surtout en texte",
-      "s": "Impose une forme de réponse plus courte, puis vérifie la qualité. Baisser l'effort vise le thinking, pas le texte visible.",
+      "s": "Impose une forme de réponse plus courte, puis vérifie la qualité. Baisser l'effort réduit surtout le thinking, le raisonnement de Claude, moins le texte visible.",
       "oui": [
        1
       ],
@@ -208,23 +208,23 @@
      },
      {
       "b": "Sortie surtout en thinking",
-      "s": "Quand le thinking domine la sortie, baisse l'effort, et demande à l'eval si la qualité tient.",
+      "s": "Quand le raisonnement de Claude (thinking) domine la sortie, baisse l'effort. Vérifie ensuite avec une eval que la qualité tient.",
       "oui": [
        2
       ]
      },
      {
       "b": "Trafic que personne n'attend",
-      "s": "Passe en batch : moitié prix. Le fast mode, lui, coûte deux fois plus et ne s'y combine pas.",
+      "s": "Passe en batch : les réponses arrivent plus tard, à moitié prix. Le fast mode, qui accélère les réponses, coûte deux fois plus et ne s'y combine pas.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Profile par classe de trafic et par étape : réduis l'étape qui pèse le plus en dollars, pas la plus appelée, et le bloc au plus grand coût pondéré (tokens × coefficient), pas le plus gros.",
-     "Tes traces servent à piloter, le rapport de coût d'Anthropic à réconcilier. S'il dépasse tes traces, des appels ne sont pas tracés : compare clé d'API par clé d'API.",
-     "Si 5 % des tâches font la moitié de la facture, analyse-les et plafonne les tours de la boucle."
+     "Réduis l'étape qui coûte le plus en dollars, pas la plus appelée. Dans une requête, réduis le bloc au plus grand coût pondéré (ses tokens × son coefficient de prix), pas le plus long.",
+     "Pilote avec tes propres traces, puis compare-les au rapport de coût d'Anthropic. S'il annonce plus que toi, des appels ne sont sans doute pas tracés : cherche clé d'API par clé d'API.",
+     "Si 5 % des tâches font la moitié de la facture, analyse ces tâches et limite le nombre de tours de la boucle d'agent."
     ],
     "schema": true
    }
@@ -252,7 +252,7 @@
     "cas": [
      {
       "b": "Cache et tokens inutiles",
-      "s": "Gratuits, donc en premier : ils ne touchent pas à la qualité. Retire les résultats d'outils trop longs et les réponses qui répètent le contexte.",
+      "s": "Ces deux leviers ne touchent pas à la qualité, donc commence par eux. Retire les résultats d'outils trop longs et les réponses qui répètent ce que tu sais déjà.",
       "oui": [
        0
       ],
@@ -265,7 +265,7 @@
      },
      {
       "b": "Résumés lus le lendemain",
-      "s": "Une seule requête et personne n'attend : batch, moitié prix, 24 heures au maximum. Une boucle avec tes outils n'y va pas.",
+      "s": "Personne n'attend, et chaque résumé tient en une requête : passe en batch, à moitié prix, en 24 heures au maximum. Une boucle d'agent avec tes outils ne peut pas y aller.",
       "oui": [
        0
       ],
@@ -278,7 +278,7 @@
      },
      {
       "b": "Baisser l'effort",
-      "s": "C'est un compromis : teste-le sur le même modèle, avec une eval avant et après. Sans eval, personne n'en verrait l'effet.",
+      "s": "C'est un compromis, car la qualité peut baisser. Teste-le sur le même modèle, avec une eval avant et après. Sans eval, personne ne verrait la perte.",
       "oui": [
        1
       ],
@@ -291,7 +291,7 @@
      },
      {
       "b": "Changer de modèle",
-      "s": "En dernier, car il change ce que l'agent sait réussir. Exception : teste d'abord la version plus récente de ton modèle.",
+      "s": "Garde ce levier pour la fin, car il change ce que l'agent sait réussir. Une exception : si ton modèle a une version plus récente, teste-la d'abord.",
       "oui": [
        1
       ],
@@ -304,9 +304,9 @@
      }
     ],
     "retenir": [
-     "Ordre : cache, tokens inutiles, batch. Puis, avec une eval : effort et budgets, enfin modèle.",
-     "Batch : requêtes indépendantes, sans allers-retours avec tes outils, que personne n'attend. Un rapport pour 7 h peut partir la veille, avec rattrapage en temps réel.",
-     "max_tokens n'est pas un levier de coût : trop bas, il coupe la réponse que tu paies quand même. Un préfixe trop court ne se met pas en cache."
+     "Tire les leviers dans cet ordre : cache, tokens inutiles, batch. Passe ensuite aux compromis, avec une eval : effort et budgets de tokens, puis modèle.",
+     "Le batch convient aux requêtes indépendantes que personne n'attend. Un rapport pour 7 h peut partir la veille, si tu relances en temps réel ce qui n'est pas prêt.",
+     "Baisser max_tokens n'économise rien : la réponse est coupée, et tu la paies quand même. Autre limite : le cache n'enregistre pas un début de prompt trop court."
     ],
     "schema": true
    }
@@ -314,7 +314,7 @@
   "routing-et-cascades": {
    "dessin": "echelle",
    "accroche": "La cascade qui coûte plus que le grand modèle",
-   "lien": "Reste à combiner plusieurs modèles : avant l'appel avec un routeur, après avec une cascade.",
+   "lien": "Reste à combiner deux modèles. Un routeur choisit avant l'appel. Une cascade essaie le petit, puis le grand s'il échoue.",
    "voir": {
     "q": "La cascade vaut-elle mieux que le grand modèle ?",
     "jauges": [
@@ -325,7 +325,7 @@
     "cas": [
      {
       "b": "30 % d'escalades",
-      "s": "Petit 0,03 $ et vérification 0,01 $, puis grand à 0,20 $ si échec : 0,10 $ en moyenne. La cascade gagne.",
+      "s": "Le petit modèle coûte 0,03 $ et la vérification 0,01 $. Trois demandes sur dix repassent au grand, à 0,20 $. La moyenne est de 0,10 $ : la cascade gagne.",
       "v": [
        [
         45,
@@ -339,7 +339,7 @@
      },
      {
       "b": "80 % d'escalades",
-      "s": "Le seuil est atteint : e doit rester sous 1 − (petit + vérification) / grand. Ici 80 %, et la cascade ne fait plus rien gagner.",
+      "s": "Huit demandes sur dix repassent au grand : la cascade ne fait plus rien gagner. Ce seuil se calcule : 1 − (petit + vérification) / grand, ici 1 − 0,04 / 0,20 = 80 %.",
       "v": [
        [
         91,
@@ -353,7 +353,7 @@
      },
      {
       "b": "90 % d'escalades",
-      "s": "La cascade coûte 0,22 $ : on paie presque toujours les deux modèles. Envoie ce type de demande droit au grand modèle.",
+      "s": "La cascade coûte 0,22 $, car tu paies presque toujours les deux modèles. Envoie ce type de demande directement au grand modèle.",
       "v": [
        [
         100,
@@ -367,7 +367,7 @@
      },
      {
       "b": "Juge qui laisse passer",
-      "s": "Une cascade exige une vérification fiable, comme des tests. Si le juge accepte les erreurs mais que la demande annonce sa difficulté, prends un routeur en code.",
+      "s": "Le juge accepte des réponses fausses, qui partent chez le client. Prends une vérification fiable, comme des tests. Ou un routeur, si la demande annonce elle-même sa difficulté.",
       "v": [
        [
         50,
@@ -381,9 +381,9 @@
      }
     ],
     "retenir": [
-     "Routeur : un signal connu avant l'appel. Cascade : un échec détectable après. Ni l'un ni l'autre : le grand modèle.",
-     "Calcule le seuil type par type : sous le seuil garde la cascade, au-dessus va droit au grand modèle. N'oublie pas le prix du juge.",
-     "Variante : effort bas partout, puis effort haut seulement quand les tests échouent. Changer de modèle en pleine conversation repaie tout l'historique."
+     "Prends un routeur si un signal connu avant l'appel prédit la difficulté. Prends une cascade si un échec se détecte après l'appel. Sans l'un ni l'autre, garde le grand modèle.",
+     "Mesure la part d'escalades pour chaque type de demande. Sous le seuil, garde la cascade. Au-dessus, va droit au grand modèle. Le prix du juge compte dans le seuil.",
+     "Autre montage : un seul modèle, à effort bas, puis à effort haut quand les tests échouent. Évite de changer de modèle en pleine conversation : le nouveau relit tout l'historique sans cache."
     ],
     "schema": true
    }
@@ -393,7 +393,7 @@
    "accroche": "L'alerte est partie samedi, à 2 heures",
    "lien": "Le coût moyen baisse, mais un seul client peut encore tout dépenser : il te faut un plafond.",
    "voir": {
-    "q": "Ça bloque vraiment ce tenant ?",
+    "q": "Un client (tenant) s'emballe : ce mécanisme le bloque-t-il ?",
     "signes": [
      [
       "Alerte",
@@ -419,7 +419,7 @@
     "cas": [
      {
       "b": "Alerte ou tableau de bord",
-      "s": "Il ne bloque rien, et le task budget non plus : le modèle s'y adapte seulement.",
+      "s": "Une alerte prévient, mais ne bloque rien. Un task budget non plus : il annonce à Claude combien de tokens il a, et Claude s'y adapte.",
       "non": [
        0
       ],
@@ -432,7 +432,7 @@
      },
      {
       "b": "Lire le solde avant",
-      "s": "50 requêtes simultanées voient le même solde et passent toutes, si le coût n'est retiré qu'à la fin.",
+      "s": "Si tu retires le coût à la fin de chaque appel, 50 requêtes lancées ensemble voient le même solde et passent toutes.",
       "non": [
        1
       ],
@@ -445,7 +445,7 @@
      },
      {
       "b": "Réserver le pire cas",
-      "s": "Dans ta gateway, retire avant l'appel le coût maximal (calculé avec max_tokens) par une opération atomique, puis corrige au coût réel.",
+      "s": "Avant l'appel, ta gateway vérifie le solde et en retire le coût maximal, calculé avec max_tokens. Elle fait les deux en une seule opération (atomique). Après l'appel, elle corrige avec le coût réel.",
       "oui": [
        2
       ],
@@ -458,7 +458,7 @@
      },
      {
       "b": "Limite du workspace",
-      "s": "Elle bloque tout le monde à la fois, sans distinguer les tenants. Garde-la en dernier filet.",
+      "s": "Un workspace est un espace séparé de ton organisation Claude. Sa limite bloque tous les clients qui le partagent, sans les distinguer. Garde-la en dernier filet.",
       "non": [
        3
       ],
@@ -471,9 +471,9 @@
      }
     ],
     "retenir": [
-     "Un plafond strict par tenant se vérifie avant l'appel, avec une réservation atomique du coût maximal. Une réserve au prix moyen laisse passer les grosses requêtes.",
-     "Erreur 429 enforced_spend_limit_reached : plafond du palier atteint, réessayer ne sert à rien. La Usage and Cost Analytics API arrive trop tard pour couper.",
-     "Un workspace par tenant sépare aussi les caches : le préfixe se réécrit pour chacun, et la facture monte si chaque tenant appelle rarement."
+     "Un plafond strict par tenant se vérifie avant l'appel, en réservant le coût maximal. Une réserve au prix moyen laisserait passer les grosses requêtes.",
+     "L'erreur 429 enforced_spend_limit_reached annonce que le plafond mensuel de ton palier est atteint : réessayer ne sert à rien. La Usage and Cost Analytics API, le rapport d'Anthropic, arrive trop tard pour bloquer un client.",
+     "Sur l'API Claude, un workspace par tenant sépare aussi les caches. Chacun réécrit alors le même début de prompt, et la facture monte si chaque tenant appelle rarement."
     ],
     "schema": true
    }

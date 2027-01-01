@@ -48,7 +48,7 @@ Un RAG a deux moitiés. La première tourne en arrière-plan, quand un document 
 
 ```flow
 title: Les deux moitiés du RAG se rejoignent dans l'index
-caption: À gauche, la préparation, refaite quand un document change. À droite, ce qui s'exécute à chaque question.
+caption: À gauche, la préparation. À droite, ce qui s'exécute à chaque question.
 dir: TB
 node ing "Ingestion\ntexte et métadonnées" data
 node q "Question\navec la session de l'utilisateur" human
@@ -69,7 +69,7 @@ rer -> gen
 
 **2. Chunking.** Tu découpes chaque document en passages (*chunks*), en général quelques centaines de tokens. La section suivante compare les stratégies.
 
-**3. Embeddings.** Un modèle d'embedding transforme un texte en **vecteur**, une liste de nombres qui place les textes de sens proche côte à côte. « Voiture en panne » tombe près de « véhicule immobilisé ». Anthropic ne propose pas de modèle d'embedding : tu en choisis un chez un fournisseur (la doc prend Voyage AI en exemple). Le même modèle doit servir aux documents et aux questions, sauf dans une famille conçue pour des vecteurs compatibles, comme Voyage 4. **Changer de famille oblige donc à réindexer tout le corpus**, comme un changement de clé de partitionnement.
+**3. Embeddings.** Un modèle d'embedding transforme un texte en **vecteur**, une liste de nombres qui place les textes de sens proche côte à côte. « Voiture en panne » tombe près de « véhicule immobilisé ». Anthropic ne propose pas de modèle d'embedding : tu en choisis un chez un fournisseur (la doc prend Voyage AI en exemple). Le même modèle doit servir aux documents et aux questions, sauf dans une famille conçue pour des vecteurs compatibles, comme Voyage 4. **Changer de famille oblige donc à réindexer tout le corpus.**
 
 **4. Index.** Pour chaque passage, tu stockes le vecteur, le texte et les métadonnées. Un index de mots classique complète l'ensemble.
 
@@ -81,11 +81,11 @@ rer -> gen
 
 ### Quand les documents changent
 
-**Plusieurs versions valables.** Une convention collective de 2023 s'applique encore à un litige né en 2023. Stocke le début et la fin de validité de chaque version, et laisse ton code filtrer sur la date du cas. La recherche ne peut pas le deviner : deux versions presque identiques obtiennent presque la même note, et un reranker ne lit pas une date absente du passage.
+**Plusieurs versions valables.** Une convention collective de 2023 s'applique encore à un litige né en 2023. Stocke le début et la fin de validité de chaque version, et laisse ton code filtrer sur la date du cas. La recherche ne peut pas deviner la bonne version : deux textes presque identiques obtiennent presque la même note, et un reranker ne lit pas une date absente du passage.
 
 **Un document à retirer.** Un contrat ou une loi fixe souvent un délai de retrait, et ce délai décide du mécanisme. Un index reconstruit chaque nuit peut laisser un document interdit en ligne pendant 24 heures. Si le délai est de 30 minutes, il faut deux mesures : l'événement « document retiré » déclenche la suppression dans l'index, et ton code revérifie le statut du document à la source juste avant d'envoyer un passage à Claude. Une liste d'exclusion dans le prompt ne suffit pas : le passage est déjà dans le contexte.
 
-**Un nouveau modèle d'embedding.** En général, les vecteurs de deux modèles ne se comparent pas, même s'ils ont la même taille : un index mélangé donne un classement sans valeur. Pour changer sans coupure, procède comme pour un déploiement blue-green, où l'ancienne et la nouvelle version tournent côte à côte. Construis un second index complet pendant que l'ancien répond, et écris chaque nouveau document dans les deux. Compare ensuite leur **recall**, c'est-à-dire la part des bons passages retrouvés. Utilise pour cela des questions étiquetées, dont tu connais déjà le bon passage. Enfin, bascule toutes les recherches d'un coup, avec un réglage. Garde l'ancien index à jour quelques semaines : le rollback se fait alors avec le même réglage, sans nouvelle indexation.
+**Un nouveau modèle d'embedding.** En général, les vecteurs de deux modèles ne se comparent pas, même s'ils ont la même taille : un index mélangé donne un classement sans valeur. Pour changer sans coupure, procède comme pour un déploiement blue-green, où l'ancienne et la nouvelle version tournent côte à côte. Construis un second index complet pendant que l'ancien répond, et écris chaque nouveau document dans les deux. Compare ensuite leur **recall**, c'est-à-dire la part des bons passages retrouvés. Utilise pour cela des questions étiquetées (*golden set*), dont tu connais déjà le bon passage. Enfin, bascule toutes les recherches d'un coup, en changeant un seul réglage de ton application. Garde l'ancien index à jour quelques semaines : le rollback se fait alors avec le même réglage, sans nouvelle indexation.
 
 ```flow
 title: Le nouvel index se remplit à part, puis prend toutes les questions d'un coup
@@ -111,7 +111,7 @@ Un passage trop court perd son contexte. Un passage trop long noie l'information
 
 | Stratégie | Principe | Bon choix quand | Risque |
 |---|---|---|---|
-| Taille fixe (*fixed-size*) | N tokens par passage, avec un recouvrement (*overlap*) entre voisins | Le texte est homogène, ou c'est un premier prototype | Une règle peut être séparée de son exception |
+| Taille fixe (*fixed-size*) | Un nombre fixe de tokens par passage, avec un recouvrement (*overlap*) entre voisins | Le texte est homogène, ou c'est un premier prototype | Une règle peut être séparée de son exception |
 | Structure (*structure-based*) | Un passage par section, article ou fonction | Le document a des titres : Markdown, contrat, code | Les passages ont des tailles très inégales |
 | Sémantique (*semantic*) | Une coupe quand le sujet change, détecté par embeddings | Le texte n'a pas de titres, comme une transcription | L'indexation coûte plus cher, et il faut régler ce qui compte comme un changement de sujet |
 | Parent et enfant (*parent-child*, ou *hierarchical*) | On cherche sur un petit passage, puis on envoie la section entière | La réponse demande le texte autour du passage | On envoie plus de tokens |
@@ -145,9 +145,9 @@ bl "Aucune ne trouve" "Le passage est hors sujet, ou a perdu son contexte à la 
 br "BM25 trouve" "Le code ERR-4471. Les vecteurs peuvent le confondre avec un code voisin." code
 ```
 
-Tu lances donc les deux recherches, puis tu fusionnes leurs résultats. Leurs scores ne sont pas sur la même échelle, alors on fusionne les **rangs**. La méthode courante est la *reciprocal rank fusion* (RRF, fusion par l'inverse des rangs) : chaque liste donne à un passage `1 / (c + rang)`, et on additionne. La constante `c` réduit l'écart entre les premiers rangs. Elle vaut en général 60, la valeur par défaut d'Elasticsearch. Elle n'a rien à voir avec le k de top-k.
+Tu lances donc les deux recherches, puis tu fusionnes leurs résultats. Leurs scores ne sont pas sur la même échelle, alors on fusionne les **rangs**, c'est-à-dire la place du passage dans chaque liste. La méthode courante est la *reciprocal rank fusion* (RRF, fusion par l'inverse des rangs). Chaque liste donne à un passage `1 / (c + rang)`, et on additionne. La constante `c` réduit l'écart entre les premiers rangs. Elle vaut en général 60, la valeur par défaut d'Elasticsearch. Elle est parfois notée k, sans lien avec le k de top-k.
 
-Voici le calcul pour trois passages, A, B et C :
+Voici le calcul pour trois passages, A, B et C. Un passage au rang 3 reçoit 1 / (60 + 3), soit 1/63 :
 
 | Passage | Rang BM25 | Rang vecteurs | Score RRF | Classement final |
 |---|---|---|---|---|
@@ -204,7 +204,7 @@ def situer(document: str, passage: str) -> str:
 
 Certains modèles d'embedding tiennent compte du document entier, sans phrase rédigée. Cela aide l'index de vecteurs, pas BM25.
 
-Le document est identique pour tous ses passages, donc le [prompt caching](#/m/prompt-caching) rend l'opération abordable, sauf pour un document trop court pour être mis en cache. Le cache n'est lisible qu'une fois la première réponse commencée : traite un passage, puis envoie les autres en parallèle. Personne n'attend le résultat, donc le mode batch de l'API Claude (réponse différée, à moitié prix) convient aussi. Il traite les requêtes sans ordre fixe, donc une partie d'entre elles peut manquer le cache.
+Chaque appel envoie de nouveau le document entier. Avec le [prompt caching](#/m/prompt-caching), l'API le relit à bas prix, sauf s'il est trop court pour être mis en cache. Le cache n'est lisible qu'une fois la première réponse commencée : traite un passage, puis envoie les autres en parallèle. Personne n'attend le résultat, donc le mode batch de l'API Claude (réponse différée, à moitié prix) convient aussi. Il traite les requêtes sans ordre fixe, donc une partie d'entre elles peut ne pas profiter du cache.
 
 Voici les gains publiés par Anthropic en 2024, avec le modèle d'embedding qui donnait les meilleurs résultats. La mesure est la part des passages pertinents **absents des 20 premiers** résultats, en moyenne sur plusieurs corpus.
 
@@ -232,13 +232,13 @@ Ils mesurent la **recherche**, pas la qualité des réponses. Ils viennent aussi
 
 ### Corpus complet en contexte
 
-Si le corpus tient dans le prompt, le plus simple est de tout donner (*full-corpus loading*). Il n'y a pas d'index à maintenir, et la recherche ne peut manquer aucun passage. En 2024, l'article d'Anthropic sur contextual retrieval donnait un repère : sous 200 000 tokens environ, soit 500 pages, on peut se passer de RAG. Les context windows récentes acceptent davantage, mais la capacité ne suffit pas à décider. Plus le contexte est long, plus la lecture coûte et retarde le premier mot, et plus un détail peut se perdre.
+Si le corpus tient dans le prompt, le plus simple est de tout donner (*full-corpus context*). Il n'y a pas d'index à maintenir, et la recherche ne peut manquer aucun passage. En 2024, l'article d'Anthropic sur contextual retrieval donnait un repère : sous 200 000 tokens environ, soit 500 pages, on peut se passer de RAG. Les context windows récentes acceptent davantage, mais la capacité ne suffit pas à décider. Plus le contexte est long, plus la lecture coûte et retarde le premier mot, et plus un détail peut se perdre.
 
 Prends un corpus de 150 000 tokens. Un RAG enverrait 20 passages de 500 tokens, soit 10 000 tokens par question.
 
 ```stack
 title: Le corpus complet est l'option la moins chère ou la plus chère, selon le trafic
-caption: Coût d'entrée du corpus ou des passages, à chaque question, sur Opus ou Sonnet 5.6, converti en tokens au prix normal. Lire le cache coûte 0,05 fois ce prix, et l'écrire pour 5 minutes 1,25 fois. En pointillé, l'écart avec l'option la plus chère.
+caption: Coût d'entrée de chaque question sur Opus ou Sonnet 5.6, compté en tokens au prix normal. Un token relu dans le cache compte pour 0,05 (150 000 × 0,05 = 7 500). Un token écrit dans le cache pour 5 minutes compte pour 1,25 (150 000 × 1,25 = 187 500). En pointillé, l'écart avec l'option la plus chère.
 row "Corpus complet, cache chaud : 7 500"
 seg "" 7.5 ok
 seg "" 180 plain
@@ -252,9 +252,9 @@ row "Corpus complet, cache expiré avant chaque question : 187 500"
 seg "Écriture payée à chaque fois, jamais relue" 187.5 danger
 ```
 
-Avec des questions rapprochées, le corpus complet coûte ici à peu près le prix du RAG, sans pipeline à exploiter. Avec une question toutes les deux heures, il devient l'option la plus chère. Le **rythme des questions** (*query pattern*) décide autant que la taille du corpus.
+Avec des questions rapprochées, le corpus complet coûte ici à peu près le prix du RAG, sans pipeline à exploiter. Il suffit d'un *cache breakpoint*, la marque qui dit à l'API jusqu'où garder le prompt, à la fin du corpus. Avec une question toutes les deux heures, le cache a expiré à chaque fois, et le corpus complet devient l'option la plus chère. Le **rythme des questions** (*query pattern*) décide autant que la taille du corpus.
 
-Refais ce calcul avec ton modèle : lire le cache coûte entre 0,025 et 0,1 fois le prix d'entrée. Un seuil de prix peut aussi inverser le résultat. Sur Haiku 5.5, au-delà de 100 000 tokens de prompt, cache compris, chaque token coûte cinq fois plus. Même relu dans le cache, le corpus complet revient alors à 75 000 (150 000 × 0,1 × 5), contre 10 000 pour le RAG.
+Refais ce calcul avec ton modèle : lire le cache coûte entre 0,025 et 0,1 fois le prix d'entrée. Un palier de prix peut même inverser le résultat. Sur Haiku 5.5, chaque token coûte cinq fois plus quand le prompt dépasse 100 000 tokens, cache compris. Même relu dans le cache, le corpus complet revient alors à 75 000 tokens (150 000 × 0,1 pour le cache × 5 pour le palier), contre 10 000 pour le RAG.
 
 ### RAG en une passe
 
@@ -283,7 +283,7 @@ note o "Ton code arrête la boucle au bout de huit appels"
 
 Une recherche unique aurait sans doute manqué la règle interne, car la question ne parlait pas d'hébergement. C'est une question à **plusieurs sauts** (*multi-hop question*) : chaque recherche part de ce que la précédente a trouvé. Claude Code procède de la même façon dans un dépôt : par défaut, il cherche dans les fichiers actuels, sans index à tenir à jour.
 
-**Un moteur existe peut-être déjà.** Le wiki, l'outil de tickets ou le dépôt a souvent sa propre recherche, tenue à jour et soumise à ses propres droits. Donne-la à Claude comme outil, au lieu de copier les documents dans un nouvel index : tu évites une synchronisation et une seconde gestion des droits. Appelle ce moteur avec l'identité de l'utilisateur, car un compte de service qui lit tout ferait perdre ce filtre. En échange, tu paies plus de tours, de tokens et d'attente, et Claude ne trouvera que ce que ce moteur sait trouver.
+**Un moteur existe peut-être déjà.** Le wiki, l'outil de tickets ou le dépôt a souvent sa propre recherche, tenue à jour et soumise à ses propres droits. Donne-la à Claude comme outil, au lieu de copier les documents dans un nouvel index : tu évites une synchronisation et une seconde gestion des droits. Appelle ce moteur avec l'identité de l'utilisateur : un compte de service qui lit tout contournerait les droits. En échange, tu paies plus de tours, de tokens et d'attente, et Claude ne trouvera que ce que ce moteur sait trouver.
 
 Exemple : dix ingénieurs interrogent un wiki qui a une bonne recherche, et vingt secondes d'attente leur conviennent. L'outil suffit. Avec 30 000 questions simples par jour et deux secondes de budget, un index dédié redevient le bon choix.
 
@@ -301,7 +301,7 @@ node q0 "Donnée très changeante ?\nplus vite que l'index n'est mis à jour" pl
 node live "Outil vers la source\nAPI, SQL, ticket en direct" ok
 node q1 "Corpus petit et stable ?\nmêmes droits pour tous,\nquestions rapprochées" plain
 node full "Corpus complet\navec prompt caching" ok
-node q2 "Délai de plusieurs secondes ?\net recherches en chaîne,\nou bon moteur déjà en place" plain
+node q2 "Quelques secondes de délai,\net soit des recherches en chaîne,\nsoit un bon moteur en place ?" plain
 node ag "Agentic search\nnombre d'appels limité" claude
 node rag "RAG en une passe\nrecherche hybride et reranking" code
 q0 -> live "oui"
@@ -343,7 +343,7 @@ c --> u "réponse"
 note c,i "Claude ne choisit jamais le filtre"
 ```
 
-Le filtre s'applique **pendant** la recherche (*pre-filtering*), pas après (*post-filtering*). Retirés après coup, les passages interdits laissent parfois une liste presque vide, alors que l'index contient d'autres passages autorisés :
+Le filtre s'applique **pendant** la recherche, avant le choix des meilleurs passages (*pre-filtering*), et non après (*post-filtering*). Si tu retires les passages interdits après coup, la liste est parfois presque vide, alors que l'index contient d'autres passages autorisés :
 
 ```stack
 title: Filtrer après la recherche vide presque la liste
@@ -355,7 +355,7 @@ row "Filtre pendant la recherche : 20 sur 20"
 seg "20 passages, tous lisibles par l'utilisateur" 20 ok
 ```
 
-Un filtre très strict peut ralentir la recherche : mesure-la avec un utilisateur qui a peu de droits. Surveille aussi deux autres fuites :
+Un filtre très strict peut ralentir la recherche : mesure-la avec un utilisateur qui a peu de droits. Surveille aussi deux causes de fuite :
 
 - **Les droits changent.** Un retrait d'accès doit vite atteindre l'index. Pour un contenu très sensible, revérifie le droit à la source juste avant l'envoi.
 - **Un cache peut contourner le filtre.** Si ton application garde les réponses dans un cache commun, une réponse tirée de documents réservés peut être servie à un utilisateur qui n'y a pas droit. Mets les droits de l'utilisateur, par exemple ses groupes, dans la clé du cache.
@@ -394,15 +394,15 @@ Le seuil porte sur la note du **reranker**, en général plus parlante qu'une di
 
 **Élargir**, c'est assouplir un filtre facultatif, comme « documents de cette année ». Les filtres de droits et de validité ne bougent pas.
 
-**Passer à un outil** a un sens dans deux cas : la question demande plusieurs sauts, ou le document est plus récent que l'index. Reformuler ne suffit pas. Si le délai le permet, confie alors la recherche à Claude, ou donne-lui un outil qui lit la source en direct, avec un nombre d'appels limité. Va droit à « non trouvé » quand le sujet n'est pas dans le corpus, ou quand l'utilisateur ne peut pas attendre.
+**Passer à un outil** a un sens dans deux cas : la question demande plusieurs sauts, ou le document est plus récent que l'index. Reformuler n'y change rien. Si le délai le permet, confie alors la recherche à Claude, ou donne-lui un outil qui lit la source en direct, avec un nombre d'appels limité. Va droit à « non trouvé » quand le sujet n'est pas dans le corpus, ou quand l'utilisateur ne peut pas attendre.
 
-Distingue aussi « rien trouvé » de « moteur en panne ». Si l'index ne répond pas, l'outil doit renvoyer une erreur explicite. Avec une liste vide, Claude risque de répondre que le document n'existe pas.
+Distingue aussi « rien trouvé » de « moteur en panne ». Si l'index ne répond pas, l'outil doit renvoyer une erreur explicite.
 
 | Situation | Fallback correct | Fallback dangereux |
 |---|---|---|
 | Aucun passage au-dessus du seuil | Reformuler une fois, puis dire « non trouvé » et proposer un humain | Répondre de mémoire |
 | Question à plusieurs sauts, ou document plus récent que l'index | Passer à un outil de recherche, avec un nombre d'appels limité, si le délai le permet | Boucler sans limite, ou chercher avec un compte qui lit tout |
-| Reranker indisponible | Garder l'ordre de la fusion et signaler le mode dégradé, si l'eval a montré que la qualité reste acceptable | Envoyer les 150 candidats |
+| Reranker indisponible | Garder l'ordre donné par la fusion des rangs et signaler le mode dégradé, si l'eval (le test de qualité) a montré que les réponses restent acceptables | Envoyer les 150 candidats à Claude |
 | Index indisponible | Renvoyer une erreur explicite (`is_error: true` dans le résultat d'outil) et afficher l'indisponibilité | Renvoyer une liste vide, que Claude prend pour « ça n'existe pas » |
 | Passages interdits à l'utilisateur | Répondre « non trouvé », avec les mêmes mots que pour un document absent | Élargir les droits, ou révéler que le document existe |
 
@@ -427,17 +427,17 @@ seg "Gagné" 1300 plain "1 300"
 
 Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mieux. Envoyer 15 passages au lieu de 60 en fait gagner 1 300, à condition que l'eval confirme que les bons passages sont encore dans les 15. Raisonne sur la trace d'une requête : les p95 de chaque étape ne s'additionnent pas pour donner le p95 total.
 
-| Ce que montre la mesure | Contrainte | Premier levier, le moins cher | Ce qu'il ne règle pas |
+| Ce que montre la mesure | Contrainte | Premier levier, le moins cher | Ce que ce levier ne règle pas |
 |---|---|---|---|
 | Premier mot lent, prompt long et différent à chaque fois | Trop de passages envoyés | Garder moins de passages **après** le reranking | Un reranker mal réglé |
-| Premier mot lent, long début de prompt identique | Même texte relu à chaque appel | Prompt caching de ce début | La lecture de la partie qui change |
-| Le bon passage n'est pas dans les candidats | Profondeur (*retrieval depth*) ou qualité de la recherche | Hybrid search, contextual retrieval, plus de candidats | Une mauvaise lecture par le modèle |
+| Premier mot lent, long début de prompt identique | Même texte relu à chaque appel | Mettre ce début en cache (prompt caching) | La lecture de la partie qui change |
+| Le bon passage n'est pas dans les candidats | Trop peu de candidats demandés (*retrieval depth*), ou recherche peu efficace | Hybrid search, contextual retrieval, plus de candidats | Un passage trouvé, mais mal lu par Claude |
 | Le bon passage est dans le prompt, mais la réponse est fausse | Prompt ou capacité du modèle | Corriger le prompt, puis monter l'effort ou le modèle | Un passage absent |
-| L'utilisateur voit toute la réponse d'un coup, après 6 s | Mode d'appel | Streaming : le texte s'affiche au fil de l'écriture | La durée totale |
-| Coût élevé, et personne n'attend la réponse | Mode d'appel | Mode batch | Le besoin d'une réponse immédiate |
+| L'utilisateur voit toute la réponse d'un coup, après 6 s | La réponse part en un seul bloc | Streaming : le texte s'affiche au fil de l'écriture | La durée totale |
+| Coût élevé, et personne n'attend la réponse | Chaque appel est payé au prix du temps réel | Mode batch, à moitié prix | L'attente : un lot peut prendre des heures |
 
 ::: key
-**Augmente le nombre de candidats avant le reranker** pour ne rien rater. **Réduis le nombre de passages après le reranker** pour aller vite. Ce sont deux réglages distincts.
+**Augmente le nombre de candidats avant le reranker** pour ne rien rater. **Réduis le nombre de passages après le reranker** pour aller vite.
 :::
 
 ::: case Deux populations, une seule base de connaissances
@@ -455,7 +455,7 @@ Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mie
 ## Pièges d'examen
 
 - **« Prendre un modèle plus puissant »** quand le bon passage n'arrive jamais dans le contexte. Aucun modèle ne lit ce qu'il n'a pas reçu.
-- **« Augmenter k »** comme remède universel. Un k plus grand aide si le bon passage est classé juste après les k premiers. Dans les autres cas, il ajoute de la latence, du coût et du bruit.
+- **« Augmenter k »**, le nombre de passages demandés, comme remède universel. Un k plus grand aide si le bon passage est classé juste après les k premiers. Dans les autres cas, il ajoute de la latence, du coût et du bruit.
 - **« Passer à l'agentic search »** pour une FAQ à fort volume, avec peu de temps pour répondre. La question n'a pas besoin de plusieurs étapes.
 - **« Tout mettre dans la fenêtre d'un million de tokens »** quand les documents changent sans cesse ou ont des droits différents. Chaque changement réécrit le cache, et tout le monde reçoit tout le texte.
 - **« Ajouter une règle de confidentialité au system prompt »** : le filtre appartient au moteur ou au code de l'outil.
@@ -467,23 +467,24 @@ Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mie
 
 | À savoir | Règle |
 |---|---|
-| Ordre du pipeline | Ingestion, chunking, embeddings, index, recherche, reranking, génération |
-| BM25 | Mots exacts, codes, noms propres |
-| Vecteurs | Sens, synonymes, paraphrases |
-| Fusion de rangs (RRF) | Additionner `1 / (60 + rang)` sur chaque liste |
-| Contextual retrieval | 50 à 100 tokens de contexte par passage, dans les deux index |
-| Gains publiés | 35 %, puis 49 % avec BM25, puis 67 % avec reranking |
-| Reranking | Beaucoup de candidats avant (150), peu de passages après (20) |
-| Corpus complet | Pour un corpus petit, stable, partagé et interrogé souvent |
-| RAG en une passe | Pour un gros corpus, des questions simples et peu de temps pour répondre |
-| Agentic search | Pour des recherches qui dépendent l'une de l'autre, avec un nombre d'appels limité |
-| Bon moteur déjà en place | Le donner à Claude comme outil, avec l'identité de l'utilisateur, si le délai le permet |
-| Donnée très changeante | Un outil lit la source, sans index |
-| Droits | Filtre dans la recherche, à partir de la session |
-| Fallback, rien de pertinent | Reformuler une fois. Puis un outil de recherche, si plusieurs sauts ou un document récent l'exigent et si le délai le permet. Sinon « non trouvé » et un humain |
-| Fallback, moteur en panne | Renvoyer une erreur explicite, jamais une liste vide |
-| Changer d'embedding | Remplir un second index complet, basculer d'un coup, garder l'ancien à jour |
-| Plusieurs versions valables | Stocker les dates de validité, filtrer par code sur la date du cas |
-| Retrait à délai court | Supprimer dès l'événement, revérifier le statut à la source avant l'appel |
+| Ordre du pipeline | Ingestion, découpage (chunking), embeddings, index, recherche, reclassement (reranking), génération |
+| BM25 | Trouve les mots exacts, les codes, les noms propres |
+| Vecteurs | Trouvent les textes de même sens, synonymes et paraphrases |
+| Fusion de rangs (RRF) | Réunit les deux listes : chaque passage reçoit la somme de ses `1 / (60 + rang)` |
+| Contextual retrieval | Ajoute à chaque passage 50 à 100 tokens qui le situent, avant de l'indexer (vecteurs et BM25) |
+| Gains publiés | Échecs de recherche en moins : 35 % avec le contexte, 49 % avec BM25 en plus, 67 % avec le reranking en plus |
+| Reranking | Il reclasse beaucoup de candidats (150), et Claude ne reçoit que les meilleurs (20) |
+| Corpus complet | Mets-le entier dans le prompt s'il est petit, stable, partagé et interrogé souvent |
+| RAG en une passe | Une seule recherche, pour un gros corpus, des questions simples et peu de temps pour répondre |
+| Agentic search | Claude enchaîne lui-même les recherches, quand l'une dépend de l'autre. Limite le nombre d'appels |
+| Bon moteur déjà en place | Donne-le à Claude comme outil, avec l'identité de l'utilisateur, si le délai le permet |
+| Donnée très changeante | Un outil lit la source en direct, sans index |
+| Droits d'accès | Filtre les documents pendant la recherche, d'après l'utilisateur de la session |
+| Rien de pertinent trouvé | Reformule une fois. Si ça échoue encore, réponds « non trouvé » et propose un humain |
+| Question à plusieurs étapes, ou document plus récent que l'index | Passe à un outil de recherche, si le délai le permet |
+| Moteur en panne | Renvoie une erreur explicite, jamais une liste vide |
+| Changer de modèle d'embedding | Remplis un second index complet, bascule d'un coup, et garde l'ancien à jour pour le rollback |
+| Plusieurs versions valables | Stocke leurs dates de validité. Ton code filtre sur la date du cas |
+| Document à retirer vite | Supprime-le de l'index dès le retrait, et revérifie son statut à la source avant d'appeler Claude |
 
 **Le réflexe** : demande d'abord si le bon passage était dans le contexte. S'il n'y était pas, corrige la recherche. S'il y était, corrige la génération.

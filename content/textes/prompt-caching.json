@@ -7,19 +7,19 @@
   },
   {
    "dessin": "liste",
-   "devant": "Dans quel ordre Claude lit-il ?"
+   "devant": "Dans quel ordre l'API assemble-t-elle ton prompt ?"
   },
   {
    "dessin": "drapeau",
-   "devant": "Combien de marques, au maximum ?"
+   "devant": "Combien de breakpoints par requête, au maximum ?"
   },
   {
    "dessin": "piece",
-   "devant": "Écrire, relire : qui coûte quoi ?"
+   "devant": "Écrire dans le cache, le relire : à quel prix ?"
   },
   {
    "dessin": "loupe",
-   "devant": "La seule preuve que ça marche ?"
+   "devant": "Où est la preuve que le cache marche ?"
   }
  ],
  "portes": {
@@ -28,7 +28,7 @@
    "accroche": "8 000 tokens pour dire bonjour",
    "lien": "Commence par ce qui est payé encore et encore : tout ce que tu renvoies à chaque appel.",
    "voir": {
-    "q": "Que change le cache pour cet assistant ?",
+    "q": "Ton assistant a 8 000 tokens de consignes fixes. Que change le cache ?",
     "signes": [
      [
       "Entrée",
@@ -46,7 +46,7 @@
     "cas": [
      {
       "b": "Coût d'entrée et attente",
-      "s": "8 000 tokens de consignes identiques sont relus depuis le cache : moins cher, et premier token plus rapide.",
+      "s": "Les consignes ne changent pas d'un appel à l'autre. Claude les relit depuis le cache : l'entrée coûte moins cher et la réponse commence plus tôt.",
       "oui": [
        0,
        1
@@ -54,7 +54,7 @@
      },
      {
       "b": "Une sortie de 3 000 tokens",
-      "s": "Le cache n'agit ni sur le prix de la sortie ni sur le temps de l'écrire : presque rien ne change.",
+      "s": "Le cache ne réduit ni le prix de la sortie, ni le temps passé à l'écrire. Si la réponse est longue, tu gagnes peu.",
       "non": [
        0,
        1
@@ -62,7 +62,7 @@
      },
      {
       "b": "La réponse elle-même",
-      "s": "Il ne change pas la réponse : seulement le prix et le temps de lecture du prompt.",
+      "s": "Le cache ne change pas la réponse. Il change seulement le prix et le temps de lecture du prompt.",
       "non": [
        2
       ]
@@ -79,7 +79,7 @@
    "accroche": "Un seul octet peut tout casser",
    "lien": "Ce rabais a une condition stricte : le début du prompt doit être identique, à l'octet près.",
    "voir": {
-    "q": "Qu'est-ce qui est encore relu ?",
+    "q": "Dans ce cas, quelle partie est encore relue depuis le cache ?",
     "signes": [
      [
       "tools",
@@ -97,7 +97,7 @@
     "cas": [
      {
       "b": "Une date en tête du system",
-      "s": "Tout ce qui suit est retraité : les consignes identiques aussi.",
+      "s": "La date change à chaque requête. Tout ce qui la suit est retraité au prix fort, même les consignes identiques.",
       "non": [
        1,
        2
@@ -105,7 +105,7 @@
      },
      {
       "b": "La date dans le dernier message",
-      "s": "Les consignes devant restent identiques et sont relues.",
+      "s": "Les consignes viennent avant la date. Elles restent identiques, donc elles sont relues depuis le cache.",
       "oui": [
        0,
        1
@@ -113,7 +113,7 @@
      },
      {
       "b": "Outils ou modèle changés",
-      "s": "Tout le cache est perdu : tools vient en premier, et une entrée appartient à un seul modèle.",
+      "s": "Tout le cache est perdu. Les outils (tools) sont placés en premier dans le prompt, et un cache ne sert qu'à un seul modèle.",
       "non": [
        0,
        1,
@@ -122,7 +122,7 @@
      },
      {
       "b": "system modifié en route",
-      "s": "tools reste relu, system et messages sont perdus. Ajoute plutôt un message role: \"system\" à la fin.",
+      "s": "Seuls les outils sont encore relus : le system prompt et les messages sont retraités. Ajoute plutôt un message role: \"system\" à la fin, si ton modèle l'accepte.",
       "oui": [
        0
       ],
@@ -133,8 +133,8 @@
      }
     ],
     "retenir": [
-     "Ordre d'assemblage : tools, system, messages. Stable devant, variable derrière.",
-     "tool_choice et images ne font perdre que les messages. Un outil pour plus tard : defer_loading dès le début."
+     "L'API assemble le prompt dans cet ordre : tools, system, messages. Mets devant ce qui est stable, et derrière ce qui varie.",
+     "Changer tool_choice (l'outil imposé ou interdit) ou les images ne fait perdre que le cache des messages. Déclare dès le début un outil prévu pour plus tard, avec defer_loading (chargement retardé)."
     ],
     "schema": true
    }
@@ -142,9 +142,9 @@
   "ou-placer-les-breakpoints": {
    "dessin": "drapeau",
    "accroche": "Quatre breakpoints, pas un de plus",
-   "lien": "Le préfixe est en ordre. Encore faut-il dire à l'API où s'arrête la partie à garder.",
+   "lien": "Ton prompt est en ordre. Il reste à dire à l'API où s'arrête la partie à garder.",
    "voir": {
-    "q": "Où poser le breakpoint ?",
+    "q": "Le breakpoint marque la fin de la partie à garder. Où le poser ?",
     "signes": [
      [
       "Auto",
@@ -158,14 +158,14 @@
     "cas": [
      {
       "b": "Conversation qui grandit",
-      "s": "Cache automatique : il suit la conversation d'un tour à l'autre.",
+      "s": "Choisis le cache automatique. L'API pose le breakpoint à la fin, puis l'avance à chaque tour.",
       "oui": [
        0
       ]
      },
      {
       "b": "Contrat puis questions isolées",
-      "s": "Breakpoint explicite à la fin du contrat, sinon il tomberait après la question et chaque écriture serait perdue.",
+      "s": "Pose toi-même un breakpoint explicite à la fin du contrat. En automatique, il tomberait après la question : tu paierais des écritures jamais relues.",
       "oui": [
        1
       ],
@@ -175,7 +175,7 @@
      },
      {
       "b": "Boucle d'agent",
-      "s": "Les deux : explicite après les consignes, automatique sur la suite.",
+      "s": "Combine les deux : un breakpoint explicite après les consignes, et le cache automatique pour l'historique qui grandit.",
       "oui": [
        0,
        1
@@ -183,15 +183,15 @@
      },
      {
       "b": "5 000 noms de clients",
-      "s": "Nom dans le message user, politique seule dans le system : un préfixe pour tous.",
+      "s": "Mets le nom dans le message user, et pose un breakpoint explicite à la fin des consignes. Le même cache sert alors aux 5 000 clients.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Un breakpoint (cache_control) marque la fin du préfixe à garder : 4 au maximum.",
-     "La recherche en arrière (lookback) recule de 20 positions au plus, vers des entrées déjà écrites à un breakpoint."
+     "Un breakpoint (champ cache_control) marque la fin du préfixe, le début de prompt à garder. Tu peux en poser 4 au maximum par requête.",
+     "Si rien n'est enregistré à l'endroit du breakpoint, l'API recule dans le prompt, de 20 positions au plus (lookback). Elle ne trouve que ce qu'une requête précédente a écrit à un breakpoint."
     ],
     "schema": true
    }
@@ -199,9 +199,9 @@
   "combien-ca-rapporte": {
    "dessin": "piece",
    "accroche": "Rentable dès la deuxième requête ?",
-   "lien": "Écrire coûte plus cher que lire : combien de requêtes avant d'être gagnant ?",
+   "lien": "Écrire dans le cache coûte plus cher qu'une entrée normale. En combien de requêtes es-tu gagnant ?",
    "voir": {
-    "q": "Ce cache est-il rentable ?",
+    "q": "Avec cette durée de cache et ce nombre de requêtes, es-tu gagnant ?",
     "jauges": [
      "Avec cache",
      "Sans cache"
@@ -209,7 +209,7 @@
     "cas": [
      {
       "b": "5 minutes, 2 requêtes",
-      "s": "1,25 + 0,1 = 1,35 au lieu de 2 : rentable dès la deuxième.",
+      "s": "Une écriture (1,25) et une lecture (0,1) font 1,35 au lieu de 2. Tu es gagnant dès la deuxième requête.",
       "v": [
        [
         68,
@@ -223,7 +223,7 @@
      },
      {
       "b": "1 heure, 2 requêtes",
-      "s": "2 + 0,1 = 2,1 au lieu de 2 : pas encore.",
+      "s": "Une écriture (2) et une lecture (0,1) font 2,1 au lieu de 2. Tu n'es pas encore gagnant.",
       "v": [
        [
         100,
@@ -237,7 +237,7 @@
      },
      {
       "b": "1 heure, 3 requêtes",
-      "s": "2,2 au lieu de 3 : il en faut trois.",
+      "s": "Une écriture (2) et deux lectures (0,2) font 2,2 au lieu de 3. Avec une heure, il faut donc trois requêtes.",
       "v": [
        [
         73,
@@ -251,11 +251,11 @@
      }
     ],
     "retenir": [
-     "Écriture : 1,25 (5 minutes) ou 2 (1 heure) fois le prix d'entrée ; lecture : 0,1, 0,05 (Opus et Sonnet 5.5 et 5.6) ou 0,025 (Fable et Mythos).",
-     "Heure si l'écart entre débuts de requête est de 5 à 60 minutes. Chaque lecture relance la durée.",
-     "Sur l'API Claude, les lectures de cache ne comptent pas dans l'ITPM (tokens d'entrée par minute)."
+     "Écrire coûte 1,25 fois le prix d'entrée (5 minutes) ou 2 fois (1 heure). Relire coûte 0,1 fois ce prix, 0,05 sur Opus et Sonnet 5.5 et 5.6, et 0,025 sur Fable et Mythos 5.1 et 5.2.",
+     "Choisis la durée d'une heure si 5 à 60 minutes séparent les débuts de deux requêtes. Chaque lecture fait repartir la durée de zéro, sans frais.",
+     "Sur l'API Claude, les tokens relus depuis le cache ne comptent pas dans l'ITPM, la limite de tokens d'entrée par minute."
     ],
-    "note": "Coût du préfixe, en unités du prix sans cache, lecture à 0,1.",
+    "note": "Calcul sur le préfixe seul. 1 est son prix sans cache, et une lecture coûte ici 0,1.",
     "schema": true
    }
   },
@@ -264,7 +264,7 @@
    "accroche": "Le coupable est souvent une horloge",
    "lien": "Et quand le cache ne marche pas, rien ne t'alerte : seule la facture le dit.",
    "voir": {
-    "q": "Que disent les compteurs du champ usage ?",
+    "q": "Dans la réponse, usage compte les tokens du cache. Que disent ces chiffres ?",
     "jauges": [
      "Lecture",
      "Écriture"
@@ -272,7 +272,7 @@
     "cas": [
      {
       "b": "Lecture 0, écriture 0",
-      "s": "Rien n'est mis en cache : pas de breakpoint, ou préfixe sous le minimum du modèle.",
+      "s": "Rien n'est mis en cache. Soit il n'y a pas de breakpoint, soit le préfixe est trop court pour ce modèle.",
       "v": [
        [
         0,
@@ -286,7 +286,7 @@
      },
      {
       "b": "Écrit, jamais relu",
-      "s": "Le préfixe change (date, ID, ordre des clés) ou l'entrée a expiré.",
+      "s": "Chaque requête écrit, aucune ne relit. Soit le début du prompt change (date, identifiant, ordre des clés JSON), soit le cache a expiré.",
       "v": [
        [
         0,
@@ -299,8 +299,8 @@
       ]
      },
      {
-      "b": "Boucle saine",
-      "s": "On relit le passé et on écrit seulement le dernier tour.",
+      "b": "Boucle d'agent saine",
+      "s": "À chaque tour, tout le passé est relu depuis le cache. Seul le dernier tour est écrit.",
       "v": [
        [
         95,
@@ -314,7 +314,7 @@
      },
      {
       "b": "50 requêtes au même instant",
-      "s": "Toutes écrivent : lance-en une, attends son premier token, puis les autres.",
+      "s": "Le cache n'existe pas encore, donc toutes l'écrivent. Lance une requête, attends son premier token, puis envoie les autres.",
       "v": [
        [
         0,
@@ -328,11 +328,11 @@
      }
     ],
     "retenir": [
-     "La preuve : cache_read_input_tokens > 0. Une boucle d'agent saine relit au moins 80 % de l'entrée.",
-     "Taille réelle du prompt = input_tokens + cache_creation_input_tokens + cache_read_input_tokens.",
-     "Compare deux requêtes consécutives ; un tour de plus de 20 blocs demande un breakpoint intermédiaire."
+     "La preuve que le cache marche : cache_read_input_tokens est supérieur à zéro. Une boucle d'agent saine, après quelques tours, relit environ 80 % de l'entrée ou plus.",
+     "input_tokens ne compte que la partie hors cache. Pour la taille réelle du prompt, ajoute cache_creation_input_tokens et cache_read_input_tokens.",
+     "Pour trouver ce qui casse le cache, compare deux requêtes consécutives. Si un tour ajoute 20 blocs ou plus (textes, images, tool calls), pose aussi un breakpoint intermédiaire."
     ],
-    "note": "Barres illustratives, sauf le 95 % du dixième tour de l'exemple.",
+    "note": "Ces barres sont illustratives. Seul le 95 % est calculé : c'est le dixième tour de l'exemple du texte complet.",
     "schema": true
    }
   },
@@ -363,44 +363,44 @@
     "cas": [
      {
       "b": "Règles communes à tous",
-      "s": "Stable et utile à presque toutes les requêtes : préfixe en cache.",
+      "s": "Ces règles changent rarement et servent à presque toutes les requêtes. Mets-les en tête du prompt, dans le préfixe gardé en cache.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Procédure utile à 5 %",
-      "s": "Stable et rare : une Skill, chargée à la demande, à la fin du contexte.",
+      "b": "Procédure utile à 5 % des appels",
+      "s": "Elle change rarement, mais sert peu. Range-la dans une Skill, un dossier de consignes que Claude charge seulement quand la tâche le demande.",
       "oui": [
        1
       ]
      },
      {
       "b": "Solde, stock, météo",
-      "s": "Change souvent et sert peu : un outil.",
+      "s": "Ces valeurs changent souvent et servent à peu de requêtes. Donne à Claude un outil pour les lire au moment voulu.",
       "oui": [
        2
       ]
      },
      {
       "b": "Date, identité, question",
-      "s": "Dernier message, après tous les breakpoints.",
+      "s": "Ce contenu change à chaque requête. Place-le dans le dernier message, après tous les breakpoints.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Emballage : à quelle fréquence ça change, et combien de requêtes s'en servent ?",
-     "Ajouter ou retirer une Skill entre deux requêtes fait perdre le cache. Un system construit avec if crée autant de préfixes que d'options.",
-     "Modèle moins cher pour une sous-tâche : un subagent, pas un changement de modèle dans la boucle."
+     "Pour ranger un contenu, pose deux questions : à quelle fréquence change-t-il, et combien de requêtes s'en servent ?",
+     "Ajouter ou retirer une Skill entre deux requêtes fait perdre le cache. Un system prompt assemblé avec des if crée un préfixe par combinaison d'options : jusqu'à seize pour quatre options.",
+     "Pour confier une sous-tâche à un modèle moins cher, passe par un subagent. Changer de modèle dans la conversation ferait perdre son cache."
     ],
     "schema": true
    }
   },
   "pieges-d-examen": {
    "dessin": "attention",
-   "lien": "Avant de répondre, vérifie ce qui change en tête du prompt avant d'ajouter des réglages."
+   "lien": "Cherche d'abord ce qui change en tête du prompt. Les réglages viennent après."
   }
  },
  "indices": {

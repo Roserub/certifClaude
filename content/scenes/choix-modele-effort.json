@@ -10,7 +10,7 @@
   },
   "tubes": [["code", "claude"], ["effort", "claude"], ["claude", "echecs", { "ord": "v", "tel": "v" }], ["claude", "p95"], ["claude", "cout", { "ord": "v", "tel": "v" }]],
   "etapes": [
-    { "leg": "Trois limites à tenir. Haiku répond vite et coûte peu, mais il se trompe <b>14 fois sur 100</b> quand le maximum est 8. Il est éliminé.",
+    { "leg": "Trois limites à tenir : les échecs, le délai, le coût. Haiku est rapide et bon marché, mais il se trompe <b>14 fois sur 100</b> quand le maximum est 8. Éliminé.",
       "flux": [["code", "claude", "turq"], [["claude", "echecs", "rouge"], ["claude", "p95", "turq"], ["claude", "cout", "turq"]]], "on": ["code", "claude", "effort", "p95", "cout"], "mal": ["echecs"],
       "val": { "effort": 0.4 }, "blocs": { "echecs": "tttttxxxx.", "p95": "tt........", "cout": "t........." },
       "ecran": "model: \"claude-haiku-5-5\",\noutput_config: {\n  effort: [j]\"medium\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   [r]86 %[/]\np95        1,1 s\ncoût       0,001 $" },
@@ -18,7 +18,7 @@
       "flux": [["code", "claude", "turq"], [["claude", "echecs", "turq"], ["claude", "p95", "rouge"], ["claude", "cout", "rouge"]]], "on": ["code", "claude", "effort", "echecs"], "mal": ["p95", "cout"],
       "val": { "effort": 0.6 }, "blocs": { "echecs": "tt........", "p95": "tttttxxxxx", "cout": "tttttxxxxx" }, "nom": { "claude": "Fable", "effort": "Effort : high" },
       "ecran": "model: \"claude-fable-5-2\",\noutput_config: {\n  effort: [j]\"high\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   97 %\np95        [r]9 s[/]\ncoût       [r]0,050 $[/]" },
-    { "leg": "Sonnet, entre les deux. Les échecs et le coût passent, le p95 dépasse de <b>quatre dixièmes de seconde</b>. Une limite dure ne se négocie pas : éliminé aussi.",
+    { "leg": "Sonnet, entre les deux, tient les échecs et le coût. Mais son p95, le délai que 95 % des réponses respectent, dépasse de <b>quatre dixièmes de seconde</b>. Éliminé aussi.",
       "flux": [["code", "claude", "turq"], [["claude", "echecs", "turq"], ["claude", "p95", "rouge"], ["claude", "cout", "turq"]]], "on": ["code", "claude", "effort", "echecs", "cout"], "mal": ["p95"],
       "val": { "effort": 0.4 }, "blocs": { "echecs": "tttt......", "p95": "tttttx....", "cout": "ttttt....." }, "nom": { "claude": "Sonnet", "effort": "Effort : medium" },
       "ecran": "model: \"claude-sonnet-5-6\",\noutput_config: {\n  effort: [j]\"medium\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   95 %\np95        [r]3,4 s[/]\ncoût       0,009 $" },

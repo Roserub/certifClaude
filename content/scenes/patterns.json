@@ -12,7 +12,7 @@
   },
   "tubes": [["claude", "code"], ["code", "factures"], ["code", "mails"], ["code", "humain"]],
   "etapes": [
-    { "leg": "Tu rapproches un virement et sa facture. Dans un <b>workflow</b>, ton code a écrit la suite : trois étapes, toujours dans le même ordre.",
+    { "leg": "Tu rapproches un virement et sa facture. Dans un <b>workflow</b>, la suite est écrite dans ton code : trois étapes, toujours dans le même ordre.",
       "flux": [["code", "claude", "turq", "1. lire"], ["claude", "code", "rose"], ["code", "factures", "turq", "2. chercher"], ["factures", "code", "violet"]], "on": ["code", "claude", "factures"],
       "blocs": { "parcours": "ttt" }, "val": { "reussite": 0.82 }, "txt": { "cout": "0,04 €" },
       "ecran": "[j]# workflow[/]\nref = lire(virement)  [j]# Claude[/]\nfacture = chercher(ref)\nif facture.total == montant:\n    valider(virement)\nelse:\n    [r]reprise_humaine()[/]" },
@@ -32,9 +32,9 @@
       "flux": [["code", "factures", "turq", "820 réussies"], ["code", "claude", "turq", "180 échecs"], ["claude", "code", "rose", "90 rattrapées"], ["code", "humain", "orange", "90 reprises"]], "on": ["code", "factures", "claude", "humain"],
       "blocs": { "parcours": "tttrrr" }, "txt": { "cout": "620 €" }, "nom": { "parcours": "Code puis agent" },
       "ecran": "[j]# hybride[/]\nr = workflow(demande)\nif not controle(r):\n    r = agent(demande,\n        max_tours=[v]15[/],\n        budget_eur=[v]1[/])\nif not controle(r):\n    reprise_humaine()" },
-    { "leg": "Commence par <b>un seul appel</b> bien outillé. S'il ne suffit pas, demande qui doit décider de la suite : ton code, ou Claude.",
+    { "leg": "Commence par <b>un seul appel</b>, avec les bons documents et outils. S'il ne suffit pas, demande qui doit décider de la suite : ton code, ou Claude.",
       "flux": [["code", "claude", "turq", "un appel"], ["claude", "code", "rose", "la réponse"]], "on": ["code", "claude"],
       "blocs": { "parcours": "t.." }, "val": { "reussite": 0 }, "txt": { "cout": "?" }, "nom": { "parcours": "Le plus simple", "reussite": "À mesurer", "cout": "À mesurer" },
-      "ecran": "[j]Un appel suffit ?[/]\n  Augmented LLM\n[j]Étapes connues d'avance ?[/]\n  workflow\n[j]Chemin imprévisible, et\nrésultat vérifiable ?[/]\n  agent, avec un plafond\n[j]Échecs rares et détectés ?[/]\n  hybride" }
+      "ecran": "[j]Un appel suffit ?[/]\n  un appel, des outils\n[j]Étapes connues d'avance ?[/]\n  workflow\n[j]Chemin imprévisible, et\nrésultat vérifiable ?[/]\n  agent, avec un plafond\n[j]Échecs rares et détectés ?[/]\n  hybride" }
   ]
 }

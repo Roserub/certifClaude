@@ -54,30 +54,30 @@
     "cas": [
      {
       "b": "Avis clients jamais lus",
-      "s": "Le quatrième temps manque : un avis corrigé doit devenir un cas d'eval, puis corriger l'index ou le prompt.",
+      "s": "Il manque le feedback, le quatrième temps. Une erreur signalée doit devenir un test, puis faire corriger les documents ou le prompt.",
       "oui": [
        3
       ]
      },
      {
       "b": "Compte de service qui voit tout",
-      "s": "Une consigne ne protège pas : ton code filtre la recherche avec l'identité vérifiée, avant le contexte de Claude.",
+      "s": "Claude reçoit les données de tout le monde, et une consigne dans le prompt ne suffit pas. Ton code doit filtrer la recherche avec l'identité vérifiée de la personne.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Réponse d'un cache par question",
-      "s": "La clé du cache ne porte que la question : un stagiaire reçoit la réponse destinée à un directeur. Ajoute l'identité.",
+      "b": "Cache rangé par question",
+      "s": "Ton application garde des réponses toutes faites. Un stagiaire pose la même question qu'un directeur, et reçoit la réponse du directeur. Ajoute l'identité à la clé du cache.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Quatre temps : entrée, traitement, sortie, feedback. À chacun : charge, maintenance, accès.",
+     "Lis le système en quatre temps : entrée, traitement, sortie, feedback. Pour chacun, demande s'il tient la charge, qui le maintient et qui y a accès.",
      "Le contrôle d'accès se fait dans la recherche, les outils et les caches, pas dans le prompt.",
-     "Ne verse pas les réponses de Claude dans l'index sur un clic « utile » sans validation."
+     "Un clic « utile » ne prouve pas qu'une réponse est juste. Fais-la valider avant de l'ajouter aux documents que Claude consulte."
     ],
     "schema": true
    }
@@ -92,25 +92,25 @@
      "Charge",
      "Capacité"
     ],
-    "note": "Barres à l'échelle du cas.",
+    "note": "La barre de charge est pleine à 240 %, celle de capacité à 200 demandes par minute.",
     "cas": [
      {
       "b": "Conseillers : 10 personnes",
-      "s": "5 % des demandes à 4 minutes : 50 demandes par minute. C'est le goulot, à 240 % de charge.",
+      "s": "5 % des demandes vont à un conseiller, pour 4 minutes chacune. À dix, ils tiennent 50 demandes par minute. C'est le goulot : il cède en premier.",
       "v": [
        [
         100,
         "240 %"
        ],
        [
-        50,
+        25,
         "50/min"
        ]
       ]
      },
      {
       "b": "Tokens d'entrée",
-      "s": "167 demandes par minute, soit 72 % de charge. Le cache lu ne compte pas dans la limite : sans lui, 42.",
+      "s": "La limite de tokens laisse passer 167 demandes par minute : ça tient. Les tokens relus depuis le cache ne comptent pas dans cette limite.",
       "v": [
        [
         30,
@@ -124,7 +124,7 @@
      },
      {
       "b": "CRM : 20 connexions",
-      "s": "1,5 s par appel, donc 800 par minute. À 12 s, il n'en traite plus que 100 : la file s'allonge sans 429.",
+      "s": "Le fichier des clients (CRM) répond en 1,5 seconde : il tient 800 demandes par minute. À 12 secondes par appel, il n'en tiendrait plus que 100, sans aucune erreur 429.",
       "v": [
        [
         6,
@@ -138,23 +138,23 @@
      },
      {
       "b": "Cache perdu",
-      "s": "Une ligne variable dans le system prompt, comme l'heure, casse le cache : les tokens sont de nouveau comptés dans la limite.",
+      "s": "L'heure, ajoutée au system prompt, change à chaque minute et casse le cache. Tous les tokens comptent de nouveau dans la limite : la capacité tombe de 167 à 42.",
       "v": [
        [
-        72,
-        ""
+        100,
+        "288 %"
        ],
        [
-        25,
+        21,
         "42/min"
        ]
       ]
      }
     ],
     "retenir": [
-     "Divise la limite de chaque composant par la consommation d'une demande : la plus petite capacité donne le goulot.",
-     "Outil lent : connexions occupées = appels par seconde × durée (loi de Little). Sans 429, ne demande pas plus de quota.",
-     "Vise 70 à 80 % d'occupation des humains. Escalade : moins de cas inutiles, des cas plus courts, un ordre de priorité."
+     "Pour chaque composant, divise sa limite par ce qu'une demande consomme. Le plus petit résultat désigne le goulot, celui qui cède en premier.",
+     "Un outil lent garde ses connexions plus longtemps : connexions occupées = appels par seconde × durée d'un appel (loi de Little). Sans erreur 429, plus de quota n'y change rien.",
+     "N'occupe tes relecteurs qu'à 70 ou 80 %. Pour les soulager, envoie-leur moins de cas inutiles, des dossiers déjà préparés, et les cas graves en premier."
     ],
     "schema": true
    }
@@ -186,36 +186,36 @@
     "cas": [
      {
       "b": "Documents périmés cités",
-      "s": "Si personne ne suit l'âge de l'index, l'assistant affirme des choses fausses avec assurance : il faut un responsable.",
+      "s": "Personne ne met à jour l'index, la copie des documents où Claude cherche. L'assistant affirme alors des choses fausses avec assurance. Nomme un responsable.",
       "oui": [
        0
       ]
      },
      {
       "b": "Prochain modèle",
-      "s": "Sans evals, chaque migration est un pari.",
+      "s": "Sans evals (des tests sur des cas connus), tu ne sais pas si le nouveau modèle fait mieux ou moins bien. Chaque migration est un pari.",
       "oui": [
        1
       ]
      },
      {
       "b": "Composant compris par un seul",
-      "s": "Une personne part et personne ne sait réparer.",
+      "s": "Le jour où cette personne part, plus personne ne sait le réparer.",
       "oui": [
        2
       ]
      },
      {
       "b": "Un agent de plus",
-      "s": "Chaque composant ajouté a un coût : compte par exemple une demi-journée d'entretien par mois.",
+      "s": "Chaque composant ajouté se paie aussi en entretien. Compte par exemple une demi-journée par mois.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Une qualité qui baisse sans alerte désigne la maintenance et le feedback.",
-     "Demande : combien d'endroits modifier, qui est prévenu, que se passe-t-il au prochain modèle, qui seul comprend."
+     "Si la qualité baisse sans aucune alerte, cherche du côté de la maintenance et du feedback.",
+     "Pose quatre questions. Combien d'endroits modifier quand une règle change ? Qui est prévenu quand un document change ? Que se passe-t-il au prochain modèle ? Quel composant n'est compris que par une personne ?"
     ]
    }
   },
@@ -224,15 +224,15 @@
    "accroche": "Le meilleur score a perdu. Le moins cher aussi",
    "lien": "Le système tient la charge. Reste à choisir l'option qui vaut le plus.",
    "voir": {
-    "q": "Plafond 0,50 €, p95 sous 10 s : laquelle ?",
+    "q": "Plafond 0,50 €, réponse en moins de 10 s : laquelle choisir ?",
     "jauges": [
      "Valeur nette",
-     "p95"
+     "Délai (p95)"
     ],
     "cas": [
      {
       "b": "Appel simple",
-      "s": "0,02 €, 62 % de réussite, 2 s : possible, mais il laisse 38 % des demandes à une personne.",
+      "s": "Il respecte les deux limites : 0,02 € et 2 secondes. Mais il échoue dans 38 % des cas, qu'une personne doit reprendre.",
       "v": [
        [
         77,
@@ -246,7 +246,7 @@
      },
      {
       "b": "Workflow avec recherche",
-      "s": "0,09 €, 81 %, 6 s : respecte tout et a la plus haute valeur nette des options restantes.",
+      "s": "Retenu. Il respecte les deux limites (0,09 € et 6 secondes). Parmi les options qui restent, il rapporte le plus, une fois son coût déduit : c'est la valeur nette.",
       "v": [
        [
         98,
@@ -260,7 +260,7 @@
      },
      {
       "b": "Agent",
-      "s": "Valeur nette 2,78 €, mais p95 de 19 s : il viole le SLA (délai promis), donc éliminé avant le classement.",
+      "s": "Il rapporte un peu plus, mais répond en 19 secondes. Le délai promis au client (SLA) est de 10 secondes. Il est donc éliminé avant la comparaison.",
       "v": [
        [
         100,
@@ -274,7 +274,7 @@
      },
      {
       "b": "Multi-agent",
-      "s": "1,10 € dépasse le plafond et 45 s dépassent le SLA.",
+      "s": "Éliminé deux fois : 1,10 € dépasse le plafond, et 45 secondes dépassent le délai promis.",
       "v": [
        [
         73,
@@ -288,9 +288,9 @@
      }
     ],
     "retenir": [
-     "Les contraintes éliminent d'abord, la valeur nette (réussite × valeur d'une réussite − coût) classe ensuite.",
-     "Le levier du décideur choisit la métrique (efficacité, productivité, transformation, coût, SLA). Sur un système existant, dépense sur l'exigence manquée.",
-     "Sous budget fixe, compare la valeur nette ; compte la valeur produite avant l'échéance : couverture × volume restant."
+     "Élimine d'abord les options qui violent une contrainte. Classe ensuite les autres par valeur nette : taux de réussite × valeur d'une réussite − coût.",
+     "Le décideur vise un levier : efficacité, productivité, transformation, coût ou SLA. Ce levier fixe le chiffre à améliorer. Sur un système existant, dépense sur l'exigence qui n'est pas tenue.",
+     "S'il y a une date limite, ne compte que la valeur produite à temps : part des demandes couvertes × part du volume qui reste après la mise en service."
     ],
     "schema": true
    }
@@ -300,16 +300,16 @@
    "accroche": "380 % sur le papier, 13 % pour de vrai",
    "lien": "La valeur annoncée est belle. Elle va devoir survivre aux questions.",
    "voir": {
-    "q": "Ce ROI, première année, tient-il ?",
+    "q": "Ce retour sur investissement (ROI) tient-il la première année ?",
     "jauges": [
      "Gain",
      "Coût"
     ],
-    "note": "En milliers d'euros (k€), même échelle.",
+    "note": "Les montants sont en milliers d'euros (k€), et toutes les barres ont la même échelle.",
     "cas": [
      {
       "b": "Dossier optimiste",
-      "s": "Tous l'utilisent, chaque minute rapporte, maintenance oubliée : 380 % annoncés.",
+      "s": "Il suppose que tous s'en servent et que chaque minute gagnée rapporte. Il oublie la maintenance. Le ROI annoncé est de 380 %.",
       "v": [
        [
         100,
@@ -323,7 +323,7 @@
      },
      {
       "b": "Dossier défendable",
-      "s": "60 % d'adoption, moitié du temps réutilisé, 72 000 € de maintenance : ROI de 13 %.",
+      "s": "Il compte 60 % d'adoption, la moitié du temps gagné vraiment réutilisée, et 72 000 € de maintenance. Le ROI tombe à 13 %.",
       "v": [
        [
         30,
@@ -336,8 +336,8 @@
       ]
      },
      {
-      "b": "Sensibilité",
-      "s": "Le gain ne couvre plus le coût si l'adoption tombe sous 53 % ou le temps réutilisé sous 44 % : mesure-les dans un pilote.",
+      "b": "Analyse de sensibilité",
+      "s": "Cherche l'hypothèse qui renverse la décision. Ici, le projet perd de l'argent sous 53 % d'adoption, ou sous 44 % de temps réutilisé. Un pilote mesure les deux.",
       "v": [
        [
         27,
@@ -351,8 +351,8 @@
      }
     ],
     "retenir": [
-     "ROI = (gain − coût) ÷ coût. Vérifie trois lignes : adoption, temps réellement réutilisé, maintenance.",
-     "À valeur comparable, prends l'option réversible. Un pilote écrit d'avance population, durée, budget, mesure, seuil de succès et critère d'arrêt."
+     "ROI = (gain − coût) ÷ coût. Vérifie trois lignes : l'adoption, le temps gagné vraiment réutilisé, et la maintenance.",
+     "À valeur comparable, prends l'option que tu peux retirer. Avant un pilote, écris la population, la durée, le budget, la mesure, le seuil de succès et le critère d'arrêt."
     ],
     "schema": true
    }
@@ -376,21 +376,21 @@
     "cas": [
      {
       "b": "Trois agents, 92 % de réussite",
-      "s": "Quatre minutes de réponse : éliminés par la limite de deux minutes, avant même de regarder le coût.",
+      "s": "Ils répondent en quatre minutes. La limite de deux minutes les élimine, avant même de regarder le coût.",
       "oui": [
        1
       ]
      },
      {
       "b": "Un workflow, 88 %",
-      "s": "25 secondes, 0,09 € et 5,19 € de valeur nette par demande. Les étapes sont connues d'avance : c'est le bon montage.",
+      "s": "Il répond en 25 secondes, et ses étapes sont connues d'avance. C'est le bon montage : il rapporte 5,19 € par demande, son coût déduit.",
       "oui": [
        0
       ]
      },
      {
       "b": "Un appel simple, 55 %",
-      "s": "Il passe les contraintes, mais il laisse presque une demande sur deux à une personne : 3,28 € seulement.",
+      "s": "Il respecte le délai, mais laisse presque une demande sur deux à une personne. Il ne rapporte que 3,28 € par demande.",
       "oui": [
        1
       ]
@@ -404,8 +404,8 @@
      }
     ],
     "retenir": [
-     "L'ordre : ce qu'on confie, ce qui est interdit, ce que ça rapporte, ce qui casse en premier, ce qui vieillit.",
-     "Des étapes connues d'avance, toujours dans le même ordre : c'est un workflow, pas un agent."
+     "Conçois dans cet ordre : ce que tu confies à Claude, ce qui est interdit, ce que ça rapporte, ce qui casse en premier, ce qui vieillit.",
+     "Si les étapes sont connues d'avance, et toujours dans le même ordre, prends un workflow plutôt qu'un agent."
     ],
     "schema": true
    }

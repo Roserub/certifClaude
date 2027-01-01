@@ -3,11 +3,11 @@
  "minute": [
   {
    "dessin": "engrenage",
-   "devant": "La boucle tourne. Mais chez qui ?"
+   "devant": "Qui peut faire tourner la boucle d'un agent ?"
   },
   {
    "dessin": "maison",
-   "devant": "Avec l'Agent SDK, que reçois-tu, et que te reste-t-il ?"
+   "devant": "Que fournit l'Agent SDK, et que dois-tu héberger ?"
   },
   {
    "dessin": "cle",
@@ -19,16 +19,16 @@
   },
   {
    "dessin": "loupe",
-   "devant": "Service hébergé : trois choses à vérifier avant de signer ?"
+   "devant": "Managed Agents : trois points à vérifier avant d'adopter ?"
   }
  ],
  "portes": {
   "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle": {
    "dessin": "marteau",
    "accroche": "Une seule question départage six montages",
-   "lien": "Commence par la seule question qui sépare les runtimes : qui fait tourner la boucle ?",
+   "lien": "Un agent répète une boucle : appeler un outil, lire le résultat, recommencer. Première question : qui fait tourner cette boucle ?",
    "voir": {
-    "q": "Quel runtime pour ce besoin ?",
+    "q": "Quel runtime (ce qui fait tourner l'agent) pour ce besoin ?",
     "signes": [
      [
       "Messages",
@@ -46,37 +46,37 @@
     "cas": [
      {
       "b": "Quelques fonctions métier",
-      "s": "Tool runner ou boucle sur la Messages API : la boucle tourne dans ton code.",
+      "s": "Écris la boucle toi-même sur la Messages API, ou prends le tool runner, une aide du SDK qui appelle tes fonctions en boucle. Dans les deux cas, tout tourne dans ton programme.",
       "oui": [
        0
       ]
      },
      {
       "b": "Fichiers et shell, chez toi",
-      "s": "Agent SDK : la boucle tourne dans un harness que tu héberges ; dépôt et historique restent chez toi.",
+      "s": "Prends l'Agent SDK : c'est Claude Code sous forme de bibliothèque. La boucle et les outils tournent sur tes machines, et l'historique y est stocké. Seuls les appels au modèle sortent.",
       "oui": [
        1
       ]
      },
      {
       "b": "Tâche longue, pas d'équipe infra",
-      "s": "Managed Agents : boucle et historique chez Anthropic, si le stockage côté serveur est accepté.",
+      "s": "Prends Managed Agents : Anthropic fait tourner la boucle et garde l'historique. Vérifie d'abord que ton entreprise accepte ce stockage.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Valider des appels à la main",
-      "s": "La doc conseille la boucle manuelle. Avec le tool runner, place le contrôle dans la fonction de l'outil.",
+      "b": "Fonctions métier à faire valider",
+      "s": "Écris la boucle toi-même : la doc le conseille quand un humain valide des appels. Si tu gardes le tool runner, demande l'accord dans la fonction de l'outil.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Trois responsabilités : boucle, outils, historique. Demande où chacune vit.",
-     "Environnement self_hosted : seuls les outils shell et fichiers passent chez toi ; boucle et historique restent chez Anthropic, avec le web et MCP.",
-     "Étapes connues d'avance : un workflow en code. claude -p suffit dans un pipeline ; le SDK quand le programme doit réagir en route."
+     "Un runtime fait trois choses : il fait tourner la boucle, exécute les outils et garde l'historique. Pour chacune, demande-toi si elle se passe chez toi ou chez Anthropic.",
+     "Dans Managed Agents, l'environnement self_hosted ne déplace chez toi que le shell et les fichiers. La boucle, l'historique, la recherche web et les connexions aux MCP servers restent chez Anthropic.",
+     "Si les étapes sont connues d'avance, un workflow en code suffit. Dans un pipeline, prends claude -p. L'Agent SDK sert quand ton programme doit réagir pendant l'exécution."
     ],
     "schema": true
    }
@@ -84,9 +84,9 @@
   "l-agent-sdk": {
    "dessin": "outils",
    "accroche": "allowedTools n'a jamais rien interdit",
-   "lien": "Tu héberges la boucle toi-même avec l'Agent SDK : quelques options y piègent beaucoup.",
+   "lien": "Avec l'Agent SDK, Claude Code tourne dans ton programme. Certaines options n'y font pas ce que leur nom laisse croire.",
    "voir": {
-    "q": "Que fait vraiment ce réglage ?",
+    "q": "Que se passe-t-il vraiment ?",
     "signes": [
      [
       "Restreint",
@@ -108,7 +108,7 @@
     "cas": [
      {
       "b": "allowedTools: Read, Grep",
-      "s": "Il pré-approuve ces outils ; les autres restent disponibles. Seul tools restreint : retire la capacité.",
+      "s": "Ces deux outils passent sans demander d'accord, mais les autres restent disponibles. Pour limiter l'agent à une liste d'outils, utilise l'option tools.",
       "oui": [
        1
       ],
@@ -118,30 +118,30 @@
      },
      {
       "b": "settingSources absent",
-      "s": "Tous les fichiers de réglages sont chargés, hooks du dépôt compris. Sur un dépôt non fiable : settingSources: [].",
+      "s": "L'agent charge tous les fichiers de réglages, même ceux du dépôt analysé. Leurs hooks (des commandes automatiques) tournent alors chez toi. Sur un dépôt non fiable, écris settingSources: [].",
       "non": [
        2
       ]
      },
      {
       "b": "canUseTool comme journal",
-      "s": "Il ne reçoit que les appels que rien n'a tranchés. Pour tout voir et bloquer : hook PreToolUse (onFailure: \"block\").",
+      "s": "canUseTool, ta fonction d'accord, ne voit pas les appels déjà tranchés. Pour tout noter, utilise un hook PreToolUse, lancé avant chaque appel. Avec onFailure: \"block\", un journal en panne bloque l'appel.",
       "non": [
        1
       ]
      },
      {
-      "b": "result success",
-      "s": "Lis subtype ET is_error : une panne d'API peut finir en success avec is_error true.",
+      "b": "Le résultat dit success",
+      "s": "Le message final peut porter subtype: success alors que l'API était en panne. Lis aussi is_error : s'il vaut true, l'exécution a échoué.",
       "non": [
        3
       ]
      }
     ],
     "retenir": [
-     "tools restreint, allowedTools pré-approuve. Sans humain : dontAsk, avec les seuls effets prévus dans allowedTools.",
-     "Une session garde la conversation, pas les fichiers : resume continue, forkSession duplique la conversation (copie aussi le répertoire toi-même).",
-     "Un sous-processus par session : isole les clients par conteneur, fixe maxTurns et un délai."
+     "tools fixe les outils disponibles, allowedTools les dispense d'accord. Si personne ne peut répondre, prends le mode dontAsk et liste les actions prévues dans allowedTools : toute autre demande d'accord devient un refus.",
+     "Une session garde la conversation, pas les fichiers. resume la continue, forkSession en fait une copie. Pour comparer deux pistes, copie aussi le répertoire de travail.",
+     "L'Agent SDK lance un processus par session et n'en arrête aucun. À toi de donner un conteneur à chaque client, puis de fixer un nombre de tours (maxTurns) et un délai."
     ],
     "schema": true
    }
@@ -149,9 +149,9 @@
   "managed-agents": {
    "dessin": "horloge",
    "accroche": "« idle » ne veut pas dire « fini »",
-   "lien": "Dernière option : ne plus héberger la boucle du tout, avec Managed Agents.",
+   "lien": "Dernière option : Managed Agents. Anthropic fait tourner la boucle, et ton programme suit l'agent à distance.",
    "voir": {
-    "q": "La session est idle. Est-elle finie ?",
+    "q": "L'agent s'est arrêté, et voici la raison. Est-ce fini ?",
     "signes": [
      [
       "Fini",
@@ -169,38 +169,39 @@
     "cas": [
      {
       "b": "requires_action",
-      "s": "Non : un appel attend ton accord ou le résultat d'un custom tool. Réponds à chaque appel de stop_reason.",
+      "s": "Non : un appel attend ton accord, ou le résultat d'un custom tool (un outil que ton code exécute). Réponds à chaque appel listé dans stop_reason.",
       "non": [
        0
       ]
      },
      {
       "b": "end_turn",
-      "s": "Le tour est fini : envoie un user.message s'il reste du travail.",
+      "s": "Oui, le tour est fini. La session reste ouverte : envoie un user.message s'il reste du travail.",
       "oui": [
        0
       ]
      },
      {
       "b": "budget_reached",
-      "s": "Relève ou retire le plafond : la session repart seule. Un user.message serait refusé.",
+      "s": "Non : la session est en pause, car son plafond de dépense est atteint. Relève ou retire ce plafond, et elle repart seule. Un user.message serait refusé.",
       "oui": [
        1
       ]
      },
      {
       "b": "terminated",
-      "s": "Définitif : ouvre une nouvelle session.",
+      "s": "Oui, et c'est définitif : l'erreur était irrécupérable, ou la session a été archivée. Ouvre une nouvelle session.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "L'agent se crée une fois (versionné), la session à chaque exécution ; jamais agents.create() à chaque requête. Une session garde sa version.",
-     "Par défaut sur l'API Claude : always_allow pour les outils intégrés et personnalisés, always_ask pour MCP. Sans client, un always_ask attend sans fin.",
-     "Bêta, historique côté serveur (ni zero data retention ni HIPAA), ni sur Google Cloud géré par Google ni sur Foundry. Le flux ne rejoue rien : events.list()."
+     "Crée l'agent une seule fois, au déploiement, puis ouvre une session par exécution. Modifier l'agent crée une nouvelle version, et les sessions déjà ouvertes gardent la leur.",
+     "Par défaut sur l'API Claude, les outils intégrés et tes propres outils s'exécutent sans demander (always_allow). Les outils MCP attendent ton accord (always_ask), sans limite de temps.",
+     "Ce service en bêta garde l'historique : il est exclu sous zero data retention (rien n'est conservé) et HIPAA (données de santé, États-Unis). Il manque aussi sur Foundry et sur Google Cloud géré par Google."
     ],
+    "note": "Le flux d'événements ne rejoue rien. Après une coupure, ouvre un nouveau flux, puis relis l'historique avec events.list().",
     "schema": true
    }
   },

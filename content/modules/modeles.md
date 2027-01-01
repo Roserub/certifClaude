@@ -28,15 +28,15 @@ sources:
 
 - La famille a quatre **tiers** (niveaux de gamme) ouverts à tous : **Fable** pour la capacité maximale, **Opus** pour les agents et le code de longue haleine, **Sonnet** pour l'équilibre, **Haiku** pour la vitesse et le volume. **Mythos** est réservé à des organisations vérifiées.
 - Plus on monte, plus le modèle est capable, cher et souvent lent.
-- Certains modèles sont éliminés avant tout test de qualité, parce que ton organisation n'y a pas accès, que ta plateforme ne les sert pas, ou qu'ils obligent à conserver les données 30 jours (c'est la rétention, *retention*).
+- Certains modèles sont éliminés avant tout test de qualité. Soit ton organisation n'y a pas accès, soit ta plateforme ne les sert pas, soit ils obligent à conserver tes données 30 jours (la rétention, *retention*).
 - Le **thinking** est le raisonnement que Claude mène avant de répondre. Il se règle avec l'**effort**, et la plupart des modèles actuels ne permettent pas de le couper.
-- Un ID de modèle désigne un **snapshot**, une pinned version. Cette version ne change pas, mais elle finit par être retirée : prévois ta migration.
+- Un ID de modèle désigne un **snapshot** (ou *pinned version*) : une version figée, qui ne change pas. Elle finit par être retirée : prévois ta migration.
 
 ## Un tier est un compromis, pas une note
 
 Prends deux tâches. La première range 200 000 tickets par jour dans huit catégories. La seconde remanie le code d'un service de 40 000 lignes pendant deux heures, sans supervision. Un même modèle serait soit trop cher et trop lent pour la première, soit trop faible pour la seconde.
 
-Chaque **tier** est un compromis (*trade-off*) entre capacité, vitesse et prix. Le nom (Fable, Opus, Sonnet, Haiku) indique le tier ; le numéro (5.2, 5.6), la génération. Regarde les deux, car un Sonnet récent peut dépasser un Opus plus ancien. À son lancement, Sonnet 5.6 a obtenu 47 % au test de code FrontierCode 2.0, contre 31 % pour Opus 5.5, au même effort `medium`.
+Chaque **tier** est un compromis (*trade-off*) entre capacité, vitesse et prix. Le nom (Fable, Opus, Sonnet, Haiku) indique le tier. Le numéro (5.2, 5.6) indique la génération du modèle. Regarde le nom et le numéro, car un Sonnet récent peut dépasser un Opus plus ancien. À son lancement, Sonnet 5.6 a obtenu 47 % au test de code FrontierCode 2.0, contre 31 % pour Opus 5.5, au même effort `medium`.
 
 ```matrix
 title: Une tâche difficile appelle un tier plus capable ; un gros volume, un tier plus léger
@@ -54,15 +54,15 @@ br "Haiku" "Classification, extraction, routing" claude
 | | Fable 5.2 | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
 |---|---|---|---|---|
 | Fait pour | Le raisonnement exigeant et les agents très longs | Le code écrit par des agents et le travail de fond en entreprise | Les tâches bien cadrées, à faire vite et bien | Les gros volumes qui demandent une réponse rapide |
-| Latence relative | Modérée | Modérée | Rapide | La plus rapide |
+| Vitesse, comparée au reste de la gamme | Modérée | Modérée | Rapide | La plus rapide |
 | Context window | 1M tokens | 1M tokens | 1M tokens | 1M tokens |
 | Sortie maximale (API Messages) | 128K tokens | 128K tokens | 128K tokens | 128K tokens |
 | Thinking | Toujours actif | Toujours actif | Toujours actif | Actif par défaut. Se coupe si l'effort ne dépasse pas `high` |
 | Effort par défaut (API Messages) | `high` | `medium` | `medium` | `medium` |
-| Rétention de 30 jours exigée | Oui, sauf exception ou EFS (voir plus bas) | Oui, sauf exception ou EFS | Non | Non |
+| Rétention de 30 jours exigée | Oui, sauf accord avec Anthropic (voir plus bas) | Oui, sauf accord avec Anthropic | Non | Non |
 | Prix entrée / sortie par million de tokens | 8 $ / 40 $ | 4 $ / 20 $ | 2 $ / 10 $ | à partir de 0,10 $ / 0,50 $ |
 
-Les prix changent souvent : retiens seulement les **ordres de grandeur**. La sortie coûte cinq fois l'entrée sur toute la gamme, et l'écart de prix d'un tier au suivant n'est pas régulier.
+Les prix changent souvent : retiens seulement les **ordres de grandeur**. Sur toute la gamme, un token de sortie coûte cinq fois plus cher qu'un token d'entrée. L'écart de prix d'un tier au suivant, lui, n'est pas régulier.
 
 ```stack
 title: De Fable à Sonnet, le prix est divisé par deux à chaque tier, puis Haiku décroche
@@ -80,7 +80,7 @@ seg "" 0.5 claude
 seg "" 39.5 plain
 ```
 
-Quand le prompt dépasse 100 000 tokens, cache compris, toute la requête à Haiku 5.5 coûte cinq fois plus cher. Il reste alors quatre fois moins cher que Sonnet, et non vingt. Les autres modèles de la gamme gardent le même prix au token quelle que soit la longueur du prompt.
+Haiku 5.5 a un second tarif, pour les prompts de plus de 100 000 tokens (ceux lus dans le cache comptent). Toute la requête coûte alors cinq fois plus cher, soit 2,50 $ le million de tokens de sortie. Haiku n'est plus que quatre fois moins cher que Sonnet. Les autres modèles de la gamme gardent le même prix au token quelle que soit la longueur du prompt.
 
 **Mythos 5.2** est le même modèle que Fable 5.2, avec les mêmes capacités et le même prix. Il n'est ouvert qu'aux organisations vérifiées par un programme d'Anthropic, par exemple le Cyber Verification Program. À l'examen, écarte une réponse qui s'appuie sur Mythos si l'énoncé ne dit pas que l'organisation a cet accès.
 
@@ -123,12 +123,12 @@ seg "" 19.5 plain
 Quand tu passes d'un ancien modèle à un récent, par exemple de Haiku 4.5 à Haiku 5.5, trois choses changent :
 
 - le prix au token ne suffit plus à prévoir le coût d'une requête, puisque le nombre de tokens augmente ;
-- un `max_tokens` réglé sans marge coupe des réponses qui passaient avant ;
+- un `max_tokens` (longueur maximale de la sortie) réglé sans marge coupe des réponses qui passaient avant ;
 - un seuil exprimé en tokens (découpage de documents, quota par client) correspond à moins de texte, sans aucune erreur visible.
 
 Recompte avec l'endpoint `count_tokens`, en donnant **l'ID du modèle cible**. Le résultat est une estimation très proche du compte réel. N'utilise pas `tiktoken` : ce tokenizer est fait pour les modèles d'OpenAI, et ses comptes ne valent pas pour Claude.
 
-La **context window** contient tout ce que le modèle lit et écrit pendant une requête : outils, system prompt, historique, images, résultats d'outils, thinking et réponse. Une fenêtre de 1M tokens est un maximum, pas un objectif. Plus le contexte grossit, plus Claude perd en precision et en recall, sa capacité à retrouver ce qu'il a lu. La documentation appelle cela le **context rot**. Un contexte court et pertinent bat souvent un contexte énorme : c'est le sujet de [contexte et mémoire](#/m/contexte-memoire).
+La **context window** contient tout ce que le modèle lit et écrit pendant une requête : outils, system prompt, historique, images, résultats d'outils, thinking et réponse. Une fenêtre de 1M tokens est un maximum, pas un objectif. Plus le contexte grossit, moins Claude est précis et moins il retrouve ce qu'il a lu. La documentation appelle cela le **context rot**. Un contexte court et pertinent bat souvent un contexte énorme : c'est le sujet de [contexte et mémoire](#/m/contexte-memoire).
 
 ## Adaptive thinking et effort
 
@@ -136,13 +136,13 @@ Sans thinking, les premiers mots générés sont déjà la réponse : le modèle
 
 Le thinking est **adaptatif** (*adaptive thinking*) : Claude décide lui-même combien réfléchir. Il réfléchit peu, ou pas du tout, pour une question factuelle, et longuement pour un bug difficile. « Toujours actif » veut donc dire que tu ne peux pas couper le thinking, pas que Claude réfléchit à chaque requête. Il peut aussi réfléchir entre deux tool calls (*interleaved thinking*). Depuis Claude 4.7, les modèles refusent l'ancien mode à budget fixe (`budget_tokens`).
 
-L'**effort** est ton réglage principal. Le paramètre `output_config.effort` prend cinq valeurs : `low`, `medium`, `high`, `xhigh`, `max`. Les modèles depuis Claude 4.7 les acceptent toutes. Les plus anciens n'en acceptent qu'une partie, ou aucune. L'effort agit sur **toute** la sortie : thinking, texte et tool calls. À effort bas, Claude réfléchit moins et appelle moins d'outils. L'effort est un signal, pas un plafond : pour borner la sortie, règle `max_tokens`. La longueur de la réponse change peu sur certains modèles, comme Fable 5.2 : règle-la dans le prompt.
+L'**effort** est ton réglage principal. Le paramètre `output_config.effort` prend cinq valeurs : `low`, `medium`, `high`, `xhigh`, `max`. Les modèles depuis Claude 4.7 les acceptent toutes. Les plus anciens n'en acceptent qu'une partie, ou aucune. L'effort agit sur **toute** la sortie : thinking, texte et tool calls. À effort bas, Claude réfléchit moins et appelle moins d'outils. L'effort est un signal, pas un plafond : pour borner la sortie, règle `max_tokens`. Sur certains modèles, comme Fable 5.2, l'effort change peu la longueur de la réponse : demande la longueur voulue dans le prompt.
 
 Trois faits surprennent en production :
 
 1. **Le thinking est facturé comme de la sortie.** C'est vrai même si l'API ne te renvoie pas son texte, ce qui est le cas par défaut depuis Claude 4.7.
 2. **Il compte dans `max_tokens`.** Une limite trop basse peut être atteinte avant le premier mot de la réponse.
-3. **Un même niveau ne donne pas le même résultat d'un modèle à l'autre.** La valeur par défaut change aussi : `high` sur Fable 5.2, `medium` sur Opus 5.6. Managed Agents peut aussi avoir la sienne. Indique donc l'effort dans ta requête, et refais la mesure à chaque migration.
+3. **Un même niveau ne donne pas le même résultat d'un modèle à l'autre.** La valeur par défaut change aussi : `high` sur Fable 5.2, `medium` sur Opus 5.6. Managed Agents, le service où Anthropic héberge l'agent, peut aussi avoir la sienne. Indique donc l'effort dans ta requête, et refais la mesure à chaque migration.
 
 Le choix du niveau est traité dans [choisir le modèle et l'effort](#/m/choix-modele-effort).
 
@@ -171,13 +171,13 @@ f -> s "non"
 f -> c "oui"
 ```
 
-| Particularité (modèles actuels) | Ce qui se passe | Conséquence |
+| Particularité (modèles actuels) | Ce qui se passe | Que faire |
 |---|---|---|
-| **Rétention de 30 jours exigée** par Fable, Mythos et Opus 5.6 | Toutes les requêtes à ce modèle échouent si la rétention est désactivée. L'API Claude répond 400 `invalid_request_error`, ou 404 pour Mythos | Sous ZDR (aucune conservation, voir plus bas), prends Sonnet 5.6, Haiku 5.5 ou Opus 5.5, ou demande une exception ou EFS |
+| **Rétention de 30 jours exigée** par Fable, Mythos et Opus 5.6 | Toutes les requêtes à ce modèle échouent si la rétention est désactivée. L'API Claude répond 400 `invalid_request_error`, ou 404 pour Mythos | Sous ZDR (accord qui interdit la conservation, voir plus bas), prends Sonnet 5.6, Haiku 5.5 ou Opus 5.5 |
 | **Thinking toujours actif** sur Fable, Opus et Sonnet | `thinking: {"type": "disabled"}` renvoie une erreur 400 | Baisse l'effort |
 | **Prefill supprimé** (début de réponse écrit à la place de Claude) depuis la génération 4.6 | L'API renvoie une erreur 400 | Décris la sortie voulue dans le prompt, ou impose un schéma avec les structured outputs |
-| **Outil forcé supprimé** (`tool_choice` à `any` ou `tool`) sur Fable, Opus et Sonnet | L'API renvoie une erreur 400 | Garde `auto`, demande l'outil dans le prompt et vérifie l'appel dans ton code |
-| **`temperature`, `top_p` et `top_k` supprimés** (ils réglaient la part de hasard) | Avec la version d'API `2026-10-21`, une erreur 400 sur tous les modèles. Avec l'ancienne (`2023-06-01`), les modèles depuis Claude 4.7 n'acceptent que `temperature: 1` ou `top_p: 0.99`, pas les deux ensemble, et aucun `top_k` | Guide Claude par le prompt |
+| **Outil forcé supprimé** (`tool_choice` à `any` ou `tool`) sur Fable, Opus et Sonnet | L'API renvoie une erreur 400 | Laisse `tool_choice` à `auto`, demande l'outil dans le prompt et vérifie l'appel dans ton code |
+| **`temperature`, `top_p` et `top_k` supprimés** (ils réglaient la part de hasard) | Avec la version d'API `2026-10-21`, tous les modèles renvoient une erreur 400. Avec l'ancienne (`2023-06-01`), les modèles depuis Claude 4.7 refusent toute valeur autre que celle par défaut | Retire ces paramètres et guide Claude par le prompt |
 | **Classifiers de sûreté** (*safety classifiers*), des filtres qui peuvent bloquer une demande | L'API répond 200 avec `stop_reason: "refusal"` | Traite ce cas et prévois un fallback (modèle de secours) |
 
 Ces six lignes changeront avec les générations : lis la page « What's new » du modèle et son guide de migration avant de mettre son ID dans ta configuration.
@@ -191,10 +191,10 @@ Cet accord ne couvre que les fonctions éligibles. L'API Batch, l'API Files et M
 Les **Covered Models** exigent au contraire 30 jours de conservation. Une organisation sous ZDR a trois façons d'en utiliser un :
 
 - **Une exception** (*data retention exemption*), qu'Anthropic accorde au cas par cas.
-- **EFS** (Enterprise Frontier Safeguards), une variante de ZDR en bêta, réservée aux organisations éligibles. Anthropic ne conserve ni les prompts ni les réponses. Une copie chiffrée, gardée pour la surveillance automatique des abus, va dans ton propre bucket. Les données de santé (PHI) y sont interdites, et seules les requêtes à l'API Messages sont couvertes.
-- **Un workspace avec rétention**, si tes contrats acceptent que ces données-là soient conservées.
+- **EFS** (Enterprise Frontier Safeguards), une variante de ZDR en bêta, réservée aux organisations éligibles. Anthropic ne conserve ni les prompts ni les réponses. Une copie chiffrée des échanges va dans ton propre bucket, pour la surveillance automatique des abus. Les données de santé (PHI) sont interdites sous EFS. Seules les requêtes à l'API Messages sont couvertes.
+- **Un workspace avec rétention** (un espace de travail de la Console, avec ses propres clés), si tes contrats acceptent que ces données-là soient conservées.
 
-La règle vaut aussi sur les clouds, mais l'erreur peut changer. Prends Google Cloud géré par Google, l'offre où Google sert lui-même le modèle. Opus 5.6 y répond 403 tant que tu n'as pas activé le partage de données, qui donne à Anthropic l'accès aux prompts et aux réponses. Seuls les projets approuvés pour ZDR en sont dispensés.
+Les 30 jours de conservation sont aussi exigés sur les autres clouds, mais l'erreur peut changer. Prends Google Cloud géré par Google, l'offre où Google sert lui-même le modèle. Opus 5.6 y répond 403 tant que tu n'as pas activé le partage de données, qui donne à Anthropic l'accès aux prompts et aux réponses. Seuls les projets approuvés pour ZDR en sont dispensés.
 
 ```flow
 title: Sous ZDR, un Covered Model demande une exception, EFS ou un workspace à part
@@ -215,7 +215,7 @@ d -> alt "oui"
 d -> ws "non"
 ```
 
-Sur l'API Claude, la rétention se règle par **workspace**, un espace de travail de la Console avec ses propres clés. Un workspace dédié peut donc accepter la rétention pendant que les autres restent sous ZDR. Le réglage vaut pour toutes les requêtes de ce workspace, quel que soit le modèle : n'y envoie que des données que tu as le droit de conserver. Les autres contrôles sont dans [conformité](#/m/conformite).
+Sur l'API Claude, la rétention se règle par **workspace**. Un workspace dédié peut donc accepter la rétention pendant que les autres restent sous ZDR. Le réglage vaut pour toutes les requêtes de ce workspace, quel que soit le modèle : n'y envoie que des données que tu as le droit de conserver. Les autres contrôles sont dans [conformité](#/m/conformite).
 
 ## Versions, snapshots et retraits
 
@@ -239,7 +239,7 @@ l -> d
 d -> r "au moins 60 jours"
 ```
 
-Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Après le retrait, l'API Claude répond **404 `not_found_error`**, sans rediriger vers le successeur. Amazon Bedrock et Google Cloud géré par Google fixent **leurs propres** calendriers : une date lue dans la documentation d'Anthropic ne vaut pas pour ces plateformes. Microsoft Foundry et Claude Platform on AWS, eux, suivent les dates d'Anthropic.
+Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Après le retrait, l'API Claude répond **404 `not_found_error`**, sans rediriger vers le successeur. Amazon Bedrock et Google Cloud géré par Google fixent **leurs propres** calendriers : une date lue dans la documentation d'Anthropic ne vaut pas pour ces plateformes. Les autres plateformes, comme Microsoft Foundry et Claude Platform on AWS, suivent les dates d'Anthropic.
 
 Pour trouver qui appelle encore un vieux modèle, exporte la page Usage de la Console : le fichier CSV détaille l'usage par clé d'API et par modèle. Pour lire les capacités d'un modèle sans les écrire en dur, interroge la Models API. Elle existe sur l'API Claude, Claude Platform on AWS et Google Cloud géré par Anthropic. Elle n'existe pas sur Bedrock, Google Cloud géré par Google ni Foundry.
 
@@ -265,7 +265,7 @@ En CI, ou au démarrage du service, appelle `models.retrieve` avec l'ID configur
 
 **Ce qui reste.** Le modèle exige une rétention de 30 jours, et l'organisation l'a désactivée. Le message d'erreur le dit : la rétention des données doit être activée.
 
-**Décision.** Les contrats interdisent toute conservation : la contrainte limitante (*binding constraint*) est la rétention, pas la qualité. On revient à Opus 5.5, qui n'a pas cette exigence. En parallèle, on demande à Anthropic si l'organisation est éligible à une exception. EFS n'est pas une issue si les prompts contiennent des données de santé, car elles y sont interdites. On mesure l'écart de qualité, et on l'inscrit comme risque accepté.
+**Décision.** Les contrats interdisent toute conservation : la contrainte limitante (*binding constraint*) est la rétention, pas la qualité. On revient à Opus 5.5, qui n'a pas cette exigence. En parallèle, on demande à Anthropic si l'organisation est éligible à une exception. EFS n'est pas une issue si les prompts contiennent des données de santé, car elles y sont interdites. On mesure enfin ce que les réponses perdent en qualité par rapport à Opus 5.6, et on inscrit cet écart comme risque accepté.
 
 **Ce qu'on n'a pas fait.** Activer la rétention dans le workspace de production aurait réglé l'erreur en quelques clics, mais violé les contrats. Réessayer en boucle n'aurait servi à rien : la même requête donne la même erreur 400.
 :::
@@ -284,21 +284,21 @@ En CI, ou au démarrage du service, appelle `models.retrieve` avec l'ID configur
 
 | À savoir | Valeur ou règle |
 |---|---|
-| Ordre des tiers | Du plus capable au plus rapide : Fable, Opus, Sonnet, Haiku |
+| Ordre des tiers (niveaux de gamme) | Du plus capable au plus rapide : Fable, Opus, Sonnet, Haiku |
 | Mythos | C'est le même modèle que Fable, réservé aux organisations vérifiées |
 | Point de départ | Prends Opus à son effort par défaut, ou Haiku si le volume est élevé et la sortie vérifiable |
-| Passage à Fable | Passe à Fable quand Opus échoue encore à tes evals à l'effort `xhigh` ou `max` |
+| Passage à Fable | Quand Opus échoue encore à tes evals, même à l'effort `xhigh` ou `max` |
 | Fenêtre et sortie | Toute la gamme actuelle a 1M tokens de contexte et 128K tokens de sortie |
-| Prix | La sortie coûte cinq fois l'entrée. Haiku 5.5 coûte cinq fois plus cher au-delà de 100 000 tokens de prompt |
-| Tokenizer récent | Il produit environ 30 % de tokens en plus pour le même texte |
-| Comptage | Utilise `count_tokens` avec l'ID cible, pas `tiktoken` |
-| Thinking | Il est adaptatif, facturé comme de la sortie et compté dans `max_tokens` |
-| Effort | `low`, `medium`, `high`, `xhigh` ou `max`. Il agit sur toute la sortie |
-| ZDR | Accord sans conservation des prompts ni des réponses. Batch, Files et Managed Agents n'en font pas partie |
-| EFS | Variante de ZDR en bêta, ouverte aux Covered Models. Une copie chiffrée va dans ton bucket |
-| Covered Models | Ils exigent 30 jours de rétention. Sous ZDR, sans exception ni EFS, l'API Claude répond 400, ou 404 pour Mythos |
-| ID de modèle | Il désigne un snapshot figé, même sans date |
-| Retrait | Il est annoncé au moins 60 jours avant. Ensuite, l'API Claude répond 404 |
-| Bedrock, Google Cloud géré par Google | Ces plateformes fixent leurs propres dates de retrait. Foundry et Claude Platform on AWS suivent celles d'Anthropic |
+| Prix | Un token de sortie coûte cinq fois un token d'entrée. Au-delà de 100 000 tokens de prompt, Haiku 5.5 coûte cinq fois plus cher |
+| Tokenizer récent | Il découpe le même texte en environ 30 % de tokens de plus |
+| Compter les tokens | Appelle `count_tokens` avec l'ID du modèle visé, pas `tiktoken`, fait pour OpenAI |
+| Thinking | Claude décide combien il réfléchit. Tu le paies au prix de la sortie, et il compte dans `max_tokens` |
+| Effort | Il règle toute la sortie, thinking compris : `low`, `medium`, `high`, `xhigh` ou `max` |
+| ZDR | Accord où Anthropic ne garde ni prompts ni réponses. Il ne couvre pas Batch, Files ni Managed Agents hébergé |
+| Covered Models | Fable, Mythos et Opus 5.6 exigent 30 jours de rétention. Sous ZDR, sans exception ni EFS, l'API Claude répond 400, ou 404 pour Mythos |
+| EFS | Variante de ZDR en bêta, qui permet d'utiliser les Covered Models. Une copie chiffrée va dans ton bucket |
+| ID de modèle | Même sans date, il désigne une version figée (snapshot) |
+| Retrait d'un modèle | Anthropic l'annonce au moins 60 jours avant. Ensuite, l'API Claude répond 404 |
+| Retrait ailleurs | Bedrock et Google Cloud géré par Google fixent leurs propres dates. Les autres plateformes suivent celles d'Anthropic |
 
-**Le réflexe** : filtre d'abord (accès, rétention, plateforme, paramètres), note ensuite (qualité, latence, coût).
+**Le réflexe** : élimine d'abord les modèles impossibles (accès, rétention, plateforme, paramètres), puis compare les autres (qualité, latence, coût).

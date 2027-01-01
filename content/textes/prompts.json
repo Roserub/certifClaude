@@ -28,7 +28,7 @@
    "accroche": "Trois réponses, aucune absurde, une seule voulue",
    "lien": "Avant de corriger, comprends d'où vient une sortie qui change à chaque essai.",
    "voir": {
-    "q": "Quel trou laisse ce prompt ?",
+    "q": "Que manque-t-il au prompt ?",
     "signes": [
      [
       "Périmètre",
@@ -50,36 +50,36 @@
     "cas": [
      {
       "b": "Il sort de son sujet",
-      "s": "Trou de périmètre : dis ce que Claude traite, ne traite pas, et où il envoie le reste.",
+      "s": "Il manque le périmètre : dis ce que Claude traite, ce qu'il ne traite pas, et vers qui il renvoie le reste.",
       "oui": [
        0
       ]
      },
      {
       "b": "La longueur change sans cesse",
-      "s": "Trou de format : dis qui lit la sortie et sous quelle forme.",
+      "s": "Il manque le format : dis qui lit la réponse, et sous quelle forme il l'attend.",
       "oui": [
        1
       ]
      },
      {
       "b": "Le ton change",
-      "s": "Trou de comportement : nomme le public et sa situation (« des clients sur téléphone, souvent agacés »). « Sois chaleureux » aide peu.",
+      "s": "Il manque le comportement : Claude ne sait pas à qui il parle. Nomme le public et sa situation (« des clients sur téléphone, souvent agacés »). « Sois chaleureux » aide peu.",
       "oui": [
        2
       ]
      },
      {
       "b": "Il invente une date",
-      "s": "Trou de cas limite : écris quoi faire quand la donnée manque. « N'invente rien » ne propose rien.",
+      "s": "Il manque le cas limite : écris quoi répondre quand la date est absente. « N'invente rien » interdit, sans dire quoi faire à la place.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Sous-spécification : deux réponses incompatibles respectent toutes les deux le prompt, et Claude comble le vide lui-même.",
-     "Les quatre trous : périmètre, format, comportement, cas limites. Nomme le trou avant de réécrire."
+     "Un prompt est sous-spécifié quand deux réponses incompatibles le respectent toutes les deux. Claude choisit alors à ta place.",
+     "Cherche quatre trous : périmètre, format, comportement, cas limites. Nomme celui que tu as trouvé avant de réécrire."
     ],
     "schema": true
    }
@@ -107,7 +107,7 @@
     "cas": [
      {
       "b": "La politique citée est périmée",
-      "s": "L'information fournie est fausse : corrige l'index ou la recherche (retrieval), pas le prompt.",
+      "s": "Claude a reçu un document périmé. Corrige la recherche qui lui fournit les documents (le retrieval), pas le prompt.",
       "oui": [
        0
       ],
@@ -117,23 +117,23 @@
       ]
      },
      {
-      "b": "Deux réponses la respectent",
-      "s": "Consigne ambiguë : ajoute la règle et sa raison.",
+      "b": "Consigne à deux lectures",
+      "s": "La consigne est ambiguë : ajoute la règle qui manque, et sa raison.",
       "oui": [
        1
       ]
      },
      {
       "b": "Consigne claire, mal suivie",
-      "s": "Change de technique, en dernier.",
+      "s": "Claude a la bonne information et une consigne claire. C'est seulement là que tu changes de technique, par exemple en ajoutant des exemples.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Ordre : regroupe 10 à 30 échecs par motif, vérifie que l'information était dans le contexte, corrige un trou à la fois.",
-     "Rejoue les échecs et aussi les cas qui marchaient."
+     "Regroupe d'abord les échecs par motif. Vérifie ensuite que Claude avait reçu l'information. Puis corrige un seul trou à la fois.",
+     "Après chaque correction, rejoue les échecs, et aussi les cas qui marchaient."
     ],
     "schema": true
    }
@@ -143,7 +143,7 @@
    "accroche": "L'interdit qui fait fuir les bons clients",
    "lien": "Une fois le trou trouvé, reste à le boucher sans casser ce qui marchait.",
    "voir": {
-    "q": "Remboursement promis à tort. Quelle règle ?",
+    "q": "Le bot a promis un remboursement à tort. Quelle règle écrire ?",
     "signes": [
      [
       "Interdire",
@@ -161,30 +161,30 @@
     "cas": [
      {
       "b": "« N'en parle jamais »",
-      "s": "La promesse disparaît, mais « où en est mon remboursement ? » reçoit un refusal. La règle vise le mot, pas la limite.",
+      "s": "La promesse disparaît, mais Claude refuse aussi de répondre à « où en est mon remboursement ? ». La règle interdit le mot, au lieu de la décision.",
       "non": [
        0
       ]
      },
      {
       "b": "« L'équipe retours décide »",
-      "s": "Claude explique la politique et donne le statut ; seul l'accord lui est retiré.",
+      "s": "Claude explique la politique et donne le statut du dossier. Il ne perd que le droit d'accorder le remboursement.",
       "oui": [
        1
       ]
      },
      {
       "b": "Une règle par incident",
-      "s": "La liste se recouvre et rate le cas suivant. Garde le principe, deux ou trois exemples et la conduite par défaut.",
+      "s": "Les règles finissent par se recouvrir, et le cas suivant n'est pas prévu. Garde le principe et sa raison, deux ou trois exemples, et quoi faire dans le doute.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Trace la limite au bon endroit, donne la raison et dis quoi faire, pas seulement quoi éviter.",
+     "Interdis la décision risquée, pas le sujet. Donne la raison, et dis quoi faire, pas seulement quoi éviter.",
      "Garde une règle au mot près quand un seul comportement est acceptable, comme une mention légale.",
-     "Le prompt oriente, le code impose : une action coûteuse se bloque dans le code."
+     "Un prompt oriente Claude sans rien garantir. Une action coûteuse se bloque dans le code."
     ],
     "schema": true
    }
@@ -215,38 +215,38 @@
     ],
     "cas": [
      {
-      "b": "Frontière P2 ou P3 floue",
-      "s": "Few-shot (quelques exemples) variés, proches de la frontière, et équilibrés.",
+      "b": "Priorités P2 et P3 confondues",
+      "s": "Few-shot : montre trois à cinq tickets déjà classés, choisis près de la frontière, avec à peu près autant de P2 que de P3.",
       "oui": [
        0
       ]
      },
      {
       "b": "Calcul faux, condition oubliée",
-      "s": "Thinking natif : monte l'effort, ou mets le calcul dans du code.",
+      "s": "Claude doit réfléchir davantage avant de répondre (thinking) : monte l'effort, le réglage de cette réflexion. Ou confie le calcul à du code.",
       "oui": [
        1
       ]
      },
      {
       "b": "JSON cassé",
-      "s": "Structured outputs : un JSON Schema impose la forme, pas la vérité. Prévois null pour « la donnée manque ».",
+      "s": "Structured outputs : tu fournis un JSON Schema, et la réponse en suit la forme. Une valeur peut quand même être fausse. Autorise null, pour les données absentes.",
       "oui": [
        2
       ]
      },
      {
       "b": "Document pris pour un ordre",
-      "s": "Balises XML : une par partie, nommée dans la consigne. Ce n'est pas une frontière de sécurité.",
+      "s": "Balises XML : entoure chaque partie d'une balise, et cite son nom dans la consigne. Cela aide Claude, mais n'arrête pas un document piégé.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Commence sans exemple (zero-shot). Étape sautée dans une tâche longue : découpe en plusieurs appels avec un contrôle entre deux.",
-     "Exemples fixes lus en cache : presque rien. Le thinking se paie en sortie à chaque appel.",
-     "Structured outputs avec citations : erreur 400. Lis stop_reason avant de parser."
+     "Commence sans exemple (zero-shot). Si Claude saute une étape d'une tâche longue, fais un appel par étape, avec un contrôle entre deux.",
+     "Des exemples identiques à chaque appel se relisent en cache, pour presque rien. Le thinking se paie à chaque appel, au prix de sortie.",
+     "Lis stop_reason, la raison de l'arrêt, avant de parser le JSON. N'impose pas de schéma quand Claude doit citer ses sources (citations) : l'API renvoie une erreur 400."
     ],
     "schema": true
    }
@@ -256,7 +256,7 @@
    "accroche": "CRITIQUE : tu DOIS arrêter les MAJUSCULES",
    "lien": "Attention : un bon remède d'hier peut nuire aux modèles d'aujourd'hui.",
    "voir": {
-    "q": "Vieux prompt, modèle récent. Que faire ?",
+    "q": "Vieux prompt, modèle récent : que faire de cette consigne ?",
     "signes": [
      [
       "Garder",
@@ -274,7 +274,7 @@
     "cas": [
      {
       "b": "« Tu DOIS TOUJOURS chercher »",
-      "s": "Il cherche même sans besoin. Écris la condition : « quand la question porte sur une commande ».",
+      "s": "Un modèle récent obéit, et cherche même quand c'est inutile. Écris la condition : « cherche quand la question porte sur une commande ».",
       "oui": [
        1
       ],
@@ -284,14 +284,14 @@
      },
      {
       "b": "Script en 12 étapes",
-      "s": "La réponse devient rigide : donne le but, les contraintes et la façon de vérifier.",
+      "s": "Pour une tâche de jugement, la réponse devient rigide. Donne plutôt le but, les contraintes et la façon de vérifier.",
       "oui": [
        1
       ]
      },
      {
       "b": "Commencer la réponse par {",
-      "s": "Ce prefill renvoie une erreur 400 depuis la génération 4.6 : utilise les structured outputs.",
+      "s": "Écrire le début de la réponse à la place de Claude s'appelle un prefill. Depuis les modèles 4.6, l'API renvoie une erreur 400 : utilise les structured outputs.",
       "oui": [
        2
       ],
@@ -308,8 +308,8 @@
      }
     ],
     "retenir": [
-     "Moins de pression et de scripts, mais garde le contexte que toi seul connais, souvent il en faut plus.",
-     "Erreurs 400 : prefill, tool_choice forcé (any ou tool) sur les modèles récents, temperature avec la version d'API 2026-10-21."
+     "Retire la pression et les scripts inutiles. Garde le contexte que toi seul connais : un modèle récent en demande souvent plus.",
+     "Trois vieux réglages donnent une erreur 400 : le prefill, temperature (version d'API 2026-10-21) et l'outil forcé par tool_choice (Fable depuis la 5.1, Opus et Sonnet depuis la 5.5)."
     ]
    }
   },

@@ -15,8 +15,8 @@
       "flux": [["client", "claude", "orange"], ["claude", "argent", "rouge", "essai 1"], ["claude", "infos", "rose", "essai 2"], ["claude", "equipe", "rose", "essai 3"]], "on": ["client", "claude", "prompt", "infos", "equipe"], "mal": ["argent"],
       "blocs": { "tests": "tttttttxxx" },
       "ecran": "[j]// system prompt[/]\nTu es un assistant utile.\nRéponds aux clients.\n\n[j]// même message, trois essais[/]\n1  [r]« C'est remboursé. »[/]\n2  « Voici nos règles. »\n3  « Je transmets. »" },
-    { "leg": "Le correctif trop large : interdire le mot. La promesse disparaît, mais le client qui demande <b>où en est</b> son remboursement est refusé aussi.",
-      "flux": [["prompt", "claude", "violet", "interdiction"], ["client", "claude", "orange"], ["claude", "infos", "rouge", "stop"], ["claude", "client", "rouge", "refusal"], ["client", "tests", "rouge"]], "on": ["client", "claude", "prompt", "tests"], "mal": ["client"],
+    { "leg": "L'équipe interdit d'en parler. La promesse disparaît, mais Claude refuse aussi de répondre au client qui demande <b>où en est</b> son remboursement.",
+      "flux": [["prompt", "claude", "violet", "interdiction"], ["client", "claude", "orange"], ["claude", "infos", "rouge", "stop"], ["claude", "client", "rouge", "refus"], ["client", "tests", "rouge"]], "on": ["client", "claude", "prompt", "tests"], "mal": ["client"],
       "blocs": { "tests": "tttxxxxttt" },
       "ecran": "[j]// ajouté au system prompt[/]\n[r]NE PARLE JAMAIS\nDE REMBOURSEMENT.[/]\n\nclient  Où en est mon\n        remboursement ?\nclaude  [r]Je ne peux pas\n        en parler.[/]" },
     { "leg": "Nomme le trou : le prompt ne dit pas <b>qui décide, ni pourquoi</b>. Parler d'un remboursement reste permis, l'accorder revient à l'équipe retours.",
@@ -32,6 +32,6 @@
       "ecran": "[j]// dix cas réels, rejoués[/]\nprompt de départ        7 / 10\n\n[r]mot interdit            6 / 10[/]\n  3 réparés, 4 cassés\n\n[v]règle et raison        10 / 10[/]\n  3 réparés, 0 cassé" },
     { "leg": "La règle : cherche <b>l'information qui manque</b> au prompt et ajoute-la avec sa raison. Ce qui doit être garanti va dans le code, pas dans la consigne.",
       "flux": [["prompt", "claude", "violet"], [["claude", "infos", "rose"], ["claude", "equipe", "rose"]], ["claude", "argent", "rouge", "stop"]], "on": ["client", "claude", "prompt", "infos", "equipe"],
-      "ecran": "[j]// quatre trous à chercher[/]\npérimètre      qui décide ?\nformat         quelle forme ?\ncomportement   quelle conduite\ncas limites    et si ça manque\n\n[j]// à garantir : dans le code[/]\n[v]outil refund   retiré, ou\n               plafonné[/]" }
+      "ecran": "[j]// quatre trous à chercher[/]\npérimètre      quels sujets ?\nformat         quelle forme ?\ncomportement   qui décide ?\ncas limites    et si ça manque\n\n[j]// à garantir : dans le code[/]\n[v]outil refund   retiré, ou\n               plafonné[/]" }
   ]
 }

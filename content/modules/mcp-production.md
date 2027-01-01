@@ -22,7 +22,7 @@ sources:
 
 - Un MCP server de production est un service HTTP **sans état** (*stateless*), qui vérifie lui-même les tokens d'accès et trace chaque appel.
 - Un **tunnel** donne un chemin réseau vers un serveur privé. Il ne donne aucune autorisation : le chemin et les droits se règlent séparément.
-- Trois **allowlists** se complètent : les serveurs sur le poste, les outils dans l'agent, les hôtes sur le réseau. Chacune refuse tout par défaut.
+- Trois **allowlists** se complètent : les serveurs sur le poste, les outils dans l'agent, les hôtes sur le réseau. Sans réglage, elles laissent tout passer : à toi de tout refuser, puis d'autoriser au cas par cas.
 - Le signal le plus trompeur est un **silence** : un outil qui n'est plus appelé, sans aucune erreur.
 - Une plateforme de secours ne vaut que si elle offre **toutes les fonctions** que ton agent utilise, et si des tests le prouvent.
 
@@ -55,7 +55,7 @@ Tu sais déjà déployer un service HTTP. Voici ce que MCP y ajoute :
 - **Pas de session.** Depuis sa révision 2026-07-28, le protocole MCP n'a plus de session, donc n'importe quel réplica traite n'importe quelle requête. Un état métier, comme un dossier en cours, se désigne par un identifiant passé en argument. Un serveur qui accepte encore des clients plus anciens peut garder des sessions pour eux : dans les révisions précédentes, elles étaient facultatives. Voir [les bases de MCP](#/m/mcp-bases).
 - **Un flux coupé perd la requête.** L'en-tête `Last-Event-ID`, qui servait à reprendre un flux SSE (*server-sent events*), n'existe plus dans cette révision. Le client doit envoyer un nouvel appel. Laisse donc aux pods le temps de finir avant de s'arrêter, et rends les écritures **idempotentes** : une clé fournie en argument permet de reconnaître un appel déjà traité.
 - **Pas de tampon sur le chemin.** Un proxy qui met les réponses SSE en tampon retarde les notifications de progression. Fais envoyer par le serveur l'en-tête `X-Accel-Buffering: no`, que nginx respecte par défaut.
-- **`Origin` vérifié.** Cet en-tête dit de quel site vient la requête d'un navigateur. S'il est présent et n'est pas permis, le serveur répond par une erreur 403. Il bloque ainsi le **DNS rebinding**, une attaque où une page web fait passer ses requêtes pour locales.
+- **`Origin` vérifié.** Cet en-tête dit de quel site vient la requête d'un navigateur. Si ce site n'est pas dans ta liste, le serveur répond par une erreur 403. Il bloque ainsi le **DNS rebinding**, une attaque où une page web fait passer ses requêtes pour locales.
 
 ## Atteindre un serveur privé
 
@@ -63,8 +63,8 @@ Le **MCP connector** est la fonction de l'API Messages qui appelle elle-même le
 
 Vérifie d'abord que le connector, encore en bêta, est possible. Il demande trois choses :
 
-- une plateforme qui le propose dans l'API Messages, donc ni Amazon Bedrock ni Vertex AI géré par Google (renommé Agent Platform, puis Gemini platform) ;
-- un serveur **distant**, appelé à une adresse en `https://`, et non un serveur stdio, lancé sur un poste et joint par son entrée et sa sortie standard. Si le serveur est privé, l'exposition publique ou le tunnel fournit cette adresse ;
+- une plateforme qui le propose dans l'API Messages, donc ni Amazon Bedrock ni Vertex AI géré par Google (que Google appelle maintenant Agent Platform) ;
+- un serveur **distant**, appelé à une adresse en `https://`. Un serveur stdio ne convient pas : il tourne sur un poste et parle par son entrée et sa sortie standard. Si ton serveur est privé, l'exposition publique ou le tunnel fournit l'adresse ;
 - aucune exigence de **zero data retention** (ZDR). C'est l'engagement d'Anthropic de ne plus conserver tes prompts ni les réponses une fois la réponse renvoyée, sauf obligation légale ou lutte contre les abus. Cet engagement ne couvre pas le connector.
 
 Selon les réponses, trois chemins s'ouvrent.
@@ -90,9 +90,9 @@ t -> o
 
 | Solution | Comment elle marche | Ce qui reste à ta charge |
 |---|---|---|
-| **Exposition publique** | Une URL HTTPS n'accepte que les adresses de sortie publiées par Anthropic | Un point d'entrée exposé, et un filtre qui ne prouve pas qui appelle : tous les clients d'Anthropic partagent ces adresses. Sur Claude Platform on AWS et quelques autres clouds, certains appels viennent d'adresses non publiées |
-| **Tunnel MCP** | La connexion part de ton réseau, sans port entrant | Les conteneurs du tunnel, ses certificats et ses tokens |
-| **Client MCP chez toi** | Ton code appelle le serveur et passe les outils à Claude | La boucle d'outils et la gestion des tokens d'accès |
+| **Exposition publique** | Ton URL HTTPS n'accepte que les adresses IP de sortie publiées par Anthropic | Protéger un point d'entrée exposé. Le filtre ne prouve pas qui appelle, car tous les clients d'Anthropic partagent ces adresses. Sur quelques clouds, des appels viennent aussi d'adresses non publiées |
+| **Tunnel MCP** | La connexion part de ton réseau, sans port entrant | Faire tourner les conteneurs du tunnel, renouveler ses certificats et ses tokens |
+| **Client MCP chez toi** | Ton code appelle le serveur et passe les outils à Claude | Écrire la boucle d'outils et gérer les tokens d'accès |
 
 ### Le tunnel, pas à pas
 
@@ -113,7 +113,7 @@ note s "vérifie le token OAuth" ok
 s --> a "réponse par le même chemin"
 ```
 
-Sur Claude Platform, un second chiffrement TLS, dit interne, relie Anthropic à ton proxy. L'edge ne lit ni les requêtes ni les réponses, car toi seul détiens la clé privée du certificat. Il voit quand même des métadonnées, comme ton adresse de sortie, les horaires et les volumes. Le proxy choisit le serveur d'après le nom d'hôte et n'appelle que des adresses d'une plage permise. Garde cette plage aussi étroite que possible : c'est la première défense du proxy contre une **SSRF** (*server-side request forgery*), une requête détournée vers une adresse interne.
+Sur Claude Platform, un second chiffrement TLS, dit interne, relie Anthropic à ton proxy. Le relais de Cloudflare ne lit ni les requêtes ni les réponses, car toi seul détiens la clé privée du certificat. Il voit quand même des métadonnées, comme ton adresse de sortie, les horaires et les volumes. Le proxy choisit le serveur d'après le nom d'hôte et n'appelle que des adresses d'une plage permise. Garde cette plage aussi étroite que possible : c'est la première défense du proxy contre une **SSRF** (*server-side request forgery*), une requête détournée vers une adresse interne.
 
 Fin 2026, il existe deux offres de tunnels, qui ne se remplacent pas. Celle de Claude Enterprise s'active sur demande et sert aux connecteurs de claude.ai. Celle de Claude Platform sert à l'API Messages et à Managed Agents. Elle est en *research preview*, donc sans engagement de disponibilité ni de support, et n'existe que sur l'API Claude, pas chez les fournisseurs de cloud. Vérifie ce statut avant tout engagement.
 
@@ -146,7 +146,7 @@ q3 -> non "non"
 
 | Étage | Ce qu'il filtre | Où le régler |
 |---|---|---|
-| **Poste de développeur** | Les serveurs que Claude Code peut charger | `allowedMcpServers`, la liste, et `allowManagedMcpServersOnly`, qui empêche chacun de l'élargir. Les deux vont dans les managed settings |
+| **Poste de développeur** | Les serveurs que Claude Code peut charger | `allowedMcpServers`, la liste, et `allowManagedMcpServersOnly`, qui empêche chacun de l'élargir. Les deux vont dans les managed settings, les réglages imposés par l'entreprise |
 | **Agent** | Les outils visibles par le modèle | Le bloc `mcp_toolset`, qui règle les outils d'un serveur : `default_config: {"enabled": false}`, puis `enabled: true` dans `configs` pour chaque outil voulu |
 | **Réseau** | Les hôtes joignables | La politique de sortie réseau (*egress*), ou `allowed_hosts` dans un environnement Managed Agents en réseau `limited` |
 
@@ -154,7 +154,7 @@ Dans Claude Code, identifie un serveur par `serverUrl` ou `serverCommand`. Une e
 
 Dans Managed Agents hébergé par Anthropic, un environnement créé par l'API sans réglage réseau est en `unrestricted` : presque tout Internet lui est ouvert. La liste `allowed_hosts` ne sert qu'en mode `limited`. Ajoutes-y l'hôte de chaque MCP server, ou active `allow_mcp_servers`. Sinon, la création de la session échoue avec une erreur 400.
 
-Pour les outils, l'allowlist protège aussi d'un événement que personne ne surveille. Un serveur tiers se met à jour et ajoute `delete_project`. Avec la configuration par défaut, **tous les outils sont actifs**, donc ton agent vient de gagner un pouvoir de suppression sans aucun déploiement de ta part. Dans Managed Agents hébergé par Anthropic, chaque appel MCP demande par défaut une approbation (`always_ask`), mais l'outil est tout de même proposé au modèle.
+L'allowlist d'outils protège aussi d'un changement facile à manquer. Un serveur tiers se met à jour et ajoute `delete_project`. Avec la configuration par défaut, **tous les outils sont actifs**, donc ton agent vient de gagner un pouvoir de suppression sans aucun déploiement de ta part. Dans Managed Agents hébergé par Anthropic, chaque appel MCP demande par défaut une approbation (`always_ask`), mais le modèle voit quand même l'outil.
 
 ::: key
 Refuse tout par défaut, puis autorise chaque outil par son nom exact. Un outil ajouté par un fournisseur reste ainsi invisible jusqu'à ta revue.
@@ -166,7 +166,7 @@ Un détail à tester : le MCP connector **accepte un nom d'outil inconnu** dans 
 
 Un appel MCP traverse l'agent, la gateway, le serveur et l'API métier. Transmets l'identifiant de trace d'un bout à l'autre (*context propagation*), dans la clé standard `traceparent`. MCP lui réserve une place dans `_meta`, les métadonnées de la requête. Tu obtiens une seule trace, de la question posée à la requête SQL.
 
-Pour chaque appel, enregistre l'identité appelante, la version de l'agent, le nom **et la version** de l'outil, la durée, la taille du résultat et `isError`, le champ par lequel l'outil signale un échec. Masque les arguments sensibles. Dans Claude Code, `OTEL_LOG_TOOL_DETAILS=1` (désactivé par défaut) ajoute les noms de serveurs et d'outils MCP à la télémétrie, mais aussi les **arguments** des appels et les commandes Bash. Filtre-les dans ton collecteur avant de les stocker.
+Pour chaque appel, enregistre l'identité appelante, la version de l'agent, le nom **et la version** de l'outil, la durée, la taille du résultat et `isError`, le champ par lequel l'outil signale un échec. Masque les arguments sensibles. Dans Claude Code, `OTEL_LOG_TOOL_DETAILS=1` (désactivé par défaut) ajoute les noms de serveurs et d'outils MCP aux événements d'outils, mais aussi les **arguments** des appels et les commandes Bash. Filtre-les dans ton collecteur avant de les stocker.
 
 Cinq signaux à surveiller :
 
@@ -184,7 +184,7 @@ Le deuxième signal est le plus trompeur : rien n'échoue. Mets une alerte sur l
 
 Deux gateways différentes portent le même nom. La **gateway MCP** se place devant tes serveurs d'outils. La **gateway LLM** se place devant l'API du modèle, pour centraliser clés, budgets, journaux et choix de plateforme.
 
-Côté MCP, les en-têtes `Mcp-Method` et `Mcp-Name` permettent de router et de limiter par outil sans lire le corps. Si tu t'appuies sur eux, vérifie aussi `MCP-Protocol-Version`, et refuse une version absente ou antérieure à 2026-07-28 : c'est depuis cette révision que le serveur doit rejeter une requête dont les en-têtes contredisent le corps.
+Côté MCP, les en-têtes `Mcp-Method` et `Mcp-Name` permettent de router et de limiter par outil sans lire le corps de la requête. Mais un client pourrait y écrire autre chose que dans le corps. Depuis la révision 2026-07-28, le serveur doit rejeter une telle requête, ce que les révisions plus anciennes n'exigent pas. Fais donc vérifier `MCP-Protocol-Version` par ta gateway, et refuse une version absente ou plus ancienne.
 
 Côté modèle, une gateway doit laisser passer ce qu'elle ne connaît pas : en-têtes bêta, nouveaux champs, nouveaux types de blocs. En 2026, par exemple, une version majeure des SDK s'est mise à envoyer la clé d'API dans `Authorization` au lieu de `X-Api-Key`. Une gateway qui ne lit que l'ancien en-tête renvoie une erreur 401 à chaque application qui passe à cette version.
 
@@ -192,21 +192,21 @@ Basculer vers une autre plateforme n'est sûr que si elle offre **toutes les fon
 
 | Fonction | API Claude et Claude Platform on AWS | Amazon Bedrock | Vertex AI, géré par Google | Foundry |
 |---|---|---|---|---|
-| Messages, outils, prompt caching par breakpoints | oui | oui | oui | oui |
-| Tool search | oui | oui, sauf avec l'API Converse | oui | oui |
+| Messages, outils, prompt caching avec des breakpoints que tu places | oui | oui | oui | oui |
+| Tool search | oui | oui, sauf avec Converse, l'API propre à Bedrock | oui | oui |
 | MCP connector (API Messages) | bêta | non | non | bêta |
 | Code execution, Skills par l'API | oui | non | non | oui, si Claude est hébergé par Anthropic et non sur Azure |
 | Managed Agents | bêta | bêta, où les outils MCP passent par un service AWS, AgentCore Gateway | non | non |
-| Message Batches | oui | non, mais Bedrock a ses propres lots | non, mais Google a ses propres lots | non |
+| Message Batches (traitement par lots) | oui | non, mais Bedrock a son propre service de lots | non, mais Google a son propre service de lots | non |
 
 Une autre offre manque au tableau : Claude sur Google Cloud **géré par Anthropic**. Elle a tout ce que l'offre gérée par Google n'a pas dans ce tableau : la code execution, les Skills, Message Batches et, en bêta, le MCP connector et Managed Agents. Demande donc qui gère la plateforme, pas seulement quel cloud la facture.
 
-Une seule fonction indispensable absente suffit à écarter une plateforme. Si ton agent dépend du MCP connector, Bedrock n'est pas un fallback valide, sauf si ton code sait être client MCP. À chaque changement, fais donc tourner le **même jeu de tests sur chaque plateforme**, avec les vrais outils.
+Une seule fonction indispensable absente suffit à écarter une plateforme. Si ton agent dépend du MCP connector, Bedrock n'est pas un fallback valide, sauf si ton code contient son propre client MCP. À chaque changement, fais tourner le **même jeu de tests sur chaque plateforme**, avec les vrais outils.
 
 ::: case Le serveur des plannings, derrière un pare-feu
 **Situation.** Un hôpital veut que son agent, bâti sur l'API Claude avec le MCP connector, lise les plannings des soignants. Le MCP server est dans le réseau de l'hôpital, où aucun port entrant ne peut être ouvert. Un chef de service ne doit voir que son équipe. L'équipe réseau propose un tunnel, « donc plus besoin de tokens, tout est chiffré ».
 
-**Ce qu'on élimine.** Une URL publique filtrée par adresses demande un point d'entrée, ce que le réseau interdit. Un client MCP écrit chez soi marcherait, mais il oblige à refaire la boucle d'outils sans rien apporter ici : l'hôpital n'a ni exigence de zero data retention, ni plateforme sans connector.
+**Ce qu'on élimine.** Une URL publique filtrée par adresses demande un point d'entrée, ce que le réseau interdit. Un client MCP écrit par l'hôpital marcherait, mais il oblige à refaire la boucle d'outils sans rien apporter ici : rien n'empêche d'utiliser le connector.
 
 **Cause du désaccord.** L'équipe réseau confond le chemin et le droit de passer. Le tunnel amène la requête jusqu'au serveur. Il ne dit pas quel chef de service la demande.
 
@@ -227,14 +227,14 @@ Une seule fonction indispensable absente suffit à écarter une plateforme. Si t
 
 | À savoir | Règle |
 |---|---|
-| MCP server en production | Sans état, écritures idempotentes, vérifie lui-même le token |
+| MCP server en production | Il ne garde aucune session, ses écritures se rejouent sans doublon (idempotentes), et il vérifie lui-même le token |
 | MCP connector possible ? | Il faut une plateforme qui l'offre (ni Bedrock ni Vertex AI géré par Google), un serveur distant en `https://` et aucune exigence ZDR |
-| Tunnel MCP | Connexion sortante, chiffrée jusqu'à ton proxy. Il ne remplace pas OAuth |
+| Tunnel MCP | Il ouvre une connexion sortante, chiffrée jusqu'à ton proxy. Il ne remplace pas OAuth |
 | Allowlists | Désigne les serveurs par URL ou commande, refuse les outils par défaut, limite les hôtes joignables |
 | Nom d'outil inconnu dans `configs` | Le MCP connector l'accepte sans erreur, donc vérifie la liste au démarrage |
-| En-têtes MCP | On route avec `Mcp-Method` et `Mcp-Name`, après avoir vérifié `MCP-Protocol-Version` |
-| Fallback de plateforme | Il ne vaut que si des tests prouvent la parité |
+| En-têtes MCP | Ta gateway route les appels avec `Mcp-Method` et `Mcp-Name`, après avoir refusé toute `MCP-Protocol-Version` absente ou ancienne |
+| Fallback de plateforme | Il ne vaut que si des tests prouvent que l'autre plateforme offre toutes les fonctions utilisées (parité) |
 | Trace d'un appel | Identité, version de l'agent, nom et version de l'outil, durée, taille, `isError` |
-| Alerte à ne pas oublier | La disparition des appels à un outil habituel |
+| Alerte à ne pas oublier | Elle sonne quand un outil habituel n'est plus appelé |
 
 **Le réflexe** : pour chaque appel MCP, demande par quel chemin il passe, qui l'autorise, et qui s'apercevrait de son absence.
