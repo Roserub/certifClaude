@@ -391,6 +391,8 @@ function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
   S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], F = mots(id);
   const scene = D.scenes[id], etat = lights(id);
+  let ouvre = null; /* posé plus bas, sur téléphone */
+  const vers = (v) => (ouvre ? ouvre(v) : glisse(v === 'detail' ? $('.video', main).nextElementSibling : $(v === 'cartes' ? '.retourne' : '.coupure')));
   main.replaceChildren(h(`<div class="mod" data-p="${m.p}">
     <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${m.o.length ? chips(m.o) : '<span class="chip">Pas à l’examen</span>'}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
     ${D.videos?.[id] ? '<section class="video" id="video"></section>' : ''}
@@ -399,7 +401,7 @@ function moduleView(id, anchor) {
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
     <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
-    <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
+    <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row aux-cartes"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <p class="row au-menu">${AU_MENU}</p>${FOOT}</div></div>`));
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
@@ -415,11 +417,11 @@ function moduleView(id, anchor) {
   /* La leçon continue en parties numérotées, chacune repliée sous son titre : on les ouvre sur place, l'une après l'autre. */
   const paint = () => { heads.forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); const apres = S.mode !== 'txt' && open && rooms[k - 1] === open; b.classList.toggle('apres', !!apres); $('.ou', b).textContent = `${apres ? 'Ensuite · ' : ''}Partie ${k + 1} sur ${rooms.length}${v ? ', lue' : ''}`; }); const lues = rooms.filter((x) => seen()[key(x)]).length; $('#avance').textContent = `La même notion, en ${rooms.length} parties. ${lues ? `${lues} lue${lues > 1 ? 's' : ''} sur ${rooms.length}.` : 'Ouvre la première.'}`; $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
   let montrePartie = null;
-  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
+  const enter = (x, go, discret) => { tais(); if (x && go) ouvre?.('detail'); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
   const suivi = rooms.some((x) => (F.portes || {})[key(x)]?.voir);
   if (suivi) parcours();
   else rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
-  if (!suivi) { const fin = h('<div class="row sortie"><button class="btn pri" data-q data-sfx="suite">Aux questions</button></div>'); $('[data-q]', fin).onclick = () => glisse($('.coupure')); rooms.at(-1)?.append(fin); }
+  if (!suivi) { const fin = h('<div class="row sortie"><button class="btn pri" data-q data-sfx="suite">Aux questions</button></div>'); $('[data-q]', fin).onclick = () => vers('questions'); rooms.at(-1)?.append(fin); }
   function parcours() {
     const fil = rooms;
     $('.cours>.row').hidden = true; $('.cours').classList.add('suivi');
@@ -427,14 +429,14 @@ function moduleView(id, anchor) {
     /* Les cartes reprennent la notion : elles viennent après le parcours, pas avant. */
     const r = $('.retourne'); $('h2', r).textContent = 'Récapitule : retourne les cartes'; $('.cours').after(r);
     const vu = new IntersectionObserver((es) => es.forEach((z) => { if (z.isIntersecting) { seen()[key(z.target.parentElement)] = 1; save(); vu.unobserve(z.target); } })); fil.forEach((x) => vu.observe($('.etape', x)));
-    if (PC.matches) colonnes(fil);
+    if (PC.matches || TEL.matches) colonnes(fil);
   }
-  /* Sur PC : pas de long défilement. Un menu numéroté, et chaque partie tient en deux colonnes, le schéma à gauche, le texte à droite. */
+  /* Sur PC et sur téléphone : pas de long défilement. Un menu numéroté, une partie à la fois. Sur PC, chacune tient en deux colonnes, le schéma à gauche, le texte à droite. */
   function colonnes(fil) {
     const histoire = $('.animee'), cours = $('.cours'), vues = [histoire, ...fil].filter(Boolean), boite = h('<div class="lecon"><nav class="menu" aria-label="Parties de la leçon"><div></div><p></p></nav></div>').firstElementChild, barre = $('.menu>div', boite);
     (histoire || cours).before(boite); boite.append(...[histoire, cours].filter(Boolean));
     const titre = (x) => (x === histoire ? D.scenes[id].titre : ($('h2>span', x) || $('h2', x)).textContent);
-    for (const x of fil) {
+    if (PC.matches) for (const x of fil) {
       const v = $('.voir', x), vus = $$(':scope > .dg:not(.more), :scope > .lab', x); if (!v && !vus.length) continue;
       const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
       d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
@@ -445,7 +447,7 @@ function moduleView(id, anchor) {
     const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
       /* Un schéma que sa colonne couperait passe en pleine largeur, le texte dessous. */
       if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8)) x.classList.add('large'); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
-    vues.forEach((x, k) => { if (x === histoire) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : glisse($('.coupure'))); x.append(f); });
+    vues.forEach((x, k) => { if (x === histoire && !TEL.matches) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : vers('questions')); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
   }
@@ -455,7 +457,7 @@ function moduleView(id, anchor) {
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
   const V = D.videos?.[id]; if (DECORS[id]) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
-    suites: [['Explications', () => glisse($('.video', main).nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]].filter((x) => !m.v || x[0] === 'Questions') }) : null, coupe = () => film.pause();
+    suites: [['Explications', () => vers('detail')], ['Questions', () => vers('questions')], ['Flashcards', () => vers('cartes')]].filter((x) => !m.v || x[0] === 'Questions') }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
@@ -465,10 +467,26 @@ function moduleView(id, anchor) {
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
     end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
+  if (TEL.matches && !m.v) ouvre = volets();
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
-  goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
+  goAnchor = (k) => { if (k === 'qcm') return ouvre ? ouvre('questions') : $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return ouvre ? ouvre('cartes') : $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { ouvre?.('detail'); enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
+}
+/* Sur téléphone, la leçon tient en trois volets sous la vidéo, un seul à la fois : on arrive aux questions d'un toucher. */
+function volets() {
+  const mod = $('.mod', main), V = {
+    detail: ['Détail', $$(':scope > .lecon, :scope > .animee, :scope > .cours', mod)],
+    cartes: ['Cartes', $$(':scope > .retourne, .aux-cartes', mod)],
+    questions: ['Questions', $$(':scope > .coupure, :scope > .jeu', mod)] };
+  const repere = h('<div class="volets-haut"></div>').firstElementChild, barre = h(`<nav class="volets" aria-label="Volets de la leçon">${Object.entries(V).map(([k, [nom]]) => `<button type="button" data-v="${k}" data-sfx="suite">${nom}</button>`).join('')}</nav>`).firstElementChild;
+  mod.classList.add('a-volets'); V.detail[1][0].before(repere, barre);
+  const montre = (v) => { for (const [k, [, l]] of Object.entries(V)) l.forEach((x) => { x.hidden = k !== v; }); $$('button', barre).forEach((b) => b.toggleAttribute('aria-current', b.dataset.v === v)); };
+  /* Le volet choisi vient sous la barre, qui reste en haut de l'écran. */
+  const ouvre = (v) => { tais(); montre(v); glisse(repere); };
+  $$('button', barre).forEach((b) => { b.onclick = () => ouvre(b.dataset.v); });
+  montre('detail');
+  return ouvre;
 }
 let goAnchor = null;
 /* Les mots de l'examen appris ailleurs : soulignés en pointillé à leur première apparition dans chaque partie, leur définition s'ouvre sur place. */
@@ -502,6 +520,8 @@ function ouvreBulle(s) {
 document.addEventListener('click', (ev) => { const s = ev.target.closest?.('.gl'); if (s) ouvreBulle(s); else if (!ev.target.closest?.('.gl-bulle')) fermeBulle(); });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fermeBulle(); else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList?.contains('gl')) { ev.preventDefault(); ouvreBulle(ev.target); } });
 addEventListener('hashchange', fermeBulle); addEventListener('resize', fermeBulle);
+/* Un téléphone le reste quand on le tourne : la page n'est pas redessinée, la vidéo continue. */
+const TEL = matchMedia('(max-width:700px), (max-height:500px) and (pointer:coarse)');
 /* Le plein écran de la vidéo change la largeur sans changer d'appareil : on ne redessine que si la mise en page change vraiment. */
 const PC = matchMedia('(min-width:1100px)'); let large = PC.matches; PC.addEventListener('change', () => { if (document.fullscreenElement || PC.matches === large) return; large = PC.matches; if (location.hash.startsWith('#/m/')) render(); });
 /* Apparition au défilement */
