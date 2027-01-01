@@ -1,5 +1,5 @@
 /* L'animation de lancement, au démarrage de l'application installée sur un téléphone : un client verse la raclette, la caméra recule sur une ville
-   éteinte où seuls l'enseigne et la fenêtre brillent, les bâtiments se rallument en douceur, le titre, puis l'accueil.
+   éteinte où seule la fenêtre brille, les néons de l'enseigne s'allument pendant ce recul, les bâtiments se rallument en douceur, le titre, puis l'accueil.
    Ce script est au tout début de la page, avant le reste : il pose un canvas opaque par-dessus tout. Une seule image complète est redessinée à chaque
    pas, sans calque confié au navigateur : agrandis, ils saccadaient sur téléphone. Les dessins (src/lancement/) arrivent dans donnees/lancement.js.
    LANCEMENT(fn) : app.js lui confie le premier affichage. Sans animation, il a lieu tout de suite ; sinon, quand la ville est rallumée : la construire
@@ -20,8 +20,8 @@ if(!veut())return direct;
 const borne=v=>v<0?0:v>1?1:v, entre=(t,debut,duree)=>borne((t-debut)/duree);
 const doux=x=>x*x*(3-2*x), ample=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, sort=x=>1-Math.pow(1-x,3), chute=x=>x*x;
 const mix=(a,b,x)=>a+(b-a)*x;
-/* Repères en millisecondes. cam, titre : [début, durée]. ville : [premier bâtiment, écart entre deux, durée d'un]. PATIENCE : la page est prête mais les dessins n'arrivent pas, on s'en passe. */
-const V={fin:3050,total:3650,cam:[1080,950],ville:[2000,130,420],titre:[2420,450]}, NUIT=260, PATIENCE=1500;
+/* Repères en millisecondes. cam, enseigne, titre : [début, durée]. ville : [premier bâtiment, écart entre deux, durée d'un]. PATIENCE : la page est prête mais les dessins n'arrivent pas, on s'en passe. */
+const V={fin:3050,total:3650,cam:[1080,950],enseigne:[1350,500],ville:[2000,130,420],titre:[2420,450]}, NUIT=260, PATIENCE=1500;
 
 const toile=document.createElement('canvas');toile.setAttribute('aria-hidden','true');
 toile.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:1000;background:#0c0718;touch-action:none';document.body.prepend(toile);
@@ -83,7 +83,7 @@ function dessine(g,I,t,nuit,cadre){
   plein('#2a1038',ell(180,228,17,17));
   const f=entre(t,950,350);if(f>0){const o=Math.sin(t/260)*4;g.globalAlpha=.75*f;for(const d of[-26,0,26])trait('#fff',6,()=>{g.moveTo(300+d,336-o);g.bezierCurveTo(290+d,322-o,310+d,314-o,300+d,298-o)});g.globalAlpha=1}
   g.restore();
-  couche('enseigne'); /* toujours allumée, comme la fenêtre */
+  couche('enseigne-eteinte');couche('enseigne',doux(entre(t,V.enseigne[0],V.enseigne[1]))); /* là dès le début, néons éteints : le regard reste sur la raclette */
   /* quai et reflets */
   const q=g.createLinearGradient(0,699,0,889);q.addColorStop(0,'#3d1a68');q.addColorStop(1,'#1a0b36');g.fillStyle=q;g.fillRect(-400,699,1190,900);g.fillStyle='#e98bb6';g.fillRect(-400,699,1190,4);
   if(tout<1){g.save();g.globalAlpha=1-tout;g.beginPath();g.rect(-40,703,470,300);g.clip();g.translate(195,703);g.scale(.8,1);const l=g.createRadialGradient(0,0,0,0,0,115);l.addColorStop(0,'#ffc06a99');l.addColorStop(1,'#ffc06a00');g.fillStyle=l;g.fillRect(-120,0,240,120);g.restore()}
