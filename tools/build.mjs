@@ -79,6 +79,8 @@ async function main() {
   if (films[PALACE]) paquets.palace = films[PALACE];
   const tous = JSON.parse(sons()), touche = (x) => /^(n-|piano-|pizz|harpe|entree)/.test(x.i);
   paquets['sons-touches'] = tous.filter(touche); paquets['sons-orchestre'] = tous.filter((x) => !touche(x));
+  /* Les dessins de l'animation de lancement : demandés seulement par l'application installée sur téléphone. */
+  paquets.lancement = Object.fromEntries(fs.readdirSync('src/lancement').map((f) => [f.slice(0, -5), `data:image/webp;base64,${b64(`src/lancement/${f}`)}`]));
   const examens = exams.map((x) => ({ id: x.id, title: x.title, exam: x.exam, questions: x.questions.map((q) => ({ id: q.id, obj: q.obj })) }));
   const data = JSON.stringify({ parts, bp, chaines: chaines(), mods, quiz, cards, exams: examens, textes, scenes: {}, glo: [], videos: Object.fromEntries(Object.keys(films).map((id) => [id, 0])) }).replace(/</g, '\\u003c');
 
@@ -90,7 +92,7 @@ async function main() {
   const liste = Object.entries(sources).map(([n, x]) => `${n}:${empreinte(x)}`).join(' ');
 
   const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
-  const page = (dedans) => read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
+  const page = (dedans) => read('src/index.html').replace('/*LANCEMENT*/', () => read('src/lancement.js')).replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
     .replace('/*JS*/', () => JS.map((f) => read(`src/${f}.js`)).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
   const signe = (html) => html.replace('/*V*/', empreinte(html)); /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
