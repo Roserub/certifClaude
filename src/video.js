@@ -150,7 +150,7 @@ globalThis.VIDEO = (() => {
     function cadre() {
       if (mort) return; const plein = document.fullscreenElement === vp, larg = plein ? vp.clientWidth : ecran.clientWidth; if (!larg) return;
       const haut = plein ? vp.clientHeight - st.offsetHeight - $('.v-barre').offsetHeight : Infinity, f = (plein ? larg / haut < 0.95 : larg < 600) ? 'portrait' : 'paysage', [W, H] = TAILLE[f], z = Math.min(larg / W, plein ? haut / H : f === 'portrait' ? Math.max(360, innerHeight - (st.hidden ? 250 : 332)) / H : Infinity);
-      toile.style.width = W + 'px'; toile.style.height = H + 'px'; toile.style.transform = `translateX(${(larg - W * z) / 2}px) scale(${z})`; ecran.style.height = H * z + 'px';
+      toile.style.width = W + 'px'; toile.style.height = H + 'px'; toile.style.transform = `translateX(${(larg - W * z) / 2}px) scale(${z})`; toile.style.setProperty('--v-marge', (larg - W * z) / 2 / z + 'px'); ecran.style.height = H * z + 'px';
       if (f !== forme) { forme = f; vp.dataset.forme = f; defile(); cv.width = W * 2; cv.height = H * 2; mur?.(cv, { W, H, sol: H * 0.88, T: 80, B: {}, tel: f === 'portrait' }, 2); }
     }
     const ro = new ResizeObserver(cadre); ro.observe(ecran); ro.observe(vp);
