@@ -110,6 +110,10 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - Une pression sur une flèche avance d'un bâtiment, des pressions rapprochées vont de cinq en cinq.
 - Une leçon finit toujours par « Retour au menu ».
 
+**Nom** (1er janvier 2027)
+- Le site s'appelle **Claude City Certified**, « CC Certified » sous l'icône. Sur l'accueil : « RacletteMAXING pour tes certifications Claude », et juste dessous « Site indépendant, sans lien avec Anthropic ».
+- La clé de sauvegarde `certifclaude.v1`, l'adresse, le nom du dépôt et l'`id` du manifest (`/certifClaude/`) ne changent pas : sinon la progression se perd.
+
 **Logo**
 - Le logo (le Raclette Palace et sa tablée, devant la ville) est choisi : `icons/source/`, d'où `tools/icones.mjs` tire les icônes. N'en propose pas d'autres. Le petit dessin au trait de l'en-tête reste les deux tours : le logo complet y serait illisible.
 

@@ -1,4 +1,6 @@
-# TokenMAXING
+# Claude City Certified
+
+**RacletteMAXING pour tes certifications Claude.** Site indépendant, sans lien avec Anthropic.
 
 Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une vidéo sur les deux examens (hors examen), 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et huit examens blancs en anglais.
 

@@ -2,17 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="3d4bfd34bcc2">
+<meta name="version" content="09b4cc002ae8">
 <meta name="donnees" content="m-deux-examens:db6df0d55e6f m-intro:bf42de00d826 m-modeles:b65bfb827c67 m-messages-api:08912f994bad m-tool-use:fe1dee66a43e m-mcp-bases:23c7ed96eff2 m-claude-code-bases:638f2b285de8 m-sdk-managed-agents:5544cefd66b4 m-prompts:f5f34e8ca840 m-contexte-memoire:c9a1d5e80dd8 m-prompt-caching:fa88c48ae078 m-decouverte-progressive:e311dfe38376 m-choix-modele-effort:ad4551b9ecdb m-delegation:4b6be4c6babe m-patterns:20a03ab64352 m-multi-agents:39fc1a188783 m-surfaces-runtimes:26b3bcc881ba m-architecture-valeur:3d59e29a789a m-connexions:f3892ec50979 m-rag:c02c6186af96 m-ancrage:fa71a6517d07 m-outils-moindre-privilege:fb119a899a5f m-identite-secrets:e0064daad7d5 m-fiabilite:8553f43eaf52 m-execution-durable:5a35afeb79a6 m-debit-capacite:e552c944353e m-latence:7f7796fa122f m-cout:c0db70738610 m-mcp-production:2e61224503ee m-evals:c5494603e525 m-juge-llm:086514e4244b m-experiences:1544fe4e32d6 m-changements:f5771c3566f8 m-migration-modele:41d8ca93f7cd m-telemetrie:52be4e314674 m-monitoring:d99b91432153 m-diagnostic:60621b2ad1f8 m-incidents:b4e4717a4164 m-injection-menaces:7f490dbafdf2 m-garde-fous:fc9dd59d0703 m-hitl:edda4f6606a3 m-risques:caa0ec869bbe m-conformite:1c8d220d78a9 m-biais:b8fefc5ca551 m-exigences-sla:1fb1fe21bf45 m-adr:0946bcc57947 m-handoff:3f54979ab0b1 m-config-entreprise:02e2a6f965b3 m-plugins-distribution:ba0fa510d7a6 m-flotte-parallele:32e8bad36ce4 m-revue-responsabilite:5b0b2e3a81c2 m-sans-surveillance:2bc58dc5ad8b examens:4a6013eba62d cartes:5d3b27008edf glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
+<title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro, une présentation des deux examens et 50 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
 <meta name="description" content="Cours complet en français pour les certifications Claude Certified Architect Professional (CCAR-P) et Developer Professional (CCDV-P) : une intro, les deux examens expliqués, 50 modules, schémas animés, QCM, flashcards et examens blancs.">
 <meta name="theme-color" content="#0c0718">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TokenMAXING">
+<meta name="apple-mobile-web-app-title" content="CC Certified">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icone-180.png">
@@ -112,6 +112,10 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord .grow{flex:1}
 
 .bord button{order:3}.bord{z-index:2}
+/* Le sous-titre, dans le ciel sous le nom : il laisse passer le doigt, la ville se fait glisser au travers. */
+.sous{position:absolute;left:var(--g);right:var(--g);top:calc(var(--haut) + env(safe-area-inset-top,0px) + .15rem);z-index:1;margin:0;pointer-events:none;line-height:1.3;text-shadow:0 0 4px #0a0616,0 0 14px #0a0616}.sous b{display:block;font-weight:640;font-size:1rem;color:var(--lampe);text-wrap:balance}.sous span{display:block;font-size:.82rem;color:var(--ink-2)}
+@media(max-width:560px){.sous{left:12px;right:12px}.sous b{font-size:.94rem}}
+@media(min-width:1001px){.sous b{font-size:1.12rem}.sous span{font-size:.9rem}}
 
 /* Accueil, sous la ville */
 .page.home{max-width:none}#bas>*{max-width:77.5rem;margin-left:auto;margin-right:auto}.home h2{margin-top:clamp(3rem,6vw,5rem)}
@@ -270,8 +274,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .cours>.between{margin-bottom:1.1rem}.cours>.between h2{margin-bottom:.4rem}
   .s-fiche,.box.case{padding-left:1.05rem;padding-right:1.05rem}.sit-n .btn{flex:1}.jeu-d{width:100vw;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
 }
-@media(max-width:820px){.brand span{width:min-content;white-space:normal;line-height:1;font-size:.95rem}}
+/* Sous 1536, le nom passe sur deux lignes : les liens de l'en-tête gardent leur place. */
+@media(max-width:1535px){.brand span{width:min-content;white-space:normal;line-height:1;font-size:.95rem}}
 @media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand svg{width:24px;height:24px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
+/* Les quatre boutons et le score doivent tenir à côté du nom sur 360 de large. */
+@media(max-width:380px){.brand span{font-size:.84rem}.top .ic{width:38px}}
 @media(max-width:345px){.brand span{display:none}}
 /* Flashcards sur un téléphone tenu debout : la carte et ses deux boutons se posent en bas, sous le pouce. */
 @media(max-width:700px) and (min-height:500px){
@@ -904,7 +911,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="top no-print">
-  <a class="brand" href="#/" aria-label="TokenMAXING, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Token<wbr>MAXING</span></a>
+  <a class="brand" href="#/" aria-label="Claude City Certified, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Claude&nbsp;City Certified</span></a>
   <nav class="liens" aria-label="Navigation principale"><a href="#/seance">Séance</a><a href="#/examens-blancs">Examens blancs</a><a href="#/flashcards">Flashcards</a><a href="#/fiches">Fiches</a><a href="#/glossaire">Glossaire</a></nav>
   <span class="grow"></span>
   <span class="score" id="score" title="Fenêtres allumées, et ta série en cours"></span>
@@ -3205,6 +3212,8 @@ globalThis.RUE = (() => {
   function monte(zone, o) {
     const v = ville(o.mods); if (!v) return null;
     const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq');
+    /* L'étiquette ne monte pas sur le sous-titre. */
+    const bandeau = zone.querySelector('.sous'); let plafond = 76;
     let tenu = 0, cache = false, part = 0, onde = 0, elan = 0, roule = false, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false, pos = null;
     zone.prepend(toile); toile.className = ''; const premier = cam == null || calme;
     const large = () => toile.clientWidth, milieu = () => { const m = (v.etat.cam + large() * (large() < 900 ? 0.5 : 0.6)) / v.FS; return T.reduce((a, x, i) => (Math.abs(x.x + x.w / 2 - m) < Math.abs(T[a].x + T[a].w / 2 - m) ? i : a), 0); }, centre = (i) => { const b = T[i], W = large(); return borne((b.x + b.w / 2) * v.FS - W * (W < 900 ? 0.5 : 0.6), v.min(), v.max()); };
@@ -3218,10 +3227,10 @@ globalThis.RUE = (() => {
       if (b) e.sel = [b.x / v.FW, (b.x + b.w) / v.FW, ((b.h + globalThis.VILLE.SOL + 60) / globalThis.VILLE.FH) * doux(onde)];
       v.dessine(calme ? 12 : t, d);
       const W = large(); if (prise || elan || roule) { const k = milieu(); if (T[k].q !== q) { q = T[k].q; o.quartier(q); } }
-      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(76, v.HL - (b.h + globalThis.VILLE.SOL + 34) * v.FS - etiq.offsetHeight - 14);
+      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(plafond, v.HL - (b.h + globalThis.VILLE.SOL + 34) * v.FS - etiq.offsetHeight - 14);
       etiq.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; etiq.style.setProperty('--x', borne(cx - x, 14, w - 14).toFixed(1) + 'px'); etiq.style.opacity = cache || cx < -30 || cx > W + 30 ? 0 : 1; etiq.style.pointerEvents = cache || cx < 0 || cx > W ? 'none' : '';
     }
-    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); }
+    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); plafond = bandeau ? bandeau.offsetTop + bandeau.offsetHeight + 6 : 76; }
     /* Une image sur deux quand rien ne bouge : l'eau et les enseignes n'en demandent pas plus, la batterie dit merci. */
     const tour = (n) => {
       if (!vivant || !vu || document.hidden) { der = 0; return; } requestAnimationFrame(tour); if (but == null && !prise && !elan && t - actif > 2.5 && (passe = !passe)) return;
@@ -4641,7 +4650,7 @@ function blocProgression(redessine) {
 }
 function progres() { const p = page(`<h1>Ta progression</h1><p>${GARDEE}</p><div id="prog"></div>`); $('#prog', p).replaceWith(blocProgression(render)); }
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">Claude City Certified</h1><p class="sous"><b>RacletteMAXING pour tes certifications Claude</b><span>Site indépendant, sans lien avec Anthropic</span></p><a class="etiq" hidden></a>
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Bâtiment précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Bâtiment suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0, guide = null;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
@@ -5292,7 +5301,7 @@ function render() {
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
   cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
-  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
+  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | Claude City Certified` : 'Claude City Certified : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
 }
