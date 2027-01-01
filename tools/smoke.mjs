@@ -51,4 +51,17 @@ if (!part) {
   if (vues !== attendues) { bad++; console.log('chaînes dans la correction', `${vues} au lieu de ${attendues}`); }
   await p.close();
 }
+/* Au hasard : à zéro, la question est fermée et comptée ratée ; fenêtre fermée, plus rien ne court. */
+if (!part) {
+  const p = await b.newPage(); await p.clock.install(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}')); await p.goto('about:blank'); await p.goto(url);
+  const notes = () => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('certifclaude.v1')).q || {}).map((r) => r.last).join());
+  await p.click('header [data-jeu]'); await p.waitForSelector('#jeu .chrono'); const secondes = +(await p.textContent('#jeu .chrono b'));
+  if (!(secondes >= 18 && secondes <= 60)) { bad++; console.log('chrono : durée hors bornes', secondes); }
+  await p.clock.fastForward(61000); await p.waitForSelector('#jeu .chrono.perdu');
+  const ouvertes = await p.locator('#jeu .opt:not(:disabled)').count(), perdu = await notes();
+  if (ouvertes || perdu !== '0') { bad++; console.log('chrono écoulé', ouvertes, 'réponses encore ouvertes, notes', perdu); }
+  await p.click('#jeu-x'); await p.click('header [data-jeu]'); await p.waitForSelector('#jeu .chrono'); await p.click('#jeu-x'); await p.clock.fastForward(61000);
+  if (await notes() !== '0') { bad++; console.log('le chrono court encore, fenêtre fermée'); }
+  await p.close();
+}
 await b.close(); console.log(bad ? `${bad} problème(s)` : 'Toutes les pages passent'); process.exit(bad ? 1 : 0);

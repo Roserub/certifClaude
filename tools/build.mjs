@@ -42,13 +42,15 @@ const CHAINES = json('content/chaines.json');
 const chaineDe = Object.fromEntries(CHAINES.flatMap((c) => Object.entries(c.questions).map(([id, on]) => [id, [c.id, on.join(' ')]])));
 const chaines = () => Object.fromEntries(CHAINES.map((c) => [c.id, { titre: inline(c.titre), ...(c.avant && { avant: inline(c.avant) }), ...(c.note && { note: inline(c.note) }),
   etapes: c.etapes.map((x) => ({ id: x.id, r: x.r, t: inline(x.t), d: inline(x.d) })) }]));
-const renderQ = (q, en) => ({ ...q, ...(chaineDe[q.id] && { ch: chaineDe[q.id] }), stem: enonce(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })), ...(en && { en: { stem: enonce(en.stem), t: en.options.map(inline) } }) });
+const renderQ = (q, en, reflexion) => ({ ...q, ...(chaineDe[q.id] && { ch: chaineDe[q.id] }), ...(reflexion && { reflexion }), stem: enonce(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })), ...(en && { en: { stem: enonce(en.stem), t: en.options.map(inline) } }) });
 async function main() {
   /* La page de travail des sons, quand elle est sur cet ordinateur. */
   if (fs.existsSync('tools/catalogue-sons.mjs')) await import('./catalogue-sons.mjs');
   const parts = json('content/parts.json'), bp = json('content/blueprint.json');
   const textesDe = (id) => fs.existsSync(`content/textes/${id}.json`) ? json(`content/textes/${id}.json`) : (console.warn(`textes : il manque ${id}`), undefined);
   const films = videos(), PALACE = 'raclette-palace';
+  /* Le chrono du mode au hasard : les secondes de réflexion (calcul compris) de chaque question. Sans entrée, la page en compte 9. */
+  const reflexions = json('content/chrono.json');
   /* paquets : un fichier par nom, avec ce qu'il contient. « mods, quiz, cards… » : ce que la page garde d'emblée. */
   const paquets = {}, tpl = [], mods = {}, quiz = {}, cards = {}, textes = {}, lus = {}, uniques = new Map();
   let nq = 0, nc = 0;
@@ -60,7 +62,7 @@ async function main() {
     const q = json(`content/quiz/${id}.json`), T = textesDe(id);
     /* Les questions suivent l'ordre des parties du cours qui les enseignent. */
     const ou = T?.indices || {}, rang = (x) => r.html.indexOf(`id="${id}--${ou[x.id]}"`);
-    const en = anglais(id, q.questions), complet = [...q.questions].sort((a, b) => rang(a) - rang(b)).map((x) => renderQ(x, en[x.id]));
+    const en = anglais(id, q.questions), complet = [...q.questions].sort((a, b) => rang(a) - rang(b)).map((x) => renderQ(x, en[x.id], reflexions[x.id]));
     /* Une même question posée dans deux modules ne fait qu'une carte : « u » la désigne. */
     const cartes = q.cards.map((c) => { if (!uniques.has(c.q)) uniques.set(c.q, uniques.size); return { q: inline(c.q), a: inline(c.a), u: uniques.get(c.q) }; });
     quiz[id] = complet.map((x) => ({ id: x.id, obj: x.obj })); cards[id] = cartes.map((c) => ({ u: c.u })); lus[id] = cartes;
