@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="ef8e85e2a509">
+<meta name="version" content="9432046019f3">
 <meta name="donnees" content="m-deux-examens:db6df0d55e6f m-intro:bf42de00d826 m-modeles:b65bfb827c67 m-messages-api:08912f994bad m-tool-use:fe1dee66a43e m-mcp-bases:23c7ed96eff2 m-claude-code-bases:638f2b285de8 m-sdk-managed-agents:5544cefd66b4 m-prompts:f5f34e8ca840 m-contexte-memoire:c9a1d5e80dd8 m-prompt-caching:fa88c48ae078 m-decouverte-progressive:e311dfe38376 m-choix-modele-effort:ad4551b9ecdb m-delegation:4b6be4c6babe m-patterns:20a03ab64352 m-multi-agents:39fc1a188783 m-surfaces-runtimes:26b3bcc881ba m-architecture-valeur:3d59e29a789a m-connexions:f3892ec50979 m-rag:c02c6186af96 m-ancrage:fa71a6517d07 m-outils-moindre-privilege:fb119a899a5f m-identite-secrets:e0064daad7d5 m-fiabilite:8553f43eaf52 m-execution-durable:5a35afeb79a6 m-debit-capacite:e552c944353e m-latence:7f7796fa122f m-cout:c0db70738610 m-mcp-production:2e61224503ee m-evals:c5494603e525 m-juge-llm:086514e4244b m-experiences:1544fe4e32d6 m-changements:f5771c3566f8 m-migration-modele:41d8ca93f7cd m-telemetrie:52be4e314674 m-monitoring:d99b91432153 m-diagnostic:60621b2ad1f8 m-incidents:b4e4717a4164 m-injection-menaces:7f490dbafdf2 m-garde-fous:fc9dd59d0703 m-hitl:edda4f6606a3 m-risques:caa0ec869bbe m-conformite:1c8d220d78a9 m-biais:b8fefc5ca551 m-exigences-sla:1fb1fe21bf45 m-adr:0946bcc57947 m-handoff:3f54979ab0b1 m-config-entreprise:02e2a6f965b3 m-plugins-distribution:ba0fa510d7a6 m-flotte-parallele:32e8bad36ce4 m-revue-responsabilite:5b0b2e3a81c2 m-sans-surveillance:2bc58dc5ad8b examens:4a6013eba62d cartes:5d3b27008edf glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -869,7 +869,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 @media print{.bati-t{display:none}}
 
 /* Décors propres à une leçon (decors.js) : la scène derrière le titre et la vidéo, son bâtiment en grand, et les personnages qu'elle présente. */
-.decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) 270px;background:var(--fond)}
+.decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) 150px;background:var(--fond)}
 .mod>.decor{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}
 /* Seul le dessin du fond reste immobile : la vidéo, posée dans le même cadre, garde ses animations. */
 .d-art *,.d-gens *{animation:none!important}.decor.sans-film{padding-bottom:350px}.decor.sans-film>.tete{margin-bottom:0}.mod>.decor.sans-film{margin-bottom:1.6rem}.mod>.decor.d-tool-use>.tete{padding-top:4.6rem}
@@ -894,7 +894,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .d-gens{position:absolute;right:calc(50% + 524px);bottom:44px;margin:0;gap:1rem}.d-gens figure{width:clamp(120px,9vw,180px)}
 }
 @media(max-width:700px){
-  .decor{padding-bottom:200px}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
+  .decor{padding-bottom:110px}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
   .decor .d-bat{order:-1;width:fit-content;justify-self:center}.d-bat img{height:250px}
   .d-art .d-tel{display:block}.d-art .d-sol{height:170px}.d-art .d-g,.d-art .d-d{width:46vw;opacity:.75}
   .decor .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}
@@ -902,9 +902,13 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 }
 @media print{.decor{background:none}.d-art,.d-gens,.d-bat{display:none!important}}
 @media(max-width:700px){.d-mcp-production .d-art .d-ciel{opacity:.3}}
-/* V3 : le bâtiment n'est plus dessiné en haut des leçons (sa place reste, pour les décors) ; au téléphone, les côtés ne passent plus sous la vidéo. */
-.decor .d-bat{visibility:hidden}
-@media(max-width:700px){.decor .d-art .d-g,.decor .d-art .d-d{display:none}}
+/* V3 (aperçu) : la bande sous la vidéo est plus haute, le bâtiment n'est plus dessiné en haut (sa place reste), et au téléphone les côtés ne passent plus sous la vidéo.
+   « .ancien » (le bouton de comparaison) rend la mise en page d'avant. */
+.decor:not(.ancien):not(.sans-film){padding-bottom:270px}
+.decor:not(.ancien) .d-bat{visibility:hidden}
+@media(max-width:700px){.decor:not(.ancien):not(.sans-film){padding-bottom:200px}.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}}
+.d-compare{display:inline-block;margin-top:.8rem;padding:.5rem 1rem;border-radius:999px;border:2px solid #ffc83d;background:#1b0d38;color:#ffe9a8;font:inherit;font-weight:700;text-shadow:none;cursor:pointer}
+@media print{.d-compare{display:none}}
 </style>
 </head>
 <body>
@@ -2334,6 +2338,9 @@ globalThis.DECORS = (() => {
     'sans-surveillance': { art: foret, gens: [], fond: 'linear-gradient(#030d1a,#092032 46%,#0f343e 76%,#03101a)' },
   });
 })();
+
+/* Aperçu V3 : les décors d'avant, gardés de côté avant que src/decors/ ne les remplace, pour le bouton « Voir l'ancien décor ». */
+globalThis.DECORS_ANCIENS = { ...DECORS };
 
 /* L'ADR : le grand registre ouvert sur son lutrin (options, décision, compromis), le meuble à fiches où l'ancienne fiche barrée reste à côté de la nouvelle, les volumes numérotés. */
 (() => {
@@ -7792,6 +7799,19 @@ function decor(id) {
   $('.neons', tete).replaceWith(h(`<div class="d-bat${lights(id).some(Boolean) ? '' : ' nuit'}"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
   if (D.fond) z.style.setProperty('--fond', D.fond);
   tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
+  compare(id, z, tete);
+}
+/* Aperçu V3 : un bouton remet sur place le décor d'avant, puis le nouveau. Seul le dessin change : la vidéo continue. */
+function compare(id, z, tete) {
+  const b = h('<div><button type="button" class="d-compare"></button></div>').firstElementChild.firstElementChild, art = $('.d-art', z);
+  const montre = (ancien) => {
+    const D = (ancien ? DECORS_ANCIENS : DECORS)[id];
+    art.innerHTML = D.art(); z.classList.toggle('ancien', ancien);
+    if (D.fond) z.style.setProperty('--fond', D.fond); else z.style.removeProperty('--fond');
+    b.textContent = ancien ? 'Voir le nouveau décor' : 'Voir l’ancien décor';
+  };
+  b.textContent = 'Voir l’ancien décor'; b.addEventListener('click', () => montre(!z.classList.contains('ancien')));
+  tete.firstElementChild.append(b);
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
 function devanture(id) {
