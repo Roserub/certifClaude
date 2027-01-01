@@ -85,6 +85,8 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **À la fin d'une leçon**, quand toutes ses questions sont réussies, son bâtiment s'allume en grand, comme l'hôtel : à la place de la façade des QCM sur PC, au-dessus de « Tout est allumé » sur téléphone (`allumage`, `src/app.js`).
 
+**En bas de page**, tant que le bâtiment n'est pas allumé, « Allumer le bâtiment » (il remonte aux questions) passe devant « Retour au menu », qui reprend la première place ensuite. Seul le Raclette Palace cache le retour au menu avant l'allumage.
+
 **Pour aller plus loin** : en bas de la leçon, avant les sources, les cours que sa vidéo conseille (blocs `plusloin` et `renvoi`), chacun montré par son bâtiment, allumé et cerclé s'il est fini, au clair de lune sinon (`plusLoin`, `src/app.js`).
 
 **Chaque leçon a ses fenêtres de QCM** : la façade à côté des questions est le haut de son bâtiment, avec une forme de fenêtre, un mur et des objets à elle, un par question, cachés tant qu'elle n'est pas réussie (`src/facade.js`, dessins dans `src/vignettes.js`). Une nouvelle leçon doit y avoir sa ligne : `npm run check -- --all` le vérifie.
