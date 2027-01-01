@@ -38,9 +38,8 @@ export function css() {
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
 export const sons = () => JSON.stringify(json('src/sons/index.json').map((x) => ({ ...x, d: b64(`src/sons/${x.f}.mp3`) })));
-/* L'énoncé se lit en texte courant ; seule la question, sa dernière phrase interrogative, est en gras. */
-const question = (s) => { const f = s.lastIndexOf('?'); if (f < 0) return s; let d = 0; for (const m of s.slice(0, f).matchAll(/[.!?:;»"”)]\s+(?=[\p{Lu}«“`])|\n+/gu)) { const i = m.index + m[0].length; if (!((s.slice(0, i).match(/`/g) || []).length % 2)) d = i; } return d || s.length > 160 ? `${s.slice(0, d)}<b class="qf">${s.slice(d, f + 1)}</b>${s.slice(f + 1)}` : s; };
-const enonce = (s) => (s.includes('\n') ? md.render(question(s)) : inline(question(s)));
+/* Rien ne met la question en avant dans l'énoncé : au vrai examen, tout est dans le même texte. */
+const enonce = (s) => (s.includes('\n') ? md.render(s) : inline(s));
 /* « en » : l'énoncé et les réponses en anglais, quand la traduction est à jour (tools/anglais.mjs). */
 /* Les chaînes à savoir par cœur (content/chaines.json) : chaque question rattachée porte « ch », son identifiant puis les étapes en jeu. */
 const CHAINES = json('content/chaines.json');
