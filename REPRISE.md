@@ -104,7 +104,7 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - C'est la première étape, obligatoire. Tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel : « Celui-là en premier ».
 
 **Ville**
-- Rien ne s'allume sans bonne réponse, sauf les points de la grande roue et la cabine bleue de la tour de l'aéroport.
+- Rien ne s'allume sans bonne réponse, sauf de tout petits points de lumière sur certains bâtiments seulement, demandés le 1er janvier 2027 (« pas sur toutes », « pour que ça donne envie de cliquer »).
 - Le titre d'un bâtiment disparaît quand la souris le quitte.
 - Une pression sur une flèche avance d'un bâtiment, des pressions rapprochées vont de cinq en cinq.
 - Une leçon finit toujours par « Retour au menu ».
