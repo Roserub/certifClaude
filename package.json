@@ -6,7 +6,7 @@
   "scripts": {
     "check": "node tools/check.mjs",
     "build": "node tools/build.mjs",
-    "test": "node tools/check.mjs --all && node tools/scene.mjs --all --sans-image && node tools/textes.mjs --all && node tools/videos.mjs && node tools/build.mjs && node tools/sound.mjs && node tools/smoke.mjs",
+    "test": "node tools/check.mjs --all && node tools/scene.mjs --all --sans-image && node tools/textes.mjs --all && node tools/videos.mjs && node tools/anglais.mjs && node tools/build.mjs && node tools/sound.mjs && node tools/smoke.mjs",
     "scene": "node tools/scene.mjs",
     "textes": "node tools/textes.mjs",
     "videos": "node tools/videos.mjs"
