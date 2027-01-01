@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="9c8c954a8504">
+<meta name="version" content="3229d2a0f875">
 <meta name="donnees" content="m-deux-examens:7e56a553a3f7 m-intro:b905348295c9 m-modeles:78a01145f682 m-messages-api:b63c42634902 m-tool-use:cd50cc802870 m-mcp-bases:67cf1b521c9c m-claude-code-bases:e0245cdf665a m-sdk-managed-agents:16256c75d1fe m-prompts:30d13081d953 m-contexte-memoire:441d960e20c3 m-prompt-caching:9d7ad8787318 m-decouverte-progressive:e26f49755e52 m-choix-modele-effort:23e5b4c04294 m-delegation:32da9796720a m-patterns:72f19caeca68 m-multi-agents:5c25c608fdc0 m-surfaces-runtimes:8c991ad15af5 m-architecture-valeur:21ff9cb6e10b m-connexions:1ec103267f0f m-rag:608cbebfab8d m-ancrage:74093e5d816d m-outils-moindre-privilege:9e106404fc99 m-identite-secrets:0c51967e2662 m-fiabilite:5c3230b835fd m-execution-durable:3361aa5ed80a m-debit-capacite:3afd6edc801c m-latence:f2b5f8c45fd3 m-cout:bc133b4260b3 m-mcp-production:679417be4e92 m-evals:d1933a6cdf91 m-juge-llm:b9819d0af982 m-experiences:39f9bb2a1760 m-changements:b27e658f3972 m-migration-modele:e5c16d190dca m-telemetrie:292ea481b084 m-monitoring:fa628976d35a m-diagnostic:629e76a78795 m-incidents:3769f8e5a745 m-injection-menaces:da702c361b3d m-garde-fous:2f8b639eb3ab m-hitl:47af657ed41a m-risques:d87ded103aa3 m-conformite:b46488bbf58d m-biais:87b7b0e379ff m-exigences-sla:f967e2370c93 m-adr:94c1b69a18b4 m-handoff:2bf9ae5c6b37 m-config-entreprise:fcec24a102ee m-plugins-distribution:3dbdf0ca5b5b m-flotte-parallele:c8163e02086f m-revue-responsabilite:59c6aa108693 m-sans-surveillance:36fd7f755950 examens:eabb3485783f cartes:5d3b27008edf glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -898,83 +898,6 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 <p class="dit no-print" id="dit" role="status"></p>
 <dialog id="jeu" class="jeu-d" aria-label="Question surprise"><button class="btn sm" id="jeu-x">Fermer</button><div id="jeu-b"></div></dialog>
 <dialog id="search" class="sr" aria-label="Recherche"><input type="search" id="search-i" placeholder="Exemple : idempotence, kappa, bypassPermissions" autocomplete="off" aria-label="Chercher dans tout le cours"><ol id="search-r"></ol></dialog>
-<template id="p-auto-evaluation"><h1 id="auto-evaluation--auto-evaluation-du-site">Auto-évaluation du site</h1>
-<p>Ce site a été écrit et relu par Claude. Voici la note qu'il se donne au 28 décembre 2026, comment elle a été mesurée, et ce qui reste fragile.</p>
-<h2 id="auto-evaluation--la-note-90-sur-100">La note : 90 sur 100</h2>
-<p>C'est la moyenne simple de six critères. Chaque critère est une part de contrôles réussis. Les relecteurs sont des modèles Claude neufs, qui jugeaient des tirages au hasard sans connaître la note précédente ni le corrigé.</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Critère</th>
-<th>26 décembre</th>
-<th>28 décembre</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Couverture</strong></td>
-<td>95,9</td>
-<td><strong>98</strong></td>
-</tr>
-<tr>
-<td><strong>Exactitude</strong></td>
-<td>89,6</td>
-<td><strong>90</strong></td>
-</tr>
-<tr>
-<td><strong>Entraînement</strong></td>
-<td>92,3</td>
-<td><strong>87</strong></td>
-</tr>
-<tr>
-<td><strong>Visuel</strong></td>
-<td>97</td>
-<td><strong>93</strong></td>
-</tr>
-<tr>
-<td><strong>Termes</strong></td>
-<td>91,7</td>
-<td><strong>80</strong></td>
-</tr>
-<tr>
-<td><strong>Usage</strong></td>
-<td>100</td>
-<td><strong>90</strong></td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>La baisse de 94 à 90 ne vient pas seulement du site.</strong> Les tirages sont plus petits, les relecteurs ont été plus sévères sur la langue et les questions, et l'usage a été essayé tâche par tâche. Compte quelques points de marge sur chaque critère.</p>
-<h2 id="auto-evaluation--ce-que-les-mesures-ont-donne">Ce que les mesures ont donné</h2>
-<h3 id="auto-evaluation--couverture">Couverture</h3>
-<p><em>Tout ce que demandent les deux guides officiels est-il enseigné ici ?</em> Les guides ont été découpés en 245 points, et un sur quatre a été contrôlé : 60 enseignés, 1 en partie (comparer les hiérarchies d'agents), aucun absent. C'est un sondage, avec une relecture plutôt indulgente.</p>
-<h3 id="auto-evaluation--exactitude">Exactitude</h3>
-<p><em>Chaque fait tient-il face à la documentation officielle ?</em> Sur 85 passages, 61 affirment quelque chose de vérifiable : 55 sont exacts, 6 imprécis, aucun n'est faux. Une affirmation imprécise compte comme ratée.</p>
-<p><strong>Depuis, toutes les leçons ont été relues face à la documentation officielle</strong> (1er janvier 2027) : environ 200 phrases corrigées, presque toutes imprécises, une dizaine fausses. Sur un nouveau tirage de 105 passages, 68 affirment quelque chose de vérifiable : 67 sont exacts, 1 imprécis, corrigé lui aussi. La note du tableau n'a pas été recalculée.</p>
-<h3 id="auto-evaluation--entrainement">Entraînement</h3>
-<p><em>Les questions demandent-elles un raisonnement ?</em> Sur 56 questions, un relecteur sans corrigé a trouvé les 56 réponses prévues. Trois contrôles par question, 22 ratés sur 168 : 13 énoncés qui soufflent la réponse, 7 jeux d'options qui la trahissent, 2 réponses discutables. Sans lire l'énoncé, un petit modèle (Haiku) trouve 40 % des réponses des QCM de module et 20 % de celles des examens blancs, alors que le hasard donnerait environ 25 %.</p>
-<p><strong>Depuis, les questions ont été reprises</strong> (1er janvier 2027). Beaucoup d'énoncés ont été réécrits, puis les répétitions retirées : les leçons passent de 597 à 379 questions, une par notion importante. Un lecteur sévère, sans corrigé, jugeait au départ que 59 % des énoncés soufflaient la réponse ; sur les questions actuelles, environ un sur quatre. La note du tableau n'a pas été recalculée.</p>
-<h3 id="auto-evaluation--visuel">Visuel</h3>
-<p><em>Chaque schéma est-il utile, juste et lisible, sur ordinateur et sur téléphone ?</em> 4 contrôles ratés sur 60, tous sur ordinateur : deux schémas coupés sur le côté, deux écrits trop petit.</p>
-<h3 id="auto-evaluation--termes">Termes</h3>
-<p><em>Un seul mot par notion, expliqué, dans une langue simple ?</em> Sur 81 passages, 65 se comprennent en une lecture et 16 en demandent deux (jargon non expliqué, phrases sans sujet).</p>
-<p><strong>Depuis, les textes courts ont été réécrits et les textes complets relus deux fois</strong> (1er janvier 2027). Quatre lecteurs neufs ont jugé 240 passages, anciens et nouveaux mélangés, sans savoir lesquels : 30 % des anciens demandaient deux lectures, contre 7 % des nouveaux. La note du tableau n'a pas été recalculée.</p>
-<h3 id="auto-evaluation--usage">Usage</h3>
-<p><em>Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?</em> 18 tâches réussies sur 20 sur un téléphone simulé. Les deux ratées : l'écran de fin d'un bâtiment restait caché sous l'écran (corrigé depuis, non remesuré), et le bouton retour ne referme pas le menu « Plan ».</p>
-<aside class="box trap"><p class="box-t"><span>Piège</span> Cette note ne prouve pas que tu réussiras</p>
-<p>Elle vient de relecteurs qui sont eux aussi des modèles Claude. Le vrai juge reste ton résultat aux examens blancs, puis à l'examen.</p>
-</aside>
-<h2 id="auto-evaluation--ce-qui-reste-fragile">Ce qui reste fragile</h2>
-<ul>
-<li><strong>Il reste sans doute des phrases imprécises.</strong> Le dernier tirage en a trouvé une sur 68, mais c'est un sondage. Quand un détail compte, vérifie-le dans la documentation officielle.</li>
-<li><strong>La langue reste dense par endroits</strong>, surtout dans les tableaux. Environ un passage sur quinze demande deux lectures. Le défaut vient du cours, pas de toi.</li>
-<li><strong>Certaines questions restent trop faciles à deviner.</strong> L'énoncé pointe vers la réponse, sans les détails contradictoires qu'un vrai examen ajoute.</li>
-<li><strong>Sur ordinateur, quelques schémas larges débordent</strong> de leur colonne.</li>
-<li><strong>Les examens blancs ne sont pas calibrés.</strong> Aucun humain ne les a passés avant toi.</li>
-<li><strong>Le produit bouge vite.</strong> Modèles, prix, fonctions en bêta et tableaux de disponibilité ont été vérifiés le 1er janvier 2027.</li>
-<li><strong>Certaines règles de l'examen ne sont pas publiques</strong> : points partiels, pénalité, calcul exact du score.</li>
-<li><strong>Lire ne remplace pas pratiquer.</strong> Reproduis au moins une boucle d'agent, une eval et un canary.</li>
-</ul>
-</template>
 <template id="p-examen"><h1 id="examen--l-examen-en-clair">L'examen en clair</h1>
 <p>Deux examens séparés, même format. Voici ce qui est officiel, ce qui a changé en décembre 2026 et comment gérer tes deux heures.</p>
 <h2 id="examen--les-deux-examens">Les deux examens</h2>
@@ -4405,7 +4328,7 @@ const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/program
 const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${t}<small>${x}</small></button>`).join('')}</div>`;
 const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
 /* ---------- Sommaire ---------- */
-const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['progression', 'Progression'], ['auto-evaluation', 'Auto-évaluation du site']];
+const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['progression', 'Progression']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
@@ -4480,7 +4403,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
 const tpl = (id) => document.getElementById(id)?.content.cloneNode(true);
 const page = (html, wide) => { main.replaceChildren(h(`<div class="page${wide ? ' wide' : ''}">${html}</div>`)); const p = main.firstElementChild; banner(p); return p; };
 /* Tête des pages hors modules : un pan de mur, le titre et quelques enseignes qui grésillent quand on les touche. */
-const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], seance: ['horloge', 'cible', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], progression: ['base', 'drapeau', 'graphe'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
+const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], seance: ['horloge', 'cible', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], progression: ['base', 'drapeau', 'graphe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
 function banner(p) {
   const t = MURS[route()[0] === 'm' ? PALACE : route()[0]], h1 = $(':scope > h1', p); if (!t || !h1) return;
   const crumb = h1.previousElementSibling, lead = h1.nextElementSibling?.tagName === 'P' ? h1.nextElementSibling : null, b = h(`<div class="tete mur-b${p.classList.contains('wide') ? '' : ' etroit'}"><div></div><div class="neons">${t.map((x) => `<button tabindex="-1" aria-hidden="true" data-sfx="flip">${signe(x)}</button>`).join('')}</div></div>`).firstElementChild;
@@ -5277,7 +5200,7 @@ function render() {
 }
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
