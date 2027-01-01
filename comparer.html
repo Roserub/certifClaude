@@ -11,9 +11,12 @@
 html,body{height:100%;background:#111318;color:#eef0f4;font:14px/1.3 system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 header{padding:calc(8px + env(safe-area-inset-top)) 8px 6px;border-bottom:1px solid #2b2f39}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:520px;margin:0 auto}
-button{min-height:42px;border:1px solid #3a3f4b;border-radius:10px;background:#1b1e26;color:inherit;font:600 15px system-ui,sans-serif;cursor:pointer}
-button[aria-pressed=true]{background:#eef0f4;border-color:#eef0f4;color:#111318}
+nav{display:grid;grid-template-columns:repeat(4,1fr) 1.25fr;gap:6px;max-width:520px;margin:0 auto}
+button{min-height:42px;border:1px solid #3a3f4b;border-radius:10px;background:#1b1e26;color:inherit;font:600 15px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+button[data-v][aria-pressed=true]{background:#eef0f4;border-color:#eef0f4;color:#111318}
+#cent{margin-left:4px;border-color:#ffb454;color:#ffb454}
+#cent[aria-pressed=true]{background:#ffb454;color:#111318}
+button:disabled{opacity:.5}
 button:focus-visible,a:focus-visible{outline:2px solid #ffb454;outline-offset:2px}
 p{display:flex;justify-content:space-between;gap:12px;max-width:520px;margin:6px auto 0;color:#aab0bd;font-size:13px}
 a{color:#eef0f4;white-space:nowrap}
@@ -22,15 +25,15 @@ iframe{flex:1;width:100%;border:0;background:#111318}
 </head>
 <body>
 <header>
-  <nav aria-label="Version affichée">
-    <button data-v="live">Live</button><button data-v="v2">V2</button><button data-v="v3">V3</button><button data-v="v4">V4</button>
+  <nav aria-label="Version et progression">
+    <button data-v="live">Live</button><button data-v="v2">V2</button><button data-v="v3">V3</button><button data-v="v4">V4</button><button id="cent" aria-pressed="false" aria-label="Sauvegarde 100 %">100 %</button>
   </nav>
   <p><span id="quoi" role="status"></span><a id="plein" target="_blank" rel="noopener">Plein écran ↗</a></p>
 </header>
 <iframe id="site" title="Version choisie du site" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
 <script>
 /* Une seule version chargée à la fois : un téléphone ne tient pas quatre sites de front, et aucun son ne continue derrière.
-   Tout est servi par le même domaine, ce qui permet de garder le même écran d'une version à l'autre. */
+   Tout est servi par le même domaine, ce qui permet de garder le même écran d'une version à l'autre, et la même progression. */
 const R = '/Roserub/certifClaude/';
 const V = {
   live: { dos: 'main', quoi: 'Ce qui est en ligne aujourd\'hui' },
@@ -38,8 +41,26 @@ const V = {
   v3: { dos: 'V3', quoi: 'La V2, avec « Ma séance »' },
   v4: { dos: 'V4', quoi: 'L\'agence, nouvelle philosophie' }
 };
-const cadre = document.getElementById('site');
+/* La progression de ce domaine-ci : le vrai site (roserub.github.io) range la sienne ailleurs, on n'y touche pas. */
+const CLE = 'certifclaude.v1', AVANT = 'comparer.avant', CENT = 'comparer.cent';
+const cadre = document.getElementById('site'), cent = document.getElementById('cent');
 let actuelle = null, place = { hash: '', y: 0 }, placeV4 = { page: 'index.html', hash: '', y: 0 }, aRemettre = 0, minuteries = [];
+
+const lis = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+/* Charger la sauvegarde 100 % (ce qu'il y avait avant est mis de côté), ou la retirer. */
+async function range(on) {
+  if (on) {
+    const s = await (await fetch('sauvegarde-100.json', { cache: 'no-cache' })).json();
+    for (const d of Object.values(s.agence.d)) d.due = Date.now() + 35 * 864e5;
+    if (lis(CENT) !== '1') localStorage.setItem(AVANT, lis(CLE) || '');
+    localStorage.setItem(CLE, JSON.stringify(s));
+  } else {
+    const a = lis(AVANT);
+    if (a) localStorage.setItem(CLE, a); else localStorage.removeItem(CLE);
+  }
+  localStorage.setItem(CENT, on ? '1' : '0');
+}
+const montreCent = () => cent.setAttribute('aria-pressed', lis(CENT) === '1');
 
 /* Où en est le cadre : version, page, écran et hauteur. */
 function lit() {
@@ -56,7 +77,7 @@ function retient() {
 }
 function marque(nom) {
   actuelle = nom;
-  for (const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === nom);
+  for (const b of document.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', b.dataset.v === nom);
   document.getElementById('quoi').textContent = V[nom].quoi;
   history.replaceState(null, '', '#' + nom);
 }
@@ -77,14 +98,34 @@ cadre.addEventListener('load', () => {
   for (const t of ['touchstart', 'wheel', 'keydown', 'mousedown']) w.addEventListener(t, stop, { once: true, passive: true });
   minuteries = [250, 900, 2000].map((d) => setTimeout(() => w.scrollTo({ top: y, behavior: 'instant' }), d));
 });
-document.querySelector('nav').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) montre(b.dataset.v); });
+document.querySelector('nav').addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (b) montre(b.dataset.v); });
+cent.addEventListener('click', async () => {
+  const boutons = document.querySelectorAll('button'), nom = actuelle;
+  for (const b of boutons) b.disabled = true;
+  /* La version affichée est d'abord fermée : elle réécrirait sa progression par-dessus. */
+  if (lit()) {
+    retient();
+    await new Promise((ok) => { cadre.addEventListener('load', ok, { once: true }); cadre.contentWindow.location.replace('about:blank'); });
+  }
+  let rate = false;
+  try { await range(lis(CENT) !== '1'); } catch { rate = true; }
+  montreCent(); actuelle = null; montre(nom);
+  if (rate) document.getElementById('quoi').textContent = 'La sauvegarde n\'a pas chargé';
+  for (const b of boutons) b.disabled = false;
+});
 document.getElementById('plein').addEventListener('click', (ev) => {
   const s = lit(); if (!s) return;
-  const base = s.nom === 'live' ? 'https://roserub.github.io/certifClaude/' : R + V[s.nom].dos + '/';
+  /* Avec la sauvegarde, Live reste la copie d'ici : le vrai site n'a pas cette progression. */
+  const base = s.nom === 'live' && lis(CENT) !== '1' ? 'https://roserub.github.io/certifClaude/' : R + V[s.nom].dos + '/';
   ev.currentTarget.href = base + s.page + s.hash;
 });
-const demande = location.hash.slice(1);
-montre(V[demande] ? demande : 'live');
+(async () => {
+  /* Première visite : la sauvegarde 100 % est chargée d'office. */
+  if (lis(CENT) === null) { try { await range(true); } catch { /* stockage bloqué ou fichier absent : le site s'ouvre sans */ } }
+  montreCent();
+  const demande = location.hash.slice(1);
+  montre(V[demande] ? demande : 'live');
+})();
 </script>
 </body>
 </html>
