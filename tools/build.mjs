@@ -29,7 +29,7 @@ export function css() {
   return [
     face('Mona Sans Variable', `${M}-normal.woff2`, '200 900', 'font-stretch:75% 125%;'), face('Mona Sans Variable', `${M}-italic.woff2`, '200 900', 'font-stretch:75% 125%;font-style:italic;'),
     face('JetBrains Mono Variable', `${N}-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2`, '100 800'),
-    read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'), read('src/video.css'), read('src/tableau.css'),
+    read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'), read('src/video.css'), read('src/tableau.css'), read('src/decors.css'),
   ].join('\n');
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
@@ -79,7 +79,7 @@ async function main() {
   for (const [n, x] of Object.entries(sources)) if (!fs.existsSync(`donnees/${n}.js`) || read(`donnees/${n}.js`) !== x) fs.writeFileSync(`donnees/${n}.js`, x);
   const liste = Object.entries(sources).map(([n, x]) => `${n}:${empreinte(x)}`).join(' ');
 
-  const JS = ['donnees', 'neon', 'scene', 'tableau', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'];
+  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'];
   const page = (dedans) => read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
     .replace('/*JS*/', () => JS.map((f) => read(`src/${f}.js`)).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
