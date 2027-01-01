@@ -427,7 +427,7 @@
     "Claude Code a un mode sans frein, bypassPermissions. Il fait tout, sans rien demander. Sur un poste avec tes clés, interdis-le.",
     "Mais attention à ce qui se passe ensuite. Quelqu'un le demande quand même. Tu imagines une erreur ? Non. La session démarre, dans un autre mode.",
     "Sur une machine automatique, personne ne répond aux questions. Tout est refusé, rien n'est fait. Et le voyant est vert.",
-    "Donne-lui plutôt le mode dontAsk : ce qui est sur la liste passe, le reste est refusé, sans attendre."
+    "Donne-lui plutôt le mode dontAsk : Claude lit le dossier et fait ce qui est sur la liste. Le reste est refusé, sans attendre."
    ],
    "blocs": [
     {

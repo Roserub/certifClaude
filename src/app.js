@@ -203,7 +203,7 @@ function decor(id) {
   const D = DECORS[id], tete = $('.tete', main), film = $('.video', main), p = BATIMENTS.photo(LECONS_BAT[id], part(id), 3.5);
   const gens = D.gens.map(([o, nom]) => `<figure>${TABLEAU.QUI[o]({})}<figcaption>${e(nom)}</figcaption></figure>`).join('');
   const z = h(`<div class="decor d-${id}"><div class="d-art" aria-hidden="true">${D.art()}</div>${gens ? `<div class="d-gens" aria-hidden="true">${gens}</div>` : ''}</div>`).firstElementChild;
-  $('.neons', tete).replaceWith(h(`<div class="d-bat"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
+  $('.neons', tete).replaceWith(h(`<div class="d-bat${lights(id).some(Boolean) ? '' : ' nuit'}"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
   if (D.fond) z.style.setProperty('--fond', D.fond);
   tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
 }
@@ -364,7 +364,8 @@ let venaitDe = null;
 document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(render, 300); });
 
 /* La question suivante arrive au-dessus de l'écran quand la correction était longue : on y ramène la page, et la musique continue. */
-const suivre = (el) => { if (el && el.getBoundingClientRect().top < 70) glisse(el); };
+/* Sur téléphone, la barre des volets couvre le haut de l'écran : la question doit arriver dessous, pas derrière. */
+const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. */
 function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
@@ -477,16 +478,16 @@ function moduleView(id, anchor) {
 /* Sur téléphone, la leçon tient en trois volets sous la vidéo, un seul à la fois : on arrive aux questions d'un toucher. */
 function volets() {
   const mod = $('.mod', main), V = {
+    questions: ['Questions', $$(':scope > .coupure, :scope > .jeu', mod)],
     detail: ['Détail', $$(':scope > .lecon, :scope > .animee, :scope > .cours', mod)],
-    cartes: ['Cartes', $$(':scope > .retourne, .aux-cartes', mod)],
-    questions: ['Questions', $$(':scope > .coupure, :scope > .jeu', mod)] };
+    cartes: ['Cartes', $$(':scope > .retourne, .aux-cartes', mod)] };
   const repere = h('<div class="volets-haut"></div>').firstElementChild, barre = h(`<nav class="volets" aria-label="Volets de la leçon">${Object.entries(V).map(([k, [nom]]) => `<button type="button" data-v="${k}" data-sfx="suite">${nom}</button>`).join('')}</nav>`).firstElementChild;
   mod.classList.add('a-volets'); V.detail[1][0].before(repere, barre);
   const montre = (v) => { for (const [k, [, l]] of Object.entries(V)) l.forEach((x) => { x.hidden = k !== v; }); $$('button', barre).forEach((b) => b.toggleAttribute('aria-current', b.dataset.v === v)); };
   /* Le volet choisi vient sous la barre, qui reste en haut de l'écran. */
   const ouvre = (v) => { tais(); montre(v); glisse(repere); };
   $$('button', barre).forEach((b) => { b.onclick = () => ouvre(b.dataset.v); });
-  montre('detail');
+  montre('questions');
   return ouvre;
 }
 let goAnchor = null;

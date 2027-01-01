@@ -15,7 +15,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 - **Ma séance** (`#/seance`) : douze questions choisies. Les erreurs d'abord (la moitié au plus), puis les réponses justes arrivées à échéance (1, 3, 7, 16 puis 35 jours, sans jamais l'afficher), puis quelques neuves des leçons commencées. Dessous : un domaine précis, les points faibles, les erreurs, tout Architecte ou tout Développeur.
 - **Vidéos** : la position est gardée par leçon (« Reprendre à 3:12 »). Les noms du bandeau se touchent pour changer de partie ; au clavier, Page préc. et Page suiv.
 - **Clavier** : 1 à 9 répondent à la question à l'écran (Entrée valide un choix multiple) ; en ville, gauche, droite et Entrée ; sur une carte retournée, 1 et 2.
-- **Téléphone** : sous la vidéo d'une leçon, trois volets (Détail, Cartes, Questions), un seul affiché à la fois ; le détail se lit partie par partie, comme sur PC. Une carte retournée se pousse à droite (sue) ou à gauche (pas sue).
+- **Téléphone** : sous la vidéo d'une leçon, trois volets (Questions, ouvert à l'arrivée, puis Détail et Cartes), un seul affiché à la fois ; le détail se lit partie par partie, comme sur PC. Une carte retournée se pousse à droite (sue) ou à gauche (pas sue).
 - **Glossaire** : un mot souligné en pointillé dans une leçon s'ouvre au toucher.
 
 ## Modifier le cours
@@ -78,6 +78,8 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 **Chaque leçon a son bâtiment**, choisi par Corentin et dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux quartiers, la rue s’ouvre sur un espace (`src/espaces.js` : rivière, parc, marché, port, camping, étang, alpage, plage, terrain de basket), qui s’allume avec le quartier qu’il termine. Le ciel suit la progression : nuit jusque vers 20 %, plein crépuscule à 100 %. À partir de 50 %, un bouton lune permet de garder la nuit (`S.nuit`), et une annonce le dit une fois. La taille de chaque bâtiment est dans la table à la fin de `batiments-lecons.js`.
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
+
+**Hors de la ville, un bâtiment éteint se voit au clair de lune** (`lune`, dans `photo` de `src/batiments.js`) : il garde ses couleurs, mates et refroidies, ses vitres reflètent le ciel et un trait sombre le détache du décor. Rien n'y brille ; un halo froid seulement derrière lui en haut d'une leçon (`.d-bat.nuit`). La ville n'est pas concernée.
 
 **À la fin d'une leçon**, quand toutes ses questions sont réussies, son bâtiment s'allume en grand, comme l'hôtel : à la place de la façade des QCM sur PC, au-dessus de « Tout est allumé » sur téléphone (`allumage`, `src/app.js`).
 
