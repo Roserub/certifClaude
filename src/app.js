@@ -247,7 +247,7 @@ function allumage(id, tour, fin) {
 /* Le toit de la façade des QCM : le bâtiment de la leçon, éclairé autant que ses fenêtres. */
 const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2);
 /* On rejoue : la façade des QCM revient à sa place. */
-const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
+const rallie = (tour) => { if (!tour.classList.contains('fini') && !$(':scope > .cliche', tour)) return; tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); $$('.fe', tour).forEach((f) => f.classList.remove('va', 'rate')); /* sinon elles rejoueraient leur allumage en reparaissant */ };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
 function map(k) {
@@ -407,26 +407,54 @@ document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(ren
 /* La question suivante arrive au-dessus de l'écran quand la correction était longue : on y ramène la page, et la musique continue. */
 /* Sur téléphone, la barre des volets couvre le haut de l'écran : la question doit arriver dessous, pas derrière. */
 const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
-/* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. */
-function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
-  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
+/* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. Toucher une fenêtre de la façade y mène tout droit. */
+function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
+  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0, vue = null, attente = 0;
+  /* Les questions commencées et pas finies : on les retrouve comme on les a laissées, essais compris. */
+  const entamees = new Map();
+  /* La file reprend à la fenêtre k et continue dans l'ordre des fenêtres. */
+  const depuis = (k) => { const rang = (q) => (qs.indexOf(q) - k + qs.length) % qs.length; line.sort((a, b) => rang(a) - rang(b)); };
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const show = () => { const q = line[0]; if (!q) return finish(); end?.rejoue?.(); const k = qs.indexOf(q); vise?.(k);
-    const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
-      onDone: (ok) => { line.shift();
+  const titre = (q) => (S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : line.length > 1 ? `Encore ${fenetres(line.length)}` : 'La dernière fenêtre');
+  const pose = (q, el) => { clearTimeout(attente); end?.rejoue?.(); vise?.(qs.indexOf(q)); vue = q; el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
+  const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q);
+    let el = entamees.get(q.id);
+    if (el) { el.parle?.(); $('.q-h b', el).textContent = titre(q); $('.ops', el).classList.remove('secoue'); return pose(q, el); }
+    el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: titre(q), onTry: (ok, premier) => essai?.(k, ok, premier),
+      onDone: (ok) => { entamees.delete(q.id); line = line.filter((x) => x !== q);
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
         if (!ok) { line = line.filter((x) => S.q[x.id]?.last !== 1); line.splice(Math.min(3, line.length), 0, q); }
         onDone?.(ok);
         /* Dernière fenêtre : la fin vient sans bouton, à la place du bouton suivant, l'explication restant dessous. Le temps que la fenêtre s'allume. */
-        if (!line.length) return void setTimeout(() => box.isConnected && finish(true), 700);
+        if (!line.length) return void (attente = setTimeout(() => box.isConnected && finish(true), 700));
         const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${ok ? 'Allumer la suivante' : 'Me venger'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.suite', el).append(r); b.focus({ preventScroll: true }); } });
-    el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
-  const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
-    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
-    $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    entamees.set(q.id, el); pose(q, el); };
+  /* Une fenêtre déjà allumée se relit, corrigée, sans risque : on ne la rejoue que si on le demande. */
+  const revoir = (k) => { const q = qs[k], el = question(q, { mode: 'review', pick: q.options.flatMap((o, i) => (o.ok ? [i] : [])), seed: (S.q[q.id]?.n || 0) + 1, label: `Fenêtre ${k + 1}, allumée` });
+    const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? 'Allumer la suivante' : 'Question suivante'}</button><button class="btn" data-r data-sfx="suite">La rejouer (elle peut s'éteindre)</button>${line.length ? '' : '<button class="btn" data-b data-sfx="suite">Voir le bâtiment</button>'}</div>`), b = $('[data-b]', r);
+    $('[data-n]', r).onclick = () => { if (line.length) { depuis(k + 1); show(); } else revoir((k + 1) % qs.length); suivre(box.firstElementChild); };
+    $('[data-r]', r).onclick = () => { line = [q, ...line.filter((x) => x !== q)]; show(); suivre(box.firstElementChild); };
+    if (b) b.onclick = () => finish();
+    $('.suite', el).append(r); pose(q, el); };
+  /* La fenêtre touchée : sa question se pose, ou sa correction. La question doit ensuite être à l'écran. */
+  const ouvrir = (k) => { const q = qs[k]; if (!q) return;
+    /* Sa propre fenêtre, déjà à l'écran : on ne touche à rien, une correction en cours de lecture reste là. */
+    if (q !== vue) {
+      if (!line.includes(q) && S.q[q.id]?.last === 1) revoir(k);
+      else { if (!line.includes(q)) line.push(q); depuis(k); show(); }
+    }
+    const el = box.firstElementChild; suivre(el); if (el.getBoundingClientRect().top > innerHeight * 0.65) glisse(facade); };
+  const finish = (dessous) => { vise?.(-1); vue = null; if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
+    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button><button class="btn" data-v data-sfx="suite">Revoir les fenêtres</button></div></div></div>`).firstElementChild;
+    $('[data-z]', f).onclick = () => { again = true; entamees.clear(); line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    $('[data-v]', f).onclick = () => { revoir(0); suivre(box.firstElementChild); };
     end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
+  if (facade) {
+    facade.addEventListener('click', (ev) => { const f = ev.target.closest('.fe'); if (f) ouvrir(+f.dataset.f); });
+    facade.addEventListener('keydown', (ev) => { const f = ev.target.closest('.fe'); if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ouvrir(+f.dataset.f); } });
+  }
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
@@ -449,7 +477,7 @@ function moduleView(id, anchor) {
     <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" role="group" aria-label="Les questions, une par fenêtre">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
     <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row aux-cartes"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     ${plusLoin(id)}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
@@ -515,9 +543,9 @@ function moduleView(id, anchor) {
   /* En bas de page : tant que le bâtiment n'est pas allumé, c'est lui qu'on met en avant, et le retour au menu reste à côté, en discret. */
   const pied = $('.row.au-menu', main), peintPied = () => { const fini = lights(id).every(Boolean); pied.innerHTML = fini ? AU_MENU : '<button class="btn pri" data-sfx="suite">Allumer le bâtiment</button><a class="btn" href="#/">Retour au menu</a>'; if (!fini) pied.firstElementChild.onclick = () => vers('questions'); };
   peintPied();
-  const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
+  const leave = deck($('#deck'), qs, { facade: tour, door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); f.forEach((g) => g.setAttribute('aria-label', `Question ${k + 1}${g.classList.contains('on') ? ', réussie' : ''}`)); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); peintPied(); },
     end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();

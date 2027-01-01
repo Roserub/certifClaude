@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="3d0afcca2de8">
+<meta name="version" content="fdea59d79610">
 <meta name="donnees" content="m-deux-examens:db6df0d55e6f m-intro:bf42de00d826 m-modeles:b65bfb827c67 m-messages-api:08912f994bad m-tool-use:fe1dee66a43e m-mcp-bases:23c7ed96eff2 m-claude-code-bases:638f2b285de8 m-sdk-managed-agents:5544cefd66b4 m-prompts:f5f34e8ca840 m-contexte-memoire:c9a1d5e80dd8 m-prompt-caching:fa88c48ae078 m-decouverte-progressive:e311dfe38376 m-choix-modele-effort:ad4551b9ecdb m-delegation:4b6be4c6babe m-patterns:20a03ab64352 m-multi-agents:39fc1a188783 m-surfaces-runtimes:26b3bcc881ba m-architecture-valeur:3d59e29a789a m-connexions:f3892ec50979 m-rag:c02c6186af96 m-ancrage:fa71a6517d07 m-outils-moindre-privilege:fb119a899a5f m-identite-secrets:e0064daad7d5 m-fiabilite:8553f43eaf52 m-execution-durable:5a35afeb79a6 m-debit-capacite:e552c944353e m-latence:7f7796fa122f m-cout:c0db70738610 m-mcp-production:2e61224503ee m-evals:c5494603e525 m-juge-llm:086514e4244b m-experiences:1544fe4e32d6 m-changements:f5771c3566f8 m-migration-modele:41d8ca93f7cd m-telemetrie:52be4e314674 m-monitoring:d99b91432153 m-diagnostic:60621b2ad1f8 m-incidents:b4e4717a4164 m-injection-menaces:7f490dbafdf2 m-garde-fous:fc9dd59d0703 m-hitl:edda4f6606a3 m-risques:caa0ec869bbe m-conformite:1c8d220d78a9 m-biais:b8fefc5ca551 m-exigences-sla:1fb1fe21bf45 m-adr:0946bcc57947 m-handoff:3f54979ab0b1 m-config-entreprise:02e2a6f965b3 m-plugins-distribution:ba0fa510d7a6 m-flotte-parallele:32e8bad36ce4 m-revue-responsabilite:5b0b2e3a81c2 m-sans-surveillance:2bc58dc5ad8b examens:4a6013eba62d cartes:5d3b27008edf glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:d3dc4a131a02">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -134,6 +134,8 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .sc-t{font-size:clamp(1.25rem,1rem + 1vw,1.7rem)!important;margin:0 0 1rem!important;font-stretch:108%;font-weight:680}
 .jeu{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr);gap:clamp(1.5rem,4vw,4.2rem);align-items:start;scroll-margin-top:calc(var(--haut) + 1rem)}.facade{position:sticky;top:calc(var(--haut) + 1rem)}.facade .fac{display:block;width:min(100%,calc((100dvh - var(--haut) - 2.5rem)*var(--r)));height:auto;margin:0 auto;border-radius:16px}.fac.fl-l{display:none!important}
 .fe .in,.fe .ha{opacity:0;transition:opacity .5s}.fe.on .in,.fe.on .ha{opacity:1}.fe.va .in,.fe.va .ha{animation:allume 1.1s linear both}.fe.rate .in,.fe.rate .ha{animation:grille .95s linear both}@keyframes grille{0%{opacity:0}6%{opacity:.9}12%{opacity:.1}20%{opacity:1}26%{opacity:.2}34%{opacity:.7}44%,100%{opacity:0}}.fe .cu{opacity:0}.fe.cible .cu{opacity:1;animation:pouls 2.2s ease-in-out infinite}@keyframes pouls{50%{opacity:.35}}
+/* Les fenêtres se touchent : le halo, plus large que la fenêtre, ne doit pas voler le clic de sa voisine. */
+.fe{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.fe .ha{pointer-events:none}@media(hover:hover){.fe:not(.cible):hover .cu{opacity:.55}}.fe:focus-visible .cu{opacity:1;stroke:#fff3dc;stroke-width:5}
 
 /* Questions : des interrupteurs */
 .q{min-width:0}.q-h{display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:center;font-size:.95rem;color:var(--ink-2);margin-bottom:.8rem}.q-h b{color:var(--ink);font-weight:600}
@@ -315,7 +317,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .volets-haut{scroll-margin-top:calc(env(safe-area-inset-top,0px) - 16px)}
 .volets{position:sticky;top:calc(var(--haut) + env(safe-area-inset-top,0px));z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:0 calc(-1*var(--g)) 1.4rem;padding:.6rem var(--g);background:var(--bg);border-bottom:1px solid var(--line)}
 /* Sous les volets, l'écart entre les blocs de la leçon ferait descendre le contenu pour rien. */
-.mod.a-volets{gap:0}.a-volets>.decor,.a-volets>.ambiance{margin-bottom:0}.a-volets>.coupure{display:none}.a-volets>.page{margin-top:2.6rem!important}.a-volets #deck>*{scroll-margin-top:3.6rem}
+.mod.a-volets{gap:0}.a-volets>.decor,.a-volets>.ambiance{margin-bottom:0}.a-volets>.coupure{display:none}.a-volets>.page{margin-top:2.6rem!important}.a-volets #deck>*,.a-volets .facade{scroll-margin-top:3.6rem}
 /* Leçon sur PC : plus de largeur, un menu numéroté, le schéma à gauche et le texte à droite. */
 @media screen and (min-width:1100px){
   .mod{max-width:96rem}.mod .tete:not(.etroit){padding-left:max(var(--g),calc(50vw - 48rem));padding-right:max(var(--g),calc(50vw - 48rem))}
@@ -3738,7 +3740,7 @@ globalThis.FACADE = (() => {
       else if (forme === 'casier') apres = `<path d="M${x - gx / 2 - 1} ${y + fh + 3}h${fw + gx + 2}v${large ? 7 : 11}h${-fw - gx - 2}z" fill="#8a4c34"/><path d="M${x - gx / 2 - 1} ${y + fh + 3}h${fw + gx + 2}v2.500h${-fw - gx - 2}z" fill="#e0a070"/><path d="M${x - gx / 2 - 1} ${y + fh + (large ? 10 : 14)}h${fw + gx + 2}v5h${-fw - gx - 2}z" fill="#0b0419" opacity=".45"/>`;
       else if (forme === 'theatre') apres = `<path d="M${x} ${y}h${fw * 0.17}q${-fw * 0.01} ${fh * 0.55} ${-fw * 0.12} ${fh * 0.66}q${-fw * 0.03} ${fh * 0.18} ${fw * 0.03} ${fh * 0.34}H${x}zM${x + fw} ${y}h${-fw * 0.17}q${fw * 0.01} ${fh * 0.55} ${fw * 0.12} ${fh * 0.66}q${fw * 0.03} ${fh * 0.18} ${-fw * 0.03} ${fh * 0.34}H${x + fw}z" fill="#c22c56" stroke="#1a0b2e" stroke-width="2"/><path d="M${x - 4} ${y}h${fw + 8}v${fh * 0.08}${Array.from({ length: 5 }, () => `q${f(-(fw + 8) / 10)} ${f(fh * 0.1)} ${f(-(fw + 8) / 5)} 0`).join('')}z" fill="#e2486e" stroke="#1a0b2e" stroke-width="2"/>`;
       if (forme !== 'casier' && forme !== 'hublot' && forme !== 'bulle' && forme !== 'nacelle' && forme !== 'ecusson') apres += `<path d="M${x - (large ? 7 : 11)} ${y + fh + (large ? 4 : 5)}h${fw + (large ? 14 : 22)}v${large ? 5 : 7}h${-fw - (large ? 14 : 22)}z" fill="${lisere}"/><path d="M${x - (large ? 5 : 9)} ${y + fh + (large ? 9 : 12)}h${fw + (large ? 10 : 18)}v5h${-fw - (large ? 10 : 18)}z" fill="#0b0419" opacity=".5"/>`;
-      o += `<g class="fe${etat[k] ? ' on' : ''}" data-f="${k}" data-o="${objet}"><clipPath id="fq${u}${k}"><path d="${d}"/></clipPath><ellipse class="ha" cx="${cx}" cy="${y + fh * 0.55}" rx="${fw}" ry="${fh}" fill="url(#fh${u}${t})"/>${avant}<path d="${d}" fill="#1e0f3a" stroke="${lisere}" stroke-width="${cadre + 3}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#1e0f3a" stroke-width="${cadre}" stroke-linejoin="round"/><path d="${d}" fill="url(#fv${u})"/><g clip-path="url(#fq${u}${k})"><path d="M${x + fw * 0.06} ${y + fh}L${x + fw * 0.36} ${y - 6}h${fw * 0.11}L${x + fw * 0.17} ${y + fh}z" fill="#fff" opacity=".08"/><g class="in"><rect x="${x - 14}" y="${y - 14}" width="${fw + 28}" height="${fh + 28}" fill="url(#fi${u}${t})"/><rect x="${x - 14}" y="${y + fh * 0.87}" width="${fw + 28}" height="${fh * 0.3}" fill="${LUM[t][2]}" opacity=".5"/>${VIG.pose(objet, ox, oy, taille)}</g></g><path d="${d}" fill="none" stroke="#1a0b2e" stroke-width="3" stroke-linejoin="round"/>${apres}<path class="cu" d="${rr(x - (large ? 9 : 15), y - (large ? 10 : 18), fw + (large ? 18 : 30), fh + (large ? 22 : 36), large ? 7 : 11)}" fill="none" stroke="#ffcb8c" stroke-width="2.500"/></g>`;
+      o += `<g class="fe${etat[k] ? ' on' : ''}" data-f="${k}" data-o="${objet}" role="button" tabindex="0" data-sfx="suite" aria-label="Question ${k + 1}${etat[k] ? ', réussie' : ''}"><rect x="${f(x - gx / 2)}" y="${f(y - gy / 2)}" width="${fw + gx}" height="${fh + gy}" fill="transparent"/><clipPath id="fq${u}${k}"><path d="${d}"/></clipPath><ellipse class="ha" cx="${cx}" cy="${y + fh * 0.55}" rx="${fw}" ry="${fh}" fill="url(#fh${u}${t})"/>${avant}<path d="${d}" fill="#1e0f3a" stroke="${lisere}" stroke-width="${cadre + 3}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#1e0f3a" stroke-width="${cadre}" stroke-linejoin="round"/><path d="${d}" fill="url(#fv${u})"/><g clip-path="url(#fq${u}${k})"><path d="M${x + fw * 0.06} ${y + fh}L${x + fw * 0.36} ${y - 6}h${fw * 0.11}L${x + fw * 0.17} ${y + fh}z" fill="#fff" opacity=".08"/><g class="in"><rect x="${x - 14}" y="${y - 14}" width="${fw + 28}" height="${fh + 28}" fill="url(#fi${u}${t})"/><rect x="${x - 14}" y="${y + fh * 0.87}" width="${fw + 28}" height="${fh * 0.3}" fill="${LUM[t][2]}" opacity=".5"/>${VIG.pose(objet, ox, oy, taille)}</g></g><path d="${d}" fill="none" stroke="#1a0b2e" stroke-width="3" stroke-linejoin="round"/>${apres}<path class="cu" d="${rr(x - (large ? 9 : 15), y - (large ? 10 : 18), fw + (large ? 18 : 30), fh + (large ? 22 : 36), large ? 7 : 11)}" fill="none" stroke="#ffcb8c" stroke-width="2.500"/></g>`;
     }
     return o + '</svg>';
   };
@@ -4684,7 +4686,7 @@ function allumage(id, tour, fin) {
 /* Le toit de la façade des QCM : le bâtiment de la leçon, éclairé autant que ses fenêtres. */
 const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2);
 /* On rejoue : la façade des QCM revient à sa place. */
-const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
+const rallie = (tour) => { if (!tour.classList.contains('fini') && !$(':scope > .cliche', tour)) return; tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); $$('.fe', tour).forEach((f) => f.classList.remove('va', 'rate')); /* sinon elles rejoueraient leur allumage en reparaissant */ };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
 function map(k) {
@@ -4844,26 +4846,54 @@ document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(ren
 /* La question suivante arrive au-dessus de l'écran quand la correction était longue : on y ramène la page, et la musique continue. */
 /* Sur téléphone, la barre des volets couvre le haut de l'écran : la question doit arriver dessous, pas derrière. */
 const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
-/* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. */
-function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
-  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
+/* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. Toucher une fenêtre de la façade y mène tout droit. */
+function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
+  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0, vue = null, attente = 0;
+  /* Les questions commencées et pas finies : on les retrouve comme on les a laissées, essais compris. */
+  const entamees = new Map();
+  /* La file reprend à la fenêtre k et continue dans l'ordre des fenêtres. */
+  const depuis = (k) => { const rang = (q) => (qs.indexOf(q) - k + qs.length) % qs.length; line.sort((a, b) => rang(a) - rang(b)); };
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const show = () => { const q = line[0]; if (!q) return finish(); end?.rejoue?.(); const k = qs.indexOf(q); vise?.(k);
-    const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
-      onDone: (ok) => { line.shift();
+  const titre = (q) => (S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : line.length > 1 ? `Encore ${fenetres(line.length)}` : 'La dernière fenêtre');
+  const pose = (q, el) => { clearTimeout(attente); end?.rejoue?.(); vise?.(qs.indexOf(q)); vue = q; el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
+  const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q);
+    let el = entamees.get(q.id);
+    if (el) { el.parle?.(); $('.q-h b', el).textContent = titre(q); $('.ops', el).classList.remove('secoue'); return pose(q, el); }
+    el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: titre(q), onTry: (ok, premier) => essai?.(k, ok, premier),
+      onDone: (ok) => { entamees.delete(q.id); line = line.filter((x) => x !== q);
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
         if (!ok) { line = line.filter((x) => S.q[x.id]?.last !== 1); line.splice(Math.min(3, line.length), 0, q); }
         onDone?.(ok);
         /* Dernière fenêtre : la fin vient sans bouton, à la place du bouton suivant, l'explication restant dessous. Le temps que la fenêtre s'allume. */
-        if (!line.length) return void setTimeout(() => box.isConnected && finish(true), 700);
+        if (!line.length) return void (attente = setTimeout(() => box.isConnected && finish(true), 700));
         const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${ok ? 'Allumer la suivante' : 'Me venger'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.suite', el).append(r); b.focus({ preventScroll: true }); } });
-    el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
-  const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
-    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
-    $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    entamees.set(q.id, el); pose(q, el); };
+  /* Une fenêtre déjà allumée se relit, corrigée, sans risque : on ne la rejoue que si on le demande. */
+  const revoir = (k) => { const q = qs[k], el = question(q, { mode: 'review', pick: q.options.flatMap((o, i) => (o.ok ? [i] : [])), seed: (S.q[q.id]?.n || 0) + 1, label: `Fenêtre ${k + 1}, allumée` });
+    const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? 'Allumer la suivante' : 'Question suivante'}</button><button class="btn" data-r data-sfx="suite">La rejouer (elle peut s'éteindre)</button>${line.length ? '' : '<button class="btn" data-b data-sfx="suite">Voir le bâtiment</button>'}</div>`), b = $('[data-b]', r);
+    $('[data-n]', r).onclick = () => { if (line.length) { depuis(k + 1); show(); } else revoir((k + 1) % qs.length); suivre(box.firstElementChild); };
+    $('[data-r]', r).onclick = () => { line = [q, ...line.filter((x) => x !== q)]; show(); suivre(box.firstElementChild); };
+    if (b) b.onclick = () => finish();
+    $('.suite', el).append(r); pose(q, el); };
+  /* La fenêtre touchée : sa question se pose, ou sa correction. La question doit ensuite être à l'écran. */
+  const ouvrir = (k) => { const q = qs[k]; if (!q) return;
+    /* Sa propre fenêtre, déjà à l'écran : on ne touche à rien, une correction en cours de lecture reste là. */
+    if (q !== vue) {
+      if (!line.includes(q) && S.q[q.id]?.last === 1) revoir(k);
+      else { if (!line.includes(q)) line.push(q); depuis(k); show(); }
+    }
+    const el = box.firstElementChild; suivre(el); if (el.getBoundingClientRect().top > innerHeight * 0.65) glisse(facade); };
+  const finish = (dessous) => { vise?.(-1); vue = null; if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
+    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button><button class="btn" data-v data-sfx="suite">Revoir les fenêtres</button></div></div></div>`).firstElementChild;
+    $('[data-z]', f).onclick = () => { again = true; entamees.clear(); line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    $('[data-v]', f).onclick = () => { revoir(0); suivre(box.firstElementChild); };
     end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
+  if (facade) {
+    facade.addEventListener('click', (ev) => { const f = ev.target.closest('.fe'); if (f) ouvrir(+f.dataset.f); });
+    facade.addEventListener('keydown', (ev) => { const f = ev.target.closest('.fe'); if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ouvrir(+f.dataset.f); } });
+  }
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
@@ -4886,7 +4916,7 @@ function moduleView(id, anchor) {
     <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" role="group" aria-label="Les questions, une par fenêtre">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
     <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row aux-cartes"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     ${plusLoin(id)}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
@@ -4952,9 +4982,9 @@ function moduleView(id, anchor) {
   /* En bas de page : tant que le bâtiment n'est pas allumé, c'est lui qu'on met en avant, et le retour au menu reste à côté, en discret. */
   const pied = $('.row.au-menu', main), peintPied = () => { const fini = lights(id).every(Boolean); pied.innerHTML = fini ? AU_MENU : '<button class="btn pri" data-sfx="suite">Allumer le bâtiment</button><a class="btn" href="#/">Retour au menu</a>'; if (!fini) pied.firstElementChild.onclick = () => vers('questions'); };
   peintPied();
-  const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
+  const leave = deck($('#deck'), qs, { facade: tour, door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); f.forEach((g) => g.setAttribute('aria-label', `Question ${k + 1}${g.classList.contains('on') ? ', réussie' : ''}`)); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); peintPied(); },
     end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();
