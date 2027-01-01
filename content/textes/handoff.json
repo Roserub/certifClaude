@@ -26,9 +26,9 @@
   "le-test-de-3-heures-du-matin": {
    "dessin": "horloge",
    "accroche": "3 h du matin, et tu ne réponds pas",
-   "lien": "Le système marche. Il faut maintenant qu'une autre personne sache le faire tourner.",
+   "lien": "Ton système marche. Le handoff est le moment où une autre équipe apprend à le faire tourner sans toi.",
    "voir": {
-    "q": "3 h du matin, tu es injoignable : que trouver ?",
+    "q": "3 h du matin, tu es injoignable. Que doit dire ton dossier ?",
     "signes": [
      [
       "Normal ?",
@@ -50,14 +50,14 @@
     "cas": [
      {
       "b": "4 % de refusals ce soir",
-      "s": "Incendie ou mardi ordinaire ? Le dossier donne la valeur normale de chaque mesure, son seuil et qui reçoit l'alerte.",
+      "s": "Claude refuse 4 % des demandes (refusal). Est-ce grave ? Le dossier donne la valeur normale de chaque mesure, le seuil d'alerte et la personne prévenue.",
       "oui": [
        0
       ]
      },
      {
       "b": "Les refusals doublent",
-      "s": "La hausse suit un changement de version : le runbook donne la version précédente et la commande pour la remettre (rollback).",
+      "s": "Tout a commencé après un changement de version. Le dossier donne la version précédente et la commande pour la remettre : c'est un rollback.",
       "oui": [
        1
       ]
@@ -71,14 +71,14 @@
      },
      {
       "b": "Un défaut déjà accepté",
-      "s": "Sans la liste des problèmes connus, l'astreinte refait une enquête déjà faite, ou « corrige » un comportement voulu.",
+      "s": "Le dossier liste les problèmes connus. Sans cette liste, l'astreinte refait une enquête déjà faite, ou « corrige » un comportement voulu.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Handoff complet : quelqu'un qui n'a jamais vu le projet peut diagnostiquer, faire un rollback et changer de version sans toi.",
+     "Un handoff est complet si la personne d'astreinte, qui n'a jamais vu le projet, peut trouver la panne, faire un rollback et changer de version sans toi.",
      "Un handoff transfère la capacité d'exploiter, pas seulement des documents."
     ]
    }
@@ -86,7 +86,7 @@
   "transferer-les-acces": {
    "dessin": "cle",
    "accroche": "Il part vendredi. Lundi, l'agent s'arrête",
-   "lien": "Le dossier est là. Encore faut-il que les clés n'appartiennent à personne en particulier.",
+   "lien": "Le dossier est prêt. Il faut maintenant que les clés appartiennent au système, pas à une personne.",
    "voir": {
     "q": "Cet accès survit-il à ton départ ?",
     "signes": [
@@ -102,36 +102,36 @@
     "cas": [
      {
       "b": "Clé personnelle de l'API",
-      "s": "Elle cesse de marcher quand son propriétaire quitte l'organisation. Recrée-la sous un compte de service.",
+      "s": "Sur l'API Claude, cette clé cesse de marcher quand son propriétaire quitte l'organisation. Crée une nouvelle clé sous un compte de service, au nom du système.",
       "oui": [
        1
       ]
      },
      {
       "b": "Clé de compte de service",
-      "s": "Elle porte l'identité du système. Les personnes passent, elle reste.",
+      "s": "Cette clé porte l'identité du système, pas la tienne. Elle continue de marcher après ton départ.",
       "oui": [
        0
       ]
      },
      {
       "b": "Tâche planifiée cloud",
-      "s": "Elle appartient au compte de qui l'a créée. Recrée-la chez l'exploitation, ou passe-la dans ta CI.",
+      "s": "Une tâche planifiée cloud de Claude Code appartient au compte de la personne qui l'a créée. Fais-la recréer par l'exploitation, ou passe-la dans ta CI.",
       "oui": [
        1
       ]
      },
      {
       "b": "Un secret dans le dossier",
-      "s": "Une faute de sécurité. Le dossier donne l'emplacement, la rotation et qui accorde l'accès, jamais la valeur.",
+      "s": "Une clé copiée dans un dossier est exposée : il faut la remplacer. Le dossier dit où elle se trouve, qui la renouvelle et qui accorde l'accès, jamais sa valeur.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Dans l'ordre : inventorier, recréer, basculer, faire essayer. On désactive l'ancienne clé avant de la supprimer.",
-     "Les droits de l'équipe projet sont retirés à une date fixée."
+     "Avance dans l'ordre : liste les accès, recrée-les, bascule, puis fais-les essayer à l'exploitation. Désactive l'ancienne clé avant de la supprimer.",
+     "Retire les droits de l'équipe projet à une date fixée d'avance."
     ],
     "schema": true
    }
@@ -141,7 +141,7 @@
    "accroche": "« Tout le monde le sait », donc personne ne le note",
    "lien": "Les accès sont prêts. Reste ce qui n'est écrit nulle part, parce que tout le monde le croit évident.",
    "voir": {
-    "q": "Et si cette évidence devenait fausse ?",
+    "q": "Que se passe-t-il si cette évidence devient fausse ?",
     "signes": [
      [
       "Langue",
@@ -159,21 +159,21 @@
     "cas": [
      {
       "b": "Des clients espagnols",
-      "s": "L'eval n'a jamais testé leur langue, donc la qualité est inconnue. Signal : la répartition des langues.",
+      "s": "Tout le monde croyait que les clients écrivent en français. Les tests (evals) n'ont jamais couvert l'espagnol, donc la qualité est inconnue. Surveille la répartition des langues.",
       "oui": [
        0
       ]
      },
      {
       "b": "Trois fois plus de demandes",
-      "s": "Les erreurs 429 arrivent et la file s'allonge. Signal : la part de la limite utilisée à l'heure de pointe.",
+      "s": "L'API renvoie des erreurs 429 (limite dépassée), et la file s'allonge. Surveille la part de la limite que tu utilises à l'heure de pointe.",
       "oui": [
        1
       ]
      },
      {
       "b": "99 % validés en 2 secondes",
-      "s": "Plus personne ne relit, alors que le risque avait été accepté pour cette raison. Signal : la part de réponses modifiées.",
+      "s": "Plus personne ne relit vraiment. Or le risque avait été accepté parce qu'une personne relisait. Surveille la part de réponses modifiées et le temps de relecture.",
       "oui": [
        2
       ]
@@ -190,7 +190,7 @@
    "accroche": "L'heure en haut du prompt, et la facture explose",
    "lien": "Pour revenir en arrière, il faut savoir exactement ce qui tournait avant.",
    "voir": {
-    "q": "Une ligne ajoutée en tête du prompt : que se passe-t-il ?",
+    "q": "Quelqu'un ajoute l'heure en tête du prompt. Que se passe-t-il ?",
     "signes": [
      [
       "Réponses",
@@ -208,39 +208,40 @@
     "cas": [
      {
       "b": "Les réponses",
-      "s": "Elles restent justes. Rien ne se voit à la lecture.",
+      "s": "Si chaque requête est indépendante, les réponses restent justes. Les lire ne montre donc pas le problème.",
       "oui": [
        0
       ]
      },
      {
       "b": "Les alarmes",
-      "s": "Aucune erreur. Seul le taux de lecture du cache s'effondre : note sa valeur normale au dossier.",
+      "s": "Souvent, aucune erreur ne s'affiche. Mais le cache, qui relit le début du prompt à bas prix, ne sert plus. Note son taux de lecture normal dans le dossier, avec une alerte.",
       "oui": [
        1
       ]
      },
      {
       "b": "La facture",
-      "s": "Le début change à chaque requête, donc rien n'est relu et tout est réécrit : presque six fois plus cher.",
+      "s": "Le cache ne sert que si le début du prompt est identique. L'heure change à chaque requête, donc tout est traité au prix fort. Ici, l'appel coûte presque six fois plus.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Le manifeste fige ensemble modèle, effort, prompt, cache, outils, Skills, index, eval et juge, plus la version de rollback.",
-     "Un identifiant de modèle figé ne protège pas du retrait : note la date et qui relit la page."
+     "Écris un manifeste de version : un fichier qui fige ensemble modèle, effort, prompt, cache, outils, Skills, index, eval et juge. Il nomme aussi la version à remettre en cas de rollback.",
+     "Un identifiant de modèle figé évite un changement de version, mais pas le retrait. Note la date de retrait, et la personne qui la vérifie chaque mois."
     ],
+    "note": "En pleine conversation, changer le system prompt peut aussi donner une erreur 400 sur les modèles récents.",
     "schema": true
    }
   },
   "des-runbooks-propres-a-claude": {
    "dessin": "casque",
    "accroche": "Redémarrer le serveur ? Il va très bien",
-   "lien": "La recette est notée. Que faire maintenant quand Claude tombe en panne à sa façon ?",
+   "lien": "La recette est notée. Prépare maintenant l'astreinte aux pannes propres à Claude.",
    "voir": {
-    "q": "Quel premier geste ?",
+    "q": "Quel est le premier geste de l'astreinte ?",
     "signes": [
      [
       "Rollback",
@@ -262,14 +263,14 @@
     "cas": [
      {
       "b": "Refusals en hausse",
-      "s": "Le prompt, le modèle ou les demandes ont changé. Rollback, ou bascule vers le modèle de fallback prévu.",
+      "s": "Le prompt, le modèle ou les demandes ont changé. Remets la version précédente (rollback), ou bascule vers le modèle de fallback prévu.",
       "oui": [
        0
       ]
      },
      {
       "b": "Plafond de dépense atteint",
-      "s": "Inutile de relancer : appelle la personne qui peut le relever, et active le mode dégradé.",
+      "s": "L'API refuse tous les appels, et relancer ne sert à rien. Appelle la personne qui peut relever le plafond. En attendant, active le mode dégradé, le service réduit prévu d'avance.",
       "oui": [
        1,
        3
@@ -284,15 +285,15 @@
      },
      {
       "b": "L'agent fait des dégâts",
-      "s": "Actionne le kill switch de cet outil. S'il partage son compte avec la facturation, personne n'osera.",
+      "s": "Actionne le kill switch, l'interrupteur qui coupe l'outil en cause. Si l'agent partage son compte avec la facturation, personne n'osera le couper.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Un runbook tient en trois colonnes : symptôme, première vérification, action permise à l'astreinte.",
-     "Donne à l'agent sa propre identité : un interrupteur ne coupe que ce qui est en cause."
+     "Un runbook tient en trois colonnes : le symptôme, la première vérification, et l'action permise à l'astreinte.",
+     "Donne à l'agent sa propre identité. L'interrupteur ne coupe alors que l'agent, pas les services voisins."
     ]
    }
   },
@@ -309,7 +310,7 @@
     "cas": [
      {
       "b": "Pas de jeu d'eval ni de seuil",
-      "s": "Dans cinq semaines le modèle est retiré : « validé par le métier » ne se relance pas. C'est ce qu'il faut réclamer d'abord.",
+      "s": "Le modèle est retiré dans cinq semaines. Sans jeu de test ni seuil chiffré, l'équipe ne pourra pas juger son remplaçant. Réclame-les en premier.",
       "v": [
        [
         100,
@@ -319,7 +320,7 @@
      },
      {
       "b": "Schéma peu détaillé",
-      "s": "L'équipe peut lire le code : ce n'est pas bloquant.",
+      "s": "Ce n'est pas bloquant : l'équipe peut retrouver l'architecture en lisant le code.",
       "v": [
        [
         25,
@@ -329,7 +330,7 @@
      },
      {
       "b": "Raisons des choix",
-      "s": "Elle ne les retrouvera pas seule, mais n'en a pas besoin sous pression : recueille-les avant de partir.",
+      "s": "L'équipe ne les retrouvera pas seule, mais elle n'en aura pas besoin en pleine panne. Recueille-les avant ton départ.",
       "v": [
        [
         45,
@@ -339,7 +340,7 @@
      },
      {
       "b": "Preuve de handoff",
-      "s": "Une signature ne prouve rien : l'équipe lance l'eval elle-même et fait un rollback avec le seul dossier.",
+      "s": "Une signature ne prouve pas que l'équipe saura faire. Elle doit lancer l'eval et exécuter un rollback elle-même, avec le seul dossier.",
       "v": [
        [
         100,
@@ -349,8 +350,8 @@
      }
     ],
     "retenir": [
-     "Bloquant : ce que l'équipe ne peut pas reconstruire et dont elle aura besoin sous pression, comme les seuils, la version de rollback ou qui accorde l'accès.",
-     "Un handoff se prouve par des gestes exécutés par l'équipe qui reçoit : eval, rollback, rotation de clé."
+     "Une absence bloque quand l'équipe ne peut pas retrouver l'information seule et en aura besoin sous pression. Exemples : les seuils, la version de rollback, la personne qui accorde l'accès.",
+     "Pour prouver un handoff, l'équipe qui reçoit fait les gestes elle-même : lancer l'eval, exécuter un rollback, renouveler une clé."
     ],
     "schema": true
    }
@@ -365,11 +366,8 @@
   "adr-09": "trouver-l-element-qui-bloque",
   "adr-07": "transferer-les-acces",
   "adr-15": "transferer-les-acces",
-  "adr-08": "des-runbooks-propres-a-claude",
   "adr-17": "des-runbooks-propres-a-claude",
-  "adr-12": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites",
-  "adr-18": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites",
-  "adr-16": "figer-ce-qui-definit-le-comportement"
+  "adr-12": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites"
  },
  "moqueries": [
   "L'astreinte t'a appelé. Devine l'heure.",

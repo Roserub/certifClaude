@@ -2,7 +2,7 @@
 id: patterns
 title: "Workflow, agent ou Skill : choisir le patron"
 summary: Décider qui choisit la prochaine étape, ton code ou Claude, puis réviser ce choix avec les chiffres de production.
-intro: "Un workflow suit un chemin écrit d'avance, un agent choisit son chemin, un Skill est un mode d'emploi qu'il charge au besoin."
+intro: "Un workflow suit un chemin écrit d'avance, un agent choisit son chemin, une Skill est un mode d'emploi que Claude charge au besoin."
 minutes: 40
 objectives: [A1.3, D1.3]
 sources:
@@ -19,7 +19,7 @@ sources:
 ## En une minute
 
 - Un **patron** (*pattern*) est une façon connue d'assembler des appels à Claude. Une question départage les patrons : **qui décide de la prochaine étape ?** C'est ton code dans un **workflow**, et Claude dans un **agent**.
-- Pars du plus simple qui marche : un appel bien outillé, puis un workflow, puis un agent.
+- Pars du plus simple qui marche : un seul appel avec les bons documents et outils, puis un workflow, puis un agent.
 - Le workflow apporte la **prévisibilité**. L'agent apporte la **souplesse**, mais en général chaque demande coûte plus cher, prend plus de temps et varie davantage d'une exécution à l'autre.
 - Une **Skill** n'entre pas dans ce choix : c'est un savoir-faire écrit dans un dossier, que chacun de ces patrons peut charger.
 - En production, on change de patron sur trois mesures : le **coût par tâche réussie**, le **taux de réussite** et la **variance** (l'écart d'une exécution à l'autre).
@@ -45,7 +45,7 @@ c <-> m "lit, écrit"
 c -> a
 ```
 
-Si Claude demande un outil, ton code l'exécute et lui rend le résultat dans un second appel. La brique reste la même. Quand Claude enchaîne les actions jusqu'à un objectif, c'est déjà un agent.
+Si Claude demande un de tes outils, ton code l'exécute et lui rend le résultat dans un second appel. C'est toujours un Augmented LLM. En revanche, quand Claude enchaîne les actions jusqu'à un objectif, c'est déjà un agent.
 
 Exemple : classer un ticket et proposer une réponse. Un seul appel, avec les trois articles d'aide les plus proches et deux exemples de bonnes réponses, fait le travail. Un agent ajouterait ici des allers-retours, du coût et des occasions d'échouer, sans rien apporter.
 
@@ -137,7 +137,7 @@ Un premier appel, ou une simple règle, classe la demande. Chaque catégorie a s
 
 ```flow
 title: Routing : un bon routeur sait dire « je ne sais pas »
-caption: En pointillé, la sortie de secours. Le routeur s'évalue à part, avec son propre jeu de cas étiquetés.
+caption: En pointillé, la sortie de secours. Teste le routeur à part, sur des demandes dont tu connais la bonne catégorie.
 dir: TB
 node q "Demande" plain
 node r "Routeur\npetit modèle ou règle" code
@@ -190,7 +190,7 @@ v1 -> vf
 
 **Signe du sectioning** : des parties indépendantes, connues d'avance. Tu gagnes du temps, et chaque appel se concentre sur une seule partie. Autre usage courant : un appel répond pendant qu'un second vérifie que la demande est acceptable. **Signe du voting** : une erreur coûte cher et un seul avis ne suffit pas.
 
-La règle de vote dépend de l'erreur que tu redoutes. Prends trois avis sur le même code. Si une seule alerte suffit, tu rates moins de failles qu'avec un avis unique, mais tu reçois plus de fausses alertes (*false positives*). S'il en faut deux sur trois, les deux erreurs diminuent, tant que chaque avis se trompe moins d'une fois sur deux. Tu rates pourtant plus de failles qu'avec la première règle. **Risque** : ce calcul suppose des erreurs indépendantes, or le même modèle avec le même prompt peut se tromper trois fois au même endroit. Varie l'angle de chaque lecture.
+La règle de vote dépend de l'erreur que tu redoutes. Prends trois avis sur le même code. Si une seule alerte suffit à bloquer, tu rates moins de failles, mais tu reçois plus de fausses alertes (*false positives*). S'il faut deux alertes sur trois, tu reçois moins de fausses alertes, mais une faille vue par un seul avis passe. **Risque** : le même modèle avec le même prompt peut se tromper trois fois au même endroit. Varie l'angle de chaque lecture.
 
 ### 4. Orchestrator-workers : le découpage se décide en route
 
@@ -215,7 +215,7 @@ b -> s
 c --> s
 ```
 
-**Signe** : le nombre et la nature des sous-tâches dépendent de ce qu'on découvre. Cette différence suffit à écarter la parallelization : si ton **code** connaît les morceaux, c'est de la parallelization ; si **Claude** les trouve, c'est un orchestrateur. **Risque** : deux workers font le même travail, ou un morceau n'est confié à personne et rien ne le signale. Le [module multi-agents](#/m/multi-agents) lui est consacré.
+**Signe** : le nombre et la nature des sous-tâches dépendent de ce qu'on découvre. C'est ce qui distingue ce patron de la parallelization. Si ton **code** connaît les morceaux d'avance, c'est de la parallelization. Si **Claude** les trouve, c'est un orchestrateur. **Risque** : deux workers font le même travail, ou un morceau n'est confié à personne et rien ne le signale. Le [module multi-agents](#/m/multi-agents) détaille ce patron.
 
 ### 5. Evaluator-optimizer : produire, critiquer, recommencer
 
@@ -270,7 +270,7 @@ Trois signes réunis justifient un agent :
 2. **L'environnement répond.** Chaque action donne un retour réel, que l'article d'Anthropic appelle *ground truth from the environment* : un test passe, une requête renvoie des lignes.
 3. **L'erreur est supportable.** Elle se détecte, se corrige, ou reste enfermée dans une sandbox.
 
-Les agents de code réunissent les trois. À l'opposé, un agent qui envoie des courriers juridiques n'a ni le deuxième ni le troisième : rien ne lui dit qu'il a tort, et le courrier est déjà parti.
+Les agents de code réunissent les trois. À l'opposé, un agent qui envoie des courriers juridiques n'a ni retour réel, ni erreur supportable. Rien ne lui dit qu'il a tort, et le courrier est déjà parti.
 
 Un agent coûte plus cher qu'un workflow, et il est exposé à l'**accumulation des erreurs** (*compounding errors*). Un petit risque d'erreur à chaque étape devient un grand risque sur toute la tâche.
 
@@ -288,11 +288,11 @@ seg "tâche réussie" 36 ok "36 %"
 seg "échec" 64 danger "64 %"
 ```
 
-Un agent ne tient sur la durée que s'il vérifie et corrige ses erreurs. Le deuxième signe, un environnement qui répond, est donc le plus important. Soigne aussi la description de ses outils autant qu'une interface pour humains : un outil ambigu peut provoquer la même erreur à chaque tour.
+Pour tenir sur la durée, un agent doit voir ses erreurs et les corriger. Un environnement qui répond est donc le plus important des trois signes. Soigne aussi la description de ses outils autant qu'une interface pour humains : un outil ambigu peut provoquer la même erreur à chaque tour.
 
 ## Où se placent les Skills
 
-Une **Skill** est un dossier avec un fichier `SKILL.md` : une procédure, et si besoin des scripts et des documents types. Au départ, seuls son nom et sa description occupent le contexte. Le reste se charge quand la tâche l'appelle. Dans Claude Code et l'Agent SDK, c'est un dossier local. Sur la Messages API, tu la déposes chez Anthropic, et elle exige l'outil d'exécution de code (*code execution tool*). Cette voie n'existe pas partout : fin 2026, la Messages API n'offre les Skills ni sur Amazon Bedrock, ni sur Google Cloud géré par Google, ni sur Foundry hébergé sur Azure.
+Une **Skill** est un dossier avec un fichier `SKILL.md` : une procédure, et si besoin des scripts et des documents types. Au départ, seuls son nom et sa description occupent le contexte. Le reste se charge quand la tâche l'appelle. Dans Claude Code et l'Agent SDK, ce dossier est sur la machine où tourne l'agent. Avec la Messages API, tu publies d'abord ta Skill par l'API. Claude la lit ensuite dans l'outil d'exécution de code (*code execution tool*), que ta requête doit activer. Fin 2026, cette seconde voie manque sur certaines plateformes cloud, dont Amazon Bedrock.
 
 Une Skill ne dit pas qui décide de la prochaine étape. Elle apporte un **savoir-faire** à celui qui décide. Compare-la aux autres façons d'ajouter une capacité :
 
@@ -304,10 +304,10 @@ Une Skill ne dit pas qui décide de la prochaine étape. Elle apporte un **savoi
 | Un ordre d'étapes obligatoire | Un **workflow** en code | Claude ne peut pas sauter une étape |
 
 ::: trap Une Skill n'impose rien
-Une Skill peut écrire « fais valider par la conformité ». Claude suivra le plus souvent cette consigne, sans garantie. Si l'étape est obligatoire, elle doit exister dans le code ou dans les droits de l'outil. La Skill guide, le harness impose.
+Une Skill peut écrire « fais valider par la conformité ». Claude suivra le plus souvent cette consigne, sans garantie. Si l'étape est obligatoire, elle doit exister dans le code ou dans les droits de l'outil. La Skill guide, le code impose.
 :::
 
-Une erreur fréquente consiste à créer un agent par métier (facturation, livraison, technique) avec un routeur devant. Si ces agents lisent les mêmes données et sont souvent appelés ensemble, essaie d'abord un seul agent avec une Skill par métier : il n'y a plus d'aiguillage à rater, ni de contexte perdu au handoff. Sépare les agents quand un seul aurait trop d'outils, ou des consignes qui se contredisent.
+Une erreur fréquente consiste à créer un agent par métier (facturation, livraison, technique) avec un routeur devant. Si ces agents lisent les mêmes données et sont souvent appelés ensemble, essaie d'abord un seul agent avec une Skill par métier : il n'y a plus d'aiguillage à rater, ni de contexte perdu quand un agent passe la main à un autre (*handoff*). Sépare les agents quand un seul aurait trop d'outils, ou des consignes qui se contredisent.
 
 ### Une Skill par domaine, un propriétaire par Skill
 
@@ -332,33 +332,33 @@ sm -> a
 sl -> a
 ```
 
-En production, l'application lit une **pinned version** dans sa configuration. Sur l'API, c'est l'identifiant exact d'une version publiée. Le service douane publie la version 7, la fait relire, puis la teste seule et avec les deux autres Skills. Il change l'identifiant après ces tests, pas avant. Sans pinned version, l'API prend la dernière version : une publication peut changer aussitôt le comportement de l'agent, sans test.
+En production, l'application utilise une **pinned version** : une version précise de la Skill, écrite dans sa configuration. Sur l'API, c'est l'identifiant exact d'une version publiée. Le service douane publie la version 7, la fait relire, puis la teste seule et avec les deux autres Skills. L'identifiant ne change dans la configuration qu'après ces tests. Sans pinned version, l'API prend la dernière version : une publication peut changer aussitôt le comportement de l'agent, sans test.
 
 ## Ce que chaque choix délègue
 
 Chaque patron trace une **limite de délégation** (*delegation boundary*), c'est-à-dire la ligne entre ce que Claude décide et ce que tu as fixé. Elle détermine où peut se glisser une erreur, et ce que tu pourras expliquer à un auditeur.
 
-| Patron | Claude décide | Ton code décide | Gouvernance |
+| Patron | Claude décide | Ton code décide | Gouvernance : pour pouvoir rendre des comptes |
 |---|---|---|---|
-| Augmented LLM | Le contenu de la réponse, l'usage des outils fournis | Quand appeler, avec quoi | Il suffit de relire une entrée et une sortie |
-| Workflow | Le contenu de chaque étape | L'ordre, les contrôles, les branches | Le parcours est connu, chaque étape est testée et tracée |
-| Orchestrator-workers | Le découpage et la synthèse | Les workers disponibles, leurs droits, les plafonds | Le plan doit être journalisé |
+| Augmented LLM | Le contenu de la réponse, l'usage des outils fournis | Quand appeler Claude, avec quels documents et quels outils | Il suffit de relire l'entrée et la sortie de l'appel |
+| Workflow | Le contenu de chaque étape | L'ordre des étapes, les contrôles, les branches | Le parcours est connu d'avance, et chaque étape se teste et se trace |
+| Orchestrator-workers | Le découpage et la synthèse | Les workers disponibles, leurs droits, les plafonds | Il faut garder une trace du découpage choisi |
 | Agent | Les étapes, l'outil à appeler, le moment où l'objectif lui semble atteint | Les outils permis, les droits, les plafonds | Il faut la trace complète et une eval du résultat final |
-| Skill (en plus) | Quand la charger, comment l'appliquer | Quelles Skills existent, leur version | Il faut un propriétaire, une revue et une pinned version |
+| Une Skill, ajoutée au patron | Quand la charger, comment l'appliquer | Quelles Skills existent, leur version | Il faut un propriétaire, une revue et une pinned version |
 
-La même ligne dit où un **contrôle** peut s'insérer, et ce qu'une **personne** peut approuver. Un point d'arrêt ne se pose qu'à un endroit que ton code connaît.
+Cette limite fixe aussi où un **contrôle** peut s'insérer, et ce qu'une **personne** peut approuver. Un point d'arrêt ne se pose qu'à un endroit que ton code connaît.
 
 | Patron | Où un contrôle s'insère | Ce qu'une personne peut approuver |
 |---|---|---|
-| Augmented LLM | Sur la sortie, avant qu'elle serve | La réponse |
+| Augmented LLM | Sur la réponse, avant qu'elle serve | La réponse |
 | Workflow | Entre deux étapes, n'importe lesquelles | Le résultat d'une étape précise, avant la suivante |
-| Orchestrator-workers | Sur le plan, puis au retour des rapports | Le découpage, avant de lancer les workers |
-| Agent | Sur chaque tool call, et à l'arrêt | Une action sensible, ou le résultat final |
-| Skill (en plus) | À la publication d'une version | La procédure écrite, jamais un cas en cours |
+| Orchestrator-workers | Sur le découpage, puis sur ce que rendent les workers | Le découpage, avant de lancer les workers |
+| Agent | Avant chaque tool call (appel d'outil), et sur le résultat final | Une action sensible, ou le résultat final |
+| Une Skill, ajoutée au patron | À la publication d'une version | La procédure écrite, pas un dossier en cours |
 
 Dans un agent, aucune étape n'est connue d'avance : tu peux exiger un accord avant l'outil `rembourser`, pas « avant l'étape 4 ». Si l'énoncé impose une approbation avant l'étape 4, choisis donc un patron où l'étape 4 existe dans ton code. La façon de présenter la demande est dans [la validation humaine](#/m/hitl).
 
-La **réutilisation** suit la même ligne. Une Skill, un outil ou une description de subagent se partagent entre équipes et se versionnent comme une image de conteneur. Une chaîne de prompts codée dans un service se partage mal. Quand un énoncé insiste sur « dix équipes » et « une seule source de vérité », pense Skill ou MCP server commun, avec un propriétaire. Pour un « processus réglementé », cherche ce que la règle impose. Si c'est l'**ordre des étapes**, prends un workflow. Si c'est une **procédure écrite**, versionnée, relue et approuvée, prends une Skill. Les deux se combinent : le code tient l'ordre, et la Skill porte la méthode de chaque étape.
+Le choix joue enfin sur la **réutilisation**. Une Skill, un outil ou une description de subagent se partagent entre équipes et se versionnent comme une image de conteneur. Une chaîne de prompts codée dans un service se partage mal. Quand un énoncé insiste sur « dix équipes » et « une seule source de vérité », pense Skill ou MCP server commun, avec un propriétaire. Pour un « processus réglementé », cherche ce que la règle impose. Si c'est l'**ordre des étapes**, prends un workflow. Si c'est une **procédure écrite**, versionnée, relue et approuvée, prends une Skill. Les deux se combinent : le code tient l'ordre, et la Skill porte la méthode de chaque étape.
 
 ```flow
 title: Quatre questions, posées dans cet ordre, donnent un premier choix de patron
@@ -390,20 +390,20 @@ Le choix initial est une hypothèse. La production la confirme ou la dément. Tr
 **Le coût par tâche réussie** (*cost per successful task*). Compte tout ce qu'un échec entraîne, y compris la reprise humaine.
 
 ::: example Workflow ou agent : le calcul
-Sur 1 000 demandes, une reprise humaine coûte 6 €.
+On compare les deux sur 1 000 demandes. Reprendre un échec à la main coûte 6 €.
 
 | | Workflow | Agent |
 |---|---|---|
 | Coût par demande | 0,04 € | 0,22 € |
 | Taux de réussite | 82 % | 91 % |
 | Appels à Claude | 40 € | 220 € |
-| Reprises humaines | 180 × 6 = 1 080 € | 90 × 6 = 540 € |
+| Reprises humaines | 180 échecs × 6 € = 1 080 € | 90 échecs × 6 € = 540 € |
 | **Total** | **1 120 €** | **760 €** |
 
-L'agent coûte 5,5 fois plus en tokens et revient moins cher. Le point d'équilibre se calcule : (0,22 − 0,04) ÷ (0,91 − 0,82) = **2 €**. Entre ces deux options, si une reprise coûte moins de 2 €, garde le workflow.
+L'agent coûte 5,5 fois plus en tokens et revient moins cher. Par demande, il coûte 0,18 € de plus (0,22 − 0,04). Il évite 9 échecs sur 100 (91 % − 82 %). Éviter un échec revient donc à 0,18 ÷ 0,09 = **2 €** : si une reprise coûte moins, garde le workflow.
 :::
 
-**Le taux de réussite par tranche** (*slice*). Une moyenne de 82 % peut cacher 97 % sur les cas courants et 30 % sur les cas atypiques. Si un contrôle détecte les échecs, essaie l'**hybride** : le workflow traite tout, et un agent reprend ce qui échoue.
+**Le taux de réussite par tranche** (*slice*), c'est-à-dire par type de cas. Une moyenne de 82 % peut cacher 97 % sur les cas courants et 30 % sur les cas atypiques. Si un contrôle détecte les échecs, essaie l'**hybride** : le workflow traite tout, et un agent reprend ce qui échoue.
 
 ```flow
 title: L'hybride : l'agent ne voit que ce que le workflow n'a pas su faire
@@ -446,18 +446,23 @@ seg "économisé" 500 plain
 | Dans 90 % des cas, l'agent suit la même trajectoire (*trajectory*) : les mêmes outils, dans le même ordre | Écrire cette séquence en workflow, garder l'agent pour le reste |
 | Le workflow gagne une branche `if` par semaine et le taux d'exceptions monte | Confier à un agent la partie dont les étapes varient |
 | Le coût et la durée sont très dispersés, et les cas longs ne réussissent pas mieux | Baisser les plafonds, ou revenir au workflow |
-| Les échecs se concentrent à l'aiguillage | Corriger le routeur, ou le supprimer au profit d'un agent avec Skills |
-| Les échecs suivent le chemin prévu et viennent presque tous d'une même étape | Garder le workflow, réparer cette étape et lui donner son propre jeu de tests |
+| La plupart des échecs viennent d'un routeur qui s'est trompé de branche | Corriger le routeur, ou le supprimer au profit d'un agent avec Skills |
+| Les demandes en échec suivent le chemin prévu, et presque toutes échouent à la même étape | Garder le workflow, réparer cette étape et lui donner son propre jeu de tests |
 | Un auditeur exige un parcours identique à chaque fois | Choisir le workflow, quel que soit le taux de réussite de l'agent |
-| Le nouveau modèle réussit sans l'étape de contrôle ajoutée pour l'ancien | Retirer l'étape, après mesure |
+| Le nouveau modèle réussit sans l'étape de contrôle ajoutée pour l'ancien | Retirer cette étape, après mesure |
 
-Pense à la dernière ligne quand tu changes de modèle. Une partie de ton code compense une **faiblesse de l'ancien modèle** : un découpage forcé, un rappel, une relecture. Garde une étape en code quand son entrée détermine entièrement sa sortie, quand elle porte une contrainte que tu sais nommer (droit, durée, taille du contexte), quand une personne doit décider, ou quand le parcours doit être prévisible.
+Quand tu changes de modèle, une partie de ton code compense encore une **faiblesse de l'ancien** : un découpage forcé, un rappel, une relecture. Retire ce qui ne sert plus, après mesure. Garde quand même une étape en code dans quatre cas :
 
-La bascule se fait comme tout déploiement risqué. Rejoue des cas réels sur le nouveau patron, fais-le tourner en **shadow mode** (il répond, personne n'utilise sa réponse), puis donne-lui une petite part du trafic en canary, par exemple 5 %, avec un seuil de rollback écrit d'avance. Le nombre de cas nécessaires est traité dans [le module expériences](#/m/experiences).
+- la même entrée doit toujours donner la même sortie ;
+- l'étape porte une contrainte que tu sais nommer (droit d'accès, durée, taille du contexte) ;
+- une personne doit décider ;
+- le parcours doit être prévisible.
+
+La bascule se fait comme tout déploiement risqué. Rejoue d'abord des cas réels sur le nouveau patron. Fais-le ensuite tourner en **shadow mode** : il répond, personne n'utilise sa réponse. Donne-lui enfin une petite part du trafic (*canary*), par exemple 5 %, avec un seuil de rollback écrit d'avance. Le nombre de cas nécessaires est traité dans [le module expériences](#/m/experiences).
 
 ### Un agent dans une seule étape
 
-L'hybride vu plus haut appelle l'agent **après** le workflow, sur ses échecs. Tu peux aussi le loger **dans** le workflow. Le signe qui l'annonce : toutes les étapes sont fixes, sauf une. Prends une banque qui traite les débits contestés. Recevoir, contrôler, décider et notifier se font toujours pareil. L'enquête, elle, change à chaque dossier.
+L'hybride vu plus haut appelle l'agent **après** le workflow, sur ses échecs. Tu peux aussi loger l'agent **dans** le workflow. Le signe qui l'annonce : toutes les étapes sont fixes, sauf une. Prends une banque qui traite les débits contestés. Recevoir, contrôler, décider et notifier se font toujours pareil. L'enquête, elle, change à chaque dossier.
 
 ```flow
 title: L'agent n'occupe qu'une étape, et toutes les autres sont fixes
@@ -477,23 +482,23 @@ a --> h "plafond atteint"
 k --> h "non conforme"
 ```
 
-L'étape ouverte a un **contrat**, comme un appel à un service externe :
+L'étape confiée à l'agent a un **contrat**, comme un appel à un service externe :
 
 | Clause | Dans l'exemple |
 |---|---|
 | Entrée, fournie par le code | Le compte, l'opération, la période. L'agent ne choisit pas le client |
-| Outils | Trois lectures : relevés, commerçant, messages. Aucun ne rembourse |
-| Plafonds | 12 tours et 0,50 € par dossier. Dans l'Agent SDK en Python : `max_turns` et `max_budget_usd`. Ce budget est une estimation en dollars, vérifiée après chaque réponse : un léger dépassement reste possible |
+| Outils | Trois outils de lecture : relevés, commerçant, messages. Aucun ne rembourse |
+| Plafonds | 12 tours et 0,50 € par dossier. Dans l'Agent SDK en Python : `max_turns` et `max_budget_usd` (en dollars). Le SDK estime la dépense après chaque réponse, donc un léger dépassement reste possible |
 | Critère d'arrêt | Une cause avec au moins une preuve, ou « cause inconnue » |
-| Sortie typée | `cause`, `preuves`, `confiance`, dans un schéma JSON |
+| Forme de la sortie | Un JSON à trois champs, imposés par un schéma : `cause`, `preuves`, `confiance` |
 
-Au retour, le code vérifie ce qui se vérifie : chaque preuve citée existe, le montant correspond. Si un plafond est atteint, une branche **prévue** envoie le dossier à l'enquête manuelle, avec les pistes déjà trouvées. Sans elle, une enquête incomplète passerait pour un résultat.
+Au retour, le code vérifie ce qui se vérifie : chaque preuve citée existe, le montant correspond. Si un plafond est atteint, une branche **prévue** envoie le dossier à l'enquête manuelle, avec les pistes déjà trouvées. Sans cette branche, une enquête incomplète passerait pour un résultat.
 
-Pourquoi ne pas confier tout le processus à l'agent ? Les étapes fixes perdraient leur ordre garanti, leur coût prévisible et leur approbation. L'agent pourrait notifier avant la décision. Ici, une enquête ratée reste enfermée dans une étape qui ne peut rien écrire.
+Pourquoi ne pas confier tout le processus à l'agent ? Les étapes fixes perdraient leur ordre garanti, leur coût prévisible et l'accord d'une personne. L'agent pourrait notifier le client avant la décision. Ici, une enquête ratée reste enfermée dans une étape qui n'a que le droit de lire.
 
 ## Choisir le harness, le framework et les standards
 
-Le **harness** est tout le code autour du modèle : la boucle, l'exécution des outils, les droits, la gestion du contexte, les reprises. Tu peux l'écrire ou l'adopter.
+Le **harness** est tout le code autour du modèle : la boucle, l'exécution des outils, les droits, la gestion du contexte, les reprises après une erreur. Tu peux l'écrire ou l'adopter.
 
 | Option | Tu écris | Prends-la quand |
 |---|---|---|
@@ -503,10 +508,10 @@ Le **harness** est tout le code autour du modèle : la boucle, l'exécution des 
 | Managed Agents (bêta) | La définition de l'agent | Tu veux déléguer aussi la boucle, les sessions et, si tu le souhaites, la sandbox |
 | Framework tiers | Un graphe ou une configuration | L'équipe le maîtrise, ou il faut plusieurs fournisseurs de modèles |
 
-Le choix de la surface et du runtime a son propre [module](#/m/surfaces-runtimes). Ici, retiens trois critères pour choisir un harness commun à plusieurs équipes.
+Le choix de la surface (où tu appelles Claude) et du runtime (ce qui fait tourner l'agent) a son propre [module](#/m/surfaces-runtimes). Ici, retiens trois critères pour choisir un harness commun à plusieurs équipes.
 
 - **La transparence.** Tu dois pouvoir lire la requête exacte envoyée au modèle, et sa réponse brute. Sinon, tu diagnostiques à l'aveugle.
-- **Le coût de sortie**, qui mesure ta dépendance (*lock-in*). Que reste-t-il si tu changes de harness ? Des outils exposés en MCP, des Skills et des evals se réutilisent ailleurs. Une logique métier écrite dans les abstractions d'un framework est à refaire.
+- **Le coût de sortie** : ce que tu devrais refaire pour quitter ce harness. Il mesure ta dépendance (*lock-in*). Des outils exposés en MCP, des Skills et des evals se réutilisent ailleurs. Une logique métier écrite dans les abstractions d'un framework est à refaire.
 - **Le standard commun.** Dès que plusieurs équipes construisent des agents, fixe des formats : MCP pour les outils, Skills pour les procédures, JSON Schema pour les sorties, OpenTelemetry pour les traces. Laisse chaque équipe libre du reste. C'est ce que tu fais avec Kubernetes : une interface stable, des implémentations qui changent.
 
 ### Évaluer un framework tiers
@@ -519,7 +524,7 @@ Un framework fait gagner du temps au début : la boucle, les connecteurs et les 
 | Un **retard sur l'API** | Un nouveau champ, un nouveau type de bloc ou un en-tête de bêta peut être refusé, ou retiré sans erreur |
 | Une **complexité trop facile à ajouter** | Ajouter un agent prend une ligne, même quand un appel suffisait |
 
-Les blocs de thinking, où Claude raisonne avant de répondre, montrent bien le deuxième coût. Avec un résultat d'outil, il faut renvoyer tous ces blocs sans les modifier. Si le framework en retire une partie, l'API renvoie une erreur 400. S'il les retire tous, Claude perd son raisonnement, parfois sans erreur : la qualité baisse et rien ne le signale.
+Les blocs de thinking, où Claude raisonne avant de répondre, montrent bien ce retard. Quand ton code rend un résultat d'outil, il doit renvoyer aussi tous les blocs de thinking du tour, sans les modifier. Si le framework en retire une partie, l'API renvoie une erreur 400. S'il les retire tous, Claude perd son raisonnement, parfois sans erreur : la qualité baisse et rien ne le signale.
 
 Fais donc un essai d'une demi-journée **avant** d'adopter :
 
@@ -545,7 +550,7 @@ Si un de ces essais échoue et que le framework ne laisse pas appeler l'API dire
 
 - **« Un système multi-agent »** pour une tâche dont les étapes sont connues : un workflow suffit.
 - **« Un workflow plus détaillé »** pour un problème dont les étapes dépendent de ce qu'on trouve : tu écriras des branches sans fin. Un agent convient mieux, si ses actions se vérifient.
-- **Le coût par appel comme seul critère**, sans compter les échecs.
+- **Le coût par appel comme seul critère.** Compte aussi le prix des échecs.
 - **La Skill comme garantie.** Une étape obligatoire se met dans le code.
 - **« Adopter un framework »** comme remède à une mauvaise qualité. Un framework change la plomberie, il ne corrige ni le prompt ni les outils.
 
@@ -553,19 +558,19 @@ Si un de ces essais échoue et que le framework ne laisse pas appeler l'API dire
 
 | Tu lis dans l'énoncé | Tu penses |
 |---|---|
-| Une seule tâche, avec les documents fournis | Augmented LLM |
-| Les étapes sont fixes, avec un contrôle entre elles | Prompt chaining avec un gate |
-| Des catégories nettes se traitent différemment | Routing, avec un routeur évalué à part |
-| Les morceaux sont indépendants et connus d'avance | Parallelization, variante sectioning |
-| Rater une faille coûte cher, un seul avis ne suffit pas | Parallelization, variante voting |
-| On ignore le nombre de sous-tâches | Orchestrator-workers |
+| Une seule tâche, avec les documents fournis | Augmented LLM : un appel bien préparé |
+| Les étapes sont fixes, avec un contrôle entre elles | Prompt chaining, avec un gate (ce contrôle) |
+| Des catégories nettes se traitent différemment | Routing : classer, puis aiguiller. Évalue le routeur à part |
+| Les morceaux sont indépendants et connus d'avance | Parallelization (sectioning) : un appel par morceau |
+| Rater une faille coûte cher, un seul avis ne suffit pas | Parallelization (voting) : plusieurs appels, même travail |
+| On ignore le nombre de sous-tâches | Orchestrator-workers : Claude découpe |
 | Les critères sont clairs et la critique améliore l'essai | Evaluator-optimizer, avec une limite d'essais |
-| Le chemin est imprévisible et chaque action se vérifie | Agent, avec des plafonds |
+| Le chemin est imprévisible et chaque action se vérifie | Agent, avec des plafonds de tours et de budget |
 | Un savoir-faire se partage entre équipes | Skill versionnée, avec un propriétaire |
 | Les règles d'un seul domaine changent souvent | Une Skill par domaine, mise à jour par son service |
-| Un processus est réglementé | Workflow si l'ordre est imposé, Skill à pinned version si c'est la procédure écrite |
-| Les échecs se concentrent sur les cas atypiques | Hybride : le workflow, puis l'agent sur les échecs |
-| Toutes les étapes sont fixes, sauf une | Un agent dans cette étape, borné par un contrat |
-| Une personne approuve avant une étape précise | Un patron où cette étape existe dans le code |
+| Un processus est réglementé | Workflow si la règle impose l'ordre. Skill à pinned version (figée) si elle impose une procédure écrite |
+| Les échecs se concentrent sur les cas atypiques | Hybride : le workflow, puis un agent qui reprend les échecs |
+| Toutes les étapes sont fixes, sauf une | Workflow, avec un agent dans cette étape, borné par un contrat |
+| Une personne approuve avant une étape précise | Un patron où ton code connaît cette étape, comme un workflow |
 
-**Le réflexe** : demande qui décide de la prochaine étape, puis si quelqu'un peut vérifier qu'elle est bonne. Ces réponses donnent le patron.
+**Le réflexe** : demande qui décide de la prochaine étape, puis si quelqu'un peut vérifier qu'elle est bonne. Ces deux réponses donnent le patron.

@@ -28,14 +28,14 @@
    "accroche": "Le tour 20 relit les 19 premiers",
    "lien": "Commençons par le plus surprenant : l'API ne se souvient de rien.",
    "voir": {
-    "q": "Tu poses une 2e question. Qu'envoies-tu ?",
+    "q": "Tu poses une 2e question à Claude. Que renvoie ton code ?",
     "jauges": [
      "Envoyé à l'API"
     ],
     "cas": [
      {
       "b": "Tour 1",
-      "s": "Outils, system prompt et la question.",
+      "s": "Ton code envoie la liste des outils, le system prompt (tes consignes) et la question.",
       "v": [
        [
         30,
@@ -45,7 +45,7 @@
      },
      {
       "b": "Tour 2",
-      "s": "Tout revient : outils, system prompt, question 1, sa réponse, puis la question 2.",
+      "s": "Ton code renvoie tout : outils, system prompt, question 1, sa réponse, puis la question 2.",
       "v": [
        [
         55,
@@ -55,7 +55,7 @@
      },
      {
       "b": "Tour 3",
-      "s": "Et l'historique s'allonge encore. Tu repaies tout en entrée, à prix réduit si c'est en cache.",
+      "s": "L'historique s'allonge encore. Tu repaies tout ce que Claude relit, à prix réduit si c'est en cache (gardé depuis l'appel précédent).",
       "v": [
        [
         80,
@@ -65,9 +65,9 @@
      }
     ],
     "retenir": [
-     "L'API est sans état (stateless) : ton code garde et renvoie l'historique complet. Avec le thinking, renvoie response.content entier et sans retouche."
+     "Par défaut, l'API est sans état (stateless) : elle ne retient rien. Ton code garde l'historique et le renvoie en entier, avec les réponses de Claude sans retouche."
     ],
-    "note": "Barres illustratives : le coût d'entrée cumulé croît à peu près comme le carré du nombre de tours.",
+    "note": "Barres illustratives. Sur toute la conversation, le coût d'entrée grandit à peu près comme le carré du nombre de tours.",
     "schema": true
    }
   },
@@ -94,29 +94,29 @@
     "cas": [
      {
       "b": "Consigne de l'opérateur",
-      "s": "Dans le champ system (l'opérateur, c'est toi). Une consigne ajoutée en cours de route va en rôle system dans messages.",
+      "s": "L'opérateur, c'est toi, qui déploies l'application. Ta consigne va dans le champ system. En cours de conversation, ajoute plutôt un message de rôle system.",
       "oui": [
        0
       ]
      },
      {
       "b": "Résultat de ton outil",
-      "s": "Dans un message user, comme ce que dit l'utilisateur. Le bloc tool_result est relié à la demande par tool_use_id.",
+      "s": "Dans un message user, comme ce que dit l'utilisateur. Le résultat (bloc tool_result) rappelle l'identifiant de la demande (tool_use_id).",
       "oui": [
        1
       ]
      },
      {
       "b": "Commencer la réponse toi-même",
-      "s": "Le prefill (débuter le message assistant) donne un 400 depuis la génération 4.6 : impose un schéma ou décris le format.",
+      "s": "Écrire toi-même le début du message assistant s'appelle un prefill. Les modèles 4.6 et suivants le refusent (erreur 400). Impose un schéma, ou décris le format voulu.",
       "non": [
        2
       ]
      }
     ],
     "retenir": [
-     "max_tokens est obligatoire et compte aussi le thinking.",
-     "Lis la réponse par type de bloc, jamais content[0].text : le premier bloc est souvent du thinking."
+     "max_tokens, la longueur maximale de la sortie, est obligatoire. Il compte aussi le thinking, la réflexion de Claude.",
+     "Une réponse est une liste de blocs. Cherche ceux de type text au lieu de lire le premier : c'est souvent du thinking."
     ],
     "schema": true
    }
@@ -163,10 +163,10 @@
      }
     ],
     "retenir": [
-     "Entrée réelle = input_tokens + cache_read_input_tokens + cache_creation_input_tokens. Le thinking est facturé en sortie.",
-     "Dans l'ordre : mettre en cache ce qui se répète, raccourcir les réponses ou résumer ce qui s'accumule, puis baisser l'effort."
+     "L'entrée réelle est la somme de input_tokens, cache_read_input_tokens et cache_creation_input_tokens. Le thinking est facturé en sortie.",
+     "Pour payer moins, mets d'abord en cache ce qui se répète. Ensuite, raccourcis les réponses ou résume l'historique. Enfin, baisse l'effort."
     ],
-    "note": "Exemple du module, modèle à 2 $ et 10 $ par million.",
+    "note": "Exemple avec un modèle à 2 $ par million de tokens d'entrée et 10 $ par million de tokens de sortie.",
     "schema": true
    }
   },
@@ -204,29 +204,29 @@
      },
      {
       "b": "tool_use ou pause_turn",
-      "s": "Exécute l'outil et renvoie son résultat ; pour pause_turn, renvoie la réponse telle quelle, sans message user.",
+      "s": "tool_use : Claude demande un outil. Exécute-le et renvoie le résultat. pause_turn : Claude n'a pas fini. Renvoie sa réponse telle quelle, sans message user.",
       "oui": [
        1
       ]
      },
      {
       "b": "max_tokens",
-      "s": "Relève le plafond ou baisse l'effort. N'exécute aucun outil coupé : un virement attend stop_reason tool_use.",
+      "s": "La réponse est coupée : elle a atteint ton plafond. Relève-le, ou baisse l'effort. N'exécute jamais un appel d'outil coupé.",
       "oui": [
        2
       ]
      },
      {
       "b": "refusal",
-      "s": "Jette le texte partiel, n'exécute rien, passe à un modèle de secours évalué ou à un humain.",
+      "s": "Un contrôle de sûreté a refusé. Jette le texte partiel, n'exécute rien, puis passe à un autre modèle déjà évalué ou à un humain.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "model_context_window_exceeded : réduis le contexte, relever max_tokens n'y change rien.",
-     "Prévois une branche par défaut pour toute valeur inconnue."
+     "model_context_window_exceeded veut dire que la context window est pleine. Réduis le contexte : relever max_tokens n'y change rien.",
+     "La liste des valeurs peut s'allonger : devant une valeur inconnue, ton code doit s'arrêter proprement et la noter."
     ],
     "schema": true
    }
@@ -243,7 +243,7 @@
     "cas": [
      {
       "b": "SDK seul",
-      "s": "Par défaut il essaie 3 fois : 1 appel plus 2 reprises, sur 429, 5xx, timeouts, 408 et 409.",
+      "s": "Le SDK, la bibliothèque d'Anthropic, essaie 3 fois par défaut : 1 appel, puis 2 reprises si l'erreur peut passer (429, 5xx, timeout).",
       "v": [
        [
         7,
@@ -253,7 +253,7 @@
      },
      {
       "b": "4 essais, SDK, Istio 2 essais",
-      "s": "4 × 3 × 2 = 24 requêtes pour un seul appel.",
+      "s": "Ton code essaie 4 fois, le SDK 3 fois et Istio 2 fois : 4 × 3 × 2 = 24 requêtes pour un seul appel.",
       "v": [
        [
         53,
@@ -263,7 +263,7 @@
      },
      {
       "b": "5 essais, SDK, Istio 3 essais",
-      "s": "5 × 3 × 3 = 45. Garde un seul étage de retry, avec un plafond.",
+      "s": "5 × 3 × 3 = 45 requêtes pour un seul appel. Garde un seul étage de retry, avec un plafond.",
       "v": [
        [
         100,
@@ -273,8 +273,8 @@
      }
     ],
     "retenir": [
-     "400, 401, 402, 403, 404, 413 : corrige, ne réessaie pas. 429 : attends retry-after. 529 et 5xx : backoff.",
-     "429 enforced_spend_limit_reached : plafond de dépense, attendre quelques secondes ne sert à rien. Entrée trop longue dès le départ : 400."
+     "400 à 404 et 413 : corrige, sans réessayer. 429 : attends le délai donné par l'en-tête retry-after. 5xx, dont 529 : réessaie en attendant plus longtemps à chaque fois (backoff).",
+     "Un 429 avec le code enforced_spend_limit_reached signale un plafond de dépense : attendre quelques secondes ne sert à rien. Une entrée trop longue renvoie un 400."
     ],
     "note": "Chaque étage multiplie les essais du précédent.",
     "schema": true
@@ -307,28 +307,28 @@
     "cas": [
      {
       "b": "429, ton débit",
-      "s": "Étale tes appels ou demande un quota plus haut : changer de modèle n'est pas la réponse.",
+      "s": "C'est toi qui envoies trop vite. Étale tes appels, ou demande un quota plus haut.",
       "oui": [
        0
       ]
      },
      {
       "b": "529 sur un modèle",
-      "s": "Cesse de l'appeler (circuit breaker) et passe à un modèle déjà évalué.",
+      "s": "Ce modèle est surchargé. Cesse de l'appeler pendant un moment (circuit breaker) et passe à un autre, déjà évalué.",
       "oui": [
        1
       ]
      },
      {
       "b": "Toute la plateforme",
-      "s": "Autre région ou autre plateforme.",
+      "s": "Changer de modèle ne suffit pas : passe par une autre région, ou par une autre plateforme comme Bedrock.",
       "oui": [
        2
       ]
      },
      {
       "b": "Refusal",
-      "s": "Autre modèle évalué ou un humain. Un refusal ne doit jamais ouvrir le circuit.",
+      "s": "Un contrôle de sûreté a refusé cette demande. Passe à un autre modèle évalué ou à un humain, sans couper le service pour les autres utilisateurs.",
       "oui": [
        1,
        3
@@ -336,7 +336,7 @@
      }
     ],
     "retenir": [
-     "Teste la cible de secours avec tes evals avant l'incident : cache, paramètres et qualité changent. Sans cible, dégrade le service et dis-le."
+     "Teste ton modèle de secours avec tes evals avant la panne : sa qualité et ses paramètres diffèrent. Sans secours possible, offre un service réduit et dis-le."
     ],
     "schema": true
    }
@@ -344,7 +344,7 @@
   "le-streaming": {
    "dessin": "filtre",
    "accroche": "Le premier mot arrive. N'exécute surtout rien.",
-   "lien": "Pour les réponses longues, on les reçoit morceau par morceau.",
+   "lien": "Une réponse longue peut arriver morceau par morceau : c'est le streaming.",
    "voir": {
     "q": "En streaming, peux-tu déjà agir ?",
     "signes": [
@@ -371,21 +371,21 @@
      },
      {
       "b": "message_delta reçu",
-      "s": "stop_reason arrive enfin : n'agis (virement, outil) qu'à ce moment.",
+      "s": "Cet événement arrive à la fin et porte stop_reason. N'agis qu'à ce moment, par exemple pour lancer un outil ou un virement.",
       "oui": [
        1
       ]
      },
      {
       "b": "Erreur après le 200",
-      "s": "Le SDK lève une exception sans réessayer : ton code doit le faire.",
+      "s": "Une erreur peut arriver en pleine réponse, même après un HTTP 200. Le SDK lève une exception sans réessayer : c'est à ton code de relancer.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Passe en streaming dès que la sortie peut être longue. Après une coupure, un bloc tool_use ou thinking partiel ne se récupère pas."
+     "Passe en streaming dès que la sortie peut être longue. Après une coupure, un appel d'outil ou un thinking incomplet ne se récupère pas."
     ],
     "schema": true
    }
@@ -393,7 +393,7 @@
   "obtenir-une-forme-fiable-structured-outputs": {
    "dessin": "puzzle",
    "accroche": "Un JSON parfait peut mentir parfaitement",
-   "lien": "Tu veux du JSON fiable : le schéma aide, mais il ne garantit pas tout.",
+   "lien": "Tu veux du JSON fiable ? Un schéma impose la forme de la réponse, mais il ne garantit pas tout.",
    "voir": {
     "q": "Le schéma te protège-t-il ?",
     "signes": [
@@ -413,7 +413,7 @@
     "cas": [
      {
       "b": "Réponse end_turn",
-      "s": "La forme est respectée, sauf rares exceptions. La vérité, non : un montant faux au bon format passe.",
+      "s": "Claude a fini. La forme suit le schéma, sauf rares exceptions. La vérité n'est pas garantie : un montant faux au bon format passe.",
       "oui": [
        0
       ],
@@ -423,7 +423,7 @@
      },
      {
       "b": "Coupée ou refusée",
-      "s": "Le JSON n'est pas garanti : vérifie stop_reason avant de le lire.",
+      "s": "Le JSON peut être incomplet ou absent : vérifie stop_reason avant de le lire.",
       "non": [
        0,
        2
@@ -431,22 +431,22 @@
      },
      {
       "b": "Champ absent du document",
-      "s": "S'il n'accepte pas null, Claude risque d'inventer la valeur.",
+      "s": "Si le champ n'accepte pas null (« pas de valeur »), Claude risque d'en inventer une.",
       "non": [
        1
       ]
      },
      {
       "b": "Schéma récursif ou trop complexe",
-      "s": "400 avant toute génération : aplatis en liste, réduis les champs facultatifs et les unions, ou fais deux appels.",
+      "s": "L'API répond 400 avant toute génération. Un schéma récursif (un objet qui se contient) devient une liste plate. Un schéma trop complexe se simplifie, ou se coupe en deux appels.",
       "non": [
        0
       ]
      }
     ],
     "retenir": [
-     "output_config.format pour la réponse, strict: true pour les arguments d'un outil. Seul end_turn annonce une réponse complète.",
-     "Une borne numérique dans un schéma brut donne un 400 : vérifie longueurs et bornes dans ton code."
+     "output_config.format impose la forme de la réponse, strict: true celle des arguments d'un outil. Ne lis le JSON que si stop_reason vaut end_turn.",
+     "Un minimum ou un maximum dans un schéma écrit à la main donne un 400, et une longueur de texte n'est pas contrôlée. Vérifie-les dans ton code."
     ]
    }
   },
@@ -469,7 +469,7 @@
     "cas": [
      {
       "b": "Les deux ensemble",
-      "s": "Sur tes documents, l'API répond 400 : les citations s'intercalent dans le texte.",
+      "s": "Sur tes documents, l'API répond 400 : les citations s'intercalent dans le texte et casseraient le JSON.",
       "oui": [
        0
       ],
@@ -493,8 +493,8 @@
      }
     ],
     "retenir": [
-     "Une image coûte environ largeur × hauteur / 784 tokens (jusqu'à un plafond) : réduis-la avant envoi.",
-     "Un PDF est lu en texte et en images de page ; un scan sans texte ne donne aucune citation."
+     "Une image coûte environ largeur × hauteur (en pixels) / 784 tokens, jusqu'à un plafond. Réduis-la avant de l'envoyer.",
+     "L'API lit un PDF sous deux formes : son texte et une image de chaque page. Un scan sans texte ne donne aucune citation."
     ]
    }
   },
@@ -517,14 +517,14 @@
     "cas": [
      {
       "b": "Un fichier de taille libre",
-      "s": "count_tokens estime gratuitement l'entrée sans lancer le modèle : refuse, découpe ou change de modèle avant de payer.",
+      "s": "count_tokens estime gratuitement la taille, sans lancer le modèle. Tu peux alors refuser le fichier, le découper ou changer de modèle avant de payer.",
       "oui": [
        0
       ]
      },
      {
       "b": "Traitement sans urgence",
-      "s": "Message Batches : moitié prix, souvent en moins d'une heure, expire après 24 heures.",
+      "s": "Message Batches traite tes requêtes par lots, à moitié prix, souvent en moins d'une heure. Ce qui n'est pas traité en 24 heures expire.",
       "oui": [
        1
       ]
@@ -538,8 +538,8 @@
      }
     ],
     "retenir": [
-     "Passe à count_tokens l'ID du modèle que tu utiliseras.",
-     "Un utilisateur attend à l'écran : compte d'abord, puis choisis le traitement selon la taille."
+     "Le compte dépend du modèle : donne à count_tokens l'ID de celui que tu utiliseras.",
+     "Si un utilisateur attend à l'écran, compte d'abord, puis choisis le traitement selon la taille."
     ]
    }
   },
@@ -550,15 +550,10 @@
  },
  "indices": {
   "messages-01": "stop-reason-pourquoi-claude-s-est-arrete",
-  "messages-02": "les-erreurs-http",
   "messages-03": "anatomie-d-une-reponse-et-de-sa-facture",
   "messages-04": "stop-reason-pourquoi-claude-s-est-arrete",
   "messages-05": "anatomie-d-une-requete",
-  "messages-06": "citations-pdf-et-images",
-  "messages-07": "les-erreurs-http",
-  "messages-08": "compter-avant-d-envoyer-ou-envoyer-plus-tard",
-  "messages-09": "le-streaming",
-  "messages-10": "quand-reessayer-ne-suffit-plus"
+  "messages-09": "le-streaming"
  },
  "moqueries": [
   "L'API a déjà oublié ta réponse. Profites-en.",

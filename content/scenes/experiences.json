@@ -30,7 +30,7 @@
       "blocs": {"ecart": "xtt"},
       "nom": {"sa": "A : 80 %", "ecart": "Cas divergents"},
       "ecran": "                 [j]B[/]\n[j]A[/]         réussit   échoue\nréussit        75        [r]5[/]\néchoue         [v]10[/]       10\n\n[j]// écart, en points[/]\n(10 − 5) / 100 = [v]+5[/]" },
-    { "leg": "La fourchette va de −2,5 à +12,5 points. Le bloc rouge est <b>sous zéro</b> : B est peut-être moins bon. Tu ne peux pas conclure.",
+    { "leg": "La fourchette des écarts plausibles va de −2,5 à +12,5 points. Le bloc rouge est <b>sous zéro</b> : B est peut-être moins bon. Tu ne peux pas conclure.",
       "flux": [[["sa", "ecart", "rouge"], ["sb", "ecart", "turq"]]],
       "on": ["sa", "sb", "ecart"],
       "blocs": {"ecart": "...xttttt..."},

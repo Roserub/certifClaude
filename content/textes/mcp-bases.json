@@ -114,8 +114,8 @@
      }
     ],
     "retenir": [
-     "Claude ne parle jamais directement à un serveur : l'hôte appelle par le client.",
-     "Les validations humaines et allowlists (listes permises) se placent chez l'hôte."
+     "Claude ne parle jamais directement à un serveur : l'hôte fait l'appel à sa place, avec un client MCP.",
+     "Les validations humaines et les listes d'outils permis (allowlists) se placent chez l'hôte."
     ],
     "schema": true
    }
@@ -125,7 +125,7 @@
    "accroche": "Une seule question les départage : qui déclenche ?",
    "lien": "Que peut offrir un serveur ? Demande qui déclenche.",
    "voir": {
-    "q": "Sous quelle forme l'exposer ?",
+    "q": "Tu écris un serveur. Sous quelle forme offrir ceci ?",
     "signes": [
      [
       "Tool",
@@ -143,13 +143,13 @@
     "cas": [
      {
       "b": "Modifier un statut client",
-      "s": "Tool : le modèle l'appelle quand il en a besoin. Tout effet de bord passe par un tool.",
+      "s": "Tool : le modèle l'appelle quand il en a besoin. Toute action qui modifie quelque chose est un tool.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Le schéma fourni d'office",
+      "b": "Schéma de la base, d'office",
       "s": "Resource : l'application la lit et l'ajoute au contexte, sans aller-retour du modèle.",
       "oui": [
        1
@@ -164,18 +164,18 @@
      }
     ],
     "retenir": [
-     "Tool : le modèle. Resource : l'application. Prompt : l'utilisateur.",
-     "Les annotations comme readOnlyHint sont des indications du serveur, pas des garanties.",
-     "Côté client, l'elicitation (demander à l'utilisateur) est active ; sampling, roots et logging sont dépréciés."
+     "Le modèle appelle un tool, l'application lit une resource, l'utilisateur choisit un prompt.",
+     "Un serveur peut annoncer qu'un tool ne fait que lire (annotation readOnlyHint). C'est une indication, pas une garantie.",
+     "Pour poser une question à l'utilisateur, un serveur utilise l'elicitation. Trois autres fonctions, sampling, roots et logging, sont dépréciées : évite-les dans un nouveau serveur."
     ]
    }
   },
   "le-cycle-d-une-requete-sans-etat": {
    "dessin": "colis",
    "accroche": "Plus de session. Que reste-t-il ?",
-   "lien": "Ces capacités circulent en requêtes, et depuis 2026 sans session.",
+   "lien": "Chaque appel est une requête. Depuis 2026, MCP n'ouvre plus de session autour.",
    "voir": {
-    "q": "Trois pods, « inconnu » 2 fois sur 3 ?",
+    "q": "Trois pods, et « session inconnue » deux fois sur trois. Que faire ?",
     "signes": [
      [
       "Affinité",
@@ -193,30 +193,30 @@
     "cas": [
      {
       "b": "Sticky sessions (affinité)",
-      "s": "Cela masque le symptôme : l'état disparaît encore à chaque redéploiement.",
+      "s": "Envoyer chaque client toujours vers le même pod masque le problème. Ce que le pod garde en mémoire disparaît encore à chaque redéploiement.",
       "non": [
        0
       ]
      },
      {
       "b": "Référence + base partagée",
-      "s": "Un outil crée l'état en base et renvoie panier_id, passé en argument aux suivants.",
+      "s": "Un outil crée le panier dans une base commune et renvoie son numéro, panier_id. Les outils suivants reçoivent ce numéro : n'importe quel pod retrouve le panier.",
       "oui": [
        1
       ]
      },
      {
       "b": "Un identifiant copié",
-      "s": "La référence désigne, elle n'autorise pas : compare le propriétaire au token à chaque appel.",
+      "s": "Un panier_id copié ne donne aucun droit. À chaque appel, le serveur compare le propriétaire du panier à l'utilisateur du token.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Depuis 2026-07-28, le protocole est sans état : version et capacités voyagent dans chaque requête, server/discover sert à la découverte.",
-     "Confirmation : le serveur répond input_required avec requestState, à signer, à lier à l'utilisateur et à faire expirer.",
-     "Identifiant tiré au hasard, avec expiration."
+     "Depuis la révision 2026-07-28, MCP est sans état : chaque requête dit la version du protocole et ce que le client sait faire. La méthode server/discover dit ce que le serveur propose.",
+     "S'il manque une confirmation, le serveur répond input_required et confie son état au client, dans requestState. Il signe cet état, le lie à l'utilisateur et le fait expirer.",
+     "Un identifiant comme panier_id se tire au hasard et finit par expirer."
     ],
     "schema": true
    }
@@ -240,21 +240,21 @@
     "cas": [
      {
       "b": "Outil sur ton poste",
-      "s": "stdio : un sous-processus local, secrets en variables d'environnement. Un log sur stdout casse tout.",
+      "s": "stdio : ton application lance le serveur sur ta machine, et ils se parlent par stdin et stdout. Un simple log écrit sur stdout casse l'échange.",
       "oui": [
        0
       ]
      },
      {
       "b": "Service d'équipe en production",
-      "s": "HTTP streamable : un endpoint distant, avec OAuth. Une requête coupée se relance : outils idempotents.",
+      "s": "HTTP streamable : un service distant, en général protégé par OAuth. Si la connexion coupe, le client renvoie l'appel : un outil qui écrit doit être idempotent.",
       "oui": [
        1
       ]
      },
      {
       "b": "Gateway qui filtre par outil",
-      "s": "Elle lit Mcp-Name sans ouvrir le corps, à condition que le serveur refuse un en-tête contredisant le corps.",
+      "s": "HTTP streamable : la gateway lit le nom de l'outil dans l'en-tête Mcp-Name. C'est fiable si le serveur refuse un en-tête qui contredit le corps.",
       "oui": [
        1
       ]
@@ -262,7 +262,7 @@
     ],
     "retenir": [
      "Le vieux HTTP+SSE est déprécié : un nouveau serveur distant est en HTTP streamable.",
-     "Idempotent : un appel répété ne fait l'action qu'une fois."
+     "Un outil idempotent ne fait l'action qu'une fois, même si l'appel est répété."
     ],
     "schema": true
    }
@@ -272,7 +272,7 @@
    "accroche": "Un token ne se prête pas, même entre amis",
    "lien": "Un serveur distant doit savoir qui l'appelle.",
    "voir": {
-    "q": "Que faire face à ce cas ?",
+    "q": "Ton client appelle un MCP server protégé. Que faire ?",
     "signes": [
      [
       "Reconnexion",
@@ -290,28 +290,28 @@
     "cas": [
      {
       "b": "401",
-      "s": "Token absent, expiré ou invalide : renouvelle-le ou reconnecte-toi.",
+      "s": "Le token, ton laissez-passer, est absent, expiré ou invalide : renouvelle-le ou reconnecte-toi.",
       "oui": [
        0
       ]
      },
      {
       "b": "403 insufficient_scope",
-      "s": "Droits trop étroits : redemande le scope (droit nommé) qui manque, en gardant ceux déjà accordés.",
+      "s": "Le token est valable, mais ses droits sont trop étroits. Redemande le droit qui manque (un scope, comme tickets:write), en gardant ceux déjà accordés.",
       "oui": [
        1
       ]
      },
      {
       "b": "Passer le token à une API",
-      "s": "Token passthrough, interdit : le serveur obtient son propre token pour l'API en aval.",
+      "s": "Interdit : c'est le token passthrough. Le serveur ne fait jamais suivre ton token, il obtient le sien pour l'API qu'il appelle.",
       "non": [
        2
       ]
      },
      {
       "b": "Token pour un autre service",
-      "s": "Refusé : un token vise une audience précise, annoncée par le paramètre resource.",
+      "s": "Le serveur le refuse. Un token vise un service précis, son audience, que le client nomme dans le paramètre resource.",
       "non": [
        0,
        2
@@ -319,8 +319,8 @@
      }
     ],
     "retenir": [
-     "L'autorisation OAuth ne concerne que HTTP. Le MCP server est un resource server : il vérifie les tokens, il n'en émet pas.",
-     "Scopes minimaux au départ. PKCE protège l'échange du code."
+     "L'autorisation OAuth ne concerne que HTTP. Le MCP server vérifie les tokens, il n'en émet pas : OAuth appelle ce rôle resource server.",
+     "Demande peu de scopes au départ, puis élargis au besoin. PKCE rend inutilisable un code d'autorisation intercepté."
     ],
     "schema": true
    }
@@ -330,7 +330,7 @@
    "accroche": "Avant tout diagnostic : qui est le client ?",
    "lien": "Même protocole partout : ce qui change, c'est qui joue le client.",
    "voir": {
-    "q": "Qui peut atteindre ton serveur ?",
+    "q": "Par où brancher ton serveur à Claude ?",
     "signes": [
      [
       "Claude Code",
@@ -348,14 +348,14 @@
     "cas": [
      {
       "b": "Serveur privé, API Claude",
-      "s": "Le MCP connector part de chez Anthropic : il faut un tunnel (research preview).",
+      "s": "Le MCP connector de l'API appelle ton serveur depuis l'infrastructure d'Anthropic. Si ce serveur est privé, il faut un tunnel, encore en accès anticipé (research preview).",
       "oui": [
        1
       ]
      },
      {
       "b": "Bedrock, ou ZDR exigée",
-      "s": "Le connector n'existe pas sur Bedrock et n'est pas couvert par la ZDR : ton code devient le client.",
+      "s": "Le connector n'existe pas sur Amazon Bedrock, et la ZDR (aucune conservation des données) ne le couvre pas. Ton code devient alors le client.",
       "oui": [
        2
       ],
@@ -365,7 +365,7 @@
      },
      {
       "b": "Prompts ou resources",
-      "s": "Le connector ne transporte que les tools.",
+      "s": "Le connector ne transporte que les tools. Pour le reste, ton code joue le client.",
       "oui": [
        2
       ],
@@ -375,15 +375,16 @@
      },
      {
       "b": "Dépôt cloné en claude -p",
-      "s": "Les serveurs de .mcp.json démarrent sans demander : --strict-mcp-config et ta liste --mcp-config.",
+      "s": "Sans personne pour répondre, Claude Code lance les serveurs du .mcp.json du dépôt sans demander. Impose ta liste avec --strict-mcp-config et --mcp-config.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Demande d'abord qui est le client : d'où part la connexion et où est le secret.",
-     "Claude Code : scopes local (défaut), project (.mcp.json), user. Managed Agents : serveur déclaré sur l'agent, identifiants dans un vault."
+     "Demande d'abord qui est le client : tu sauras d'où part la connexion et où se trouve le secret.",
+     "Dans Claude Code, un serveur est pour toi dans ce projet (scope local, par défaut), pour l'équipe (project, fichier .mcp.json) ou pour toi partout (user).",
+     "Avec Managed Agents, tu déclares le serveur sur l'agent, et tu ranges ses identifiants dans un coffre, le vault."
     ],
     "schema": true
    }
@@ -407,21 +408,21 @@
     "cas": [
      {
       "b": "Date au mauvais format",
-      "s": "Résultat avec isError: true et un message précis : le modèle le lit et corrige son appel.",
+      "s": "Le modèle. L'outil renvoie un résultat avec isError: true et un message précis : Claude le lit et corrige son appel.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Version non prise en charge",
-      "s": "Erreur JSON-RPC : c'est ton code client qui la traite, pas le modèle.",
+      "b": "Version de MCP refusée",
+      "s": "Ton code client. Le serveur renvoie une erreur JSON-RPC, le format des messages MCP, et Claude n'y peut rien.",
       "oui": [
        1
       ]
      },
      {
       "b": "401 ou 403",
-      "s": "Code HTTP : ton code client redemande une autorisation.",
+      "s": "Ton code client. Ces codes HTTP disent que l'accès est refusé : il renouvelle le token ou demande le droit qui manque.",
       "oui": [
        1
       ]
@@ -440,15 +441,9 @@
  },
  "indices": {
   "mcpb-01": "les-primitives",
-  "mcpb-02": "ou-mcp-se-branche-chez-claude",
-  "mcpb-03": "les-deux-transports",
-  "mcpb-04": "ou-mcp-se-branche-chez-claude",
   "mcpb-05": "l-autorisation",
   "mcpb-06": "le-cycle-d-une-requete-sans-etat",
-  "mcpb-07": "le-cycle-d-une-requete-sans-etat",
-  "mcpb-08": "ou-mcp-se-branche-chez-claude",
-  "mcpb-09": "quand-un-appel-echoue",
-  "mcpb-10": "ou-mcp-se-branche-chez-claude"
+  "mcpb-09": "quand-un-appel-echoue"
  },
  "moqueries": [
   "La bonne prise, mais pas le courant.",

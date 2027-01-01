@@ -1,20 +1,6 @@
 {
  "questions": [
   {
-   "id": "intro-01",
-   "obj": [],
-   "type": "single",
-   "level": 1,
-   "stem": "Un filtre anti-spam a trouvé tout seul ses règles en regardant 50 000 mails déjà triés à la main. Comment appelle-t-on cette façon de faire ?",
-   "options": [
-    { "t": "Du machine learning", "ok": true, "why": "Personne n'a écrit les règles : le programme les a tirées des exemples." },
-    { "t": "Du tool use", "ok": false, "why": "Le tool use, c'est un modèle qui demande à un programme d'appeler une fonction." },
-    { "t": "Du prompt caching", "ok": false, "why": "Le prompt caching réutilise le début identique d'un prompt à prix réduit." },
-    { "t": "Un système de règles écrites à la main", "ok": false, "why": "C'est l'inverse : ici, aucune règle n'a été écrite par une personne." }
-   ],
-   "takeaway": "Machine learning : on montre des exemples, le programme en déduit les règles."
-  },
-  {
    "id": "intro-02",
    "obj": [],
    "type": "single",
@@ -69,21 +55,6 @@
     { "t": "Claude l'a appris en s'entraînant lundi soir", "ok": false, "why": "Le modèle ne se réentraîne pas avec tes messages du jour." }
    ],
    "takeaway": "Ce qui n'est pas dans le contexte de la requête, le modèle ne le voit pas."
-  },
-  {
-   "id": "intro-06",
-   "obj": [],
-   "type": "multi",
-   "level": 1,
-   "stem": "Un développeur envoie un system prompt, joint un PDF, pose une question et reçoit une réponse. Qu'est-ce qui occupe la context window ? Choisis trois réponses.",
-   "options": [
-    { "t": "Le system prompt", "ok": true, "why": "Les consignes de départ font partie de ce que le modèle lit." },
-    { "t": "Le PDF joint", "ok": true, "why": "Un document ajouté à la requête prend de la place, comptée en tokens." },
-    { "t": "La réponse que Claude écrit", "ok": true, "why": "La fenêtre contient ce que le modèle lit et aussi ce qu'il écrit." },
-    { "t": "Tous les textes vus à l'entraînement", "ok": false, "why": "Ils ont servi à fabriquer le modèle, ils ne sont pas dans la requête." },
-    { "t": "Les autres PDF restés sur son disque", "ok": false, "why": "Le modèle ne voit que ce qu'on lui envoie." }
-   ],
-   "takeaway": "La context window contient ce qui est lu et écrit pour cette requête, rien d'autre."
   },
   {
    "id": "intro-07",

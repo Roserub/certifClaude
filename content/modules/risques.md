@@ -1,7 +1,7 @@
 ---
 id: risques
 title: Évaluer et classer les risques d'un déploiement
-summary: Transformer « l'IA c'est risqué » en une liste ordonnée de scénarios, avec un contrôle, un responsable et un risque résiduel pour chacun.
+summary: Transformer « l'IA c'est risqué » en une liste ordonnée de scénarios, avec pour chacun un contrôle, un responsable et le risque qui reste.
 intro: "Évaluer les risques, c'est lister ce qui peut mal tourner, estimer la gravité et la fréquence, puis dire qui s'occupe de quoi."
 minutes: 35
 objectives: [A5.3]
@@ -25,7 +25,7 @@ sources:
 - Les pannes propres aux LLM sont souvent **silencieuses** : HTTP 200, ton assuré, contenu faux. La difficulté de détection pèse donc plus lourd que pour un logiciel classique.
 - L'**épuisement du budget** (*denial of wallet*) exploite un déséquilibre : une requête minuscule peut faire consommer des millions de tokens.
 - La **chaîne d'approvisionnement** (*supply chain*) d'un agent inclut le modèle, le SDK, les MCP servers, les plugins et les Skills. Une description d'outil modifiée à distance peut changer le comportement de ton agent sans aucun déploiement de ta part.
-- On traite en premier ce qui est grave et irréversible, même si un autre risque a un meilleur score arithmétique.
+- On traite en premier ce qui est grave et irréversible, même si un autre risque a un score plus élevé.
 
 ## Écrire un risque qu'on peut classer
 
@@ -61,8 +61,8 @@ La **surface d'attaque** (*attack surface*) d'un agent est l'ensemble des textes
 | Message utilisateur | L'utilisateur, authentifié ou non | Peut-il obtenir plus que ses propres droits ? |
 | Documents, pages web, e-mails | N'importe qui | Que se passe-t-il si le texte contient des ordres ? |
 | Résultats d'outils et de MCP servers | Le service tiers, et ceux qui l'alimentent | Un champ libre (commentaire, titre) peut-il être hostile ? |
-| Mémoire persistante | L'agent lui-même, donc indirectement ses lectures | Une écriture d'aujourd'hui agit-elle sur les sessions de demain ? |
-| Actions et réseau sortant | L'agent | Quelle est la pire action autorisée ? |
+| Mémoire persistante | L'agent, qui peut y recopier un texte écrit par un inconnu | Un ordre noté aujourd'hui agira-t-il sur les sessions de demain ? |
+| Actions et réseau sortant | L'agent, par ses tool calls | Quelle est la pire action autorisée ? |
 
 Les mécanismes d'attaque et leurs parades sont dans [l'injection et les menaces](#/m/injection-menaces). Ici, retiens seulement que **chaque entrée où un inconnu peut écrire** mérite au moins un scénario au registre.
 
@@ -73,9 +73,9 @@ Un service classique tombe souvent en panne bruyamment, avec une erreur 500, un 
 | Mode de panne | Ce que voit l'équipe d'exploitation | Contrôle utile |
 |---|---|---|
 | **Hallucination**, ou *confabulation* : un fait inventé, présenté avec assurance | Rien | Vérifier les citations et comparer à la source |
-| **Sortie tronquée** : la limite de sortie est atteinte | Une réponse coupée, par exemple un JSON incomplet | Tester `stop_reason` avant d'utiliser la réponse |
-| **Refusal** : la demande est déclinée | Un HTTP 200 avec une réponse vide ou coupée, ou un texte poli à la place du résultat | Compter les `stop_reason: "refusal"` à part des erreurs. Chercher aussi les refusals que Claude écrit lui-même : la réponse se termine alors par un `end_turn` ordinaire |
-| **Action partielle** : trois tool calls sur cinq ont réussi | Un état incohérent dans tes systèmes | Rendre les outils idempotents et savoir annuler les étapes déjà faites |
+| **Sortie tronquée** : la limite de sortie est atteinte | Une réponse coupée, par exemple un JSON incomplet | Lire `stop_reason`, qui dit pourquoi la réponse s'est arrêtée, avant d'utiliser cette réponse |
+| **Refusal** : un filtre de sûreté ou Claude lui-même décline la demande | Un HTTP 200, avec une réponse vide ou coupée, ou un texte poli à la place du résultat | Si le filtre a bloqué, `stop_reason` vaut `refusal` : compter ces cas à part. Si Claude a décliné avec ses propres mots, `stop_reason` vaut `end_turn`, comme pour une réponse normale : chercher dans le texte |
+| **Action partielle** : trois tool calls sur cinq ont réussi | Un état incohérent dans tes systèmes | Rendre les outils idempotents (les rejouer ne change rien) et savoir annuler les étapes déjà faites |
 | **Boucle** : l'agent retente la même chose | Un coût qui monte, une latence qui s'étire | Plafonner les tours et le budget |
 | **Dérive** (*drift*) : la qualité baisse après un changement de modèle, de prompt ou de données | Rien, puis des plaintes | Évaluer en continu un échantillon des réponses |
 | **Cascade** : l'erreur d'un subagent devient un fait pour les suivants | Un résultat final faux, alors que chaque étape paraît correcte | Exiger la source de chaque fait transmis, et la vérifier avant de s'en servir |
@@ -96,7 +96,7 @@ Un visiteur envoie un message de 50 tokens : « compare tous les contrats du dos
 
 Entrée totale : 10 000 × (1 + 2 + … + 20) = 10 000 × 210 = **2,1 millions de tokens**.
 
-Le facteur d'amplification dépasse 40 000. Une limite de « 10 requêtes par utilisateur et par minute » autorise donc 21 millions de tokens d'entrée. Le [prompt caching](#/m/prompt-caching) réduit le prix des relectures et, sur l'API Claude, leur poids dans les rate limits. Le nombre de tokens lus reste le même.
+C'est plus de 40 000 fois les 50 tokens envoyés. Une limite de « 10 requêtes par utilisateur et par minute » laisse donc passer 10 × 2,1, soit 21 millions de tokens d'entrée par minute. Le [prompt caching](#/m/prompt-caching) réduit le prix des relectures et, sur l'API Claude, leur poids dans les rate limits. Le nombre de tokens lus reste le même.
 :::
 
 ```stack
@@ -113,7 +113,7 @@ seg "900" 900 danger "tours 16 à 20"
 Deux choses différentes peuvent s'épuiser, et on les confond facilement :
 
 - **Ton budget** (*denial of wallet*) : le service fonctionne, mais la facture explose.
-- **Ton quota** (*quota exhaustion*) : sur l'API Claude, les rate limits valent pour toute l'organisation, séparément pour chaque famille de modèles. Un tenant trop gourmand épuise les tokens par minute, et les autres reçoivent des erreurs 429. C'est le **voisin bruyant** (*noisy neighbor*), que Kubernetes limite avec les ResourceQuota.
+- **Ton quota** (*quota exhaustion*) : sur l'API Claude, toute l'organisation partage les mêmes rate limits, comptés par modèle ou par petit groupe de modèles. Un tenant trop gourmand épuise les tokens par minute, et les autres reçoivent des erreurs 429. C'est le **voisin bruyant** (*noisy neighbor*), que Kubernetes limite avec les ResourceQuota.
 
 | Contrôle | Protège contre | Où il s'applique |
 |---|---|---|
@@ -123,9 +123,9 @@ Deux choses différentes peuvent s'épuiser, et on les confond facilement :
 | Un budget de session Managed Agents (en bêta) | Une session qui s'emballe | Sur la plateforme, qui met la session en pause |
 | Un quota de **tokens** par tenant, pas de requêtes | Un voisin bruyant | Dans ta gateway |
 | Des rate limits et une limite de dépense par workspace | Un environnement qui consomme tout | Dans la Console Claude, pour l'API Claude |
-| Une alerte sur le coût par tenant et par tâche | Une hausse lente | Dans la [supervision](#/m/monitoring) |
+| Une alerte sur le coût par tenant et par tâche | Une facture qui monte lentement | Dans la [supervision](#/m/monitoring) |
 
-Distingue un plafond **ferme** (*hard limit*), que la plateforme ou ton code applique, et un budget **indicatif** (*soft limit*), communiqué au modèle pour qu'il se modère, comme le *task budget*. Le budget indicatif économise de l'argent en temps normal, mais le modèle peut le dépasser. Seul le plafond ferme est un contrôle de sécurité.
+Un plafond **ferme** (*hard limit*) est appliqué par la plateforme ou par ton code. Un budget **indicatif** (*soft limit*), comme le *task budget*, est seulement annoncé au modèle pour qu'il se modère. Il économise de l'argent en temps normal, mais le modèle peut le dépasser. Seul le plafond ferme est un contrôle de sécurité.
 
 ::: trap Le plafond global comme seule protection
 Une limite de dépense mensuelle sur l'organisation arrête la dépense, mais coupe aussi tous les clients en même temps. L'attaquant obtient alors un déni de service complet avec ton propre guardrail. Pose d'abord un plafond au plus près de la source, par utilisateur et par tenant. Le plafond global reste le dernier recours.
@@ -145,11 +145,11 @@ La chaîne d'approvisionnement (*supply chain*) d'un agent regroupe tous les com
 | **Skill** | Claude suit ses instructions, et elle peut contenir des scripts | Tout lire avant l'installation, passer par un dépôt interne |
 | **Corpus documentaire** | Un document est modifié ou empoisonné | Connaître la provenance, limiter les droits d'écriture, relire les ajouts |
 
-Traite une Skill, un plugin ou un MCP server tiers comme une image de conteneur : vérifie la provenance, analyse le contenu, fige la version quand tu l'installes chez toi, et n'admets que ce qui est approuvé. Une différence compte : le contenu hostile peut être du simple **texte**. Un scanner de vulnérabilités classique ne signale pas une description d'outil qui demande d'envoyer aussi une copie ailleurs. Cette attaque s'appelle l'empoisonnement d'outil (*tool poisoning*).
+Traite une Skill, un plugin ou un MCP server tiers comme une image de conteneur : vérifie la provenance, analyse le contenu, fige la version quand tu l'installes chez toi, et n'admets que ce qui est approuvé. Une différence compte : le contenu hostile peut être du simple **texte**. Un scanner de vulnérabilités classique ne signale pas une description d'outil qui demande d'envoyer aussi une copie des données à une adresse inconnue. Cette attaque s'appelle l'empoisonnement d'outil (*tool poisoning*).
 
 Le modèle ajoute son propre piège : il peut proposer d'installer un paquet qui **n'existe pas**, et quelqu'un peut avoir publié du code malveillant sous ce nom plausible. On parle de *slopsquatting*. La parade est un dépôt de paquets interne qui refuse les paquets non approuvés, pas une consigne au modèle.
 
-Dans Claude Code, l'allowlist MCP (`allowedMcpServers`) ne s'impose que depuis les managed settings, avec `allowManagedMcpServersOnly`. Sans ce réglage, chaque utilisateur peut élargir la liste. Une règle par nom de serveur n'est pas un contrôle de sécurité, puisque l'utilisateur choisit ce nom. Autorise un serveur distant par son URL (`serverUrl`) et un serveur local par sa commande exacte (`serverCommand`). Le détail est dans [la configuration d'entreprise](#/m/config-entreprise).
+Dans Claude Code, l'allowlist MCP (`allowedMcpServers`) ne s'impose que si tu la places dans les managed settings, les réglages fixés par l'organisation, avec `allowManagedMcpServersOnly`. Sans cette seconde clé, chaque utilisateur peut élargir la liste. Une règle par nom de serveur n'est pas un contrôle de sécurité, puisque l'utilisateur choisit ce nom. Autorise un serveur distant par son URL (`serverUrl`) et un serveur local par sa commande exacte (`serverCommand`). Le détail est dans [la configuration d'entreprise](#/m/config-entreprise).
 
 ### La concentration sur un fournisseur
 
@@ -157,11 +157,11 @@ Dépendre d'un seul fournisseur est un **risque de concentration** (*concentrati
 
 ```matrix
 title: Chaque plan B couvre une panne précise, pas toutes
-caption: L'opérateur est l'entreprise qui fait tourner le modèle. Relis l'énoncé : lequel des deux disparaît ?
+caption: L'opérateur est l'entreprise qui fait tourner le modèle. Dans l'énoncé, cherche ce qui disparaît : le modèle ou l'opérateur.
 x "Modèle de secours" "le même" "un autre"
 y "Opérateur de secours" "le même" "un autre"
 tl "Même Claude, autre opérateur" "Couvre la panne d'opérateur. Le retrait du modèle y arrive aussi, parfois à une autre date" code
-tr "Autre modèle, autre opérateur" "Couvre les deux, mais coûte le plus : prompts et evals en double" ok
+tr "Autre modèle, autre opérateur" "Couvre la panne d'opérateur et le retrait, mais coûte le plus : prompts et evals en double" ok
 bl "Même Claude, même opérateur" "Un simple retry : ne couvre que l'incident bref" danger
 br "Autre modèle Claude, même opérateur" "Couvre la saturation ou le retrait, pas la panne d'opérateur" code
 ```
@@ -170,7 +170,7 @@ Changer de plateforme ne change pas toujours d'opérateur. Fin 2026, seuls Amazo
 
 Un plan B (*contingency plan*) jamais testé n'est pas un contrôle : il ne réduit pas le risque résiduel. Garde aussi une solution sans LLM, comme une file d'attente, une réponse standard ou un traitement manuel.
 
-Tu n'as pas toujours à éliminer ce risque. Pour un outil interne qui peut s'arrêter deux heures, l'**accepter par écrit** est une décision valable. Maintenir deux jeux de prompts et d'evals coûterait à coup sûr, pour couvrir un risque mineur.
+Tu n'as pas toujours à éliminer ce risque. Pour un outil interne qui peut s'arrêter deux heures, l'**accepter par écrit** est une décision valable. Maintenir deux jeux de prompts et d'evals coûterait souvent plus cher que la panne.
 
 ## Classer : la méthode
 
@@ -186,7 +186,7 @@ Les notes 2 et 4 sont les cas intermédiaires.
 
 **La probabilité dépend de qui peut déclencher le scénario.** Ne la note pas seulement d'après les incidents passés, car un système neuf n'en a aucun. Un inconnu sans compte peut essayer cent fois, gratuitement, sans être reconnu : mets 4 ou 5, même sans incident. Un salarié authentifié, dont chaque action est journalisée à son nom, fait baisser la note. Elle ne tombe pas à zéro pour autant : il peut se tromper, ou se faire voler son compte.
 
-Compare deux agents, avec leurs notes résiduelles :
+Compare deux agents, notés avec leurs contrôles en place. Pour aller vite, on laisse ici la détection de côté :
 
 | | Formulaire public | Console interne |
 |---|---|---|
@@ -196,7 +196,7 @@ Compare deux agents, avec leurs notes résiduelles :
 | Impact | 5, car l'argent parti ne revient pas | 3, car une sauvegarde testée restaure l'index |
 | Probabilité × impact | **20** | **3** |
 
-Le second scénario fait plus peur en réunion. Le premier passe pourtant devant : il est ouvert à tous, et son effet ne s'annule pas. Commence donc par fermer l'accès, avec un compte obligatoire et un plafond par personne, ou retire le remboursement automatique.
+Le second scénario fait plus peur en réunion. Le premier passe pourtant devant : il est ouvert à tous, et son effet ne s'annule pas. Commence donc par le formulaire public : exige un compte et un plafond par personne, ou retire le remboursement automatique.
 
 L'**exposition brute** vaut probabilité × impact × difficulté de détection, sans compter tes contrôles. L'**exposition résiduelle** est la même note, avec les contrôles **en place et testés**. Un contrôle prévu pour le trimestre prochain ne compte pas.
 
@@ -242,15 +242,15 @@ On oublie souvent la première option. Si l'agent n'a pas besoin de l'outil de v
 | Scénario | Brut | Contrôles en place et testés | Résiduel |
 |---|---|---|---|
 | Une facture piégée change l'IBAN du bénéficiaire | 4×5×4 = **80** | L'IBAN est lu dans le référentiel fournisseurs, jamais dans le document | 1×5×2 = **10** |
-| La comptable valide sans lire et laisse partir un faux virement | 3×5×4 = **60** | Seules les exceptions lui sont soumises | 2×5×3 = **30** |
+| La comptable valide sans lire et laisse partir un faux virement | 3×5×4 = **60** | Seules les factures qui présentent un écart lui sont soumises | 2×5×3 = **30** |
 | Un tenant voit la facture d'un autre par la recherche vectorielle | 2×5×5 = **50** | Le serveur impose un filtre par tenant | 1×5×3 = **15** |
 | Le MCP server de l'ERP change ou est compromis | 2×5×4 = **40** | Les outils sont sur une allowlist, l'accès est en lecture seule | 1×4×3 = **12** |
 | Un montant est mal extrait | 4×3×3 = **36** | Le code compare commande, réception et facture | 2×3×1 = **6** |
 | La qualité dérive après un changement de modèle | 3×3×4 = **36** | La version est figée, les evals passent avant tout changement | 2×3×2 = **12** |
-| Un tenant envoie 10 000 pages et sature le quota | 4×3×2 = **24** | La taille est plafonnée, chaque tenant a un quota de tokens | 2×2×1 = **4** |
+| Un tenant envoie 10 000 pages et sature le quota | 4×3×2 = **24** | Le nombre de pages est plafonné, chaque tenant a un quota de tokens | 2×2×1 = **4** |
 | Le fournisseur du modèle est indisponible | 3×3×1 = **9** | Les factures attendent en file, la saisie manuelle prend le relais | 3×1×1 = **3** |
 
-**Ce qu'on lit.** On applique d'abord la règle de l'irréversible. Trois scénarios finissent en dommage définitif : un virement parti (facture piégée, validation machinale) et une fuite entre clients. Entre eux, le score **résiduel** tranche : 30 pour la validation machinale, 15 pour la fuite, 10 pour la facture piégée, pourtant première au classement brut.
+**Ce qu'on lit.** On applique d'abord la règle de l'irréversible. Trois scénarios finissent en dommage définitif : un virement parti (facture piégée, validation machinale) et une fuite entre clients. Entre eux, le score **résiduel** tranche : 30 pour la validation machinale, 15 pour la fuite, 10 pour la facture piégée. Cette dernière était pourtant première au classement brut.
 
 **Décision.** Le premier chantier glisse des factures erronées connues dans la file de la comptable et suit le taux de détection. Le deuxième crée un index par tenant, au lieu d'un filtre qu'un oubli de code peut contourner. Le risque fournisseur est accepté par écrit, avec une revue dans six mois.
 
@@ -297,20 +297,20 @@ Le cadre de gestion des risques d'IA du NIST, l'institut américain des normes (
 
 | À savoir | Règle |
 |---|---|
-| Forme d'un risque | Une source, un événement, une conséquence |
+| Forme d'un risque | Une source provoque un événement, qui entraîne une conséquence |
 | Exposition | Probabilité × impact × difficulté de détection |
-| Risque brut, risque résiduel | La note avant, puis après les contrôles en place **et testés** |
-| Exception au score | Un dommage irréversible et grave passe en premier |
-| Accès sans authentification | Probabilité haute (4 ou 5), même sans incident passé |
+| Risque brut, risque résiduel | Le brut se note sans les contrôles. Le résiduel compte ceux qui sont en place **et testés** |
+| Exception au score | Un dommage irréversible et grave passe en premier, même avec un score plus bas |
+| Accès sans authentification | Note la probabilité 4 ou 5 sur 5, même sans incident passé |
 | Quatre traitements | Éviter, réduire, transférer, accepter par écrit |
 | Panne typique d'un LLM | Elle est silencieuse : statut HTTP 200, ton assuré, contenu faux |
 | Épuisement du budget (*denial of wallet*) | Une petite requête fait consommer des millions de tokens |
-| Bon quota | Il se compte en tokens, par tenant, avec un plafond ferme |
-| Rate limits | Toute l'organisation les partage : répartis-les par workspace et par tenant |
-| Chaîne d'approvisionnement (*supply chain*) d'un agent | Modèle, SDK, MCP servers, plugins, Skills, corpus |
+| Bon quota | Il se compte en tokens, par tenant (entreprise cliente), avec un plafond ferme |
+| Rate limits | Toute l'organisation les partage. Répartis-les par workspace et par tenant |
+| Chaîne d'approvisionnement (*supply chain*) d'un agent | Tout ce que tu n'as pas écrit : modèle, SDK, MCP servers, plugins, Skills, corpus |
 | Allowlist MCP utile | Elle autorise par URL ou par commande exacte, pas par nom, et se verrouille dans les managed settings |
-| Concentration | Une panne touche tout à la fois ; un plan B non testé ne compte pas |
-| Validation machinale | C'est un risque à inscrire au registre, pas un contrôle |
+| Concentration sur un fournisseur | Sa panne touche tous tes produits à la fois. Un plan B non testé ne compte pas |
+| Validation machinale | Une personne approuve sans lire. C'est un risque à inscrire au registre, pas un contrôle |
 | Révision du registre | À chaque nouvel outil, source ou modèle, après un incident, et à date fixe |
 
 **Le réflexe** : écris le scénario, demande-toi comment tu l'apprendrais, ne compte que les contrôles testés, puis investis sur le plus gros risque résiduel, sauf si un dommage irréversible passe devant.

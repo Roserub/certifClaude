@@ -24,13 +24,13 @@ sources:
 - La durée d'une tâche se calcule ainsi : **nombre d'appels × time to first token (TTFT, l'attente du premier token) + tokens de sortie ÷ vitesse de sortie + tout le reste** (outils, réseau, files d'attente).
 - Le **cache** agit sur le premier terme, l'attente du premier token. L'**effort** et la forme de sortie agissent sur le deuxième, la génération. Les **outils parallèles** agissent sur le reste.
 - Le **streaming** ne raccourcit pas la réponse. Il laisse lire plus tôt.
-- Le **p50** (l'attente ordinaire) et le **p99** (celle d'une requête sur cent) n'ont pas les mêmes causes. Cherche pourquoi les requêtes lentes le sont avant de choisir un levier.
+- Le **p50** (l'attente ordinaire) et le **p99** (celle d'une requête sur cent) n'ont pas les mêmes causes. Cherche ce qui ralentit les requêtes lentes avant de choisir un levier.
 
 ## Nommer l'attente
 
-Un assistant vocal et un agent qui prépare un rapport de 10 pages ont tous les deux un problème de latence. Le premier est inutilisable si 2 secondes passent avant qu'il parle. Le second peut réfléchir une minute, car personne ne regarde.
+Un assistant vocal et un agent qui prépare un rapport de 10 pages n'ont pas le même problème de latence. Le premier est inutilisable si 2 secondes passent avant qu'il parle. Le second peut réfléchir une minute, car personne ne regarde.
 
-Une réponse a trois instants à mesurer :
+Une réponse a trois instants à mesurer : le premier token, le premier contenu visible et la fin.
 
 ```stack
 title: Le premier token n'est pas toujours ce que l'utilisateur voit en premier
@@ -44,12 +44,12 @@ seg "Texte de la réponse" 50 claude "2,5 s"
 
 | Mesure | Ce qu'elle dit | Compte surtout pour |
 |---|---|---|
-| **Time to first token** (TTFT) | Le délai avant le premier token, même si c'est du thinking | Isoler la lecture du prompt |
+| **Time to first token** (TTFT) | Le délai avant le premier token, même si c'est du thinking | Un diagnostic : le prompt est-il long à lire ? |
 | **Premier contenu visible** (*time to first visible token*) | Le délai avant le premier texte ou le premier tool call utile | Un chat, un assistant vocal |
 | **Latence totale** (*time to last token*) | Le délai jusqu'à la fin de la réponse, ou de toute la tâche | Un agent, un programme qui attend |
 | **Vitesse de sortie** (*output tokens per second*) | Le nombre de tokens par seconde entre le premier et le dernier | Les réponses longues |
 
-Beaucoup de documents appellent « TTFT » l'une ou l'autre des deux premières lignes. Dans un énoncé, regarde ce que l'utilisateur attend réellement. Si le modèle réfléchit peu, les deux délais sont presque égaux.
+Selon les documents, « TTFT » désigne le premier token ou le premier contenu visible. Dans un énoncé, regarde ce que l'utilisateur attend réellement. Si le modèle réfléchit peu, les deux délais sont presque égaux.
 
 ## Décomposer une tâche
 
@@ -61,7 +61,7 @@ Un agent de support fait 6 appels au modèle. Chaque appel attend 1,2 seconde av
 
 ```stack
 title: La génération domine, donc c'est elle qu'on vise en premier
-caption: La même tâche d'agent, à la même échelle. « Après » applique les trois premiers leviers du tableau. TTFT : l'attente du premier token, additionnée sur les six appels.
+caption: La même tâche d'agent, à la même échelle. « Après » applique les trois premiers leviers du tableau qui suit. TTFT : l'attente du premier token, additionnée sur les six appels.
 row "Avant : 46 s"
 seg "TTFT" 7.2 data "7,2 s"
 seg "Génération, thinking compris" 30 claude "30 s"
@@ -75,12 +75,12 @@ seg "gagné" 20 plain "20 s"
 
 Qu'est-ce que chaque levier peut enlever, au mieux ?
 
-| Levier | Terme visé | Gain estimé ici | Contrepartie |
+| Levier | Ce qui change | Gain estimé ici | Contrepartie |
 |---|---|---|---|
-| Cache sur le préfixe, le début commun des prompts | Le TTFT passe de 1,2 à 0,7 s par appel | 3 s | La réponse ne change pas |
+| Cache sur le préfixe, le début commun des prompts | Le TTFT passe de 1,2 à 0,7 s par appel | 3 s | Aucune : la réponse ne change pas |
 | Outils indépendants en parallèle | Les outils passent de 9 à 4 s | 5 s | Il faut des outils sans ordre imposé ni effet de bord |
 | Sortie plus courte, effort réduit | La sortie passe de 1 800 à 1 080 tokens | 12 s | La qualité est à vérifier |
-| Fast mode (sans changer la sortie) | La vitesse monte jusqu'à 2,5 fois | 18 s au plus | Les tokens coûtent deux fois plus cher |
+| Fast mode (à la place des autres leviers) | La sortie va jusqu'à 2,5 fois plus vite : 30 s deviennent 12 | 18 s au plus | Les tokens coûtent deux fois plus cher |
 
 Avec les trois premiers, on passe à 26 secondes, en général sans payer plus : relire le cache et écrire moins coûtent moins cher. Le cache seul, réflexe habituel, aurait gagné 3 secondes sur 46. C'est la loi d'Amdahl : le gain maximal d'un levier est la taille du terme qu'il touche.
 
@@ -92,11 +92,11 @@ Avec les trois premiers, on passe à 26 secondes, en général sans payer plus :
 
 ### Moins attendre le premier token
 
-Le TTFT comprend surtout un minimum propre au modèle, plus la lecture de la partie du prompt qui **n'est pas en cache**.
+Le TTFT additionne surtout deux durées : un minimum propre au modèle, et la lecture de la partie du prompt qui **n'est pas en cache**.
 
-- **[Prompt caching](#/m/prompt-caching).** Place le contenu stable en tête du prompt. Le gain grandit avec la taille du préfixe. Sur ses modèles 5.5, Anthropic a mesuré environ un quart de seconde de lecture par tranche de 100 000 tokens hors cache. Pour un agent dont les prompts font 17 000 tokens, le cache a donc réduit le coût de 85 %, sans gain de temps mesurable. Les exemples de ce module supposent une lecture plus lente, pour que l'effet se voie : mesure la tienne avant de compter sur ce levier. Sous un minimum qui dépend du modèle (de 512 à 4 096 tokens sur l'API Claude), rien n'est mis en cache. L'API ne renvoie alors aucune erreur : seul `usage`, le compte des tokens de la réponse, le montre.
-- **Moins d'entrée hors cache.** Transmets moins de passages de recherche, réduis les images à la bonne taille, charge les outils à la demande.
-- **Préchauffage** (*pre-warming*). Après un creux, le cache a expiré : la première requête relit tout le prompt, on dit que le cache est **froid**. Une requête avec `max_tokens=0` écrit le cache avant l'arrivée de l'utilisateur, sans générer de réponse. Elle est facturée comme une écriture de cache, si le préfixe n'y est pas déjà. Ce cache expire après 5 minutes sans lecture, ou une heure avec l'option longue : préchauffe donc juste avant l'arrivée du trafic. Ce levier ne sert que si le trafic a des creux et si quelqu'un attend cette première réponse.
+- **[Prompt caching](#/m/prompt-caching).** Place le contenu stable en tête du prompt : l'API garde cette lecture pour les appels suivants. Le gain grandit avec la taille du préfixe, et il peut être petit. Sur Opus, Sonnet et Haiku 5.5, Anthropic a mesuré environ un quart de seconde de lecture pour 100 000 tokens hors cache. Avec des prompts de 17 000 tokens, le cache a réduit le coût de 85 %, sans gain de temps mesurable. Mesure donc ton propre gain : les exemples de ce module supposent une lecture plus lente, pour que l'effet se voie. Un prompt trop court n'est pas mis en cache, et l'API ne renvoie aucune erreur : seul `usage`, le compte des tokens, le montre. Le minimum va de 512 à 4 096 tokens selon le modèle, sur l'API Claude.
+- **Moins d'entrée hors cache.** Transmets moins de passages de recherche, réduis les images à la bonne taille, et ne charge la description d'un outil que s'il sert.
+- **Préchauffage** (*pre-warming*). Après un creux de trafic, le cache a expiré et la première requête relit tout le prompt : le cache est **froid**. Une requête avec `max_tokens=0` écrit le cache avant l'arrivée de l'utilisateur, sans générer de réponse. Elle est facturée comme une écriture de cache, si le préfixe n'y est pas déjà. Ce cache expire après 5 minutes sans lecture, ou une heure avec l'option longue : préchauffe donc juste avant l'arrivée du trafic. Ce levier ne sert que si le trafic a des creux et si quelqu'un attend cette première réponse.
 
 ```python
 client.messages.create(                       # au démarrage du service, avant l'ouverture
@@ -112,19 +112,19 @@ client.messages.create(                       # au démarrage du service, avant 
 
 ### Moins attendre la génération
 
-- **Décris la forme de sortie.** Demander une décision et deux raisons plutôt qu'une longue note réduit directement les tokens. Demande en premier ce qui sert à agir. Pour modifier un long document, ne fais pas réécrire tout le texte : demande seulement les passages modifiés, dans une forme fixe (texte à trouver, texte de remplacement), et laisse ton code les appliquer et valider le résultat. Une génération de 40 secondes peut tomber à 2.
+- **Décris la forme de sortie.** Demander une décision et deux raisons plutôt qu'une longue note réduit directement les tokens. Demande en premier ce qui sert à agir. Pour modifier un long document, ne fais pas réécrire tout le texte. Demande seulement les passages modifiés, dans une forme fixe : le texte à trouver, puis le texte de remplacement. Ton code les applique, puis valide le résultat. Une génération de 40 secondes peut tomber à 2.
 - **Baisse l'effort**, type de requête par type de requête. L'effort agit sur le thinking, le nombre de tool calls et, selon le modèle, la longueur du texte. Garde-le plus haut pour les cas difficiles, et vérifie chaque niveau sur l'eval. Sur les modèles qui l'acceptent, l'effort par message (bêta) permet de le changer d'un tour à l'autre sans perdre le cache.
-- **Ne prends pas l'effort pour un plafond.** C'est une orientation donnée au modèle, pas un nombre de tokens. La limite dure est `max_tokens` pour un appel, et le plafond de tours ou de durée posé par ton code pour une tâche. Un effort trop bas peut même **allonger** le total. Exemple : un appel tombe de 8 à 5 secondes, mais l'agent en fait 5 au lieu de 3, et 30 % des tâches sont à refaire au lieu de 5 %. Une tâche réussie passe de 25 secondes (3 × 8 ÷ 0,95) à 36 (5 × 5 ÷ 0,70). Mesure donc la durée par **tâche réussie**, pas par appel.
-- **Change de modèle.** Un modèle plus petit a souvent un TTFT plus court et une sortie plus rapide. La **tâche** n'est pas toujours plus rapide pour autant. Dans une mesure d'Anthropic, Haiku 5.5 sort près de quatre fois plus de tokens par seconde qu'Opus 5.5, mais en écrit presque trois fois plus par tâche. Un modèle qui écrit davantage ou fait deux tours de plus perd son avance : compare des secondes par tâche réussie.
-- **Fast mode** (`speed: "fast"`). Le même modèle, avec les mêmes capacités, sort jusqu'à 2,5 fois plus de tokens par seconde, pour le double du prix. Ce mode agit sur la vitesse de sortie, pas sur le TTFT. Il n'existe que sur certains modèles et certaines plateformes, et le réglage peut y changer de forme : vérifie avant de le proposer. Il a ses propres rate limits et ne se combine pas avec le batch, l'envoi par lots. Les deux vitesses ne partagent pas le cache : basculer vers la vitesse standard après une erreur 429 (quota dépassé) oblige donc à relire le prompt sans cache.
+- **Ne prends pas l'effort pour un plafond.** C'est une orientation donnée au modèle, pas un nombre de tokens. La limite dure est `max_tokens` pour un appel, et le plafond de tours ou de durée posé par ton code pour une tâche. Un effort trop bas peut même **allonger** le total. Exemple : un appel tombe de 8 à 5 secondes, mais l'agent fait 5 appels au lieu de 3. Et 30 % des tâches sont à refaire, au lieu de 5 %. Avant, une tâche réussie prenait 25 secondes : 3 appels × 8 s ÷ 95 % de réussite. Elle en prend maintenant 36 : 5 appels × 5 s ÷ 70 %. Mesure donc la durée par **tâche réussie**, pas par appel.
+- **Change de modèle.** Un modèle plus petit écrit en général plus vite, mais son TTFT est parfois le même. Et la **tâche** n'est pas toujours plus rapide. Dans une mesure d'Anthropic, Haiku 5.5 sort près de quatre fois plus de tokens par seconde qu'Opus 5.5, mais il écrit presque trois fois plus de tokens par tâche. La tâche médiane n'est donc plus courte que d'un tiers environ, et les plus lentes n'y gagnent rien. Compare donc des secondes par tâche réussie.
+- **Fast mode** (`speed: "fast"`). Le même modèle, avec les mêmes capacités, sort jusqu'à 2,5 fois plus de tokens par seconde, pour le double du prix. Ce mode agit sur la vitesse de sortie, pas sur le TTFT. Il n'existe que sur certains modèles et certaines plateformes : vérifie avant de le proposer. Il a ses propres rate limits et ne se combine pas avec le batch, l'envoi par lots. Les deux vitesses ne partagent pas le cache. Si une erreur 429 (quota dépassé) te fait revenir à la vitesse standard, l'API relit donc le prompt sans cache.
 
 ### Moins d'allers-retours
 
 Chaque appel paie son propre TTFT. Un agent qui fait 12 appels, avec une seconde de TTFT chacun, passe 12 secondes à attendre, sans compter l'écriture.
 
 - **Précharger.** Si chaque tâche commence par lire le dossier client, lis-le dans ton code et mets-le dans le premier message.
-- **Renvoyer plus par appel.** Un outil qui accepte 10 identifiants remplace 10 appels.
-- **Confier au code ce qui n'a pas besoin du modèle**, comme convertir une date ou calculer un total. Le programmatic tool calling laisse Claude écrire un script qui enchaîne plusieurs appels sans repasser par lui. Lancer ce script a un coût fixe : il vaut la peine pour beaucoup d'appels ou de gros résultats, pas pour deux petites lectures.
+- **Grouper les lectures.** Un outil qui accepte 10 identifiants remplace 10 appels.
+- **Confier au code ce qui n'a pas besoin du modèle**, comme convertir une date ou calculer un total. Le programmatic tool calling laisse Claude écrire un script qui enchaîne plusieurs appels d'outils sans repasser par le modèle. Lancer ce script a un coût fixe : il vaut la peine pour beaucoup d'appels ou de gros résultats, pas pour deux petites lectures.
 
 ### Moins de temps hors du modèle
 
@@ -164,12 +164,20 @@ messages += [
 ]
 ```
 
-Garde cinq réflexes. Vérifie `stop_reason` : après un refusal ou une réponse coupée, n'exécute aucun outil. Fixe un `timeout` par outil. Rends un résultat pour chaque appel, même en échec, sinon l'API refuse la requête suivante. Ne lance pas en parallèle des actions qui ont un ordre ou un effet de bord. Vérifie que `disable_parallel_tool_use` n'est pas resté à `true`. Pour des sous-tâches indépendantes, des subagents en parallèle ramènent l'attente à celle de la plus lente, mais ils consomment en général plus de tokens.
+Garde cinq réflexes :
 
-**Un seul outil est lent, ou chacun attend le résultat du précédent.** Le parallèle ne sert alors à rien. Il reste deux leviers :
+- Vérifie `stop_reason` : après un refusal (réponse bloquée par sécurité) ou une réponse coupée, n'exécute aucun outil.
+- Fixe un `timeout` par outil.
+- Rends un résultat pour chaque appel, même en échec, sinon l'API refuse la requête suivante.
+- Ne lance pas en parallèle des actions qui ont un ordre ou un effet de bord.
+- Vérifie que `disable_parallel_tool_use` n'est pas à `true` : Claude ne demanderait plus qu'un outil par réponse.
 
-- **Garder le résultat de l'outil en cache**, dans ton application, si la même demande revient et si la donnée tolère un peu de retard. La clé contient tout ce qui change la réponse : le client, la langue, les paramètres. La durée de vie est courte. Un outil de tarifs qui prend 6 secondes, avec 70 % de demandes déjà vues dans les dix minutes, tombe à 1,8 seconde en moyenne. Ce cache n'a rien à voir avec le prompt caching, qui garde la lecture du prompt et pas le résultat d'un outil.
-- **L'appeler de façon asynchrone**, si l'outil dure des minutes et si Claude a autre chose à faire pendant ce temps. Ton code répond tout de suite « en cours », puis livre le résultat plus tard. Pour un outil de quelques secondes, le tour de plus coûterait plus qu'il ne rapporte. Le montage est dans [les outils](#/m/tool-use).
+Pour des sous-tâches indépendantes, des subagents en parallèle ramènent l'attente à celle de la plus lente, mais ils consomment en général plus de tokens.
+
+**Un seul outil est lent, ou chaque outil attend le résultat du précédent.** L'exécution en parallèle ne sert alors à rien. Il reste deux leviers :
+
+- **Garder le résultat de l'outil en cache**, dans ton application, si la même demande revient et si la donnée tolère un peu de retard. La clé contient tout ce qui change la réponse : le client, la langue, les paramètres. La durée de vie est courte. Un outil de tarifs qui prend 6 secondes, avec 70 % de demandes déjà vues dans les dix minutes, tombe à 1,8 seconde en moyenne, car 30 % des demandes attendent encore 6 secondes. Ce n'est pas le prompt caching, qui garde la lecture du prompt.
+- **L'appeler de façon asynchrone**, si l'outil dure des minutes et si Claude a autre chose à faire pendant ce temps. Ton code répond tout de suite « en cours », puis livre le résultat plus tard. Cette livraison demande un appel de plus au modèle, donc elle fait perdre du temps avec un outil de quelques secondes. Le montage est dans [les outils](#/m/tool-use).
 
 ## Ce que l'utilisateur ressent
 
@@ -210,32 +218,32 @@ t -> t3
 b -> b2
 ```
 
-Le streaming a ses limites. Une sortie JSON lue par un programme n'est en général utilisable qu'à la fin. Un guardrail qui doit valider la réponse entière avant affichage annule le bénéfice : c'est un choix à faire entre sécurité et réactivité. Et pendant que le modèle réfléchit, l'écran reste vide : par défaut, les modèles récents ne renvoient pas le texte de leur thinking. Demande-leur un résumé à afficher, avec `display: "summarized"` dans le réglage `thinking`, ou fais patienter par un message de l'application (« je consulte ta commande »).
+Le streaming a ses limites. Une sortie JSON lue par un programme n'est en général utilisable qu'à la fin. Un guardrail (un contrôle automatique) qui doit lire la réponse entière avant affichage annule le bénéfice : tu choisis entre sécurité et réactivité. Et pendant que le modèle réfléchit, l'écran reste vide : par défaut, les modèles récents ne renvoient pas le texte de leur thinking. Demande-leur un résumé à afficher, avec `display: "summarized"` dans le réglage `thinking`, ou fais patienter par un message de l'application (« je consulte ta commande »).
 
-Dans une boucle d'agent, le streaming peut aussi faire gagner un peu de temps réel : ton code lance chaque outil dès que son appel est arrivé en entier, sans attendre la fin de la réponse. Réserve cette avance aux lectures, car la réponse peut encore finir par un refusal.
+Dans une boucle d'agent, le streaming peut aussi raccourcir un peu la durée totale. Ton code lance alors chaque outil dès que son appel est arrivé en entier, sans attendre la fin de la réponse. Réserve cette avance aux lectures, car la réponse peut encore finir par un refusal.
 
 ## Lever la contrainte limitante, au moindre coût
 
-Quand un système a plusieurs défauts, une seule contrainte empêche souvent de tenir l'exigence. C'est la **contrainte limitante** (*binding constraint*). Traite-la en premier, avec le levier qui sacrifie le moins.
+Quand un système a plusieurs défauts, un seul empêche souvent de tenir l'exigence. C'est la **contrainte limitante** (*binding constraint*). Traite-la en premier, avec le levier qui sacrifie le moins.
 
 | Ce que montre l'énoncé | Premier levier | Levier tentant, mais sans effet ici |
 |---|---|---|
 | Le premier token est lent, le préfixe est long et identique | Le cache | Le fast mode |
 | Le premier token est lent, avec 60 passages de recherche dans le prompt | Moins de passages, mieux triés | Un modèle plus grand |
 | La réponse est longue et la génération domine | La forme de sortie, l'effort, puis le fast mode | Le cache |
-| 12 appels se suivent | Précharger les données, regrouper les outils | Le streaming |
+| 12 appels se suivent | Précharger les données, grouper les lectures | Le streaming |
 | Les outils sont lents et indépendants | L'exécution parallèle, avec des timeouts | Un modèle plus petit |
-| Un seul outil est lent, ou les outils s'enchaînent | Le cache du résultat dans ton application. L'appel asynchrone si l'outil dure des minutes | Un effort plus bas, le prompt caching, le parallèle |
-| Des erreurs 429 provoquent des attentes | Une marge de [débit](#/m/debit-capacite), une file d'attente | Des tentatives plus rapprochées |
+| Un seul outil est lent, ou les outils s'enchaînent | Le cache du résultat dans ton application. L'appel asynchrone si l'outil dure des minutes | Un effort plus bas, le prompt caching, l'exécution parallèle |
+| Des erreurs 429 provoquent des attentes | Une marge sous les [rate limits](#/m/debit-capacite), une file d'attente | Des tentatives plus rapprochées |
 | Personne n'attend le résultat | Le batch, pour le coût | Tous les leviers de latence |
 
 ### La profondeur de retrieval
 
-Dans un [RAG](#/m/rag), le retrieval est la recherche des passages à donner à Claude. La **profondeur de retrieval** (*retrieval depth*) est le nombre `k` de passages transmis. Elle règle trois choses à la fois. Un `k` élevé augmente la chance d'avoir la bonne information, allonge la lecture (ces passages changent à chaque question, donc le cache ne les couvre pas) et ajoute du bruit qui peut dégrader la réponse.
+Dans un [RAG](#/m/rag), le retrieval est la recherche des passages à donner à Claude. La **profondeur de retrieval** (*retrieval depth*) est le nombre `k` de passages transmis. Un `k` élevé augmente la chance d'avoir la bonne information. Il allonge aussi la lecture, car ces passages changent à chaque question et ne sont donc pas en cache. Enfin, il ajoute du bruit qui peut dégrader la réponse.
 
-Mesure le recall@k (la part des bonnes sources présentes dans les `k` passages) et la qualité des réponses pour plusieurs valeurs de `k`. Prends ensuite le plus petit `k` qui respecte le **plancher de qualité** (*quality floor*), c'est-à-dire le niveau minimal accepté. Un **reranker**, un second tri plus fin des passages, ajoute souvent quelques centaines de millisecondes, mais peut permettre de passer de 40 passages à 8 sans perdre la bonne source. Une agentic search, où le modèle relance plusieurs requêtes, multiplie les allers-retours : garde-la pour les questions qui en ont besoin.
+Mesure le recall@k (la part des bonnes sources présentes dans les `k` passages) et la qualité des réponses pour plusieurs valeurs de `k`. Prends ensuite le plus petit `k` qui respecte le **plancher de qualité** (*quality floor*), c'est-à-dire le niveau minimal accepté. Un **reranker** est un second tri, plus fin, des passages trouvés. Il ajoute un peu d'attente, mais il peut permettre de passer de 40 passages à 8 sans perdre la bonne source. Une agentic search, où le modèle relance plusieurs requêtes, multiplie les allers-retours : garde-la pour les questions qui en ont besoin.
 
-Avant de réduire un bloc du prompt, demande-toi lequel pèse vraiment. Prenons l'assistant d'un hôtel. Il envoie 18 000 tokens de consignes, lus depuis le cache, et 6 000 tokens d'avis de voyageurs, différents à chaque question. Le plus gros bloc est celui des consignes, mais une lecture de cache coûte au plus 0,1 fois le prix d'entrée : au plus 1 800 tokens en équivalent plein tarif, contre 6 000 pour les avis. Ce sont aussi les avis qui allongent le plus la lecture. On réduit donc les avis. Le module sur le coût donne la méthode complète, le [coût pondéré](#/m/cout).
+Avant de réduire un bloc du prompt, demande-toi lequel pèse vraiment. L'assistant d'un hôtel envoie 18 000 tokens de consignes, lus depuis le cache, et 6 000 tokens d'avis de voyageurs, différents à chaque question. Les consignes forment le plus gros bloc. Mais un token lu depuis le cache coûte au plus 0,1 fois le prix d'entrée. Les consignes coûtent donc au plus autant que 1 800 tokens au plein tarif, contre 6 000 pour les avis. Les avis allongent aussi le plus la lecture : ce sont eux qu'on réduit. Le module sur le coût donne la méthode complète, le [coût pondéré](#/m/cout).
 
 ### Le mode d'appel
 
@@ -252,7 +260,7 @@ Rendre une tâche asynchrone est parfois la meilleure solution. Un rapport de 4 
 
 ## p50, p99 et la queue
 
-Le p50 est la médiane : la moitié des requêtes vont plus vite. Le p99 est le délai que seule une requête sur cent dépasse. Les requêtes les plus lentes forment la **queue** (*tail latency*). Une moyenne ne montre ni l'un ni l'autre. Avec 10 subagents en parallèle, la tâche attend le plus lent : si chacun a 1 % de chances d'être très lent, indépendamment des autres, la tâche l'est dans près de 10 % des cas.
+Le p50 est la médiane : la moitié des requêtes vont plus vite. Le p99 est le délai que seule une requête sur cent dépasse. Les requêtes les plus lentes forment la **queue** (*tail latency*). Une moyenne ne montre ni l'un ni l'autre. Avec 10 subagents en parallèle, la tâche attend le plus lent. Si chacun a 1 % de chances d'être très lent, indépendamment des autres, la tâche l'est dans près de 10 % des cas.
 
 Compare les requêtes lentes aux requêtes médianes. La différence désigne le remède.
 
@@ -275,37 +283,37 @@ b -> b2
 c -> c2
 ```
 
-Doubler une requête (*hedged request*) veut dire en lancer une seconde si la première dépasse un délai, puis garder la plus rapide. La seconde se paie aussi. Les blocages courants sont un cache froid, un outil sans timeout, un retry et une compaction, qu'on peut passer [en arrière-plan](#/m/contexte-memoire).
+Doubler une requête (*hedged request*) veut dire en lancer une seconde si la première dépasse un délai, puis garder la plus rapide. La seconde se paie aussi. Les blocages courants sont un cache froid, un outil sans timeout, un retry et une compaction (le résumé d'une conversation trop longue), qu'on peut passer [en arrière-plan](#/m/contexte-memoire).
 
-Personne ne peut donc promettre une réponse immédiate à tout volume. Les limites par minute de ton organisation, et la limite de montée (*ramp limit*) après une hausse brutale, renvoient des erreurs 429. Une surcharge du service renvoie une erreur 529, même si ton trafic est faible. Fais donc préciser le volume et la charge de pointe, puis prévois une file et un modèle de secours au quota séparé.
+D'autres attentes viennent de l'API. Au-delà des limites par minute de ton organisation, ou après une hausse brutale du trafic (*ramp limit*), elle renvoie des erreurs 429. Quand le service est surchargé, elle renvoie une erreur 529, même si ton trafic est faible. Ne promets donc pas une réponse immédiate à tout volume. Fais préciser le volume et la charge de pointe, puis prévois une file d'attente et un modèle de secours, dont le quota est séparé.
 
-Un levier n'agit pas toujours de la même façon sur le p50 et sur la queue. Quand Anthropic a baissé l'effort d'Opus 5.5 de `medium` à `low`, le p50 a baissé de 13 %, sans changement net du p90. Un modèle plus petit peut même améliorer le p50 et dégrader la queue, s'il s'enlise sur les cas difficiles.
+Un levier n'agit pas toujours de la même façon sur le p50 et sur la queue. Quand Anthropic a baissé l'effort d'Opus 5.5 de `medium` à `low`, le p50 a baissé de 13 %, sans changement net du p90, le délai qu'une tâche sur dix dépasse. Un modèle plus petit peut même améliorer le p50 et dégrader la queue, s'il s'enlise sur les cas difficiles.
 
 ::: trap Les réglages par défaut du SDK
 Par défaut, le SDK Python attend jusqu'à 10 minutes une réponse sans streaming, et réessaie deux fois. Pour une API qui a promis une réponse en 8 secondes, une requête bloquée dépasse l'engagement bien avant la première erreur visible. Fixe le timeout et le nombre de tentatives d'après ta promesse, et mesure la latence retries compris.
 :::
 
-Un plafond ne suffit pas toujours. Un arrêt sec à 30 secondes rend une tâche sans réponse. Préviens le modèle avant : au dernier tour permis, un message lui demande de conclure avec ce qu'il a.
+Un plafond de tours ou de durée ne suffit pas toujours. Un arrêt sec à 30 secondes laisse la tâche sans réponse. Préviens le modèle avant : au dernier tour permis, un message lui demande de conclure avec ce qu'il a.
 
 ## Mesurer sans se tromper
 
-- Pour chaque appel, enregistre l'heure de l'envoi, du premier token, du premier contenu visible et de la fin, puis `usage` (les tokens consommés), `stop_reason` (la raison de l'arrêt) et le nombre de tentatives. Pour chaque tâche, enregistre le nombre d'appels, le temps passé dans les outils et la durée totale.
+- Pour chaque appel, note quatre instants : l'envoi, le premier token, le premier contenu visible et la fin. Ajoute `usage` (les tokens consommés), `stop_reason` (la raison de l'arrêt) et le nombre de tentatives. Pour chaque tâche, enregistre le nombre d'appels, le temps passé dans les outils et la durée totale.
 - Compare les deux versions **dans la même campagne de mesure**, en alternant. La vitesse du service varie d'une heure à l'autre, donc une mesure d'hier ne sert pas de référence.
 - Préchauffe le cache des deux versions avant de chronométrer.
-- Un percentile a besoin de données. Compte une dizaine de mesures au-delà de lui : environ 100 tâches pour lire un p90, et 1 000 pour un p99.
+- Un percentile a besoin de données. Il faut une dizaine de tâches plus lentes que lui : environ 100 tâches pour lire un p90, et 1 000 pour un p99.
 - Regarde toujours ensemble les secondes, la qualité et le coût. Une version plus rapide qui passe sous le plancher de qualité est rejetée. La méthode est dans [les expériences](#/m/experiences).
 
 ::: case Le conseiller qui attend le début de la réponse
 **Situation.** Un assistant aide des conseillers pendant l'appel client. Le premier contenu doit être visible en moins de 1,5 seconde au p95, avec une qualité d'au moins 90 % sur l'eval. Aujourd'hui, on mesure 2,85 secondes et 93 %. La réponse arrive déjà en streaming. Le modèle tourne à effort bas et réfléchit très peu sur ces questions, donc le premier token est presque aussitôt lisible.
 
-**La mesure.** Sur une requête type du p95, la recherche prend 0,35 s et le reranking 0,6 s. Le TTFT prend 1,9 s, pour 40 000 tokens lus : 40 passages de 500 tokens, puis 20 000 tokens de consignes et d'outils. `cache_read_input_tokens`, le nombre de tokens relus depuis le cache, vaut 0. La génération dure 4 secondes, après le premier token.
+**La mesure.** Sur une requête type du p95, la recherche prend 0,35 s et le reranking 0,6 s. Le TTFT prend 1,9 s, pour 40 000 tokens lus : 40 passages de 500 tokens, puis 20 000 tokens de consignes et d'exemples, toujours les mêmes. `cache_read_input_tokens`, le nombre de tokens relus depuis le cache, vaut 0. La génération dure 4 secondes, après le premier token.
 
 **Ce qu'on élimine.** Le fast mode accélère la génération, qui vient après ce qu'on attend : il coûterait le double pour rien. Le streaming est déjà en place. Un modèle plus petit descend à 86 % sur l'eval, sous le plancher.
 
 **Décision.**
-1. Placer les consignes et les outils **avant** les passages, avec un breakpoint. La moitié du prompt se lit alors depuis le cache.
+1. Placer les consignes et les exemples **avant** les passages, avec un breakpoint (la marque de fin de la partie à garder en cache). La moitié du prompt se lit alors depuis le cache.
 2. Garder le reranking, et ne transmettre que les 8 meilleurs passages. Le recall@8 mesuré vaut l'ancien recall@40, et les passages, seule partie hors cache, tombent à 4 000 tokens.
-3. Préchauffer le cache à l'ouverture du centre d'appels et après la pause de midi, car les premières requêtes froides pèsent sur le p95.
+3. Préchauffer le cache à l'ouverture du centre d'appels et après la pause de midi, car les premières requêtes, sans cache, pèsent sur le p95.
 
 ```stack
 title: Tout le gain vient de l'attente du premier token (TTFT)
@@ -313,7 +321,7 @@ caption: Délai avant le premier contenu visible, à la même échelle. Exigence
 row "Avant : 2,85 s"
 seg "Recherche" 0.35 code "0,35 s"
 seg "Reranking" 0.6 code "0,6 s"
-seg "TTFT, 40 000 tokens relus sans cache" 1.9 danger "1,9 s"
+seg "TTFT, 40 000 tokens lus sans cache" 1.9 danger "1,9 s"
 row "Après : 1,45 s, qualité inchangée à 93 %"
 seg "Recherche" 0.35 code "0,35 s"
 seg "Reranking" 0.6 code "0,6 s"
@@ -325,6 +333,8 @@ seg "gagné" 1.4 plain "1,4 s"
 :::
 
 ## Pièges d'examen
+
+Ces réponses tentent, mais elles sont mauvaises dans le cas décrit.
 
 - **« Activer le streaming »** quand le client est un programme, ou quand l'énoncé parle de durée totale.
 - **« Activer le cache »** quand la sortie fait 80 % du temps.
@@ -340,23 +350,23 @@ seg "gagné" 1.4 plain "1,4 s"
 
 | À savoir | Valeur ou règle |
 |---|---|
-| Durée d'une tâche | Appels × TTFT + tokens de sortie ÷ vitesse + reste |
-| TTFT | Minimum du modèle + lecture du prompt hors cache |
+| Durée d'une tâche | Appels × TTFT + tokens de sortie ÷ vitesse + reste (outils, réseau, files) |
+| TTFT, l'attente du premier token | Minimum du modèle + lecture du prompt hors cache |
 | Premier contenu visible | Il arrive après le thinking, s'il y en a |
 | Cache | Il réduit le TTFT, pas la génération |
-| Préchauffage | Une requête à `max_tokens=0`, facturée, utile après un creux |
-| Départs simultanés | Le cache n'est lisible qu'après le premier token de la première requête |
-| Effort | Une orientation, pas un plafond. Trop bas, il peut allonger la tâche par des reprises : mesure par tâche réussie |
+| Préchauffage | Après un creux, une requête à `max_tokens=0` remplit le cache avant l'arrivée des utilisateurs. Elle est facturée |
+| Départs simultanés | Le cache n'est lisible qu'après le premier token de la première requête. Lances-en une, puis les autres |
+| Effort | Il oriente Claude, sans plafonner. Trop bas, il peut allonger la tâche par des reprises : mesure par tâche réussie |
 | Fast mode | Il double le prix et accélère la sortie, pas le TTFT. Son cache est séparé |
 | Streaming | Il réduit l'attente ressentie, pas la durée de la réponse |
 | Écran vide pendant le thinking | Un résumé du thinking (`display: "summarized"`), un effort plus bas ou un message de l'application |
-| Promesse « tout de suite, à tout volume » | Intenable : 429 au-delà de tes limites, 529 en cas de surcharge du service |
+| Promesse « tout de suite, à tout volume » | Intenable : l'API renvoie un 429 au-delà de tes limites, un 529 si le service est surchargé |
 | Outils parallèles | Ton code vérifie `stop_reason`, les lance ensemble et rend tous les résultats, échecs compris, dans un seul message |
-| Un seul outil lent | Cache de son résultat (clé complète, durée courte), ou appel asynchrone s'il dure des minutes |
-| Profondeur de retrieval | On prend le plus petit `k` qui respecte le plancher ; un reranker aide à le réduire |
-| p99 | Il vient d'un travail long, de la variance ou d'un blocage : trois remèdes différents |
-| Requête doublée | Elle agit contre la variance, seulement sans effet de bord |
+| Un seul outil lent | Garde son résultat en cache (clé complète, durée courte), ou appelle-le en asynchrone s'il dure des minutes |
+| Nombre `k` de passages envoyés | Prends le plus petit `k` qui respecte le plancher de qualité. Un reranker (second tri) aide à le réduire |
+| p99, dépassé par 1 % des requêtes | Cherche la cause : travail trop long, durée due au hasard ou blocage. Chacune a son remède |
+| Requête doublée | On en lance une seconde et on garde la plus rapide. Elle corrige une lenteur due au hasard, à condition de ne rien modifier |
 | Long document à retoucher | Claude donne les passages modifiés, ton code les applique |
-| Mesure | On compare dans la même campagne, cache chaud, avec la qualité et le coût |
+| Mesure | Compare les deux versions en même temps, cache chaud, avec la qualité et le coût |
 
 **Le réflexe** : qui attend quoi ? Quel terme domine ? Quel levier touche ce terme en sacrifiant le moins ?

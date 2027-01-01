@@ -1,0 +1,65 @@
+{
+ "questions": [
+  {
+   "id": "deux-examens-13",
+   "obj": [],
+   "type": "single",
+   "level": 1,
+   "stem": "Albert veut un diplôme. Son plaisir : écrire le code qui appelle Claude, puis le réparer quand il casse à vingt-trois heures. Quel examen est fait pour lui ?",
+   "options": [
+    {
+     "t": "Developer Professional",
+     "ok": true,
+     "why": "Faire tourner un système et le réparer, c'est la question de l'examen Developer."
+    },
+    {
+     "t": "Architect Professional",
+     "ok": false,
+     "why": "L'Architect décide quoi construire et avec quels compromis. Albert, lui, met les mains dans le code."
+    },
+    {
+     "t": "Raclette Professional",
+     "ok": false,
+     "why": "Appétissant, mais ce diplôme n'existe pas encore."
+    },
+    {
+     "t": "Maître fromager, avant tout le reste",
+     "ok": false,
+     "why": "Aucun prérequis n'est obligatoire pour ces deux examens, même au fromage."
+    }
+   ],
+   "takeaway": "Architect : quoi construire. Developer : comment le faire tourner."
+  },
+  {
+   "id": "deux-examens-14",
+   "obj": [],
+   "type": "single",
+   "level": 1,
+   "stem": "Hier, Albert s'est trompé sur l'heure de fin de la raclette à volonté. Il veut revoir la question avant de l'oublier. Où va-t-il ?",
+   "options": [
+    {
+     "t": "Dans Ma séance",
+     "ok": true,
+     "why": "Ma séance remet d'abord les erreurs devant toi."
+    },
+    {
+     "t": "Sur la lune, en haut de l'écran",
+     "ok": false,
+     "why": "La lune sert seulement à garder la nuit sur la ville."
+    },
+    {
+     "t": "À la cave, près des meules",
+     "ok": false,
+     "why": "On y est au frais, mais sa liste d'erreurs n'y est pas."
+    },
+    {
+     "t": "Chez Virginie, qui a gardé sa copie",
+     "ok": false,
+     "why": "Personne n'a sa copie : la progression reste dans son navigateur."
+    }
+   ],
+   "takeaway": "Une erreur ? Ma séance la remet devant toi en premier."
+  }
+ ],
+ "cards": []
+}

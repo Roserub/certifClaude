@@ -26,7 +26,7 @@
   },
   {
    "q": "Pourquoi noter les réglages de cache dans un dossier de handoff ?",
-   "a": "Une valeur variable placée avant le breakpoint fait perdre le cache à chaque requête, sans aucune erreur : seule la facture monte. On note la place du breakpoint, la durée (5 minutes ou 1 heure) et le taux de lecture normal."
+   "a": "Une valeur variable placée avant le breakpoint fait perdre le cache à chaque requête. En général, aucune erreur ne s'affiche : seule la facture monte. On note la place du breakpoint, la durée (5 minutes ou 1 heure) et le taux de lecture normal."
   },
   {
    "q": "Au nom de qui mettre les accès d'un système que l'on transmet ?",
@@ -41,30 +41,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un dossier de handoff contient les runbooks d'erreurs, la rotation des clés, les quotas et les contacts. Il donne l'ID figé du modèle et sa date de retrait, dans deux mois. Sur la qualité, il dit : « validée par le métier au lancement ». L'exploitation a accès au code et aux traces. L'équipe projet part vendredi et ne sera plus joignable. Que réclamer en priorité ?",
+   "stem": "L'équipe projet part vendredi et ne sera plus joignable. Son dossier de handoff contient :\n\n- les runbooks, la rotation des clés, les quotas et les contacts\n- l'ID figé du modèle, qui sera retiré dans deux mois, et le remplaçant conseillé\n- la qualité au lancement : 94 % de bonnes réponses\n\nL'exploitation a accès au code et aux traces. Que réclamer en priorité ?",
    "options": [
     {
      "t": "La liste des dépendances, avec leur version et leur rôle",
      "ok": false,
-     "why": "L'exploitation peut la refaire en lisant le code. À écrire vite, mais sans retenir l'équipe projet pour cela."
+     "why": "Elle servira au premier incident. Mais l'exploitation peut la refaire en lisant le code. À écrire vite, sans retenir l'équipe projet pour cela."
     },
     {
      "t": "Le jeu de test, sa commande et le seuil accepté",
      "ok": true,
-     "why": "Dans deux mois, l'exploitation devra valider un autre modèle. « Validée par le métier » ne se relance pas, et ni le code ni les traces ne disent ce que le métier accepte."
+     "why": "Dans deux mois, l'exploitation devra dire si le remplaçant convient. Un score de 94 % ne se relance pas, et ni le code ni les traces ne disent à partir de quel taux le métier accepte."
     },
     {
      "t": "Le tableau de bord des refusals, des coûts et de la latence",
      "ok": false,
-     "why": "Ces mesures se tirent des traces, que l'exploitation peut lire. Il serait prioritaire si rien n'était tracé."
+     "why": "Utile dès la première nuit. Mais ces mesures se tirent des traces, que l'exploitation peut lire. Il serait prioritaire si rien n'était tracé."
     },
     {
-     "t": "Les options écartées, avec la raison de chaque rejet",
+     "t": "Les notes de comparaison qui ont mené à ce remplaçant",
      "ok": false,
-     "why": "Bon à recueillir avant vendredi, mais personne n'en aura besoin sous pression. Elles servent le jour où l'on rouvre la décision."
+     "why": "Elles expliquent le conseil, et l'échéance est proche. Mais elles décrivent un essai passé : elles ne permettent pas de refaire le test le jour de la bascule. À recueillir ensuite."
     }
    ],
-   "takeaway": "Réclame d'abord ce que l'équipe ne peut pas reconstruire et dont elle aura besoin à une échéance. Sans eval ni seuil, aucun changement de modèle n'est possible."
+   "takeaway": "Réclame d'abord ce que l'équipe ne peut pas reconstruire et dont elle aura besoin à une échéance. Un score sans jeu de test ni seuil ne permet pas de valider un autre modèle."
   },
   {
    "id": "adr-07",
@@ -99,73 +99,41 @@
    "takeaway": "Un dossier référence les secrets sans les contenir : emplacement, rotation, autorité. Une valeur qui y a figuré se remplace tout de suite."
   },
   {
-   "id": "adr-08",
-   "obj": [
-    "A6.3"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "2 h du matin. Un agent refuse soudain beaucoup plus :\n\n- `stop_reason: \"refusal\"` : de 1 % à 18 % des réponses\n- trafic normal, ni 429 ni 529\n- depuis 18 h, les traces portent `support-42` au lieu de `support-41`\n\nQue doit trouver l'astreinte dans le dossier pour agir ?",
-   "options": [
-    {
-     "t": "La version précédente de la configuration, et la commande pour la remettre",
-     "ok": true,
-     "why": "La hausse suit un changement de version, quel que soit l'élément modifié. Un rollback rend le service cette nuit, et l'enquête attend le matin."
-    },
-    {
-     "t": "La page d'état du fournisseur, et la commande du mode dégradé",
-     "ok": false,
-     "why": "Un refusal est une réponse valide de l'API, pas une panne. Bon runbook pour une hausse des 529."
-    },
-    {
-     "t": "Le compteur de rate limits, et la commande qui réduit la concurrence",
-     "ok": false,
-     "why": "Aucune requête n'est rejetée pour un quota. Bon runbook pour une hausse des 429."
-    },
-    {
-     "t": "La liste des outils de l'agent, et la commande qui coupe chacun",
-     "ok": false,
-     "why": "Un refusal ne déclenche aucune action nuisible. Bon runbook quand l'agent abîme des données."
-    }
-   ],
-   "takeaway": "Prompt, modèle et outils forment une configuration versionnée. Sans version précédente à remettre, l'astreinte est bloquée."
-  },
-  {
    "id": "adr-09",
    "obj": [
     "A6.3"
    ],
    "type": "multi",
    "level": 2,
-   "stem": "L'équipe projet s'en va dans dix jours et ne sera plus joignable. Avant son départ, tu veux la preuve que l'exploitation saura changer une version et réagir à un incident. Quels constats le prouvent ? Choisis deux réponses.",
+   "stem": "Une équipe projet s'en va dans dix jours et ne sera plus joignable. L'exploitation devra valider les changements de version et, après un incident, rétablir le service en moins d'une heure. Quels constats prouvent qu'elle est prête ? Choisis deux réponses.",
    "options": [
     {
-     "t": "L'équipe projet a exécuté un rollback devant l'exploitation, qui a pris des notes",
+     "t": "L'exploitation a fait un rollback en quatre minutes, depuis le poste du chef de projet",
      "ok": false,
-     "why": "La procédure marche entre les mains de ses auteurs. Il reste à savoir si elle marche entre celles de l'exploitation."
+     "why": "Le geste est bon et rapide. Mais il passe par les accès de quelqu'un qui s'en va : rien ne montre que ceux de l'exploitation suffisent. Refait depuis son propre poste, il compterait."
     },
     {
-     "t": "L'exploitation a lancé l'eval elle-même et retrouvé le score de référence",
+     "t": "L'exploitation a lancé l'eval avec ses accès, et retrouvé la référence au second essai",
      "ok": true,
-     "why": "Le jeu, la commande et les accès fonctionnent pour elle. Elle pourra valider un changement."
+     "why": "Le premier essai raté ne gêne pas : le jeu, la commande et les accès marchent entre ses mains. Elle pourra valider une nouvelle version."
     },
     {
-     "t": "L'exploitation a relu tous les runbooks avec l'équipe projet, sans question restante",
+     "t": "L'exploitation a renouvelé une clé en dix minutes, guidée au téléphone par le projet",
      "ok": false,
-     "why": "Une relecture montre que le texte est clair. Un accès manquant ne se découvre qu'en faisant le geste."
+     "why": "C'est un vrai geste, fait avec ses mains. Mais les consignes viennent de l'équipe projet, injoignable dans dix jours. Ce constat montre surtout ce qui manque au dossier."
     },
     {
-     "t": "L'exploitation a remis en service la version précédente avec le seul dossier",
+     "t": "L'exploitation a remis la version précédente en quarante minutes, avec le seul dossier",
      "ok": true,
-     "why": "Elle a fait le geste principal d'un incident, avec ses propres accès et sans aide."
+     "why": "C'est lent, mais sous l'heure demandée. Elle a fait le geste principal d'un incident sans l'aide de personne, et c'est la situation qui l'attend."
     },
     {
-     "t": "L'exploitation a signé le dossier, après avoir fait corriger douze points",
+     "t": "L'exploitation a résolu quatre incidents sur table, avec le bon runbook chaque fois",
      "ok": false,
-     "why": "Le dossier est sûrement meilleur. Une signature montre un accord, pas une capacité."
+     "why": "Quatre sur quatre : elle sait où chercher. Mais sur table, aucune commande n'est lancée, et un accès manquant reste invisible. Bon exercice avant les vrais gestes."
     }
    ],
-   "takeaway": "Un handoff se prouve par des gestes exécutés par l'équipe qui reçoit."
+   "takeaway": "Un handoff se prouve par des gestes que l'équipe qui reçoit exécute seule, avec ses propres accès. La vitesse vient après."
   },
   {
    "id": "adr-12",
@@ -206,62 +174,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Trois semaines après un handoff réussi, l'agent s'arrête un lundi matin : toutes les requêtes à l'API Claude sont refusées, clé invalide. Rien n'a été déployé. Le vendredi, le dernier membre de l'équipe projet a quitté l'entreprise. Qu'est-ce qui aurait évité cet arrêt ?",
+   "stem": "Lundi à 8 h, l'API Claude répond 401 à tous les appels d'un agent. Le dernier succès date de vendredi, 18 h. La semaine passée :\n\n- mardi : plafond de dépense relevé\n- mercredi : clé renouvelée par Karim, appels vérifiés\n- vendredi : fin de mission de Karim, nouveau tableau de bord\n\nQu'est-ce qui aurait évité cet arrêt ?",
    "options": [
     {
-     "t": "Une date de rotation des clés plus proche, notée dans le dossier",
+     "t": "Une alerte avant l'échéance de la clé, envoyée à l'exploitation",
      "ok": false,
-     "why": "La nouvelle clé aurait été créée sous le même compte personnel, et se serait arrêtée le même jour."
+     "why": "Une clé arrivée à échéance couperait aussi l'agent. Mais celle-ci datait de mercredi, et elle marchait encore vendredi. Bonne alerte pour une clé que personne n'a renouvelée."
     },
     {
-     "t": "Une clé créée sous un compte de service avant le handoff",
+     "t": "Une nouvelle clé rattachée à un compte de service",
      "ok": true,
-     "why": "Elle porte l'identité du système, donc elle survit au départ des personnes."
+     "why": "La clé marche jusqu'au départ de Karim : elle était liée à son compte. Une clé de compte de service porte l'identité du système, donc elle survit aux départs."
     },
     {
-     "t": "Un modèle de fallback, essayé pendant l'exercice de handoff",
+     "t": "Une vérification de l'agent dans l'heure qui suit la rotation",
      "ok": false,
-     "why": "Il utilise la même clé. Bon choix si le premier modèle était surchargé ou retiré."
+     "why": "Elle a eu lieu : les appels ont été vérifiés mercredi, et ils passaient encore vendredi. Elle aurait suffi si la rotation elle-même avait cassé quelque chose."
     },
     {
-     "t": "Une copie de la clé dans le dossier, pour la remettre en place",
+     "t": "Une seconde clé créée par Karim, gardée prête dans le coffre",
      "ok": false,
-     "why": "Écrire un secret dans un dossier est une faute, et cette clé ne marche plus de toute façon."
+     "why": "Une clé de secours semble couvrir la panne. Mais elle dépend du même compte et s'arrête le même jour. Utile contre une suppression par erreur, si elle appartient au système."
     }
    ],
-   "takeaway": "Un accès au nom d'une personne marche jusqu'à son départ."
-  },
-  {
-   "id": "adr-16",
-   "obj": [
-    "A6.3"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un mois après le handoff, la facture d'un agent est cinq fois plus haute. Le trafic, le modèle et la qualité n'ont pas changé, et aucune erreur n'apparaît. L'équipe a seulement ajouté la date et l'heure au début du system prompt. Quelle ligne du dossier aurait permis de le voir le jour même ?",
-   "options": [
-    {
-     "t": "Le plafond de dépense mensuel de l'organisation et son responsable",
-     "ok": false,
-     "why": "Il n'aurait réagi qu'une fois la somme dépensée, sans dire pourquoi."
-    },
-    {
-     "t": "Le taux de lecture normal du cache, avec une alerte s'il chute",
-     "ok": true,
-     "why": "L'heure change à chaque requête, donc rien n'est relu. Ce taux tombe à zéro dès le premier appel."
-    },
-    {
-     "t": "Le nombre de tokens de sortie habituel, avec une alerte s'il monte",
-     "ok": false,
-     "why": "Les réponses n'ont pas changé. Ce signal repère un modèle devenu bavard."
-    },
-    {
-     "t": "Le jeu d'eval, sa commande et le seuil d'acceptation chiffré",
-     "ok": false,
-     "why": "La qualité est intacte, donc l'eval passerait. Elle protège d'une baisse de qualité, pas de prix."
-    }
-   ],
-   "takeaway": "Une panne de cache ne fait pas d'erreur : seule la facture la montre."
+   "takeaway": "Un accès au nom d'une personne marche jusqu'à son départ. À chaque rotation, vérifie aussi à qui appartient la nouvelle clé."
   },
   {
    "id": "adr-17",
@@ -270,67 +206,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "À 2 h du matin, tous les appels d'un agent échouent d'un coup. Le message d'erreur parle du plafond de dépense que l'entreprise s'est fixé. L'astreinte ouvre le runbook. Quelle consigne doit-elle y trouver ?",
+   "stem": "Le 18 janvier à 2 h 10, un agent de support passe de 0 à 100 % d'échecs.\n\n- réponse de l'API : erreur 400, `invalid_request_error`\n- selon le message, l'accès revient le 1er février\n- la version 5.2, au prompt plus long, a été déployée à 1 h 40\n\nQue doit prescrire le runbook à l'astreinte ?",
    "options": [
     {
-     "t": "Relancer les requêtes avec un délai qui double à chaque essai",
+     "t": "Revenir à la version 5.1, puis rejouer les demandes en échec",
      "ok": false,
-     "why": "Ce geste convient à une surcharge passagère. Un plafond atteint ne se débloque pas en attendant."
+     "why": "Une erreur 400 juste après un déploiement fait penser à une requête mal formée. Mais un tel refus n'aurait pas de date de fin : la 5.1 échouerait aussi. Bon choix si l'erreur nommait un champ de la requête."
     },
     {
-     "t": "Remettre en service la version précédente de l'agent",
+     "t": "Suspendre les traitements différés, puis relancer avec un délai croissant",
      "ok": false,
-     "why": "La version n'est pas en cause. Bon geste si l'erreur suivait un déploiement."
+     "why": "Un accès coupé pour un temps fait penser à un rate limit. Mais celui-ci renvoie un 429 et se libère en quelques minutes. Ici, aucune relance ne passera avant deux semaines."
     },
     {
-     "t": "Activer le mode dégradé, et appeler la personne qui peut relever le plafond",
+     "t": "Activer le mode dégradé, puis appeler le responsable du budget",
      "ok": true,
-     "why": "Il faut une décision, donc un nom. En attendant, le service rend ce qu'il peut."
+     "why": "Un 400 qui se lève le 1er du mois : c'est le plafond de dépense que l'entreprise a fixé. Seule une personne habilitée peut le relever, et le mode dégradé tient le service en attendant."
     },
     {
-     "t": "Créer une seconde clé API sous un autre compte de l'entreprise",
+     "t": "Basculer vers le modèle de fallback, puis surveiller la page d'état",
      "ok": false,
-     "why": "Ce serait contourner une limite que l'entreprise a choisie, sans l'accord de celui qui paie."
+     "why": "Bon réflexe quand un modèle est surchargé ou refuse trop. Ici, le plafond porte sur l'usage de l'API, pas sur un modèle : le fallback recevrait la même erreur."
     }
    ],
-   "takeaway": "Un runbook dit aussi quand il est inutile de relancer, et qui peut décider."
-  },
-  {
-   "id": "adr-18",
-   "obj": [
-    "A6.3"
-   ],
-   "type": "multi",
-   "level": 2,
-   "stem": "Un agent répond aux e-mails d'une chaîne d'hôtels. Avant le handoff, tu cherches les conditions que tout le monde croit vraies et que personne n'a écrites. Lesquelles sont des hypothèses à noter avec un signal ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Les clients écrivent en français",
-     "ok": true,
-     "why": "L'eval n'a testé que cette langue. Suis la répartition des langues : la qualité devient inconnue si elle change."
-    },
-    {
-     "t": "L'agent est appelé par une file de messages",
-     "ok": false,
-     "why": "C'est un fait d'architecture, visible dans le schéma et dans le code."
-    },
-    {
-     "t": "Un réceptionniste relit chaque réponse avant l'envoi",
-     "ok": true,
-     "why": "Le risque accepté repose sur ce geste. Suis la part de réponses modifiées et le temps passé à relire."
-    },
-    {
-     "t": "Le code refuse un remboursement de plus de 100 €",
-     "ok": false,
-     "why": "Le code l'impose, et un test le prouve. Il n'y a rien à supposer."
-    },
-    {
-     "t": "Le modèle est désigné par un identifiant figé",
-     "ok": false,
-     "why": "C'est un réglage écrit dans le manifeste. Note aussi sa date de retrait."
-    }
-   ],
-   "takeaway": "Une hypothèse est ce qui doit rester vrai sans que rien ne l'impose."
+   "takeaway": "Un runbook dit aussi quand il est inutile de relancer, et qui peut décider. Lis le message avant d'accuser le dernier déploiement."
   }
  ]
 }

@@ -469,7 +469,7 @@ const FORTS = new Set(['door', 'flip', 'quiz-start', 'quiz-end']); let forts = 0
 document.addEventListener('cc:sfx', (ev) => { const { name, ...d } = ev.detail || {}; if (!name) return; if (FORTS.has(name)) forts++; sound(name, d); });
 
 /* La piste suivante se charge dès qu'on arrive sur une page de grand QCM. */
-window.addEventListener('hashchange', () => { if (mx && etat === 'tout' && /entrainement|examen|passer/.test(location.hash)) preparerPiste(/examen|passer/.test(location.hash) ? 'exam' : 'module'); });
+window.addEventListener('hashchange', () => { if (mx && etat === 'tout' && /seance|examen|passer/.test(location.hash)) preparerPiste(/examen|passer/.test(location.hash) ? 'exam' : 'module'); });
 window.addEventListener('hashchange', () => changerTouche());
 /* On entre dans un bâtiment : une leçon, le Raclette Palace, ou la série de cartes d'une leçon. */
 const BATIMENT = /#\/(raclette-palace|(m\/|flashcards\/(?!serie))[\w-]+)/;

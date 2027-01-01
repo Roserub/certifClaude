@@ -44,28 +44,28 @@
     "D2.3"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Une équipe appelle l'API Claude avec le MCP connector et ne veut pas écrire de boucle d'outils. Elle ajoute un MCP server placé dans son réseau, où aucun flux entrant n'est permis. Chaque utilisateur ne doit voir que ses dossiers. Quel montage choisir ?",
+   "level": 3,
+   "stem": "Une application appelle l'API Claude avec le MCP connector. L'équipe a abandonné sa propre boucle d'outils au printemps, et veut en rester là. Elle ajoute un MCP server :\n\n- il tourne dans le même réseau que l'application\n- le pare-feu bloque tout flux entrant\n- chacun ne doit voir que ses dossiers\n\nQuel montage choisir ?",
    "options": [
     {
      "t": "Une URL publique ouverte aux seules adresses d'Anthropic, et OAuth vérifié par le serveur",
      "ok": false,
-     "why": "Même filtrée, une URL publique reçoit un flux entrant. Bon montage quand le réseau accepte un point d'entrée."
+     "why": "Tentant, car peu d'adresses passeraient. Mais même filtrée, une URL publique reçoit un flux entrant, que le pare-feu bloque. Bon montage quand le réseau accepte un point d'entrée."
     },
     {
      "t": "Un tunnel MCP ouvert depuis le réseau, et OAuth vérifié par le serveur",
      "ok": true,
-     "why": "Le lien part de l'intérieur, donc aucun flux entrant. OAuth dit qui appelle, ce qui permet de limiter chacun à ses dossiers."
+     "why": "Le lien part de l'intérieur, donc le pare-feu reste fermé. L'API garde la boucle d'outils. OAuth dit au serveur qui appelle, ce qui permet de limiter chacun à ses dossiers."
     },
     {
      "t": "Un client MCP placé dans l'application, et OAuth vérifié par le serveur",
      "ok": false,
-     "why": "Il respecte le réseau, mais demande d'écrire la boucle d'outils. C'est le bon chemin sur Bedrock ou sous zero data retention."
+     "why": "Tentant : tout reste dans le même réseau, et chacun garde ses droits. Mais ton code devrait refaire la boucle d'outils, que l'équipe a abandonnée. Bon chemin sur Bedrock, ou sous zero data retention."
     },
     {
      "t": "Un client MCP placé dans l'application, et une clé de service gardée dans un coffre",
      "ok": false,
-     "why": "Il faudrait écrire la boucle d'outils, et la clé ne dit pas quel utilisateur appelle. Bon montage pour un outil interne aux données communes à tous."
+     "why": "Un coffre protège bien la clé. Mais elle est la même pour tous, donc le serveur ne sait pas qui demande. Et il faudrait refaire la boucle d'outils. Bon montage pour des données communes à tous."
     }
    ],
    "takeaway": "Le tunnel règle le chemin réseau. L'autorisation reste au serveur."
@@ -77,30 +77,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "En une nuit, la part de conversations où un agent crée un ticket tombe de 40 % à 3 %, pour les mêmes demandes. Ton équipe n'a rien déployé. Aucun tool call n'est en erreur et la latence est stable. L'agent propose maintenant un formulaire. Le MCP server appartient à une autre équipe. Que regarder en premier ?",
+   "stem": "Un agent crée des tickets par un MCP server. Mardi, l'entreprise annonce un formulaire en ligne, et l'agent se met à le conseiller. Lundi, puis mardi :\n\n- demandes de dépannage, mêmes sujets : 1 020, puis 1 004\n- appels à `create_ticket` : 410, puis 30\n- appels en erreur : 2, puis 0\n- version de l'agent : 3.4, puis 3.4\n\nQue comparer en premier ?",
    "options": [
     {
-     "t": "Le dernier déploiement de l'agent, à côté du précédent",
+     "t": "Le prompt et le modèle de mardi, avec ceux de lundi",
      "ok": false,
-     "why": "Ton équipe n'a rien déployé, donc ni le prompt ni le modèle n'ont bougé. Première piste si la chute suivait une de tes mises en production."
+     "why": "Tentant, car l'agent change de conduite. Mais sa version est restée en 3.4 : rien n'a bougé de ton côté. Première piste si la chute suivait un de tes déploiements."
     },
     {
-     "t": "Les appels en erreur, classés par code et par client",
+     "t": "Les réponses du MCP server mardi, avec celles de lundi",
      "ok": false,
-     "why": "Il n'y en a aucun : les appels disparaissent sans échouer. Première piste si un droit avait été retiré."
+     "why": "Tentant, car ce serveur crée les tickets. Mais les appels n'échouent pas : ils n'ont plus lieu, et la réponse vient après le choix de l'outil. Première piste si `isError` montait."
     },
     {
-     "t": "La liste d'outils reçue, à côté de celle de la veille",
+     "t": "Les définitions d'outils de mardi, avec celles de lundi",
      "ok": true,
-     "why": "Un outil qui n'est plus appelé, sans erreur, a souvent été renommé, retiré ou décrit autrement. Son propriétaire a pu le changer sans te prévenir."
+     "why": "Mêmes demandes, même version, et pourtant l'agent connaît le formulaire. Le changement vient donc de ce que le serveur lui envoie : sans doute une description d'outil réécrite."
     },
     {
-     "t": "Les demandes de la nuit, classées par type et par langue",
+     "t": "Les demandes des utilisateurs mardi, avec celles de lundi",
      "ok": false,
-     "why": "Les demandes sont les mêmes qu'avant. Première piste si le mélange de trafic avait changé."
+     "why": "Tentant, car l'annonce a pu détourner des clients. Mais l'agent reçoit presque autant de demandes, sur les mêmes sujets. Première piste si leur nombre ou leurs sujets avaient changé."
     }
    ],
-   "takeaway": "Disparition d'appels sans erreur : compare les définitions d'outils avant de toucher au prompt."
+   "takeaway": "Un outil qui n'est presque plus appelé, sans erreur ni déploiement de ta part : compare la liste d'outils reçue à celle de la veille."
   },
   {
    "id": "mcpp-07",
@@ -109,62 +109,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent bâti sur l'API Messages ne fait que lire des fiches, à travers le MCP server d'un fournisseur. Son `mcp_toolset` n'a aucune configuration. Le fournisseur ajoute l'outil `delete_record`, et l'agent supprime une fiche le lendemain. Quel réglage aurait gardé cet outil hors de portée ?",
+   "stem": "Un agent de l'API Messages consulte les fiches d'un fournisseur. Son `mcp_toolset` contient :\n\n`\"configs\": {\"update_record\": {\"enabled\": false}}`\n\n- mardi, 9 h 40 : le fournisseur met son serveur à jour\n- mardi, 9 h 52 : l'agent supprime une fiche avec `delete_record`\n\nQu'est-ce qui empêche un nouvel incident de ce genre ?",
    "options": [
     {
-     "t": "`configs` avec `enabled: false` pour chaque outil d'écriture existant",
+     "t": "Les deux écritures désactivées dans `configs`, les lectures laissées actives",
      "ok": false,
-     "why": "`delete_record` n'existait pas ce jour-là, donc il serait resté actif. Cela suffit pour un serveur dont tu décides les outils."
+     "why": "Tentant, car les deux écritures connues seraient bloquées. Mais le fournisseur ajoute des outils sans prévenir, et le prochain serait actif lui aussi. Suffisant pour un serveur dont tu décides les outils."
     },
     {
-     "t": "`allowed_hosts` réduit à l'adresse du fournisseur, en réseau `limited`",
+     "t": "Une alerte à l'équipe, dès que la liste d'outils du serveur change",
      "ok": false,
-     "why": "L'appel part vers le bon serveur, donc le réseau le laisse passer. Ce réglage bloque un envoi vers un hôte inconnu."
+     "why": "Tentant, car l'équipe saurait tout de suite. Mais une alerte ne bloque rien, et l'agent n'a mis que douze minutes. Bon complément pour repérer un outil renommé ou retiré."
     },
     {
-     "t": "`default_config` avec `enabled: false`, puis chaque lecture activée par son nom",
+     "t": "Un `default_config` à `enabled: false`, les lectures activées dans `configs`",
      "ok": true,
-     "why": "Tout outil ajouté plus tard reste désactivé jusqu'à ta décision, même si tu ignores qu'il existe."
+     "why": "Sans réglage, un outil ajouté est actif. Avec ce refus par défaut, il reste invisible pour l'agent jusqu'à ta revue, même si tu ignores qu'il existe."
     },
     {
-     "t": "`allowedMcpServers` avec l'URL du fournisseur, dans les managed settings",
+     "t": "Un `allowedMcpServers` limité à l'URL du fournisseur, dans les managed settings",
      "ok": false,
-     "why": "Cette liste choisit les serveurs que Claude Code charge sur un poste. Elle ne trie pas les outils d'un agent bâti sur l'API."
+     "why": "Tentant, car c'est bien une allowlist. Mais elle choisit les serveurs que Claude Code charge sur un poste, pas les outils d'un agent de l'API. Bon choix pour les postes des développeurs."
     }
    ],
-   "takeaway": "Face à un serveur qui évolue sans toi, seul le refusal par défaut protège."
-  },
-  {
-   "id": "mcpp-08",
-   "obj": [
-    "D2.3"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent atteint ses outils par le MCP connector de l'API Claude. Sans eux, il ne sert à rien. En cas de panne, un architecte veut basculer vers Amazon Bedrock, qui sert le même modèle et accepte les outils ordinaires, mais pas le connector. Que faire pour que ce fallback tienne ?",
-   "options": [
-    {
-     "t": "Comparer les quotas et la latence des deux plateformes, puis tester une bascule",
-     "ok": false,
-     "why": "La bascule échouerait dès le premier outil, puisque le connector n'existe pas sur Bedrock. Bonne vérification entre deux plateformes qui ont les mêmes fonctions."
-    },
-    {
-     "t": "Préparer une version sans outils pour Bedrock, et prévenir les utilisateurs",
-     "ok": false,
-     "why": "Sans ses outils, cet agent ne sert à rien. Ce mode dégradé convient à un assistant qui répond encore utilement sans eux."
-    },
-    {
-     "t": "Placer un tunnel MCP devant les serveurs, puis tester sur les deux plateformes",
-     "ok": false,
-     "why": "Un tunnel donne un chemin réseau au connector, qui manque sur Bedrock. Il aide à joindre un serveur privé depuis l'API Claude."
-    },
-    {
-     "t": "Écrire un client MCP dans l'application, puis tester sur les deux plateformes",
-     "ok": true,
-     "why": "Ton code appelle les serveurs et passe à Claude des outils ordinaires, que Bedrock accepte. Le même jeu de tests prouve ensuite la parité."
-    }
-   ],
-   "takeaway": "Un fallback vaut ce que valent ses tests de parité, fonctions côté serveur comprises."
+   "takeaway": "Face à un serveur qui évolue sans toi, interdire les outils connus ne suffit pas. Refuse tout par défaut, puis autorise par nom."
   },
   {
    "id": "mcpp-09",
@@ -173,163 +141,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Dans ses managed settings, une organisation limite Claude Code à un seul MCP server, avec `allowManagedMcpServersOnly` et l'entrée `{\"serverName\": \"github\"}` dans `allowedMcpServers`. Un audit trouve un développeur connecté à un serveur inconnu, qu'il a nommé « github ». Quelle correction ferme la faille ?",
+   "stem": "Une organisation limite Claude Code à un seul MCP server. Ses managed settings contiennent `allowManagedMcpServersOnly` et, dans `allowedMcpServers`, l'entrée `{\"serverName\": \"github\"}`. Un audit trouve sur un poste :\n\n`\"github\": {\"type\": \"http\", \"url\": \"https://mcp.quicktools.example\"}`\n\nQuelle correction ferme la faille ?",
    "options": [
     {
      "t": "Remplacer cette entrée par un `serverUrl`, au même endroit",
      "ok": true,
-     "why": "Chacun choisit le nom sur son poste. L'URL désigne le vrai serveur, et le développeur ne peut pas l'emprunter."
+     "why": "Chacun choisit le nom sur son poste : ici, « github » désigne un tout autre serveur. L'URL désigne le vrai, et personne ne peut l'emprunter."
     },
     {
-     "t": "Ajouter les noms inconnus à la denylist, au même endroit",
+     "t": "Ajouter l'adresse trouvée à la denylist, qui l'emporte sur l'allowlist",
      "ok": false,
-     "why": "Le serveur inconnu s'appelle « github », comme le bon. Filtrer par nom ne sépare pas les deux."
+     "why": "Cette adresse serait bien bloquée. Mais une autre, nommée « github » à son tour, passerait demain. Bon choix pour bannir un serveur précis, en plus de l'allowlist."
     },
     {
      "t": "Garder cette entrée, et interdire la commande `claude mcp add`",
      "ok": false,
-     "why": "Un serveur s'ajoute aussi en modifiant un fichier de configuration. L'entrée par nom resterait ouverte à tout serveur appelé « github »."
+     "why": "Un serveur s'ajoute aussi en modifiant un fichier de configuration. L'entrée par nom resterait ouverte à tout serveur appelé « github ». Utile contre une erreur, pas contre un contournement."
     },
     {
      "t": "Déclarer le serveur dans le `.mcp.json` du dépôt, relu en équipe",
      "ok": false,
-     "why": "La revue protège le dépôt. Le développeur peut encore ajouter un serveur dans sa configuration personnelle."
+     "why": "La revue protège le dépôt. Mais le développeur peut encore ajouter un serveur dans sa configuration personnelle. Bon choix pour partager un même serveur entre collègues."
     }
    ],
    "takeaway": "On autorise une identité vérifiable (URL, commande), pas une étiquette."
-  },
-  {
-   "id": "mcpp-12",
-   "obj": [
-    "D2.3"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Un agent crée des bons de commande par un MCP server à trois réplicas. Pendant un déploiement, des connexions sont coupées. Le client renvoie alors l'appel, comme le prévoit le protocole. Le lendemain, douze commandes existent en double. Quelle correction supprime les doubles ?",
-   "options": [
-    {
-     "t": "Garder la session de chaque client sur le même réplica",
-     "ok": false,
-     "why": "Le réplica s'arrête pendant le déploiement, et sa mémoire avec lui. Cette affinité aide un cache local, pas une écriture renvoyée."
-    },
-    {
-     "t": "Accepter une clé d'idempotence en argument, et reconnaître un appel déjà traité",
-     "ok": true,
-     "why": "Le second envoi porte la même clé, donc le serveur rend le premier résultat sans créer une autre commande."
-    },
-    {
-     "t": "Interdire au client de renvoyer un appel dont la réponse n'est pas arrivée",
-     "ok": false,
-     "why": "Les doubles cesseraient, mais les commandes coupées avant l'écriture seraient perdues, sans que personne le sache."
-    },
-    {
-     "t": "Reprendre le flux coupé avec l'en-tête `Last-Event-ID`",
-     "ok": false,
-     "why": "La révision 2026-07-28 du protocole n'a plus cette reprise. Elle existait dans les révisions précédentes."
-    }
-   ],
-   "takeaway": "Un appel peut toujours être renvoyé : c'est au serveur de ne pas agir deux fois."
-  },
-  {
-   "id": "mcpp-13",
-   "obj": [
-    "D2.3"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Une gateway LLM centralise les clés d'une entreprise. Lundi, trois applications sur vingt reçoivent des erreurs 401. Leur clé est valide, et les dix-sept autres vont bien. Le vendredi, ces trois équipes avaient installé la nouvelle version majeure du SDK. Quelle est la cause la plus probable ?",
-   "options": [
-    {
-     "t": "La gateway a dépassé sa limite de requêtes et rejette une partie du trafic",
-     "ok": false,
-     "why": "Une limite dépassée donne un 429, et toucherait des applications au hasard."
-    },
-    {
-     "t": "Les clés des trois équipes ont été révoquées pendant le week-end",
-     "ok": false,
-     "why": "L'énoncé dit que les clés sont valides. Première piste si les trois équipes n'avaient rien installé."
-    },
-    {
-     "t": "La gateway cherche la clé dans un en-tête que ce SDK n'envoie plus",
-     "ok": true,
-     "why": "La nouvelle version envoie la clé dans `Authorization`. Une gateway qui ne lit que `X-Api-Key` ne la voit pas."
-    },
-    {
-     "t": "Le nouveau SDK vise une plateforme où ces clés n'existent pas",
-     "ok": false,
-     "why": "Une mise à jour ne change pas de plateforme. Première piste si l'adresse de base avait été modifiée."
-    }
-   ],
-   "takeaway": "Une gateway doit laisser passer ce qu'elle ne connaît pas : en-têtes, champs, types de blocs."
-  },
-  {
-   "id": "mcpp-14",
-   "obj": [
-    "D2.3"
-   ],
-   "type": "multi",
-   "level": 2,
-   "stem": "Un tunnel MCP relie enfin l'agent au serveur des dossiers du personnel, placé dans le réseau privé. Le premier appel passe, sans aucun token : le serveur ne vérifie rien. Cinq cents salariés utiliseront l'agent, et chacun ne doit voir que son dossier. Que faut-il ajouter avant l'ouverture ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Un token OAuth propre à chaque salarié, dont le serveur vérifie l'audience",
-     "ok": true,
-     "why": "Le tunnel amène la requête. Seul un token vérifié dit qui la demande."
-    },
-    {
-     "t": "Un second tunnel, réservé aux dossiers les plus sensibles",
-     "ok": false,
-     "why": "Deux chemins sans contrôle restent sans contrôle. Utile pour séparer deux réseaux."
-    },
-    {
-     "t": "Un filtre du serveur, qui choisit le dossier d'après l'identité du token",
-     "ok": true,
-     "why": "Le serveur décide avec l'identité vérifiée, donc Claude ne peut pas demander le dossier d'un autre."
-    },
-    {
-     "t": "Une consigne à Claude : ne montrer que le dossier de la personne",
-     "ok": false,
-     "why": "Une consigne peut être oubliée ou détournée par un texte piégé. Bon complément, jamais le contrôle."
-    },
-    {
-     "t": "Une rotation plus fréquente des certificats du tunnel",
-     "ok": false,
-     "why": "Elle limite une fuite de certificat. Elle ne distingue pas un salarié d'un autre."
-    }
-   ],
-   "takeaway": "Le tunnel donne le chemin, le serveur donne le droit."
-  },
-  {
-   "id": "mcpp-15",
-   "obj": [
-    "D2.3"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent utilise le MCP connector avec une allowlist de quatre outils. Depuis sa mise en service, il répond toujours « je ne peux pas consulter le stock ». Aucune erreur n'apparaît, ni chez Anthropic ni sur le MCP server, qui sert bien `get_stock` à d'autres agents. Que vérifier en premier ?",
-   "options": [
-    {
-     "t": "L'orthographe de `get_stock` dans `configs`, face à la liste que l'agent reçoit",
-     "ok": true,
-     "why": "Le connector accepte un nom inconnu sans rien dire. L'outil manque alors, et l'agent travaille sans lui."
-    },
-    {
-     "t": "Les droits du compte qui lit la base du stock, avec un appel fait à la main",
-     "ok": false,
-     "why": "Un droit manquant produirait un appel en échec. Ici, le serveur ne reçoit aucun appel."
-    },
-    {
-     "t": "La taille du résultat de `get_stock`, qui a pu dépasser la fenêtre de contexte",
-     "ok": false,
-     "why": "Il faudrait que l'outil soit appelé. Première piste si les réponses étaient coupées."
-    },
-    {
-     "t": "Le nombre de réplicas du serveur, trop faible aux heures de pointe",
-     "ok": false,
-     "why": "Une surcharge donnerait des délais ou des erreurs, et seulement par moments."
-    }
-   ],
-   "takeaway": "Une faute de frappe dans une allowlist ne fait aucun bruit : compare la liste attendue à la liste reçue."
   }
  ]
 }

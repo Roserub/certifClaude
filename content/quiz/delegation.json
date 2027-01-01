@@ -14,44 +14,24 @@
   ],
   "questions": [
     {
-      "id": "delegation-01", "obj": ["A1.1"], "type": "single", "level": 1, "stem": "Un service de location traite des cautions. L'état des lieux est un texte libre de deux pages. Un barème donne le prix de chaque dégât, et la retenue est leur somme. À qui confier le calcul de la retenue ?",
+      "id": "delegation-02", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Claude prépare 3 000 réponses par jour. L'équipe a 28 heures par jour pour relire, et une relecture sérieuse prend 5 minutes. Un pilote a mesuré les erreurs et leur coût :\n\n- commandes : 2 600 réponses, 6 % d'erreurs, 4 € chacune\n- retours : 280 réponses, 9 %, 12 €\n- pièces : 120 réponses, 1 %, 900 €\n\nQue relire avant l'envoi ?",
       "options": [
-        {"t": "À Claude, avec le barème complet et quelques exemples", "ok": false, "why": "Le barème fixe un prix par dégât, il n'y a rien à interpréter. Claude conviendrait si le prix dépendait d'une appréciation."},
-        {"t": "À ton code, à partir des dégâts relevés par Claude", "ok": true, "why": "Une somme de prix fixes est une règle exacte. Claude lit le texte libre, le code calcule sans se tromper."},
-        {"t": "À un gestionnaire, à partir d'un montant proposé par Claude", "ok": false, "why": "Une personne n'ajoute rien à une addition. Elle est utile sur un cas contesté, où il faut juger."},
-        {"t": "À Claude, puis à un second appel qui refait le calcul", "ok": false, "why": "Deux calculs du modèle réduisent l'erreur, une fonction la supprime. Le second avis sert quand il n'existe pas de règle exacte."}
+        {"t": "Les 280 réponses sur les retours, et 50 autres tirées au hasard", "ok": false, "why": "Tentant : c'est là que Claude se trompe le plus souvent. Mais 9 % de 12 € font environ 1 € de perte par réponse, contre 9 € pour une pièce. Bon choix si toutes les erreurs coûtaient pareil."},
+        {"t": "Les 3 000 réponses, 30 secondes chacune, avec une grille de contrôle", "ok": false, "why": "Tentant, car chaque réponse serait vue. Mais une relecture sérieuse prend 5 minutes : en 30 secondes, elle devient un clic. Bon choix si le volume tenait dans les 28 heures, soit 336 réponses."},
+        {"t": "Les 120 réponses sur les pièces, et 210 autres tirées au hasard", "ok": true, "why": "Multiplie le taux par le coût : 0,24 € de perte par réponse, 1,08 €, puis 9 € pour les pièces. L'équipe peut relire 336 réponses : ces 120 d'abord, puis un échantillon qui surveille le reste."},
+        {"t": "Un tirage de 330 réponses au hasard, réparti selon le volume", "ok": false, "why": "Tentant pour mesurer Claude sans biais. Mais le tirage ne verrait qu'environ 13 réponses de pièces sur 120. Bon choix si une erreur avait le même poids partout et se corrigeait après coup."}
       ],
-      "takeaway": "Une règle exacte va dans le code. Claude garde l'interprétation."
+      "takeaway": "Le taux d'erreur ne dit pas où relire. Multiplie-le par le coût d'une erreur, puis dépense les heures disponibles là où la perte est la plus forte."
     },
     {
-      "id": "delegation-02", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Claude prépare 3 000 réponses par jour. Quatre personnes les relisent toutes, en 6 secondes chacune, et des erreurs passent. Une erreur se corrige d'un simple message, sauf dans les 120 réponses qui portent sur la santé. Comment réorganiser la relecture ?",
+      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et les recruteurs sont d'accord avec lui dans 97 % des cas. Ils ont 80 heures par mois pour ce tri, et jugent un dossier en deux minutes. Tout candidat refusé peut demander des explications à la personne qui a jugé son dossier. La direction veut automatiser les refus. Que proposer ?",
       "options": [
-        {"t": "Relire chaque réponse pendant au moins une minute, avec une grille de critères", "ok": false, "why": "Il faudrait 50 heures par jour, et l'équipe en a une trentaine. Bonne règle quand le volume tient dans le temps disponible."},
-        {"t": "Relire 150 réponses par jour, tirées au hasard, santé comprise", "ok": false, "why": "Un tirage au hasard ne verrait qu'environ 6 réponses de santé. Il suffirait si toutes les erreurs avaient le même poids."},
-        {"t": "Relire à fond les 120 réponses de santé, et un échantillon des autres", "ok": true, "why": "L'enjeu est concentré dans ces 120 réponses. L'échantillon mesure le reste, où une erreur se rattrape."},
-        {"t": "Relire à fond les réponses de santé où Claude se dit le moins sûr", "ok": false, "why": "Une confiance déclarée ne dit rien tant qu'elle n'est pas comparée à des cas étiquetés. Une erreur que Claude annonce avec assurance passerait."}
+        {"t": "L'agent clôt les dossiers standards, et un recruteur tranche les autres", "ok": false, "why": "Tentant : c'est souvent le montage le plus rentable. Mais un candidat refusé sur un dossier standard ne trouverait personne qui l'ait jugé. Bon choix quand personne n'a à s'expliquer sur la décision."},
+        {"t": "L'agent clôt tous les dossiers, et un recruteur répond aux candidats qui contestent", "ok": false, "why": "Tentant, car chaque candidat aurait un interlocuteur. Mais ce recruteur n'aurait pas jugé le dossier : il défendrait après coup le choix de l'agent. Bon choix si une simple réponse suffisait."},
+        {"t": "L'agent prépare les 2 000 dossiers, et un recruteur tranche chacun d'eux", "ok": true, "why": "Chaque refus doit avoir été jugé par une personne. À deux minutes par dossier, 2 000 dossiers font 67 heures, et l'équipe en a 80. L'agent prépare les motifs, le recruteur garde le pouvoir de dire non."},
+        {"t": "L'agent prépare la liste des refus, et un recruteur la signe chaque mois", "ok": false, "why": "Tentant, car une personne signe. Mais signer une liste n'est pas juger un dossier : il ne saurait pas expliquer un refus précis. Bon montage pour un lot homogène, à faible enjeu."}
       ],
-      "takeaway": "Une validation que l'équipe n'a pas le temps de faire ne protège de rien. Concentre-la."
-    },
-    {
-      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et il est d'accord avec les recruteurs dans 97 % des cas. Un recruteur juge un dossier en deux minutes. La direction veut automatiser les refus. Le service juridique exige qu'une personne puisse répondre de chaque refus devant le candidat. Quelle organisation proposer ?",
-      "options": [
-        {"t": "L'agent clôt les dossiers standards, et une personne tranche les autres", "ok": false, "why": "Un refus standard n'aurait personne pour en répondre. Souvent le montage le plus rentable, quand aucune règle n'impose un décideur."},
-        {"t": "L'agent clôt tous les dossiers, et une personne en relit 5 % par semaine", "ok": false, "why": "L'échantillon mesure le taux d'erreur, mais 95 % des refus n'ont pas de décideur. Bon choix pour une action réversible à faible enjeu."},
-        {"t": "L'agent prépare tous les dossiers, et une personne prend la décision", "ok": true, "why": "Le recruteur a les motifs, le temps et le pouvoir de dire non : il peut répondre du refus. À deux minutes par dossier, la charge reste sous 70 heures par mois."},
-        {"t": "L'agent prépare tous les dossiers, et une personne signe la liste du mois", "ok": false, "why": "Signer 2 000 noms d'un coup ne laisse pas lire un dossier, donc personne ne pourrait répondre d'un refus précis. Bon montage pour un lot homogène, à faible enjeu."}
-      ],
-      "takeaway": "Un bon score ne supprime pas l'obligation d'avoir une personne qui décide et qui répond."
-    },
-    {
-      "id": "delegation-04", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent propose chaque mois 600 comptes inactifs à supprimer. Un administrateur approuve chaque suppression, ce qui lui prend deux jours. Quelques clients en pause sont supprimés à tort. Rien ne les distingue dans les données : l'équipe l'apprend quand ils n'arrivent plus à se connecter, deux ou trois semaines plus tard. Quel changement réduit la charge sans augmenter le risque ?",
-      "options": [
-        {"t": "Limiter l'agent à 50 suppressions par jour, avec une idempotency key", "ok": false, "why": "Un plafond borne le nombre d'erreurs, pas leur effet : un client en pause perdrait toujours son compte. Bon montage pour une action définitive à faible enjeu."},
-        {"t": "Désactiver les comptes, et attendre 60 jours avant de les supprimer", "ok": true, "why": "Un client en pause se manifeste en deux ou trois semaines, donc l'erreur se répare avant la suppression. L'approbation ligne par ligne devient inutile."},
-        {"t": "Approuver un échantillon de 5 % des suppressions, tiré au hasard", "ok": false, "why": "Une erreur hors échantillon serait définitive. L'échantillon convient quand l'action peut être annulée."},
-        {"t": "Supprimer sans accord les comptes inactifs depuis plus d'un an, par une règle", "ok": false, "why": "Rien ne distingue un client en pause dans les données, règle comprise. Bon choix si un critère exact séparait les deux cas."}
-      ],
-      "takeaway": "Avant d'ajouter ou de retirer une validation, regarde si tu peux rendre l'action réversible."
+      "takeaway": "Un bon score ne supprime pas l'obligation d'avoir une personne qui décide et qui répond. Calcule si elle a le temps de le faire vraiment."
     },
     {
       "id": "delegation-05", "obj": ["A1.1"], "type": "single", "level": 3, "stem": "Un agent a traité 60 remboursements de particuliers sans erreur, sous approbation humaine. L'équipe veut le laisser agir seul, y compris pour les comptes professionnels. Une erreur coûte 2 000 € en moyenne. La direction accepte au plus 15 € de perte attendue par dossier. Que réponds-tu ?",
@@ -75,24 +55,14 @@
       "takeaway": "Lire et rédiger vont à Claude, calculer au code, trancher et notifier à une personne."
     },
     {
-      "id": "delegation-07", "obj": ["A1.5", "A1.1"], "type": "single", "level": 3, "stem": "Coût par demande, travail + erreurs :\n\n- Human review sur tout : 3,00 € + 0,50 €\n- 60 % automatisé : 1,20 € + 0,80 €\n- 80 % automatisé : 0,60 € + 1,10 €\n- 100 % automatisé : 0 € + 2,60 €\n\nContrat : au plus 1 € d'erreurs par demande en moyenne. Que retenir ?",
+      "id": "delegation-08", "obj": ["A1.5"], "type": "single", "level": 3, "stem": "Un cabinet a six semaines pour prouver un gain de temps à qualité égale. Par mois, temps à la main, puis pour relire Claude :\n\n- 400 avis fiscaux : 90 min puis 30 min, erreurs vues 2 ans après\n- 4 audits : 80 h puis 10 h\n- 900 comptes rendus : 20 min puis 3 min, corrigés par le client en 2 jours\n- 4 000 courriers : 30 s puis 10 s\n\nQuel pilote lancer ?",
       "options": [
-        {"t": "Human review de toutes les demandes", "ok": false, "why": "Elle respecte le contrat, mais coûte 3,50 € par demande contre 2,00 € pour une autre option permise. À choisir si la limite était de 0,60 €."},
-        {"t": "60 % automatisé, le reste en human review", "ok": true, "why": "Avec 0,80 € d'erreurs, elle respecte le contrat. Son total de 2,00 € est le plus bas des deux options permises."},
-        {"t": "80 % automatisé, le reste en human review", "ok": false, "why": "Son total de 1,70 € est le plus bas, mais 1,10 € d'erreurs dépasse la limite du contrat. Elle gagnerait sans cette clause."},
-        {"t": "100 % automatisé, sans human review", "ok": false, "why": "Elle supprime le travail humain et laisse 2,60 € d'erreurs par demande, bien au-dessus de la limite."}
+        {"t": "Les rapports d'audit", "ok": false, "why": "Tentant : 280 heures gagnées par mois, plus que les comptes rendus. Mais six semaines donnent six audits, trop peu pour prouver une qualité égale. Bon choix avec un délai d'un an et un historique."},
+        {"t": "Les avis fiscaux", "ok": false, "why": "Le plus gros gain : 400 heures par mois. Mais les erreurs se découvrent deux ans après, donc la qualité ne sera pas prouvée en six semaines. Bon choix si une erreur se voyait tout de suite."},
+        {"t": "Les comptes rendus", "ok": true, "why": "17 minutes gagnées sur 900 documents font 255 heures par mois. En six semaines, 1 350 cas corrigés par le client sous deux jours prouvent à la fois le temps gagné et la qualité."},
+        {"t": "Le tri du courrier", "ok": false, "why": "Tentant : 6 000 plis en six semaines donnent une mesure très sûre. Mais 20 secondes gagnées par pli ne font que 22 heures par mois. Bon choix si chaque pli prenait plusieurs minutes."}
       ],
-      "takeaway": "Filtre d'abord par la contrainte, puis cherche l'option la moins chère qui la respecte."
-    },
-    {
-      "id": "delegation-08", "obj": ["A1.5"], "type": "single", "level": 2, "stem": "Un cabinet veut prouver en six semaines que Claude fait gagner du temps.\n\n- Comptes rendus : 900 par mois, 20 min à écrire, 3 à relire\n- Avis fiscaux : 300 par mois, 60 min à écrire, 55 à relire\n- Tri du courrier : 4 000 plis par mois, 10 s chacun\n- Clôture annuelle : 200 h, une fois par an\n\nQuel pilote lancer ?",
-      "options": [
-        {"t": "La clôture annuelle des comptes", "ok": false, "why": "Elle pèse 200 heures, mais une fois par an : aucune mesure ne sera possible en six semaines."},
-        {"t": "Les avis fiscaux pour les clients", "ok": false, "why": "Chaque avis ne fait gagner que 5 minutes, soit 25 heures par mois. Il faudrait d'abord rendre la relecture plus rapide."},
-        {"t": "Les comptes rendus de réunion", "ok": true, "why": "17 minutes gagnées sur 900 documents font 255 heures par mois. La relecture rapide donne aussi un taux d'erreur mesuré."},
-        {"t": "Le tri du courrier qui arrive", "ok": false, "why": "C'est le plus gros volume, mais 4 000 fois 10 secondes font 11 heures par mois. Le gain possible est trop petit."}
-      ],
-      "takeaway": "Commence par le fréquent et le vérifiable : le gain s'accumule et les preuves aussi."
+      "takeaway": "Un pilote doit donner sa preuve dans le délai. Garde ce qui revient souvent et se vérifie vite, puis choisis le plus gros gain parmi ce qui reste."
     },
     {
       "id": "delegation-09", "obj": ["A1.1"], "type": "multi", "level": 3, "stem": "Depuis trois mois, un agent accorde seul les avoirs de moins de 100 €. Il en traite 1 000 par semaine. Un échantillon relu donne 0,4 % d'erreurs, un taux que la direction accepte. Quels événements doivent le faire redescendre d'un palier, au moins pour un temps ? Choisis trois réponses.",
@@ -104,16 +74,6 @@
         {"t": "L'échantillon relu montre 2 % d'erreurs depuis deux semaines", "ok": true, "why": "Le taux est cinq fois plus haut que prévu, et il dure. On réduit l'autonomie, puis on cherche la cause."}
       ],
       "takeaway": "On redescend quand le système change, quand la population change, ou quand la mesure se dégrade."
-    },
-    {
-      "id": "delegation-10", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent bâti sur Managed Agents prépare des achats. Pour chaque achat, il lance une quarantaine de recherches. Il appelle ensuite `reserver`, qui engage la somme chez le fournisseur, puis `confirmer`, qui envoie un récapitulatif à l'équipe interne. La conformité exige qu'un acheteur voie chaque achat avant l'engagement. Les acheteurs ne veulent pas d'autre interruption. Quelles politiques d'outils choisir ?",
-      "options": [
-        {"t": "`always_ask` pour `confirmer`, `always_allow` pour les autres outils", "ok": false, "why": "Ce récapitulatif part après l'engagement, donc l'acheteur verrait l'achat trop tard. Bon choix si `confirmer` engageait la dépense."},
-        {"t": "`always_ask` pour `confirmer` et `reserver`, `always_allow` pour les autres", "ok": false, "why": "L'acheteur serait interrompu une seconde fois, pour un message interne. Bon choix si ce message partait chez un tiers."},
-        {"t": "`always_ask` pour `reserver`, `always_allow` pour les autres outils", "ok": true, "why": "La session s'arrête sur la seule action que l'acheteur doit voir. Les recherches et le récapitulatif avancent sans lui."},
-        {"t": "`auto` pour `confirmer` et `reserver`, `always_allow` pour les autres", "ok": false, "why": "Avec `auto`, un achat jugé sûr part avant que l'acheteur l'ait vu. Ce mode convient quand aucune personne n'est exigée."}
-      ],
-      "takeaway": "L'autonomie se règle outil par outil, avec un blocage réel sur l'action qui engage."
     }
   ]
 }

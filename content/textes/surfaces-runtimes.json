@@ -3,11 +3,11 @@
  "minute": [
   {
    "dessin": "porte",
-   "devant": "Deux choix que tout le monde mélange. Lesquels ?"
+   "devant": "Surface et runtime : quelle différence ?"
   },
   {
    "dessin": "barriere",
-   "devant": "Qu'est-ce qui passe avant la latence et le confort ?"
+   "devant": "Quelles contraintes regarder avant la latence et le confort ?"
   },
   {
    "dessin": "loupe",
@@ -15,20 +15,20 @@
   },
   {
    "dessin": "outils",
-   "devant": "Les bases sont partout. Qu'est-ce qui manque ailleurs ?"
+   "devant": "Quelles fonctions manquent souvent hors de l'API Claude ?"
   },
   {
    "dessin": "mur",
-   "devant": "Tu héberges tout chez toi. Qu'est-ce qui sort quand même ?"
+   "devant": "Tu héberges l'agent chez toi. Que reçoit encore le modèle ?"
   }
  ],
  "portes": {
   "deux-axes-a-decider-dans-l-ordre": {
    "dessin": "boussole",
    "accroche": "Dans le mauvais ordre, tout est à refaire",
-   "lien": "Avant de choisir, sépare deux questions qu'on mélange souvent.",
+   "lien": "Sépare deux choix : par quel service tu appelles Claude (la surface), et ce qui fait tourner ton agent (le runtime).",
    "voir": {
-    "q": "De quoi parle la demande ?",
+    "q": "La demande porte-t-elle sur la surface ou sur le runtime ?",
     "signes": [
      [
       "Surface",
@@ -42,21 +42,21 @@
     "cas": [
      {
       "b": "« Contrat et rôles IAM AWS »",
-      "s": "Question de surface : le service par lequel tu appelles le modèle.",
+      "s": "C'est une question de surface. L'entreprise veut appeler Claude par son compte AWS, avec ses droits d'accès (IAM) et sa facture.",
       "oui": [
        0
       ]
      },
      {
       "b": "« Agent une heure sur un dépôt »",
-      "s": "Question de runtime : ce qui fait tourner la boucle d'agent.",
+      "s": "C'est une question de runtime. Il faut un programme qui fait tourner l'agent pendant une heure, avec un shell et des fichiers.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Les deux mêlées",
-      "s": "Traite d'abord celle qui bloque : élimine des surfaces, puis choisis le runtime parmi ce qui reste.",
+      "b": "Une demande qui mêle les deux",
+      "s": "Commence par la question qui bloque : élimine les surfaces interdites. Choisis ensuite le runtime parmi ceux qui marchent sur les surfaces restantes.",
       "oui": [
        0,
        1
@@ -64,7 +64,7 @@
      }
     ],
     "retenir": [
-     "Commence par les contraintes éliminatoires : résidence, contrat, conformité, fonction indispensable. Latence et confort ensuite."
+     "Commence par les contraintes éliminatoires : lieu des données, contrat, conformité, fonction indispensable. Compare la latence et le confort ensuite."
     ],
     "schema": true
    }
@@ -72,9 +72,9 @@
   "les-surfaces": {
    "dessin": "guichet",
    "accroche": "Même facture, pas le même sous-traitant",
-   "lien": "La surface d'abord : demande toujours qui opère le service.",
+   "lien": "La surface d'abord. Un même cloud peut vendre deux offres de Claude : demande quelle entreprise fait tourner le service.",
    "voir": {
-    "q": "Quelle surface répond à la demande ?",
+    "q": "Quelle surface prendre, et qui la fait tourner ?",
     "signes": [
      [
       "Anthropic",
@@ -92,7 +92,7 @@
     "cas": [
      {
       "b": "AWS seul sous-traitant",
-      "s": "Amazon Bedrock, opéré par AWS. Claude Platform on AWS est opéré par Anthropic.",
+      "s": "Prends Amazon Bedrock : AWS le fait tourner et traite les données. Avec Claude Platform on AWS, la facture vient aussi d'AWS, mais c'est Anthropic qui traite les données.",
       "oui": [
        1
       ],
@@ -102,21 +102,21 @@
      },
      {
       "b": "Facture AWS et exécution de code",
-      "s": "Claude Platform on AWS : identité et facture AWS, presque toutes les fonctions de l'API Claude.",
+      "s": "Prends Claude Platform on AWS. Tu gardes l'identité et la facture AWS, avec presque toutes les fonctions de l'API Claude. Bedrock, lui, n'a pas l'exécution de code.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Recherche web absente",
-      "s": "Sur Bedrock, déclare ton propre outil ; sans MCP connector, fais tourner un client MCP dans ton service.",
+      "b": "Bedrock, mais sans recherche web",
+      "s": "Déclare ton propre outil de recherche : Claude demande la recherche, ton code la lance. Une fonction absente que tu sais remplacer n'élimine pas la surface.",
       "oui": [
        1
       ]
      },
      {
       "b": "Vertex AI imposé",
-      "s": "Opéré par Google, au calendrier de Google : vérifie modèles et fonctions.",
+      "s": "Google fait tourner cette offre, à son propre calendrier. Vérifie que ton modèle et tes fonctions y sont disponibles.",
       "oui": [
        2
       ],
@@ -126,8 +126,8 @@
      }
     ],
     "retenir": [
-     "Ce que le modèle produit existe en général partout ; ce qu'un serveur exécute ou stocke pour toi manque souvent hors de l'API Claude.",
-     "Bedrock n'a ni recherche web, ni exécution de code, ni Files API, ni MCP connector. Une fonction absente se remplace parfois par ton code."
+     "Ce que le modèle produit lui-même existe en général partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent hors de l'API Claude.",
+     "Sur Bedrock, il manque la recherche web, l'exécution de code, le dépôt de fichiers (Files API) et le MCP connector, qui appelle un MCP server à ta place. Ton code peut en remplacer une partie."
     ],
     "schema": true
    }
@@ -135,9 +135,9 @@
   "residence-retention-garde-a-chaque-question-son-controle": {
    "dessin": "carte",
    "accroche": "« Ça reste en Europe ? » cache quatre questions",
-   "lien": "« Les données restent-elles chez nous ? » cache plusieurs questions.",
+   "lien": "« Nos données restent ici ? » mêle trois sujets : le lieu du calcul, la durée de conservation, et ce qui reste chez toi.",
    "voir": {
-    "q": "Quel contrôle répond ?",
+    "q": "Est-ce une affaire de lieu (résidence), de durée (rétention) ou de garde ?",
     "signes": [
      [
       "Résidence",
@@ -155,28 +155,28 @@
     "cas": [
      {
       "b": "Calcul dans l'Union européenne",
-      "s": "Profil européen de Bedrock appelé depuis Francfort, ou endpoint eu de Vertex AI. inference_geo n'offre pas l'Europe.",
+      "s": "C'est la résidence. Sur Bedrock, appelle le profil européen depuis Francfort. Sur Vertex AI, appelle l'endpoint eu. Sur l'API Claude, le réglage inference_geo ne propose pas l'Europe.",
       "oui": [
        0
       ]
      },
      {
       "b": "Aucune conservation",
-      "s": "Accord ZDR avec Anthropic, selon la fonction et le modèle. Opus 5.6 exige 30 jours : workspace à part.",
+      "s": "C'est la rétention. Demande à Anthropic un accord de zero data retention (ZDR). Il dépend de la fonction et du modèle : sauf dérogation, Opus 5.6 exige 30 jours de conservation, donc un workspace à part.",
       "oui": [
        1
       ]
      },
      {
       "b": "Fichiers gardés chez nous",
-      "s": "Ce que l'agent lit part quand même vers le modèle : masque ou ne monte pas les données interdites.",
+      "s": "C'est la garde. Les fichiers peuvent rester chez toi, mais ce que l'agent y lit part vers le modèle. Masque les données interdites, ou ne les mets pas à sa portée.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Modèle de secours en panne",
-      "s": "Le fallback garde la même zone, la même rétention et le même contrat, sinon file d'attente ou conseiller.",
+      "b": "Panne : il faut un secours",
+      "s": "Le secours (fallback) garde la même zone, la même durée de conservation et le même contrat. Si aucun ne convient, fais patienter les clients ou passe la main à un conseiller.",
       "oui": [
        0,
        1
@@ -184,9 +184,9 @@
      }
     ],
     "retenir": [
-     "Résidence (lieu), rétention (durée) et garde (ce qui reste chez toi) sont distinctes. Un endpoint global ne garantit aucune région.",
-     "ZDR : API Messages oui ; exécution de code, Files API, Batches et Managed Agents hébergé non. Il ne suit pas un changement d'organisation.",
-     "Refuse les autres endpoints par une politique IAM."
+     "La résidence dit où les données sont traitées ou stockées. La rétention dit combien de temps elles sont gardées. La garde dit ce qui reste chez toi. Une réponse à l'une ne dit rien des deux autres.",
+     "Un accord ZDR couvre l'API Messages, mais ni l'exécution de code, ni la Files API, ni les Batches, ni Managed Agents hébergé. Une nouvelle organisation doit le redemander.",
+     "Un endpoint global ne garantit aucune région. Appelle celui de ta zone, et interdis les autres par une politique IAM, c'est-à-dire par les droits d'accès du cloud."
     ],
     "schema": true
    }
@@ -194,7 +194,7 @@
   "les-runtimes": {
    "dessin": "telephone",
    "accroche": "Qui sera réveillé cette nuit ?",
-   "lien": "La surface choisie, reste à savoir qui fait tourner la boucle.",
+   "lien": "La surface est choisie. Reste le runtime : qui fait tourner la boucle de l'agent, et qui répond des pannes ?",
    "voir": {
     "q": "Quel runtime pour ce besoin ?",
     "signes": [
@@ -214,14 +214,14 @@
     "cas": [
      {
       "b": "Chat rapide, deux outils",
-      "s": "Boucle Messages API en streaming : ni sous-processus ni conteneur.",
+      "s": "Écris une simple boucle sur la Messages API, et affiche la réponse au fil de l'eau (streaming). Il n'y a ni processus ni conteneur à démarrer, donc le premier mot arrive plus vite.",
       "oui": [
        0
       ]
      },
      {
       "b": "Vertex AI et agent long",
-      "s": "Agent SDK dans tes conteneurs, sessions copiées ailleurs : Managed Agents hébergé n'y existe pas.",
+      "s": "Prends l'Agent SDK dans tes conteneurs, et copie les sessions vers un stockage externe. Managed Agents hébergé n'existe pas sur Vertex AI.",
       "oui": [
        1
       ],
@@ -231,14 +231,14 @@
      },
      {
       "b": "Pas d'équipe d'exploitation",
-      "s": "Managed Agents hébergé, si rien ne le bloque. Pas compatible ZDR.",
+      "s": "Prends Managed Agents hébergé : Anthropic répond des pannes de la boucle. Vérifie d'abord que rien ne l'interdit, comme un accord ZDR : ce service garde l'historique.",
       "oui": [
        2
       ]
      },
      {
       "b": "Historique dans notre base",
-      "s": "Agent SDK, ou serveur Managed Agents auto-hébergé. L'environnement self_hosted ne suffit pas.",
+      "s": "Prends l'Agent SDK, ou héberge toi-même le serveur Managed Agents. L'environnement self_hosted ne suffit pas : l'historique y reste chez Anthropic.",
       "oui": [
        1
       ],
@@ -248,30 +248,23 @@
      }
     ],
     "retenir": [
-     "Managed Agents : cloud (tout chez Anthropic), self_hosted (outils chez toi, historique chez Anthropic), serveur auto-hébergé (tout chez toi).",
-     "Demande qui sera réveillé la nuit, et ne bâtis pas un engagement contractuel sur une bêta."
+     "Managed Agents a trois formes. Environnement cloud : tout est chez Anthropic. Environnement self_hosted : seuls le shell et les fichiers sont chez toi. Serveur auto-hébergé : tout est chez toi, sauf l'appel au modèle.",
+     "Demande qui sera réveillé la nuit en cas de panne. Et ne promets rien par contrat sur une bêta : elle peut changer."
     ],
     "schema": true
    }
   },
   "pieges-d-examen": {
    "dessin": "attention",
-   "lien": "Les erreurs les plus tentantes confondent nom du cloud, lieu de calcul et opérateur."
+   "lien": "Les erreurs les plus tentantes confondent le nom du cloud, le lieu du calcul et l'entreprise qui opère."
   }
  },
  "indices": {
   "sur-01": "les-surfaces",
   "sur-02": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-03": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-04": "les-runtimes",
-  "sur-05": "les-runtimes",
-  "sur-06": "les-runtimes",
   "sur-07": "residence-retention-garde-a-chaque-question-son-controle",
   "sur-08": "les-surfaces",
-  "sur-09": "les-runtimes",
-  "sur-10": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-11": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-12": "les-runtimes"
+  "sur-09": "les-runtimes"
  },
  "moqueries": [
   "Mauvaise porte. Elle donnait hors de la zone.",

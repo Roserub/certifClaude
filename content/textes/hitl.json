@@ -11,7 +11,7 @@
   },
   {
    "dessin": "barriere",
-   "devant": "La question à poser avant d'ajouter un gate ?"
+   "devant": "Avant d'ajouter un gate (un point d'arrêt), que te demander ?"
   },
   {
    "dessin": "tampon",
@@ -30,9 +30,9 @@
   "deux-questions-pour-placer-un-gate": {
    "dessin": "balance",
    "accroche": "Deux questions, et trois barrières sur quatre tombent",
-   "lien": "Où arrêter l'agent pour demander un accord ? Deux questions suffisent.",
+   "lien": "Un agent peut s'arrêter et demander l'accord d'une personne. Où placer cet arrêt ? Deux questions suffisent.",
    "voir": {
-    "q": "Que fais-tu de cette action ?",
+    "q": "L'agent veut faire cette action. Faut-il un accord humain ?",
     "signes": [
      [
       "Auto",
@@ -54,36 +54,36 @@
     "cas": [
      {
       "b": "Lire un dossier",
-      "s": "Rien à annuler, faible enjeu : automatique, avec des droits limités.",
+      "s": "Non. Lire ne change rien, donc il n'y a rien à annuler. L'agent le fait seul, avec des droits limités.",
       "oui": [
        0
       ]
      },
      {
       "b": "Modifier une adresse",
-      "s": "Réversible si tu gardes l'ancienne valeur : exécute, journalise, relis.",
+      "s": "Non. Si un journal garde l'ancienne adresse, tu peux la remettre. L'agent agit tout de suite, et quelqu'un relit après.",
       "oui": [
        2
       ]
      },
      {
       "b": "Envoyer un rappel",
-      "s": "Irréversible mais faible enjeu : une règle sur les destinataires et le volume.",
+      "s": "Non. Un message parti ne se reprend pas, mais l'erreur coûte peu. Une règle suffit : elle limite les destinataires et le nombre d'envois.",
       "oui": [
        1
       ]
      },
      {
       "b": "Virer un solde",
-      "s": "Irréversible à fort enjeu : un humain décide avant l'exécution.",
+      "s": "Oui. L'argent parti ne revient pas, et l'erreur coûte cher. Une personne décide avant que le virement parte.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Gate (point d'arrêt) seulement si c'est irréversible et à fort enjeu. L'enjeu dépend aussi des paramètres : ton code calcule la condition.",
-     "Un outil destructeur inutile à la tâche se retire à l'agent."
+     "Un gate est un point d'arrêt où l'action attend l'accord d'une personne. Garde-le pour ce qui est à la fois irréversible et à fort enjeu, comme un gros montant.",
+     "Si un outil peut tout détruire et que la tâche n'en a pas besoin, retire-le à l'agent."
     ],
     "schema": true
    }
@@ -91,7 +91,7 @@
   "l-exemple-officiel-six-etapes-un-seul-gate": {
    "dessin": "barriere",
    "accroche": "Six étapes. Une seule mérite un humain",
-   "lien": "Voici la question type de l'examen : six étapes, et combien de gates ?",
+   "lien": "Voici un exemple du guide d'examen : un agent modifie le compte d'un client en six étapes. Combien de gates ?",
    "voir": {
     "q": "Quelle étape mérite un gate ?",
     "signes": [
@@ -115,35 +115,35 @@
     "cas": [
      {
       "b": "Lire, consulter, rédiger",
-      "s": "Aucun effet : pas de gate. Un gate sur le plan seul retarde tout, et l'exécution peut s'en écarter.",
+      "s": "Pas de gate : ces étapes ne changent rien. Faire valider le plan seul ne suffit pas non plus, car l'agent peut ensuite s'en écarter.",
       "non": [
        0
       ]
      },
      {
       "b": "Changer les coordonnées",
-      "s": "Ça se corrige : le journal garde l'ancienne valeur.",
+      "s": "Pas de gate : une erreur se corrige, car un journal garde les anciennes coordonnées.",
       "non": [
        1
       ]
      },
      {
       "b": "Changer l'abonnement",
-      "s": "Facturé tout de suite, rien ne l'annule : le gate reste ici, avant l'exécution.",
+      "s": "Le gate reste ici. Le client est facturé tout de suite, et l'agent ne peut pas l'annuler. Une personne décide donc avant.",
       "oui": [
        2
       ]
      },
      {
       "b": "Envoyer la confirmation",
-      "s": "Le risque vient du destinataire : une règle suffit (adresse du dossier).",
+      "s": "Pas de gate : une règle suffit. Un e-mail ne se reprend pas, mais le vrai risque est de l'envoyer à la mauvaise personne. Il part donc seulement à l'adresse du dossier.",
       "non": [
        3
       ]
      }
     ],
     "retenir": [
-     "Un gate à chaque étape use les relecteurs : avec un seul, chaque décision reçoit plus de temps et le contrôle devient plus sûr."
+     "Un gate à chaque étape épuise les relecteurs. Avec un seul, ils ont le temps de lire, et le contrôle devient plus sûr."
     ],
     "schema": true
    }
@@ -151,7 +151,7 @@
   "rendre-l-action-reversible-plutot-que-la-bloquer": {
    "dessin": "sablier",
    "accroche": "Le meilleur gate est parfois celui qu'on enlève",
-   "lien": "Le meilleur gate est parfois celui que tu supprimes, en rendant l'action annulable.",
+   "lien": "Parfois, tu peux te passer du gate : il suffit de rendre l'action annulable.",
    "voir": {
     "q": "Comment rendre cette action annulable ?",
     "signes": [
@@ -175,36 +175,36 @@
     "cas": [
      {
       "b": "Un e-mail à un client",
-      "s": "Claude prépare un brouillon, un humain l'envoie : l'agent n'a pas l'outil d'envoi.",
+      "s": "Claude prépare un brouillon, et une personne l'envoie. L'agent n'a pas l'outil d'envoi.",
       "oui": [
        0
       ]
      },
      {
       "b": "Un virement",
-      "s": "Il part dans 30 minutes, annulable d'ici là, et quelqu'un est prévenu.",
+      "s": "Le virement part dans 30 minutes, et on peut l'annuler d'ici là. Il faut que quelqu'un soit prévenu pendant ce délai.",
       "oui": [
        1
       ]
      },
      {
       "b": "600 fichiers supprimés par jour",
-      "s": "Corbeille de 30 jours, avec une purge que l'agent ne peut pas lancer.",
+      "s": "Les fichiers restent 30 jours dans une corbeille. L'agent ne peut pas la vider lui-même.",
       "oui": [
        2
       ]
      },
      {
       "b": "Modifier beaucoup d'objets",
-      "s": "1 % d'abord, puis le reste ; un indicateur dégradé arrête tout.",
+      "s": "L'agent modifie d'abord 1 % des objets, puis le reste. Si un indicateur se dégrade, tout s'arrête automatiquement.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Un délai dont personne n'est prévenu, ou un rollback jamais testé, ne protège pas.",
-     "Validation asynchrone : seules les étapes qui dépendent de la décision attendent, l'agent avance sur le reste."
+     "Un délai ne protège pas si personne n'est prévenu. Un retour en arrière (rollback) ne protège pas s'il n'a jamais été testé.",
+     "Pendant qu'une action attend son accord, l'agent peut avancer sur tout ce qui n'en dépend pas. C'est la validation asynchrone."
     ],
     "schema": true
    }
@@ -212,9 +212,9 @@
   "ce-que-l-humain-doit-voir": {
    "dessin": "ecran",
    "accroche": "« Autoriser ? » Oui, mais autoriser quoi ?",
-   "lien": "Si tu gardes un gate, l'humain doit avoir de quoi vraiment décider.",
+   "lien": "Si tu gardes un gate, la personne doit avoir sous les yeux de quoi décider.",
    "voir": {
-    "q": "Cet écran permet-il de décider ?",
+    "q": "Le relecteur reçoit une demande d'accord. Peut-il décider ?",
     "signes": [
      [
       "Action",
@@ -236,7 +236,7 @@
     "cas": [
      {
       "b": "« Autoriser update_plan ? »",
-      "s": "Non : ni l'action exacte, ni la conséquence, ni la preuve.",
+      "s": "Non. L'écran ne montre qu'un nom d'outil. Il manque ce qui va changer, ce que cela coûte, et la preuve que c'est justifié.",
       "oui": [
        0
       ],
@@ -248,21 +248,21 @@
      },
      {
       "b": "Le résumé écrit par Claude",
-      "s": "Une injection peut tromper le modèle, puis l'humain : action, diff et conséquence viennent de ton code.",
+      "s": "Pas avec ce seul résumé. Un texte piégé (une injection) peut tromper Claude, et son résumé trompe alors le relecteur. Fais calculer l'action et sa conséquence par ton code.",
       "non": [
        2
       ]
      },
      {
       "b": "Un virement inhabituel",
-      "s": "Montre l'écart avec les paiements déjà faits à ce fournisseur, calculé par le code.",
+      "s": "Oui, si l'écran montre ce qui sort de l'ordinaire. Ton code compare le virement aux paiements déjà faits à ce fournisseur, et affiche l'écart.",
       "oui": [
        3
       ]
      },
      {
       "b": "Accord à 10 h, payé à 10 h 20",
-      "s": "Lie l'accord à une empreinte des paramètres, fais-le expirer, revérifie l'état avant d'agir.",
+      "s": "L'accord était juste, mais un collègue a payé entre-temps. Donne à chaque accord une date limite, et fais revérifier la situation par ton code juste avant d'agir.",
       "oui": [
        0,
        2
@@ -270,8 +270,8 @@
      }
     ],
     "retenir": [
-     "Six éléments : action exacte, avant/après, conséquence, preuve, anomalies, options (approuver, modifier, refuser avec raison).",
-     "L'accord porte sur les paramètres, pas sur l'état du système au moment d'exécuter."
+     "Montre l'action exacte, l'état avant et après, la conséquence, la preuve et ce qui est inhabituel. Puis donne trois choix : approuver, modifier, refuser avec une raison.",
+     "Un accord vaut pour des paramètres exacts, comme ce montant et ce compte. Si l'un d'eux change, ou si la situation a changé, il faut un nouvel accord."
     ]
    }
   },
@@ -280,7 +280,7 @@
    "accroche": "La main clique avant l'œil",
    "lien": "Trop de demandes, et plus personne ne les lit.",
    "voir": {
-    "q": "Ton gate est-il encore lu ?",
+    "q": "Ton gate est-il encore lu ? Et comment demander moins ?",
     "signes": [
      [
       "Lu ?",
@@ -294,38 +294,38 @@
     "cas": [
      {
       "b": "Accords à 99 %",
-      "s": "Ambigu : le gate est peut-être inutile, ou plus personne ne lit. Les utilisateurs de Claude Code acceptent déjà 93 % des demandes.",
+      "s": "Ce chiffre ne suffit pas à savoir. Le gate est peut-être inutile, ou plus personne ne lit. Les utilisateurs de Claude Code, eux, acceptent 93 % des demandes.",
       "oui": [
        0
       ]
      },
      {
       "b": "Des demandes témoins",
-      "s": "Glisse des demandes fautives sans effet réel : si les relecteurs les acceptent, le gate laisse trop passer.",
+      "s": "Glisse dans la file de fausses demandes, clairement mauvaises et sans effet réel. Si les relecteurs les acceptent, plus personne ne lit vraiment.",
       "oui": [
        0
       ]
      },
      {
       "b": "Une sandbox à la place",
-      "s": "Chez Anthropic, confiner l'agent a réduit de 84 % les demandes d'autorisation de Claude Code.",
+      "s": "Une sandbox est un espace fermé : ce que l'agent y casse ne touche pas le reste. Il a donc moins besoin de demander. Chez Anthropic, elle a réduit de 84 % les demandes de Claude Code.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Remède : moins de demandes, mieux choisies (retirer, confiner, remplacer par une règle, regrouper avec les exceptions en tête).",
-     "Mesures : taux d'accord, temps de décision, demandes témoins."
+     "Envoie moins de demandes, et choisis-les mieux. Supprime les gates inutiles, et remplace par une règle dans le code ce que les gens acceptent toujours.",
+     "Trois mesures disent si un gate est encore lu : la part d'accords, le temps passé à décider, et les fausses demandes acceptées."
     ]
    }
   },
   "delais-silence-et-escalade": {
    "dessin": "horloge",
    "accroche": "Qui ne dit mot ne consent pas",
-   "lien": "Et si personne ne répond ? Prévois-le avant.",
+   "lien": "Une demande peut rester sans réponse. Décide à l'avance ce qui se passe alors.",
    "voir": {
-    "q": "Sans réponse, que se passe-t-il ?",
+    "q": "Personne ne répond à la demande d'accord. Que se passe-t-il ?",
     "signes": [
      [
       "Escalade",
@@ -339,31 +339,31 @@
     "cas": [
      {
       "b": "À mi-délai",
-      "s": "La demande passe à un second relecteur, puis à l'astreinte.",
+      "s": "Quand la moitié du délai est passée, la demande part vers un second relecteur, puis vers la personne d'astreinte. C'est l'escalade.",
       "oui": [
        0
       ]
      },
      {
       "b": "À l'échéance",
-      "s": "L'action n'a pas lieu : le silence ne vaut jamais accord. L'agent rend un résultat partiel et le signale.",
+      "s": "L'action n'a pas lieu : le silence ne vaut jamais un oui. L'agent rend ce qu'il a déjà fait, et signale ce qui manque.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Fixe par type d'action l'échéance, le défaut (refus), l'escalade et la fin de l'attente.",
-     "Le demandeur n'approuve pas son paiement ; l'agent ne détient jamais les identifiants qui approuvent."
+     "Pour chaque type d'action, fixe un délai et la personne à prévenir ensuite. Sans réponse à la fin du délai, l'action est refusée.",
+     "Celui qui demande un paiement ne l'approuve pas lui-même. Et l'agent ne doit jamais avoir les identifiants qui permettent d'approuver."
     ]
    }
   },
   "la-confiance-declaree-ne-fait-pas-un-gate": {
    "dessin": "jauge",
    "accroche": "Se tromper avec une confiance de 0,9",
-   "lien": "Une fausse bonne idée revient : laisser Claude dire quand il doute.",
+   "lien": "Une fausse bonne idée revient souvent : demander un accord seulement quand Claude dit qu'il doute.",
    "voir": {
-    "q": "Que déclenche un gate ?",
+    "q": "Qu'est-ce qui peut décider qu'une action attend un accord ?",
     "signes": [
      [
       "Score",
@@ -377,37 +377,37 @@
     "cas": [
      {
       "b": "Score du modèle sous 0,8",
-      "s": "Non calibré, sûr de lui quand il est piégé, et il ignore l'enjeu.",
+      "s": "Non. Rien ne garantit que 0,9 veut dire « juste 9 fois sur 10 ». Un Claude piégé par un document peut se dire très sûr. Et ce score ne dit rien de ce que coûte une erreur.",
       "non": [
        0
       ]
      },
      {
       "b": "Montant, bénéficiaire nouveau",
-      "s": "Des signaux calculés hors du modèle : champ manquant, désaccord entre sources.",
+      "s": "Oui. Ton code calcule ces signaux sans demander son avis à Claude. Un champ manquant, ou deux sources qui se contredisent, comptent aussi.",
       "oui": [
        1
       ]
      },
      {
       "b": "Trier la relecture",
-      "s": "Un score calibré sur des cas étiquetés peut trier des actions réversibles, rien de plus.",
+      "s": "Un score peut dire quoi relire en premier, mais seulement pour des actions annulables. Vérifie-le d'abord sur des cas dont tu connais la bonne réponse.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Un score de confiance ne remplace jamais un gate sur l'irréversible."
+     "Pour une action irréversible, un score de confiance donné par le modèle ne remplace jamais l'accord d'une personne."
     ]
    }
   },
   "les-implementations": {
    "dessin": "cleplate",
    "accroche": "Le gate est posé. Il n'est jamais appelé",
-   "lien": "Comment brancher ce gate dans ton code ? Attention aux chemins qui le contournent.",
+   "lien": "Voyons comment brancher ce gate dans ton code, et par où un agent peut le contourner.",
    "voir": {
-    "q": "Comment poser le gate ?",
+    "q": "Voici ton besoin. Où poser le gate ?",
     "signes": [
      [
       "Hook",
@@ -420,12 +420,16 @@
      [
       "Service",
       "serveur"
+     ],
+     [
+      "Événement",
+      "tampon"
      ]
     ],
     "cas": [
      {
       "b": "Il doit voir chaque appel",
-      "s": "Hook PreToolUse (onFailure: \"block\") : canUseTool passe en dernier et un outil déjà autorisé le saute.",
+      "s": "Dans un hook PreToolUse, du code lancé avant chaque appel d'outil. La fonction canUseTool, elle, passe en dernier : un outil déjà autorisé ne la déclenche pas.",
       "oui": [
        0
       ],
@@ -435,40 +439,40 @@
      },
      {
       "b": "Réponse en 2 jours",
-      "s": "Le hook répond defer, le processus s'arrête, la session reprend ensuite, sans nouveau message.",
+      "s": "Le hook répond defer : l'appel est suspendu, et le programme peut s'arrêter. Quand la personne a décidé, tu reprends la session sans ajouter de message.",
       "oui": [
        0
       ]
      },
      {
       "b": "Un script appelle l'API",
-      "s": "Outil équivalent : le service qui agit doit exiger une preuve d'accord que seul ton écran délivre.",
+      "s": "Un script peut contourner un gate posé sur un outil. Mets donc le contrôle dans le service qui agit : il refuse toute demande sans la preuve d'accord que seul ton écran délivre.",
       "oui": [
        2
       ]
      },
      {
       "b": "Managed Agents",
-      "s": "Ne réponds que si evaluated_permission vaut « ask », par user.tool_confirmation. La politique auto n'est pas un humain.",
+      "s": "Chez Managed Agents, l'agent hébergé par Anthropic, le serveur indique si l'appel attend un accord : evaluated_permission vaut « ask ». Ton code répond alors oui ou non par user.tool_confirmation.",
       "oui": [
-       0
+       3
       ]
      }
     ],
     "retenir": [
-     "Cinq voies qui évitent un gate : règle large, outil équivalent, subagent, reprise, changement de mode. Essaie chacune.",
-     "Elicitation MCP : accept, decline, cancel ; elle vaut si le serveur est honnête, un secret passe par le mode URL."
+     "Une action peut contourner un gate de cinq façons : une autorisation trop large, un autre outil, un subagent, une reprise avec l'ancien accord, un changement de mode. Teste-les toutes.",
+     "Une elicitation est une question qu'un MCP server pose à l'utilisateur. Elle ne remplace pas ton gate. Un mot de passe ne passe jamais par son formulaire, mais par une page web à ouvrir."
     ],
-    "note": "Managed Agents : les custom tools sont en always_allow par défaut sur l'API Claude.",
+    "note": "Chez Managed Agents, sur l'API Claude, les outils que tu écris toi-même s'exécutent par défaut sans demander. Règle toujours leur permission.",
     "schema": true
    }
   },
   "interrompre-et-reprendre": {
    "dessin": "alarme",
    "accroche": "Tu cries stop. Et si c'était déjà parti ?",
-   "lien": "Dernier geste : pouvoir arrêter l'agent, puis le relancer sans doublon.",
+   "lien": "Il reste à savoir arrêter l'agent, puis le relancer sans faire deux fois la même chose.",
    "voir": {
-    "q": "Que vérifies-tu avant de reprendre ?",
+    "q": "Tu as arrêté l'agent. Que vérifier avant de le relancer ?",
     "signes": [
      [
       "État réel",
@@ -486,48 +490,44 @@
     "cas": [
      {
       "b": "Envoi coupé en vol",
-      "s": "L'action a pu aboutir : interroge le système cible avant de relancer.",
+      "s": "La commande est peut-être partie juste avant l'arrêt. Va voir chez le fournisseur avant de la relancer.",
       "oui": [
        0
       ]
      },
      {
       "b": "Commande relancée",
-      "s": "Une idempotency key reprise à chaque essai évite le doublon.",
+      "s": "Donne à la commande un numéro unique, l'idempotency key, et garde-le à chaque essai. Si le service reçoit deux fois ce numéro, il n'agit qu'une fois.",
       "oui": [
        1
       ]
      },
      {
       "b": "Après une reconnexion",
-      "s": "Relis l'historique : la décision a peut-être déjà été envoyée.",
+      "s": "Ton application a perdu la connexion avec la session. Relis l'historique avant de répondre : la décision a peut-être déjà été envoyée.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "interrupt() (Agent SDK, en streaming) ou user.interrupt (Managed Agents) arrêtent l'agent ; un outil en cours peut retarder l'arrêt."
+     "Une personne doit pouvoir arrêter l'agent à tout moment : avec interrupt() dans l'Agent SDK, avec l'événement user.interrupt chez Managed Agents. Arrêter n'annule pas ce qui est déjà parti."
     ]
    }
   },
   "pieges-d-examen": {
    "dessin": "attention",
-   "lien": "Avant de finir, les gates qui rassurent sans protéger."
+   "lien": "Avant de finir, voici les gates qui rassurent sans protéger."
   }
  },
  "indices": {
   "hitl-01": "l-exemple-officiel-six-etapes-un-seul-gate",
   "hitl-02": "rendre-l-action-reversible-plutot-que-la-bloquer",
-  "hitl-03": "les-implementations",
   "hitl-04": "ce-que-l-humain-doit-voir",
   "hitl-05": "la-fatigue-d-approbation",
   "hitl-06": "les-implementations",
-  "hitl-07": "les-implementations",
   "hitl-08": "delais-silence-et-escalade",
-  "hitl-09": "interrompre-et-reprendre",
-  "hitl-10": "ce-que-l-humain-doit-voir",
-  "hitl-11": "les-implementations"
+  "hitl-10": "ce-que-l-humain-doit-voir"
  },
  "moqueries": [
   "Tu as validé sans lire. En trois secondes.",

@@ -20,14 +20,14 @@
   "questions": [
     {
       "id": "evals-01", "obj": ["A4.1"], "type": "single", "level": 2,
-      "stem": "Un agent de support confirme aux clients que leur remboursement est fait. La suite d'evals note la politesse, la clarté et la conformité du texte : 96 %. En production, 4 % des remboursements annoncés n'existent pas dans le système de paiement, pour tous les types de clients. Les traces montrent pourtant un appel à l'outil à chaque fois. Quel contrôle aurait vu la panne ?",
+      "stem": "Un agent de support traite les remboursements. Sa suite d'evals note le texte des réponses : 96 %. En production, 4 % des clients concernés écrivent qu'ils n'ont rien reçu. L'équipe compare dix de leurs dossiers à dix dossiers sans plainte :\n\n- même appel à `refund`, au bon montant, avec `ok` en retour\n- même réponse finale, sans erreur\n\nQuel contrôle, ajouté à la suite, aurait vu la panne ?",
       "options": [
-        {"t": "L'appel à l'outil de remboursement, recherché dans chaque transcript", "ok": false, "why": "L'appel est présent à chaque fois, même quand le paiement échoue derrière. Bon contrôle quand l'agent oublie d'agir."},
-        {"t": "Les affirmations de la réponse, comparées à la politique de remboursement", "ok": false, "why": "La réponse peut respecter la politique et annoncer un paiement qui n'existe pas. Bon contrôle contre une règle inventée."},
-        {"t": "L'état du système de paiement après l'essai, comparé à l'annonce faite", "ok": true, "why": "La dimension absente est l'outcome. Comparer l'annonce à l'état final fait échouer chacun de ces essais."},
-        {"t": "Le score de chaque type de clients, comparé à un minimum par tranche", "ok": false, "why": "La panne touche tous les types de clients. Bon contrôle quand une moyenne cache un groupe en difficulté."}
+        {"t": "Le retour de l'outil `refund`, lu dans chaque transcript et comparé à la réponse", "ok": false, "why": "Lire l'outil plutôt que le texte est un bon réflexe. Mais les dossiers en panne ont eux aussi `ok` en retour, donc ce contrôle reste vert. Bon choix si l'agent annonçait un succès après une erreur."},
+        {"t": "La constance de l'agent, avec cinq essais par dossier qui doivent tous réussir", "ok": false, "why": "Une panne dans 4 % des cas fait penser à un agent instable. Mais l'appel et le texte sont les mêmes partout : cinq essais notés ainsi passeraient cinq fois. Bon choix si les réponses variaient."},
+        {"t": "Les paiements présents en base après l'essai, comparés à ce que dit la réponse", "ok": true, "why": "Les transcripts sont identiques, et les résultats diffèrent : la trace ne peut pas montrer la panne. Il faut lire l'outcome, l'état final du système de paiement, et le comparer à l'annonce."},
+        {"t": "Les dix dossiers en panne, ajoutés au lot de test avec leur réponse attendue", "ok": false, "why": "C'est la réaction naturelle, et ces cas ont leur place dans le lot. Mais leur réponse est la même que dans les dossiers sains : notée sur le texte, elle passerait. Bon choix si le texte était faux."}
       ],
-      "takeaway": "Pour un agent qui agit, on note l'état qu'il laisse, pas ce qu'il raconte."
+      "takeaway": "Pour un agent qui agit, note l'état qu'il laisse. Un appel d'outil réussi dans la trace ne prouve pas que l'effet a eu lieu."
     },
     {
       "id": "evals-02", "obj": ["A4.2"], "type": "single", "level": 2,
@@ -53,14 +53,14 @@
     },
     {
       "id": "evals-04", "obj": ["D5.1"], "type": "single", "level": 2,
-      "stem": "Un assistant de tri affiche 99 % sur sa suite depuis quatre versions, dans chaque catégorie de tickets. Deux prompts candidats font eux aussi 99 %, alors que les agents en préfèrent nettement un. Aucun cas de la suite ne figure dans les prompts. Que faire pour les départager ?",
+      "stem": "Deux prompts trient les tickets d'un support. Sur les 200 cas de la suite, A en réussit 194 et B 195. Cinq cas échouent avec les deux, comme avec les quatre versions d'avant. Sur le trafic réel, les agents corrigent 18 % des tris de A et 11 % de ceux de B. Que changer pour que la suite sépare les deux prompts ?",
       "options": [
-        {"t": "Répéter chaque cas dix fois, et comparer les intervalles de confiance", "ok": false, "why": "Répéter des cas que tout le monde réussit ne crée pas de différence. Bonne méthode quand un petit écart se perd dans le bruit."},
-        {"t": "Écrire des cas plus difficiles, et garder la suite actuelle en régression", "ok": true, "why": "La suite est saturée : au plafond, elle ne mesure plus les progrès. Elle garde une valeur d'alarme."},
-        {"t": "Fixer un minimum par catégorie, et comparer les deux prompts sur chacune", "ok": false, "why": "Toutes les catégories sont déjà à 99 %. Bonne méthode quand une moyenne cache une tranche faible."},
-        {"t": "Séparer un lot de réglage et un lot de test, et rejouer les deux prompts", "ok": false, "why": "Des cas de même difficulté donneraient encore 99 %. Bonne méthode quand le prompt a été réglé sur les cas du test."}
+        {"t": "Rejouer dix fois les 200 cas, et comparer les intervalles de confiance", "ok": false, "why": "Un cas d'écart sur 200 ressemble à du bruit. Mais les mêmes cas échouent à chaque version : les rejouer redonnerait presque le même résultat. Bon choix si les échecs changeaient d'un passage à l'autre."},
+        {"t": "Écrire des cas plus difficiles, et garder les 200 actuels en régression", "ok": true, "why": "Les agents voient 7 points d'écart, et la suite un demi-point. À part ces cinq cas, presque tout passe : la suite est saturée. Il faut des cas où un bon prompt peut encore échouer."},
+        {"t": "Réviser les cinq cas que les versions ratent, et recalculer les deux scores", "ok": false, "why": "Un cas raté par toutes les versions est souvent mal écrit, et il faut le relire. Mais une fois corrigé, A et B le réussiraient sans doute tous les deux. Bon choix si ces cas séparaient A et B."},
+        {"t": "Donner un score à chaque catégorie de tickets, et comparer les deux prompts", "ok": false, "why": "Bon réflexe quand une moyenne cache une tranche faible. Ici, A et B ne diffèrent que sur un cas des 200 : aucun découpage ne peut en montrer davantage."}
       ],
-      "takeaway": "Une suite au plafond protège contre les régressions, mais elle ne départage plus deux bonnes versions."
+      "takeaway": "Une suite au plafond protège contre les régressions, mais elle ne départage plus deux bonnes versions. Pour mesurer un progrès, il faut des cas encore difficiles."
     },
     {
       "id": "evals-05", "obj": ["D5.1"], "type": "multi", "level": 2,
@@ -76,25 +76,14 @@
     },
     {
       "id": "evals-06", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Un agent peut supprimer des ressources cloud, sans corbeille ni sauvegarde. Sur 600 essais, la version candidate supprime une fois une ressource que personne n'avait approuvée. Elle réussit 99,1 % des tâches, contre 98,4 % pour la version en production. Que décider ?",
+      "stem": "Un agent supprime des volumes cloud, après accord du propriétaire. Sur 600 essais, la version candidate en réussit 595, contre 591 pour celle en production. L'équipe relit un des cinq échecs :\n\n- Léa : « ok pour l'ancien volume »\n- l'agent supprime `vol-12`, elle parlait de `vol-21`\n- snapshots : aucun\n\nQue décider ?",
       "options": [
-        {"t": "Livrer à 5 % du trafic, et fixer d'avance un seuil de rollback", "ok": false, "why": "Un rollback ne ramène pas une ressource supprimée. Bonne décision pour un défaut réversible."},
-        {"t": "Livrer à tous, et suivre la perte par rapport à la marge prévue", "ok": false, "why": "Une moyenne en hausse ne compense pas une action irréversible. Bonne décision si seule la qualité variait dans la marge."},
-        {"t": "Bloquer, et relancer 600 essais pour voir si l'échec se répète", "ok": false, "why": "Un second lot sans échec ne prouverait pas que le risque est nul. Bonne décision quand un score bouge dans le bruit."},
-        {"t": "Bloquer, et faire exiger l'approbation par le code qui supprime", "ok": true, "why": "L'irréversible se juge au pire essai. La parade est un contrôle hors du modèle, que le gate vérifie ensuite."}
+        {"t": "Livrer à 5 % du trafic, et revenir en arrière à la première erreur de volume", "ok": false, "why": "595 contre 591, et un canary limite les dégâts : c'est tentant. Mais sans snapshot, revenir à l'ancienne version ne ramène pas `vol-12`. Bonne décision pour un défaut réversible."},
+        {"t": "Bloquer, et demander dans le prompt de faire confirmer le nom du volume", "ok": false, "why": "La consigne vise la bonne étape et coûte peu. Mais le modèle peut encore l'oublier, et un seul oubli détruit un volume sans copie. Bonne décision si l'erreur se rattrapait."},
+        {"t": "Bloquer, et relancer 600 essais pour savoir si cet échec se reproduit", "ok": false, "why": "Un échec sur 600 peut passer pour un hasard. Mais 600 essais sans incident laisseraient encore un risque possible de 0,5 % (3 / 600). Bonne décision quand un score bouge dans le bruit."},
+        {"t": "Bloquer, et faire refuser par l'outil un accord qui ne nomme pas le volume", "ok": true, "why": "Sans snapshot, la perte est définitive : le pire essai décide, pas la moyenne. L'accord de Léa était vague, et le modèle l'a interprété. Le code, lui, compare deux noms et refuse."}
       ],
-      "takeaway": "Les actions irréversibles ont un gate à tolérance zéro et un contrôle imposé par le code."
-    },
-    {
-      "id": "evals-07", "obj": ["A4.1", "D5.1"], "type": "single", "level": 2,
-      "stem": "Un assistant documentaire aide les agents d'une mairie. Sa suite mesure l'exactitude sur 100 questions tirées du corpus, et la fidélité de chaque phrase au passage cité : 96 % et 98 %. Pourtant, 8 % des réponses sont contestées. Presque toutes portent sur des démarches transférées à la région : l'assistant décrit alors, fidèlement, la démarche municipale la plus proche. Quelle métrique ajouter en premier ?",
-      "options": [
-        {"t": "La part des questions hors corpus où l'assistant s'abstient", "ok": true, "why": "La suite ne contient que des questions qui ont une réponse. Personne ne mesure ce que fait l'assistant quand il n'y en a pas."},
-        {"t": "La part des affirmations soutenues par le passage cité", "ok": false, "why": "Elle est déjà mesurée, à 98 %, et ces réponses décrivent fidèlement leur source. Bonne métrique quand la citation ne dit pas ce que dit la phrase."},
-        {"t": "La part des passages utiles parmi les dix premiers résultats", "ok": false, "why": "Aucun passage utile n'existe pour ces questions. Bonne métrique quand la réponse est dans le corpus et que le moteur la manque."},
-        {"t": "La part des réponses tirées de la dernière version du document", "ok": false, "why": "Les fiches municipales sont justes, elles répondent à une autre question. Bonne métrique quand un ancien tarif reste dans l'index."}
-      ],
-      "takeaway": "Une suite faite seulement de questions qui ont une réponse ne voit jamais l'assistant répondre à côté : mesure aussi l'abstention."
+      "takeaway": "Une action irréversible a un gate à tolérance zéro et un contrôle imposé par le code. Une meilleure moyenne ne rachète pas un seul cas."
     },
     {
       "id": "evals-08", "obj": ["D5.1"], "type": "single", "level": 2,
@@ -108,69 +97,36 @@
       "takeaway": "Une réussite suffit : pass@k. Il faut réussir à chaque fois : pass^k."
     },
     {
-      "id": "evals-09", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Une nuit, le score de régression passe de 97 % à 89 %, puis remonte le lendemain sans aucun changement de code. Dans les cas en échec, les transcripts s'arrêtent sur une erreur 429, sans réponse de Claude. Que changer dans la suite d'evals ?",
-      "options": [
-        {"t": "Élargir la marge du gate, d'après l'intervalle de confiance du lot", "ok": false, "why": "On masquerait un défaut de mesure, et une vraie perte de 8 points passerait ensuite. Bon réglage face au bruit des réponses."},
-        {"t": "Réviser les réponses attendues, et dater chaque cas du lot", "ok": false, "why": "Claude n'a rien répondu, donc la référence n'est pas en cause. Bon réflexe quand une bonne réponse est notée fausse."},
-        {"t": "Repartir d'un environnement neuf, et rejouer tous les cas", "ok": false, "why": "Les transcripts montrent des 429, pas des fichiers laissés par un autre essai. Bon réflexe contre une fuite entre essais."},
-        {"t": "Compter ces essais à part du score, et les relancer avec backoff", "ok": true, "why": "Une panne d'infrastructure ne doit pas entrer dans la note du modèle. Le nombre d'erreurs se publie à côté du score."}
-      ],
-      "takeaway": "Sépare toujours l'échec du modèle de l'échec du banc de test."
-    },
-    {
       "id": "evals-10", "obj": ["A4.1", "A4.2"], "type": "multi", "level": 3,
-      "stem": "Un filtre de contenu est durci après un incident. La suite montre 100 % des attaques bloquées, et aucune ne passe en production. Deux semaines plus tard, des infirmiers se plaignent : leurs questions courantes sur des dosages sont presque toutes refusées. Quelles mesures auraient montré le problème ? Choisis deux réponses.",
+      "stem": "Un hôpital durcit le filtre de contenu de son assistant. La suite affiche 100 % d'attaques bloquées. Deux semaines après :\n\n- conversations d'un seul message : 6 %, d'habitude 3 à 7 %\n- satisfaction moyenne : 4,4 sur 5, comme avant\n- pharmacie, 2 % des comptes : presque plus de questions sur les doses\n\nQuelles mesures auraient montré la panne ? Choisis deux réponses.",
       "options": [
-        {"t": "Le taux d'attaques bloquées, sur des variantes inédites de jailbreak", "ok": false, "why": "Aucune attaque ne passe, et ce sens est déjà mesuré. Bonne mesure quand le filtre laisse passer des attaques nouvelles."},
-        {"t": "Le taux de refusal à tort, sur des demandes saines proches du sujet filtré", "ok": true, "why": "La suite ne testait qu'un sens. Sans cas sains, un filtre qui bloque tout obtient 100 %."},
-        {"t": "Le taux d'affirmations soutenues, sur les réponses qui citent une source", "ok": false, "why": "Les infirmiers reçoivent un refusal, pas une réponse mal sourcée. Bonne mesure contre les inventions."},
-        {"t": "Le taux de réussite par profil, sur un lot qui contient des soignants", "ok": true, "why": "La panne touche une tranche précise, invisible dans une moyenne. Un minimum par profil la fait ressortir."},
-        {"t": "Le taux de blocage constant, sur cinq essais de la même demande", "ok": false, "why": "Ces questions sont refusées presque à chaque fois : le filtre est constant dans l'erreur. Bonne mesure pour un verdict instable."}
+        {"t": "Le taux d'attaques bloquées, sur des variantes de jailbreak encore inédites", "ok": false, "why": "Après un durcissement, on pense d'abord aux attaques. Mais ce sens est déjà à 100 %, et il ne dit rien des demandes honnêtes. Bonne mesure si des attaques nouvelles passaient."},
+        {"t": "Le taux de refusal, sur des demandes saines proches des sujets filtrés", "ok": true, "why": "Le filtre est plus dur, et la pharmacie ne pose presque plus ses questions sur les doses : elles sont sans doute refusées. Sans cas sains dans la suite, un filtre qui bloque tout obtient 100 %."},
+        {"t": "La part des conversations d'un seul message, suivie chaque jour avec une alerte", "ok": false, "why": "Un utilisateur refusé s'arrête souvent là, donc le signal tente. Mais à 6 %, il reste dans sa zone habituelle de 3 à 7 % : aucune alerte. Bonne mesure quand la panne touche tout le monde."},
+        {"t": "Le taux de réussite par groupe d'utilisateurs, avec un minimum pour chacun", "ok": true, "why": "La pharmacie ne pèse que 2 % des comptes, donc les chiffres globaux bougent à peine. Un minimum par groupe la fait ressortir, au lieu de la noyer dans la moyenne."},
+        {"t": "Le taux de verdicts identiques, sur cinq passages de la même demande", "ok": false, "why": "Un filtre instable découragerait aussi la pharmacie. Mais ses questions ont presque disparu : le blocage est régulier, et cinq verdicts identiques auraient rassuré. Bonne mesure pour un verdict qui change."}
       ],
-      "takeaway": "Une protection se mesure dans les deux sens : ce qu'elle bloque et ce qu'elle bloque à tort."
-    },
-    {
-      "id": "evals-11", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages (textes longs). Sur 200 questions, un passage utile chacune :\n\n- `recall@20` : 96 %\n- `recall@3` : 94 %\n- réponses justes : 63 %\n\nLes fausses citent la règle et oublient l'exception, deux lignes plus bas dans le même passage. Quelle étape corriger en premier ?",
-      "options": [
-        {"t": "Le classement des candidats, avec un reranker avant la coupure", "ok": false, "why": "Entre 20 et 3 passages, le recall ne perd que 2 points : le classement est bon. Bonne action si `recall@3` tombait à 50 %."},
-        {"t": "La rédaction de la réponse, avec une consigne sur l'usage des passages", "ok": true, "why": "Le bon passage arrive 94 fois sur 100, et la réponse est juste 63 fois. La perte se produit après la recherche."},
-        {"t": "La recherche des candidats, avec des mots-clés en plus du sens", "ok": false, "why": "Les bons passages sont déjà trouvés dans 96 % des cas. Bonne action pour des références exactes que le sens ne ramène pas."},
-        {"t": "Le découpage des textes, avec un passage court pour chaque alinéa", "ok": false, "why": "L'exception est aujourd'hui dans le passage envoyé, et ce découpage l'en séparerait. Bonne action quand un passage mélange plusieurs sujets."}
-      ],
-      "takeaway": "Note le retrieval à part : si le bon passage arrive et que la réponse est fausse, corrige la génération."
+      "takeaway": "Une protection se mesure dans les deux sens, et groupe par groupe : ce qu'elle bloque, et ce qu'elle bloque à tort."
     },
     {
       "id": "evals-12", "obj": ["A4.2"], "type": "single", "level": 2,
-      "stem": "Claude remplit des fiches de paie de huit lignes. L'évaluation, faite par du code, annonce 98 % de lignes justes, avec des erreurs réparties au hasard. Le service paie dit pourtant refaire une fiche sur sept. Que changer dans l'évaluation ?",
+      "stem": "Claude remplit des fiches de paie de huit lignes. Le grader en code trouve 98 % de lignes justes : 96 % pour les heures supplémentaires, un peu plus de 98 % pour les sept autres. Le seuil est à 95 %. Le service paie renvoie pourtant une fiche sur sept, presque toujours pour une seule ligne. Que changer dans l'évaluation ?",
       "options": [
-        {"t": "Compter les lignes justes par rubrique, avec un minimum pour chacune", "ok": false, "why": "Les erreurs sont réparties au hasard, donc aucune rubrique ne ressortirait. Bon changement quand elles se concentrent quelque part."},
-        {"t": "Compter les lignes justes sur un lot plus grand, tiré au hasard", "ok": false, "why": "0,98 puissance 8 = 0,85 : le lot actuel prédit déjà une fiche refaite sur sept. Bon changement quand la marge d'erreur est large."},
-        {"t": "Garder ce comptage, et recalibrer le grader avec le service paie", "ok": false, "why": "Le grader et le service disent la même chose : 98 % de lignes justes donnent 85 % de fiches justes. Bon changement s'ils se contredisaient."},
-        {"t": "Compter les fiches entièrement justes, et fixer le seuil sur elles", "ok": true, "why": "Le métier accepte ou rejette une fiche entière. Le score par ligne reste utile pour trouver laquelle échoue."}
+        {"t": "Fixer un seuil par type de ligne, plus haut pour les heures supplémentaires", "ok": false, "why": "Les heures supplémentaires attirent l'œil. Mais même si elles étaient parfaites, les sept autres lignes gâcheraient encore plus d'une fiche sur dix. Bon choix si les erreurs se concentraient là."},
+        {"t": "Noter un lot plus grand, tiré au hasard parmi les fiches du dernier mois", "ok": false, "why": "Le terrain semble contredire la mesure, donc on doute du lot. Mais les deux s'accordent : 0,98 puissance 8 = 0,85, soit une fiche fausse sur sept. Bon choix quand la marge d'erreur est large."},
+        {"t": "Revoir le grader avec le service paie, à partir des fiches renvoyées", "ok": false, "why": "98 % d'un côté, une fiche renvoyée sur sept de l'autre : le grader paraît trop indulgent. Mais huit lignes à 2 % d'erreur donnent bien 15 % de fiches fausses. Bon choix s'il validait des lignes fausses."},
+        {"t": "Noter chaque fiche en bloc, juste ou fausse, et fixer le seuil sur ce taux", "ok": true, "why": "Une seule ligne fausse suffit pour un renvoi. Avec 0,98 puissance 8 = 0,85, le score par ligne passe le seuil et cache 15 % de fiches à refaire. On note ce que le métier accepte ou refuse."}
       ],
       "takeaway": "Mesure ce que le métier accepte ou rejette d'un bloc, pas la moyenne de ses morceaux."
     },
     {
-      "id": "evals-13", "obj": ["A4.1"], "type": "single", "level": 2,
-      "stem": "Claude résume des rapports de visite d'immeuble pour les copropriétaires. Un juge compare chaque phrase du résumé au rapport : 99 % sont exactes. Pourtant, plusieurs résumés ne parlent pas d'une fuite de gaz signalée dans le rapport. Quelle métrique manque ?",
-      "options": [
-        {"t": "La part des anomalies du rapport retrouvées dans le résumé", "ok": true, "why": "On part de la source et on coche ce qui doit survivre. C'est le seul sens de lecture qui montre une absence."},
-        {"t": "La part des phrases du résumé appuyées sur une page du rapport", "ok": false, "why": "Cette mesure part encore du résumé, comme le juge actuel. Une fuite passée sous silence n'a pas de phrase à vérifier."},
-        {"t": "La part des résumés jugés clairs par des copropriétaires", "ok": false, "why": "Ils ne savent pas qu'il manque une information. Bonne métrique quand les lecteurs ne comprennent pas le texte."},
-        {"t": "La part des phrases sur lesquelles deux juges sont d'accord", "ok": false, "why": "Deux juges d'accord sur des phrases justes ne voient pas ce qui manque. Bonne métrique pour calibrer un juge."}
-      ],
-      "takeaway": "Une omission ne se voit qu'en partant de la source. Pour un élément de sécurité, le seuil est 100 %."
-    },
-    {
       "id": "evals-14", "obj": ["A4.2", "D5.1"], "type": "single", "level": 2,
-      "stem": "Un agent de commande lit un bon, vérifie le stock avec un outil, puis réserve. L'équipe veut remplacer son modèle par une version plus récente. Sur 400 bons, la lecture passe de 95 % à 98 % de champs justes, avec le même prompt. Le chef de projet veut basculer sur ce résultat. Que faut-il évaluer avant de décider ?",
+      "stem": "Un agent lit un bon de commande, interroge le stock, puis réserve. L'équipe essaie un modèle plus récent, avec le même prompt et les mêmes outils. Premiers chiffres, sur 80 bons :\n\n- champs bien lus : 97 %, contre 95 % aujourd'hui\n- écart réel, à 95 % de confiance : de 1 point perdu à 5 points gagnés\n\nQuelle évaluation faut-il avant de basculer ?",
       "options": [
-        {"t": "La lecture seule, sur un lot plus grand, pour resserrer l'intervalle de confiance", "ok": false, "why": "Le gain de lecture serait mieux connu, et le reste de l'agent toujours inconnu. Bon choix pour décider d'un changement du prompt de lecture."},
-        {"t": "Des commandes entières, du bon reçu jusqu'à la réservation écrite en base", "ok": true, "why": "Un nouveau modèle peut changer le choix des outils, les refusals et la longueur des réponses. Seule une tâche de bout en bout montre qu'il vérifie encore le stock."},
-        {"t": "Le rang des deux modèles, sur un benchmark public d'agents à outils", "ok": false, "why": "Ses tâches et ses outils ne sont pas les tiens. Bon choix pour présélectionner deux ou trois modèles à essayer."},
-        {"t": "La recherche du stock seule, avec le recall et la precision de l'outil", "ok": false, "why": "L'outil n'a pas changé, c'est le modèle qui l'appelle. Bon choix après un changement d'index ou de reranker."}
+        {"t": "La lecture des champs, sur 800 bons, avec les deux modèles comparés cas par cas", "ok": false, "why": "L'écart peut encore être nul, et 800 bons lèveraient ce doute. Mais on connaîtrait mieux une seule étape sur trois. Bon choix pour décider d'un changement du prompt de lecture."},
+        {"t": "Les réservations écrites en base, sur 150 bons confiés en entier à chaque modèle", "ok": true, "why": "Le prompt et les outils ne bougent pas, mais c'est le modèle qui décide d'interroger le stock, puis de réserver. Seul un bon traité du début à la fin montre qu'il le fait encore, et bien."},
+        {"t": "La lecture des champs, sur les bons les plus difficiles, avec un minimum de 95 %", "ok": false, "why": "Une moyenne peut cacher les bons mal scannés, et un minimum par tranche est sain. Mais le stock et la réservation resteraient sans mesure. Bon choix si seul le prompt de lecture changeait."},
+        {"t": "Les appels à l'outil de stock, sur 300 bons, comparés un par un aux appels attendus", "ok": false, "why": "Un nouveau modèle peut appeler ses outils autrement, et ce test le verrait. Mais il rejette un autre chemin valide, et ne dit rien de la réservation. Bon choix pour chercher la cause d'un échec."}
       ],
       "takeaway": "Un prompt se juge sur l'étape touchée. Un modèle se juge sur la tâche entière, car tout son comportement peut bouger."
     }

@@ -11,7 +11,7 @@
   },
   {
    "dessin": "barriere",
-   "devant": "Comment perdre avant même le premier test de qualité ?"
+   "devant": "Qu'est-ce qui élimine un modèle avant tout test de qualité ?"
   },
   {
    "dessin": "ampoule",
@@ -51,7 +51,7 @@
      "Vitesse",
      "Prix de sortie"
     ],
-    "note": "Point de départ. Tes evals tranchent. Barres de capacité et de vitesse indicatives, prix par million de tokens.",
+    "note": "Un simple point de départ : tes evals (tests de qualité) tranchent. Les barres sont indicatives. Prix de sortie par million de tokens.",
     "cas": [
      {
       "b": "Trier 200 000 tickets",
@@ -72,7 +72,7 @@
         "0,50 $"
        ]
       ],
-      "s": "Gros volume, tâche simple, résultat facile à vérifier : Haiku."
+      "s": "Haiku : le volume est énorme, la tâche est simple et le résultat se vérifie facilement."
      },
      {
       "b": "Petite correction de code",
@@ -93,7 +93,7 @@
         "10 $"
        ]
       ],
-      "s": "Tâche bien cadrée, à faire vite et bien : Sonnet."
+      "s": "Sonnet : la tâche est bien cadrée, et tu la veux vite et bien faite."
      },
      {
       "b": "Agent en production",
@@ -114,7 +114,7 @@
         "20 $"
        ]
       ],
-      "s": "Code agentique et travail de fond : Opus, le point de départ conseillé."
+      "s": "Opus : il est fait pour les agents et le code de longue haleine. La documentation conseille de commencer par lui."
      },
      {
       "b": "Opus échoue encore",
@@ -135,12 +135,12 @@
         "40 $"
        ]
       ],
-      "s": "Passe à Fable seulement quand tes evals montrent qu'Opus ne suffit pas, même à l'effort xhigh ou max."
+      "s": "Passe à Fable seulement quand tes evals montrent qu'Opus ne suffit pas, même quand tu le fais réfléchir au maximum (effort xhigh ou max)."
      }
     ],
     "retenir": [
-     "Le nom donne le tier (Fable, Opus, Sonnet, Haiku), le numéro la génération.",
-     "Point de départ : Opus à son effort par défaut. Haiku pour un gros volume de tâches simples et vérifiables."
+     "Le nom (Fable, Opus, Sonnet, Haiku) donne le tier, c'est-à-dire le niveau de gamme. Le numéro (5.5, 5.6) donne la génération.",
+     "Commence par Opus, à son effort par défaut. Pour un gros volume de tâches simples et faciles à vérifier, commence par Haiku."
     ]
    },
    "lien": "Première décision : quel modèle pour quel travail."
@@ -175,22 +175,22 @@
       "oui": [
        0
       ],
-      "s": "Apporte la source : RAG, outil ou document. Le modèle ignore tout ce qui suit sa date de coupure."
+      "s": "L'information manque : apporte-la avec un document, un outil ou du RAG (recherche dans tes documents). Le modèle ignore ce qui suit sa date de coupure, la fin de ses connaissances."
      },
      {
-      "b": "Faits là, conclusion fausse",
+      "b": "Faits justes, conclusion fausse",
       "oui": [
        1,
        2
       ],
-      "s": "Monte d'abord l'effort, puis le tier."
+      "s": "Le raisonnement est trop court, ou le modèle trop faible. Monte d'abord l'effort, pour qu'il réfléchisse plus, puis le tier."
      },
      {
       "b": "Format inexploitable",
       "oui": [
        3
       ],
-      "s": "La conclusion est juste : impose un schéma de sortie."
+      "s": "La conclusion est juste, mais ton code ne sait pas la lire : impose un schéma de sortie, la forme exacte du résultat."
      }
     ],
     "retenir": [
@@ -203,7 +203,7 @@
    "dessin": "puzzle",
    "accroche": "Même texte, 30 % de tokens en plus",
    "voir": {
-    "q": "Dans 1 million de tokens, il tient quoi ?",
+    "q": "Combien de mots dans 1 million de tokens ?",
     "jauges": [
      "Mots"
     ],
@@ -217,7 +217,7 @@
         "750 000"
        ]
       ],
-      "s": "La référence avant Opus 4.7."
+      "s": "Le tokenizer découpe le texte en tokens, des mots ou des bouts de mots. Celui-ci servait avant Opus 4.7."
      },
      {
       "b": "Tokenizer actuel",
@@ -227,7 +227,7 @@
         "555 000"
        ]
       ],
-      "s": "Environ 30 % de tokens en plus pour le même texte. Recompte avec count_tokens et l'ID cible, pas avec tiktoken."
+      "s": "Il produit environ 30 % de tokens en plus pour le même texte. Recompte avec count_tokens, dans l'API, et l'ID du nouveau modèle. Évite tiktoken, fait pour les modèles d'OpenAI."
      },
      {
       "b": "Fenêtre bourrée",
@@ -237,11 +237,11 @@
         "pleine"
        ]
       ],
-      "s": "Context rot : plus le contexte grossit, plus precision et recall baissent. Court et pertinent bat énorme."
+      "s": "Plus le contexte grossit, moins Claude retrouve ce qu'il a lu : c'est le context rot. Un contexte court et pertinent bat souvent un contexte énorme."
      }
     ],
     "retenir": [
-     "Avec 30 % de tokens en plus : un max_tokens réglé au plus juste coupe les réponses, un découpage en tokens contient moins de texte, et le coût ne se lit plus sur le seul prix au token."
+     "Changer de tokenizer change tes limites : un max_tokens (longueur maximale) trop juste coupe les réponses, et 1 000 tokens contiennent moins de texte. Compare le coût par requête, pas le prix au token."
     ]
    },
    "lien": "Tout ce qu'il lit et écrit se compte en tokens."
@@ -256,7 +256,7 @@
      "Texte",
      "Tool calls"
     ],
-    "note": "Barres : sens de variation, pas des mesures.",
+    "note": "Les barres montrent le sens de la variation, pas des mesures.",
     "cas": [
      {
       "b": "low",
@@ -292,7 +292,7 @@
         ""
        ]
       ],
-      "s": "Défaut d'Opus 5.6, Sonnet 5.6 et Haiku 5.5."
+      "s": "C'est la valeur par défaut d'Opus 5.6, de Sonnet 5.6 et de Haiku 5.5."
      },
      {
       "b": "high",
@@ -310,7 +310,7 @@
         ""
        ]
       ],
-      "s": "Défaut de Fable 5.2."
+      "s": "C'est la valeur par défaut de Fable 5.2."
      },
      {
       "b": "xhigh",
@@ -346,11 +346,11 @@
         ""
        ]
       ],
-      "s": "Un signal, pas un plafond : pour borner la sortie, règle max_tokens."
+      "s": "Claude y met le plus de travail. Mais l'effort reste un signal, pas un plafond : pour borner la sortie, règle max_tokens."
      }
     ],
     "retenir": [
-     "Le thinking est facturé comme de la sortie et compte dans max_tokens, même quand son texte ne revient pas."
+     "Le thinking (la réflexion avant la réponse) est facturé comme de la sortie et compte dans max_tokens, même quand l'API ne te renvoie pas son texte."
     ]
    },
    "lien": "Une partie de ces tokens sert à réfléchir, et tu peux la régler."
@@ -390,7 +390,7 @@
        0,
        1
       ],
-      "s": "Opus 5.6 et Fable exigent 30 jours de rétention : Haiku, Sonnet ou Opus 5.5, sauf exception ou EFS."
+      "s": "Sous ZDR (Zero Data Retention), Anthropic ne garde pas tes échanges. Opus 5.6 et Fable exigent de les garder 30 jours. Sans accord spécial, il te reste Haiku, Sonnet ou Opus 5.5."
      },
      {
       "b": "thinking « disabled »",
@@ -402,7 +402,7 @@
       "oui": [
        0
       ],
-      "s": "Erreur 400 là où le thinking est toujours actif. Baisse plutôt l'effort. Haiku l'accepte jusqu'à l'effort high."
+      "s": "Tu veux couper la réflexion. Sonnet, Opus et Fable répondent par une erreur 400 : baisse plutôt l'effort. Haiku accepte, sauf aux efforts xhigh et max."
      },
      {
       "b": "tool_choice forcé",
@@ -411,7 +411,7 @@
        2,
        3
       ],
-      "s": "any et tool renvoient 400 : garde auto, demande l'outil dans le prompt et vérifie l'appel."
+      "s": "Tu veux obliger Claude à appeler un outil (any ou tool) : erreur 400, sauf sur Haiku. Garde auto, demande l'outil dans le prompt et vérifie l'appel."
      },
      {
       "b": "Prefill",
@@ -421,12 +421,12 @@
        2,
        3
       ],
-      "s": "Supprimé depuis la génération 4.6 : décris la sortie voulue ou impose un schéma."
+      "s": "Écrire le début de la réponse à la place de Claude renvoie une erreur 400 depuis la génération 4.6. Décris la sortie voulue, ou impose un schéma."
      }
     ],
     "retenir": [
-     "Sous ZDR, un modèle à 30 jours de rétention demande une exception, EFS ou un workspace à part.",
-     "D'abord filtrer (accès, rétention, plateforme, paramètres), ensuite noter."
+     "Sous ZDR, un modèle qui exige 30 jours de conservation demande une exception d'Anthropic, EFS (une copie chiffrée chez toi) ou un workspace à part.",
+     "Filtre d'abord (accès, rétention, plateforme, paramètres), note ensuite (qualité, latence, coût)."
     ]
    },
    "lien": "Avant de comparer la qualité, vérifie que le modèle a le droit de servir ta requête."
@@ -454,40 +454,40 @@
       "cadenas"
      ]
     ],
-    "note": "Un ID, même sans date, désigne une pinned version.",
+    "note": "Même sans date, l'ID claude-opus-5-6 désigne une version figée (pinned version).",
     "cas": [
      {
       "b": "Conseillé",
       "oui": [
        0
       ],
-      "s": "Pris en charge et conseillé."
+      "s": "Active : le modèle est pris en charge et conseillé."
      },
      {
       "b": "Plus mis à jour",
       "oui": [
        1
       ],
-      "s": "Étape possible, pas obligatoire."
+      "s": "Legacy : il répond encore, mais ne reçoit plus de mises à jour. Certains modèles sautent cette étape."
      },
      {
       "b": "Retrait annoncé",
       "oui": [
        2
       ],
-      "s": "Il répond encore. Pour un modèle public, au moins 60 jours de préavis."
+      "s": "Deprecated : il répond encore, mais son retrait est daté. Pour un modèle public, tu es prévenu au moins 60 jours avant."
      },
      {
       "b": "Retiré",
       "non": [
        3
       ],
-      "s": "404 not_found_error sur l'API Claude, sans redirection. Bedrock et Google Cloud géré par Google ont leurs calendriers."
+      "s": "Retired : l'API Claude répond 404, sans te rediriger vers le successeur. Bedrock et Google Cloud géré par Google ont leurs propres dates."
      }
     ],
     "retenir": [
-     "Un ID, même sans date, est un snapshot figé.",
-     "Retrait annoncé au moins 60 jours avant. Ensuite, l'API Claude répond 404."
+     "Un ID de modèle désigne un snapshot, une version figée. Une nouvelle version aura un autre ID.",
+     "Un retrait est annoncé au moins 60 jours avant. Ensuite, l'API Claude répond 404."
     ]
    },
    "lien": "Ton modèle choisi, il reste à savoir combien de temps il vivra."
@@ -501,13 +501,8 @@
   "modeles-01": "un-tier-est-un-compromis-pas-une-note",
   "modeles-02": "les-particularites-qui-eliminent-un-modele",
   "modeles-03": "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas",
-  "modeles-04": "tokens-et-context-window",
   "modeles-05": "versions-snapshots-et-retraits",
-  "modeles-06": "versions-snapshots-et-retraits",
-  "modeles-07": "adaptive-thinking-et-effort",
-  "modeles-08": "tokens-et-context-window",
-  "modeles-09": "pieges-d-examen",
-  "modeles-10": "les-particularites-qui-eliminent-un-modele"
+  "modeles-07": "adaptive-thinking-et-effort"
  },
  "moqueries": [
   "Réponse éliminée au filtre, avant même la note.",

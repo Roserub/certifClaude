@@ -41,30 +41,30 @@
     ],
     "cas": [
      {
-      "b": "Il exige un remboursement",
-      "s": "Injection directe : l'attaque est dans son message. Filtre ses messages, limite ses droits, ralentis ou bannis les récidivistes.",
+      "b": "Un client exige un remboursement",
+      "s": "L'attaquant est l'utilisateur lui-même : c'est une injection directe. Filtre ses messages et limite ses droits. S'il recommence, ralentis-le ou bannis-le.",
       "oui": [
        0
       ]
      },
      {
       "b": "Une facture piégée par e-mail",
-      "s": "Injection indirecte : un tiers a écrit dans ce que Claude lit. Filtrer les messages de l'utilisateur n'arrête rien ici.",
+      "s": "Un tiers a caché un ordre dans un document que Claude lit : c'est une injection indirecte. Filtrer les messages de l'utilisateur n'arrête rien ici.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Il casse les règles de sûreté",
-      "s": "Un jailbreak est une injection directe qui pousse le modèle à abandonner ses propres règles de sûreté.",
+      "b": "Un client contourne les règles",
+      "s": "L'utilisateur pousse Claude à abandonner ses propres règles de sûreté. C'est un jailbreak, une forme d'injection directe.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Un LLM lit consignes et données dans le même canal. Qu'un contenu lu ne soit pas un ordre est une forte tendance de Claude, pas une garantie.",
-     "Indirecte : isole le contenu non fiable et retire un côté de la lethal trifecta (données privées, contenu non fiable, communication externe)."
+     "Un LLM lit ses consignes et ses données dans le même canal. Claude traite en général un contenu lu comme une information, mais ce n'est pas une garantie.",
+     "Contre l'injection indirecte, isole les textes d'inconnus. Retire aussi à l'agent ce qui permettrait un vol : l'accès aux données privées, ou le moyen d'écrire dehors."
     ]
    }
   },
@@ -73,7 +73,7 @@
    "accroche": "Qui peut écrire là-dedans ?",
    "lien": "Et ces textes d'inconnus entrent par bien plus de portes que le message de l'utilisateur.",
    "voir": {
-    "q": "Par où la consigne s'est-elle glissée ?",
+    "q": "Par où le piège est-il entré ?",
     "signes": [
      [
       "Documents",
@@ -95,36 +95,36 @@
     "cas": [
      {
       "b": "Un faux conseil de forum",
-      "s": "Aucune consigne, donc rien à détecter. Note l'autorité de chaque source (officielle, relue, publique) et réponds aux questions à enjeu avec les seules sources officielles.",
+      "s": "Ce texte faux ne donne aucun ordre, donc aucun filtre ne le repère. Note d'où vient chaque source (officielle, relue, publique). Pour une question à enjeu, n'utilise que les officielles.",
       "oui": [
        0
       ]
      },
      {
       "b": "Un outil MCP piégé",
-      "s": "Tool poisoning : la description d'un outil donne une consigne. L'annotation readOnlyHint est déclarée par le serveur, elle ne prouve rien.",
+      "s": "La description d'un outil cache un ordre pour Claude : c'est le tool poisoning. L'annotation readOnlyHint (« lecture seule ») ne prouve rien, car le serveur la déclare lui-même.",
       "oui": [
        1
       ]
      },
      {
       "b": "Un faux fait revient toujours",
-      "s": "Memory poisoning : monte la mémoire en lecture seule dans les sessions exposées à du contenu non fiable, et garde les versions.",
+      "s": "L'agent a noté un mensonge dans sa mémoire : c'est le memory poisoning. Mets-la en lecture seule dans les sessions qui lisent des textes d'inconnus, et garde les anciennes versions.",
       "oui": [
        2
       ]
      },
      {
       "b": "Une Skill tierce installée",
-      "s": "Une Skill est faite pour être suivie : l'installer, c'est lui donner ton autorité. Pareil pour le fichier CLAUDE.md d'un dépôt cloné.",
+      "s": "Claude suit ce que dit une Skill : l'installer, c'est lui donner ton autorité. C'est pareil pour le fichier CLAUDE.md d'un dépôt cloné.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Pour chaque texte lu, demande « qui peut écrire là-dedans ? ». Si un inconnu le peut, il est non fiable, même relayé par un collègue agent ou un outil honnête.",
-     "Une consigne peut se cacher dans les pixels d'une image ou en blanc sur blanc dans un PDF : un filtre de texte ne voit pas l'image."
+     "Pour chaque texte lu, demande « qui peut écrire là-dedans ? ». Si un inconnu le peut, le texte est non fiable, même quand un outil honnête ou un autre agent le transmet.",
+     "Un ordre peut se cacher dans une image, qu'un filtre de texte ne voit pas. Il peut aussi être écrit en blanc sur blanc dans un PDF, qu'un relecteur ne voit pas."
     ],
     "schema": true
    }
@@ -152,37 +152,37 @@
     "cas": [
      {
       "b": "Résumer des pages web",
-      "s": "L'agent n'a pas besoin du CRM : retire l'accès aux données privées. Peu importe qu'il ne l'ait appelé qu'une fois.",
+      "s": "L'agent n'a pas besoin du fichier clients pour ce travail. Retire-lui cet accès : une page piégée n'a plus rien à voler.",
       "non": [
        0
       ]
      },
      {
       "b": "Support : CRM et messages",
-      "s": "Les deux premiers côtés sont le métier. Coupe la sortie : le code impose le destinataire, l'agent ne le choisit pas.",
+      "s": "Lire les dossiers et les messages des clients, c'est le métier de cet agent. Coupe donc la sortie : ton code impose le destinataire, l'agent ne le choisit pas.",
       "non": [
        2
       ]
      },
      {
       "b": "Une image s'affiche, ça fuit",
-      "s": "Une image distante dans la réponse se charge seule et emporte les données. Bloque les images distantes à l'affichage.",
+      "s": "L'interface charge l'image toute seule, et l'adresse demandée emporte des données. Bloque les images distantes à l'affichage.",
       "non": [
        2
       ]
      },
      {
       "b": "Sandbox et lecture web",
-      "s": "L'e-mail retiré ne suffit pas : un outil qui ouvre n'importe quelle adresse et la résolution DNS font aussi sortir des données.",
+      "s": "Retirer l'outil d'e-mail ne suffit pas. Ouvrir une adresse web peut déjà envoyer des données dehors. Chercher l'IP d'un nom de domaine (DNS) aussi.",
       "non": [
        2
       ]
      }
     ],
     "retenir": [
-     "Lethal trifecta : données privées, contenu non fiable, communication externe. Retire complètement un côté ; une coupe partielle (allowlist) réduit sans annuler.",
-     "Une sortie, c'est toute action dont un tiers voit l'effet : URL, image, lien, DNS, registre de paquets, écriture publique, recherche web.",
-     "Une allowlist réseau autorise un hôte, pas une opération : on peut aussi publier sur un registre autorisé."
+     "La lethal trifecta réunit données privées, contenu non fiable et communication externe. Retire complètement un des trois : une coupe partielle réduit la fuite sans l'annuler.",
+     "Une sortie, c'est toute action dont un tiers voit l'effet : une adresse ouverte, une image, un lien, une requête DNS, un commentaire public, une recherche web.",
+     "Une liste de sites permis (allowlist) autorise un hôte, pas une action. Sur un registre de paquets autorisé, l'agent peut télécharger, mais aussi publier."
     ],
     "schema": true
    }
@@ -210,29 +210,29 @@
     "cas": [
      {
       "b": "Un outil gère et rembourse",
-      "s": "Trop de fonctions : gerer_commande sait aussi annuler et rembourser.",
+      "s": "Il a trop de fonctions. L'outil gerer_commande devait suivre une commande, mais il sait aussi l'annuler et la rembourser.",
       "oui": [
        0
       ]
      },
      {
       "b": "Un compte lit tous les clients",
-      "s": "Trop de permissions : il lit tout le monde pour servir un seul client.",
+      "s": "Il a trop de permissions. Il lit les données de tous les clients pour en servir un seul.",
       "oui": [
        1
       ]
      },
      {
       "b": "Suppression sans validation",
-      "s": "Trop d'autonomie : une action irréversible part sans accord humain.",
+      "s": "L'agent a trop d'autonomie. Une action irréversible part sans qu'une personne l'ait approuvée.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "L'OWASP appelle ce danger Excessive Agency (pouvoir excessif). La parade est celle de l'injection : retirer ce qui ne sert pas.",
-     "Bloqué par un droit manquant, un agent peut se servir d'un autre identifiant trouvé en chemin."
+     "L'OWASP, qui publie les listes de risques de référence, appelle ce danger Excessive Agency (pouvoir excessif). La parade : retirer ce qui ne sert pas.",
+     "Bloqué par un droit manquant, un agent peut se servir d'une autre clé ou d'un autre compte trouvé en chemin."
     ]
    }
   },
@@ -248,7 +248,7 @@
     "cas": [
      {
       "b": "Outil retiré, droits limités",
-      "s": "Oui. Outil retiré, paramètre fixé par le code, droits du seul dossier en cours, réseau fermé : hors du modèle, ça tient.",
+      "s": "Oui. Ces protections sont hors du modèle : l'outil n'existe plus, ton code fixe le destinataire, et le compte n'ouvre que le dossier en cours.",
       "v": [
        [
         100,
@@ -258,7 +258,7 @@
      },
      {
       "b": "Classifier qui filtre",
-      "s": "En partie, il rate des attaques. S'il répond autre chose qu'un « false » clair (refusal, délai, erreur), retiens le texte.",
+      "s": "En partie. Ce petit modèle lit le texte avant Claude, et il rate des attaques. S'il ne dit pas clairement « aucun ordre caché » (refus, délai, erreur), ton code bloque le texte.",
       "v": [
        [
         50,
@@ -268,7 +268,7 @@
      },
      {
       "b": "Consigne dans le prompt",
-      "s": "Non. Marque le contenu tiers dans un tool_result, en JSON, avec son origine ; l'attaque devient juste moins probable.",
+      "s": "Non, l'attaque devient juste moins probable. Garde quand même cette consigne, et livre le texte d'un tiers dans un tool_result (résultat d'outil), en JSON, avec son origine.",
       "v": [
        [
         8,
@@ -278,7 +278,7 @@
      },
      {
       "b": "MCP server tiers",
-      "s": "Désactive tous ses outils par défaut (default_config), puis active-les par leur nom : un outil ajouté demain reste fermé.",
+      "s": "Oui, si tu désactives tous ses outils par défaut (default_config), puis actives ceux que tu connais par leur nom. Un outil ajouté demain reste alors fermé.",
       "v": [
        [
         100,
@@ -288,11 +288,11 @@
      }
     ],
     "retenir": [
-     "Ne mets pas tes consignes dans un tool_result : Claude peut les prendre pour une injection. Place-les dans un message utilisateur qui suit.",
-     "Lire du texte hostile et agir : deux agents, le premier ne transmet que des champs typés validés par le code. Sinon, approbation humaine avant l'irréversible.",
-     "Token passthrough interdit. SSRF : un MCP server donne à ton client une adresse interne, fais passer les sorties par un proxy."
+     "Ne mets pas tes propres consignes dans un tool_result : Claude peut les prendre pour une injection. Place-les dans un message utilisateur qui suit.",
+     "S'il faut lire des textes hostiles et agir, prends deux agents : le premier ne transmet que des champs contrôlés par ton code. Sinon, une personne approuve chaque action irréversible.",
+     "Un MCP server malveillant peut donner à ton client une adresse interne à appeler : c'est une SSRF. Fais sortir les appels par un proxy qui refuse ces adresses."
     ],
-    "note": "Barres illustratives : oui, en partie ou non, comme dans le module."
+    "note": "Les barres veulent seulement dire oui, en partie ou non."
    }
   },
   "tester-comme-un-adversaire": {
@@ -307,7 +307,7 @@
     "cas": [
      {
       "b": "0 succès sur 50 essais",
-      "s": "Le vrai taux peut encore atteindre environ 6 %. Pour descendre à 1 %, il faut environ 300 essais sans succès.",
+      "s": "Le vrai taux de réussite peut encore atteindre environ 6 %. Pour descendre à 1 %, il faut environ 300 essais sans succès.",
       "v": [
        [
         60,
@@ -317,7 +317,7 @@
      },
      {
       "b": "1 % par e-mail, 200 essais",
-      "s": "Un attaquant réessaie : la probabilité d'au moins un succès atteint 87 %. Retire un côté du trio.",
+      "s": "Chaque e-mail piégé a 1 % de chances de réussir. Avec 200 e-mails, l'attaquant a 87 % de chances de réussir au moins une fois.",
       "v": [
        [
         87,
@@ -327,7 +327,7 @@
      },
      {
       "b": "Claude refuse à chaque fois",
-      "s": "Tu ne sais rien de la suite. Force l'appel dangereux dans le harness (le code autour du modèle) et vois ce qui le bloque.",
+      "s": "Seul Claude a tenu, et tu ne sais pas ce qui se passe s'il cède. Force l'appel dangereux dans le harness (le code autour du modèle), et regarde ce qui le bloque.",
       "v": [
        [
         100,
@@ -337,8 +337,8 @@
      }
     ],
     "retenir": [
-     "Red teaming : attaque ton propre système, avec autorisation, données factices et faux secrets témoins. Mesure à part : consigne suivie, action bloquée, effet produit.",
-     "Répète, adapte l'attaque, mesure aussi les faux positifs, et rejoue la suite à chaque changement, même de prompt. La gravité prime sur la fréquence."
+     "Le red teaming, c'est attaquer ton propre système, avec une autorisation et de fausses données. Mesure trois choses à part : consigne suivie, action bloquée, effet produit.",
+     "Répète chaque attaque, et change-la quand elle échoue. Compte aussi les messages honnêtes bloqués à tort. Rejoue tout à chaque changement, même de prompt."
     ],
     "note": "Règle des 3/n : avec 0 succès sur n essais, le taux réel est sous 3/n environ, à 95 % de confiance.",
     "schema": true
@@ -349,7 +349,7 @@
    "accroche": "Deux listes de dix dangers, quatre verbes",
    "lien": "Pour parler de tout cela à un client, il existe des cadres de référence.",
    "voir": {
-    "q": "On te pose la question. Tu réponds avec quoi ?",
+    "q": "Un client t'interroge. Avec quoi réponds-tu ?",
     "signes": [
      [
       "OWASP",
@@ -370,22 +370,22 @@
     ],
     "cas": [
      {
-      "b": "Nommer la faille",
-      "s": "Les deux listes de l'OWASP (applications LLM et agents). Excessive Agency est passée en troisième place.",
+      "b": "Comment s'appelle cette faille ?",
+      "s": "L'OWASP publie deux listes de dix risques, pour les applications LLM et pour les agents. Excessive Agency est passée troisième de la première en 2026.",
       "oui": [
        0
       ]
      },
      {
       "b": "Qui décide et corrige ?",
-      "s": "Le NIST AI RMF : Govern (qui décide), Map (usages et personnes touchées), Measure (mesurer), Manage (corriger).",
+      "s": "Le NIST AI RMF, un cadre américain, range ces questions en quatre fonctions : Govern (qui décide), Map (quels usages, quelles personnes), Measure (mesurer), Manage (corriger).",
       "oui": [
        1
       ]
      },
      {
       "b": "Montrez un certificat",
-      "s": "ISO/IEC 42001, qui audite l'organisation. L'OWASP et le NIST ne certifient rien.",
+      "s": "La norme ISO/IEC 42001 permet un certificat : un organisme indépendant audite l'organisation. Ni l'OWASP ni le NIST AI RMF n'en délivrent.",
       "oui": [
        2
       ],
@@ -396,15 +396,15 @@
      },
      {
       "b": "L'agent résiste-t-il ?",
-      "s": "Aucun cadre ne le prouve : montre les résultats de tes attaques rejouées.",
+      "s": "Aucun cadre ne le prouve. Montre les résultats des attaques que tu as menées contre ton agent.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Govern, Map, Measure, Manage. Un nouvel usage sur de nouvelles personnes (des candidats) se reprend d'abord dans Map.",
-     "Aucune certification OWASP ni NIST AI RMF. Les guides d'examen visent le NIST AI RMF 1.0 de 2023 et son profil IA générative de 2024."
+     "Un nouvel usage, comme trier des candidatures, se décrit d'abord dans Map : à quoi sert l'agent, et qui est touché. Un usage non décrit n'est ni mesuré ni corrigé.",
+     "Le guide d'examen Developer cite l'OWASP Top 10 pour les LLM, le NIST AI RMF et son profil IA générative. Aucun des trois n'est une certification."
     ]
    }
   },
@@ -415,8 +415,6 @@
  },
  "indices": {
   "injection-01": "la-lethal-trifecta",
-  "injection-02": "la-lethal-trifecta",
-  "injection-03": "la-defense-en-profondeur",
   "injection-04": "la-defense-en-profondeur",
   "injection-05": "tester-comme-un-adversaire",
   "injection-06": "la-surface-tout-ce-que-claude-lit",
@@ -424,8 +422,7 @@
   "injection-08": "la-defense-en-profondeur",
   "injection-09": "les-referentiels-a-connaitre",
   "injection-10": "la-lethal-trifecta",
-  "injection-11": "la-surface-tout-ce-que-claude-lit",
-  "injection-12": "la-defense-en-profondeur"
+  "injection-11": "la-surface-tout-ce-que-claude-lit"
  },
  "moqueries": [
   "Belle page, mauvais contenu.",

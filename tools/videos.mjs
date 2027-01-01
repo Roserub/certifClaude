@@ -32,7 +32,10 @@ function estime(V) {
 }
 
 /* Une voix par leçon : un homme, puis une femme, et ainsi de suite dans l'ordre du cours. Une leçon déjà enregistrée garde sa voix, même si l'ordre change : seules les nouvelles suivent l'alternance. Sans voix, les heures sont estimées. */
-const ordre = () => JSON.parse(fs.readFileSync('content/parts.json', 'utf8')).flatMap((p) => p.modules), voixDe = (id) => (/* La présentation de l'hôtel n'est pas une leçon : voix de femme, juste avant l'homme de l'introduction. */ id === PALACE ? 'femme' : ['homme', 'femme'].find((q) => fs.existsSync(`content/videos/${id}-${q}.mots.json`)) || (ordre().indexOf(id) % 2 ? 'femme' : 'homme'));
+const ordre = () => JSON.parse(fs.readFileSync('content/parts.json', 'utf8')).flatMap((p) => p.modules);
+/* Les leçons ajoutées après le tournage ne comptent pas dans la numérotation : le rang d'une leçon choisit le décor, les personnages et la voix de sa vidéo, qui ne doivent pas bouger. */
+const HORS_TOURNAGE = ['deux-examens'], tournees = () => ordre().filter((id) => !HORS_TOURNAGE.includes(id));
+const voixDe = (id) => (/* La présentation de l'hôtel n'est pas une leçon : voix de femme, juste avant l'homme de l'introduction. */ id === PALACE ? 'femme' : ['homme', 'femme'].find((q) => fs.existsSync(`content/videos/${id}-${q}.mots.json`)) || (tournees().indexOf(id) % 2 ? 'femme' : 'homme'));
 /* Les essais sont dans « exemples/ » et portent le nom de leur leçon : « exemples/intro-nouvelle ». */
 const lecon = (id) => id.replace(/^exemples\//, '').replace(/-(nouvelle|initiale|continue|bandeau|raclette)$/, '');
 /* « memeVoix » : ce scénario dit le même texte qu'un autre et reprend son enregistrement. */
@@ -60,7 +63,7 @@ function lecture(id, qui, dossier) {
     return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs };
   });
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
-  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, Math.max(0, ordre().indexOf(lecon(id))), V.sans);
+  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, Math.max(0, tournees().indexOf(lecon(id))), V.sans);
   return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.map((x) => [sec(t[x.de] - 0.15), x.st]), part, ...(V.manque && { manque: V.manque.length }) };
 }
 
@@ -101,7 +104,7 @@ function presse(id) {
 const titreDe = (id) => fs.readFileSync(`content/modules/${id}.md`, 'utf8').match(/^title: *"?(.*?)"?\r?$/m)[1];
 const CARTE = () => JSON.parse(fs.readFileSync('content/videos/carte.donnees.json', 'utf8'));
 function carte() {
-  const C = CARTE(), tous = ordre(), G = JSON.parse(fs.readFileSync('content/glossary.json', 'utf8')), E = [];
+  const C = CARTE(), tous = tournees(), G = JSON.parse(fs.readFileSync('content/glossary.json', 'utf8')), E = [];
   for (const id of tous) if (!C[id]) E.push(`leçon absente de la carte : ${id}`);
   for (const [id, c] of Object.entries(C)) { if (!tous.includes(id)) E.push(`leçon inconnue : ${id}`); if (c.suites.length !== 3 || new Set(c.suites).size !== 3) E.push(`${id} : il faut trois suites différentes`); c.suites.forEach((x) => { if (x === id || !tous.includes(x)) E.push(`${id} : suite impossible « ${x} »`); }); }
   if (E.length) throw new Error(E.join('\n'));
@@ -117,7 +120,7 @@ function carte() {
 2. Une notion qui n'est pas dans ta liste ? Cherche-la dans l'index en bas. Si elle appartient à une autre leçon, rappelle-la en une phrase, sans citer la leçon.
 3. Dans « Pour aller plus loin », prends les trois suites proposées, ou une autre si l'histoire l'appelle. Le titre exact est contrôlé.
 
-${parts.map((p) => `## ${p.title}\n\n${p.modules.map((id) => `### ${n(id)}. ${titreDe(id)} (\`${id}\`)\n\n- **La citer pour** : ${C[id].quand}\n- **Son image** : ${C[id].image}\n- **Ses notions** : ${notions(id).join(', ')}\n- **À proposer à la fin** : ${C[id].suites.map((x) => `${titreDe(x)} (\`${x}\`)`).join(' ; ')}\n- **Citée par** : ${cite(id).map((x) => `\`${x}\``).join(', ') || 'aucune pour l\'instant'}`).join('\n\n')}`).join('\n\n')}
+${parts.map((p) => `## ${p.title}\n\n${p.modules.filter((id) => tous.includes(id)).map((id) => `### ${n(id)}. ${titreDe(id)} (\`${id}\`)\n\n- **La citer pour** : ${C[id].quand}\n- **Son image** : ${C[id].image}\n- **Ses notions** : ${notions(id).join(', ')}\n- **À proposer à la fin** : ${C[id].suites.map((x) => `${titreDe(x)} (\`${x}\`)`).join(' ; ')}\n- **Citée par** : ${cite(id).map((x) => `\`${x}\``).join(', ') || 'aucune pour l\'instant'}`).join('\n\n')}`).join('\n\n')}
 
 ## Index : dans quelle leçon est expliquée une notion
 

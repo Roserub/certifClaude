@@ -46,29 +46,29 @@
     "cas": [
      {
       "b": "Comment l'atteindre",
-      "s": "Un serveur privé demande un chemin réseau : exposition publique, tunnel, ou un client MCP chez toi.",
+      "s": "Anthropic n'atteint pas un serveur privé. Trois chemins existent : l'exposer sur Internet, ouvrir un tunnel depuis ton réseau, ou l'appeler avec ton propre code.",
       "oui": [
        0
       ]
      },
      {
       "b": "Qui peut l'appeler",
-      "s": "Le serveur vérifie lui-même le token : son destinataire (audience) et les actions permises (scopes).",
+      "s": "Le serveur vérifie lui-même le token, le laissez-passer de l'appelant : pour quel service il est émis (audience) et quelles actions il permet (scopes).",
       "oui": [
        1
       ]
      },
      {
       "b": "Voir ce qui va mal",
-      "s": "Un outil peut cesser d'être appelé sans aucune erreur. Chaque appel laisse une trace, avec la version de l'outil.",
+      "s": "Un outil peut cesser d'être appelé sans aucune erreur. Enregistre donc chaque appel, avec la version de l'outil.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Un MCP server de production est un service HTTP sans état (depuis la révision 2026-07-28), qui vérifie les tokens et trace chaque appel.",
-     "Une requête interrompue se renvoie : une idempotency key évite de traiter deux fois la même écriture."
+     "Depuis la révision 2026-07-28, MCP n'a plus de session : n'importe quel réplica peut répondre. Ton serveur vérifie les tokens et trace chaque appel.",
+     "Si la connexion coupe, le client renvoie l'appel. Une idempotency key, un identifiant envoyé avec l'appel, évite de faire deux fois la même écriture."
     ],
     "schema": true
    }
@@ -78,7 +78,7 @@
    "accroche": "Aucun port ouvert, et ça passe quand même",
    "lien": "Première question : comment un agent qui tourne chez Anthropic atteint-il ton réseau ?",
    "voir": {
-    "q": "Aucun flux entrant permis : quel montage ?",
+    "q": "Ton réseau refuse tout flux entrant. Quel chemin choisir ?",
     "signes": [
      [
       "Publique",
@@ -96,21 +96,21 @@
     "cas": [
      {
       "b": "URL publique filtrée",
-      "s": "Il faut un point d'entrée exposé, et le filtre d'adresses ne prouve pas qui appelle : tous les clients d'Anthropic les partagent.",
+      "s": "Elle demande un point d'entrée ouvert, que ton réseau refuse. Et un filtre par adresse ne prouve pas qui appelle : tous les clients d'Anthropic partagent les mêmes.",
       "non": [
        0
       ]
      },
      {
       "b": "Tunnel MCP",
-      "s": "La connexion part de ton réseau, sans port entrant. OAuth reste obligatoire sur chaque serveur derrière lui.",
+      "s": "Un programme installé chez toi ouvre la connexion vers l'extérieur, sans port entrant. Le tunnel ne dit pas qui appelle : garde OAuth sur chaque serveur.",
       "oui": [
        1
       ]
      },
      {
       "b": "Client MCP chez toi",
-      "s": "Nécessaire si le connector est impossible : Bedrock, Vertex géré par Google, serveur stdio ou exigence ZDR.",
+      "s": "Ton code appelle le serveur et passe les outils à Claude. Choisis ce chemin sur Bedrock, sur Vertex AI géré par Google, avec un serveur stdio ou sous zero data retention.",
       "oui": [
        2
       ]
@@ -118,7 +118,7 @@
     ],
     "retenir": [
      "Un tunnel règle le chemin réseau, jamais l'autorisation : le serveur vérifie toujours le token OAuth.",
-     "Le MCP connector (API Messages, bêta) exige une plateforme qui le propose, un serveur distant en https et aucune exigence de zero data retention."
+     "Avec le MCP connector (bêta), Anthropic appelle ton serveur à ta place. Il faut une plateforme qui le propose, un serveur distant en https et aucune exigence de zero data retention."
     ],
     "schema": true
    }
@@ -128,7 +128,7 @@
    "accroche": "« github » n'est qu'une étiquette",
    "lien": "Le chemin existe. Reste à n'ouvrir que ce qu'il faut, à trois étages.",
    "voir": {
-    "q": "Cet outil ou serveur est-il bloqué ?",
+    "q": "Quel filtre arrête ce cas ?",
     "signes": [
      [
       "Serveurs",
@@ -146,36 +146,36 @@
     "cas": [
      {
       "b": "Serveur nommé « github »",
-      "s": "serverName n'est pas un contrôle : chacun choisit ce nom. Identifie le serveur par serverUrl ou serverCommand.",
+      "s": "Le filtre des serveurs, mais pas par le nom (serverName) : chacun choisit le sien. Désigne le serveur par son URL (serverUrl) ou sa commande (serverCommand).",
       "oui": [
        0
       ]
      },
      {
-      "b": "delete_record ajouté",
-      "s": "Avec la configuration par défaut tout outil est actif. Mets default_config à enabled: false et active chaque outil par son nom.",
+      "b": "Outil delete_record ajouté",
+      "s": "Le filtre des outils. Sans réglage, un nouvel outil est actif d'office. Mets enabled: false dans default_config, puis active chaque outil voulu par son nom.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Faute de frappe",
-      "s": "Le connector accepte un nom d'outil inconnu sans erreur : compare au démarrage la liste attendue à la liste reçue.",
+      "b": "Nom d'outil mal tapé",
+      "s": "Le filtre des outils, sans le dire : le MCP connector accepte un nom inconnu, et l'outil voulu manque. Au démarrage, compare la liste attendue à la liste reçue.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Hôte hors liste",
-      "s": "En réseau limited d'un environnement Managed Agents, ajoute chaque hôte MCP ou allow_mcp_servers. Sans réglage, tout est ouvert.",
+      "b": "Adresse hors de ta liste",
+      "s": "Le filtre du réseau. Dans Managed Agents, le mode limited n'ouvre que les adresses de allowed_hosts : ajoutes-y tes MCP servers. Sans réglage dans l'API, presque tout est ouvert.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Trois étages : poste (serveurs), agent (outils), réseau (hôtes). Refuse tout par défaut, autorise par nom exact.",
-     "Dans les managed settings, allowManagedMcpServersOnly empêche chacun d'élargir la liste."
+     "Filtre à trois étages : les serveurs sur le poste, les outils dans l'agent, les adresses sur le réseau. Refuse tout par défaut, puis autorise au cas par cas.",
+     "Dans les réglages de Claude Code imposés par l'entreprise (managed settings), allowManagedMcpServersOnly empêche chacun d'élargir la liste des serveurs."
     ],
     "schema": true
    }
@@ -207,7 +207,7 @@
     "cas": [
      {
       "b": "isError monte sur un outil",
-      "s": "Le schéma ou les droits ont sans doute changé côté serveur.",
+      "s": "L'outil signale ses échecs dans le champ isError. S'ils montent d'un coup, ses paramètres ou ses droits ont sans doute changé côté serveur.",
       "oui": [
        0
       ]
@@ -221,14 +221,14 @@
      },
      {
       "b": "Résultats deux fois plus gros",
-      "s": "La pagination a disparu : chaque appel remplit davantage le contexte.",
+      "s": "Le serveur ne découpe sans doute plus ses résultats en pages : chaque appel remplit davantage le contexte.",
       "oui": [
        2
       ]
      },
      {
       "b": "Cache réécrit à chaque tour",
-      "s": "La liste d'outils ou le system prompt change pendant les conversations.",
+      "s": "La liste d'outils ou le system prompt change pendant les conversations, et le prompt caching ne sert plus.",
       "oui": [
        3
       ]
@@ -236,7 +236,7 @@
     ],
     "retenir": [
      "Mets une alerte sur la disparition des appels à un outil habituel, pas seulement sur ses échecs.",
-     "Trace l'identité, la version de l'agent, le nom et la version de l'outil, et passe l'identifiant de trace avec traceparent."
+     "Pour chaque appel, note qui appelle, la version de l'agent, le nom et la version de l'outil. Transmets aussi l'identifiant de trace, dans la clé traceparent."
     ]
    }
   },
@@ -245,7 +245,7 @@
    "accroche": "Même modèle en face, mais pas les mêmes fonctions",
    "lien": "Dernier choix d'infrastructure : par où passe l'appel, et vers quelle plateforme basculer.",
    "voir": {
-    "q": "Bedrock comme fallback : ça tient ?",
+    "q": "Ton agent change de plateforme ou de SDK. Ça tient ?",
     "signes": [
      [
       "Ça tient",
@@ -259,28 +259,28 @@
     "cas": [
      {
       "b": "Agent avec MCP connector",
-      "s": "Non : Bedrock ne l'a pas. Il faut un client MCP dans ton code, puis des tests sur chaque plateforme.",
+      "s": "Pas sur Bedrock : le connector n'y existe pas. Écris un client MCP dans ton code, puis teste l'agent sur chaque plateforme.",
       "oui": [
        1
       ]
      },
      {
       "b": "Client MCP chez toi",
-      "s": "Ton code appelle les serveurs et passe des outils ordinaires, que Bedrock accepte. Les tests prouvent la parité.",
+      "s": "Oui, même sur Bedrock : ton code appelle les serveurs et passe à Claude des outils ordinaires. Des tests sur chaque plateforme le prouvent.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Gateway qui lit X-Api-Key",
-      "s": "Une version majeure de SDK envoie la clé dans Authorization : erreur 401. La gateway doit laisser passer l'inconnu.",
+      "b": "Gateway qui ne lit que X-Api-Key",
+      "s": "Depuis une version majeure de 2026, le SDK envoie la clé dans Authorization : cette gateway ne la voit pas et répond 401. Une gateway doit laisser passer ce qu'elle ne connaît pas.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Une seule fonction indispensable absente écarte une plateforme. Parité : mêmes tests, vrais outils, avant d'en faire un fallback.",
+     "Une seule fonction indispensable absente écarte une plateforme. Avant d'en faire un fallback, prouve la parité : les mêmes tests des deux côtés, avec les vrais outils.",
      "Sur Google Cloud, demande qui gère la plateforme : l'offre gérée par Anthropic a les fonctions absentes de celle gérée par Google."
     ]
    }
@@ -292,14 +292,9 @@
  },
  "indices": {
   "mcpp-01": "atteindre-un-serveur-prive",
-  "mcpp-14": "atteindre-un-serveur-prive",
   "mcpp-02": "voir-ce-qui-se-passe",
   "mcpp-07": "qui-a-le-droit-trois-allowlists",
-  "mcpp-09": "qui-a-le-droit-trois-allowlists",
-  "mcpp-15": "qui-a-le-droit-trois-allowlists",
-  "mcpp-08": "gateway-routing-et-parite-entre-plateformes",
-  "mcpp-13": "gateway-routing-et-parite-entre-plateformes",
-  "mcpp-12": "ce-qui-change-quand-mcp-passe-en-production"
+  "mcpp-09": "qui-a-le-droit-trois-allowlists"
  },
  "moqueries": [
   "Le tunnel était ouvert. Pas la bonne porte.",

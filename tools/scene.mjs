@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 await import('../src/neon.js'); await import('../src/scene.js');
 const { NEON, SCENE } = globalThis, json = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), args = process.argv.slice(2), flag = (f) => args.includes(f);
-const ids = flag('--all') ? json('content/parts.json').flatMap((p) => p.modules) : args.filter((a) => !a.startsWith('--'));
+const ids = flag('--all') ? json('content/parts.json').flatMap((p) => p.modules).filter((id) => !/^videoSeule: true$/m.test(fs.readFileSync(`content/modules/${id}.md`, 'utf8'))) : args.filter((a) => !a.startsWith('--'));
 const uni = (re) => new RegExp(re.replace(/\\b/g, (_, i) => (i === 0 ? '(?<![\\p{L}\\p{N}_])' : '(?![\\p{L}\\p{N}_])')), 'iu'), BANS = json('content/terms.json').map((t) => ({ use: t.use, re: uni(t.re) }));
 const TYPES = ['signe', 'jauge', 'blocs', 'afficheur'], croise = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 export function verifie(id) {

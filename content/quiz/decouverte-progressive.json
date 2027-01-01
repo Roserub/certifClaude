@@ -55,38 +55,6 @@
   ],
   "questions": [
     {
-      "id": "decouv-01",
-      "obj": [
-        "A3.7"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent d'accueil dispose de 9 outils bien distincts, soit 5 000 tokens de définitions. Chaque demande en utilise sept ou huit. La context window n'est jamais remplie à plus de 30 %. Un client attend au bout du fil, et l'équipe veut réduire le coût des définitions. Que conseilles-tu ?",
-      "options": [
-        {
-          "t": "Garder les 3 outils les plus fréquents et différer les 6 autres",
-          "ok": false,
-          "why": "Presque chaque demande devrait alors chercher les outils manquants, pendant que le client attend. C'est le bon partage pour un gros catalogue peu utilisé."
-        },
-        {
-          "t": "Garder les 9 outils chargés et mettre les définitions en cache",
-          "ok": true,
-          "why": "Le catalogue est petit et presque entièrement utilisé, donc il n'y a rien à différer. Le cache réduit le prix de sa relecture sans étape de plus."
-        },
-        {
-          "t": "Répartir les 9 outils entre trois subagents spécialisés",
-          "ok": false,
-          "why": "Chaque demande a besoin de presque tous les outils, donc elle passerait par les trois. Bon choix quand chaque rôle a ses propres outils."
-        },
-        {
-          "t": "Fusionner les 9 outils en trois outils à paramètres",
-          "ok": false,
-          "why": "Les outils font des choses bien distinctes, et les fusionner brouillerait leur description. La fusion sert contre les quasi-doublons."
-        }
-      ],
-      "takeaway": "Différer paie quand le catalogue est gros et l'usage rare. Sinon, charge et mets en cache."
-    },
-    {
       "id": "decouv-02",
       "obj": [
         "A3.7",
@@ -94,63 +62,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent d'exploitation voit 160 outils, venus de 11 MCP servers. Le cache hit rate atteint 94 %. L'historique est compacté tôt, et l'agent se trompe d'outil dans une tâche sur cinq. Le mois dernier, l'équipe a retiré les outils sans usage et fusionné les doublons. Chaque outil restant sert au moins une fois par semaine. Par quoi commences-tu ?",
+      "stem": "Un agent d'astreinte voit 96 outils, soit 70 000 tokens de définitions. Une tâche sur cinq commence par un mauvais outil, et la compaction se déclenche en pleine panne. Logs des 90 derniers jours :\n\n- 5 outils : 80 % des appels\n- 91 outils : de 3 à 25 appels chacun, pour des actions qu'aucun autre ne couvre\n\nPar quoi commences-tu ?",
       "options": [
         {
-          "t": "Retirer les outils les moins appelés, puis mesurer les erreurs",
+          "t": "Retirer les outils appelés moins d'une fois par semaine",
           "ok": false,
-          "why": "Chaque outil sert au moins une fois par semaine, donc des tâches échoueraient. C'est la première étape tant qu'il reste des outils sans usage."
+          "why": "Retirer vient avant différer, et 3 appels en 90 jours, c'est peu. Mais aucun autre outil ne couvre ces actions : une vraie panne resterait bloquée. Bon choix pour les outils à zéro appel."
         },
         {
-          "t": "Différer les outils, sauf les cinq plus appelés",
+          "t": "Différer les outils rares et garder les plus appelés visibles",
           "ok": true,
-          "why": "Le tri est fait : ce qui reste est utile, mais rare. Moins d'outils visibles répond aux erreurs de choix, et moins de définitions libère la place."
+          "why": "Deux gênes ici : la place et le choix. Chaque outil sert encore, sans doublon, donc il n'y a rien à retirer ni à fusionner. Différés, les 91 outils rares sortent du contexte et restent trouvables."
         },
         {
-          "t": "Décrire dans le system prompt quand choisir chaque serveur",
+          "t": "Expliquer dans le system prompt quand choisir chaque outil",
           "ok": false,
-          "why": "Ce guide prendrait encore de la place, et les 160 outils resteraient en concurrence. Il aide quand deux ou trois outils se confondent."
+          "why": "Cela vise bien les erreurs de choix. Mais un guide pour 96 outils prend encore de la place, alors que la compaction arrive déjà trop tôt. Il aide quand deux ou trois outils se confondent."
         },
         {
-          "t": "Porter la durée du cache à une heure, pour toutes les définitions",
+          "t": "Regrouper les outils voisins en quelques outils à paramètres",
           "ok": false,
-          "why": "Le cache fonctionne déjà, et il agit sur le prix, pas sur la place. Une durée plus longue sert quand les tours sont espacés de plus de cinq minutes."
+          "why": "La fusion passe aussi avant le report, mais elle vise les quasi-doublons. Ici, chaque outil fait une action qu'aucun autre ne couvre. Bon choix si trois outils cherchaient les mêmes tickets."
         }
       ],
-      "takeaway": "Contre l'excès d'outils : retirer, fusionner, cloisonner, puis différer ce qui reste utile mais rare."
-    },
-    {
-      "id": "decouv-03",
-      "obj": [
-        "A2.5",
-        "D1.4"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Pour alléger le contexte, ton application choisit à chaque tour les outils à envoyer, selon la dernière question. Les définitions passent de 40 000 à 6 000 tokens. Pourtant, la facture d'entrée augmente sur les longues conversations. Le nombre de tours et la longueur des réponses n'ont pas changé. Quelle est la cause la plus probable ?",
-      "options": [
-        {
-          "t": "Claude ne trouve plus certains outils et fait des tours en plus",
-          "ok": false,
-          "why": "Le nombre de tours n'a pas bougé. Ce serait la cause si les conversations s'étaient allongées depuis le filtre."
-        },
-        {
-          "t": "Le tri des outils passe par un appel à un modèle à chaque tour",
-          "ok": false,
-          "why": "Le choix se fait dans ton application, et un petit appel ne pèserait pas plus sur les longues conversations. À vérifier si un modèle faisait ce tri."
-        },
-        {
-          "t": "Les définitions raccourcies produisent des appels ratés, puis relancés",
-          "ok": false,
-          "why": "L'application choisit les outils, elle ne raccourcit pas leur définition. Des appels relancés feraient aussi monter le nombre de tours."
-        },
-        {
-          "t": "La liste d'outils change à chaque tour, donc l'historique n'est plus en cache",
-          "ok": true,
-          "why": "`tools` ouvre la requête, et le cache en compare le début. Plus la conversation est longue, plus la relecture au prix fort coûte."
-        }
-      ],
-      "takeaway": "Une liste d'outils se fixe au début. Pour la faire grandir, `defer_loading` ajoute à la fin."
+      "takeaway": "Retirer, fusionner, cloisonner, puis différer. Vérifie dans les logs si les premières étapes ont encore une cible : rare ne veut pas dire inutile."
     },
     {
       "id": "decouv-04",
@@ -159,30 +94,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent RH a 120 outils, presque tous différés. Il répond « je n'ai pas d'outil pour les congés » à 15 % des demandes de congés. L'outil `absence_request_create` existe pourtant. Dans les traces, Claude cherche « poser des vacances » ou « RTT », et la liste rendue est vide. Quelle correction vise la cause ?",
+      "stem": "Un agent RH a 120 outils, presque tous différés. À « Je veux poser mes RTT », il répond qu'il ne peut pas. Trace et catalogue :\n\n- recherche : « poser RTT vacances »\n- cinq résultats, dont `shift_swap_create` (« Poser un échange de poste »)\n- non proposé : `absence_request_create` (« Créer une demande d'absence »)\n\nQuelle correction vise la cause ?",
       "options": [
         {
-          "t": "Écrire dans le system prompt qu'il existe des outils pour les congés",
+          "t": "Citer les congés parmi les domaines annoncés dans le system prompt",
           "ok": false,
-          "why": "Claude cherche déjà, donc il sait que ces outils peuvent exister. Cette ligne sert quand la trace ne montre aucune recherche."
+          "why": "Tentant, car l'agent dit qu'il ne peut pas. Mais la trace montre une recherche sur les RTT : il sait déjà que l'outil peut exister. Bon remède quand aucune recherche n'apparaît."
         },
         {
-          "t": "Ajouter les mots des salariés à la description de l'outil",
+          "t": "Décrire `absence_request_create` avec les mots des salariés",
           "ok": true,
-          "why": "Ni « vacances » ni « RTT » ne figurent dans son nom ou sa description, donc rien ne correspond. La recherche ne trouve que les mots qui y sont."
+          "why": "La recherche compare des mots. « Créer une demande d'absence » n'en partage aucun avec « poser RTT vacances », alors que l'échange de poste contient « poser ». L'outil reste introuvable."
         },
         {
           "t": "Demander dix résultats par recherche au lieu de cinq",
           "ok": false,
-          "why": "Une liste vide reste vide avec une limite plus haute. Ce réglage aide quand le bon outil arrive juste après les cinq premiers."
+          "why": "Cinq résultats sans le bon outil font penser à une liste trop courte. Mais il n'a aucun mot en commun avec la recherche, donc il ne sortirait pas plus bas. Utile s'il arrivait sixième."
         },
         {
-          "t": "Fusionner cet outil avec les autres outils du planning",
+          "t": "Préciser la description de `shift_swap_create`, qui sort à tort",
           "ok": false,
-          "why": "Aucun autre outil ne sort à sa place. La fusion sert quand un quasi-doublon prend la place du bon outil dans les résultats."
+          "why": "Tentant, car cet outil n'a rien à faire là. Mais l'écarter libère une place sans faire sortir le bon, qui n'a aucun mot en commun avec la recherche. Bon remède si les deux sortaient et que Claude se trompait."
         }
       ],
-      "takeaway": "Un outil introuvable est d'abord un outil mal décrit."
+      "takeaway": "Quand le bon outil ne sort pas, compare les mots de la recherche à ceux de son nom et de sa description, avant de toucher aux réglages."
     },
     {
       "id": "decouv-05",
@@ -192,30 +127,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de banque traite les dossiers de virement. Chaque demande suit les quatre mêmes procédures, de 3 000 tokens chacune. Une annexe de 60 000 tokens sur les pays sous embargo sert dans 2 % des demandes. Où places-tu ces deux contenus ?",
+      "stem": "Un assistant de banque traite 3 000 virements par jour. Son system prompt est en cache, relu à 0,05 fois le prix d'entrée. Consultations d'hier :\n\n- procédures (12 000 tokens) : 3 000\n- recueil des formats exacts de 90 pays (60 000 tokens) : 31\n\nUn format faux est refusé à la saisie, puis corrigé. Où places-tu ces contenus ?",
       "options": [
         {
-          "t": "Les procédures dans des Skills, l'annexe dans le system prompt",
+          "t": "Les procédures et un résumé du recueil dans le system prompt",
           "ok": false,
-          "why": "C'est l'inverse du besoin : on chercherait ce qui sert à chaque fois, et on paierait à chaque demande ce qui ne sert presque jamais."
+          "why": "Le résumé serait léger et toujours là. Mais un virement demande le format exact de son pays, et c'est ce que le résumé perd. Bon choix si les grandes lignes suffisaient."
         },
         {
-          "t": "Les procédures et l'annexe dans le system prompt, avec le cache",
+          "t": "Les procédures et le recueil entier dans le system prompt",
           "ok": false,
-          "why": "Le cache baisse le prix de l'annexe, mais ses 60 000 tokens occuperaient chaque demande. Bon choix si la plupart des dossiers la consultaient."
+          "why": "À 0,05, la lecture paraît gratuite. Mais 60 000 × 0,05 font 3 000 tokens payés par virement, pour 1 % d'usage, et la place reste prise. Bon choix si la plupart des virements s'en servaient."
         },
         {
-          "t": "Les procédures et l'annexe dans des Skills séparées",
+          "t": "Les procédures et le recueil dans deux Skills séparées",
           "ok": false,
-          "why": "L'annexe y est bien. Mais les quatre procédures seraient ouvertes à chaque demande, avec une étape de plus et le risque d'un oubli."
+          "why": "Le recueil y est à sa place. Mais les procédures servent aux 3 000 virements : Claude rouvrirait la même Skill à chaque fois, avec une étape de plus. Bon choix si une seule servait par demande."
         },
         {
-          "t": "Les procédures dans le system prompt, l'annexe dans une Skill",
+          "t": "Les procédures dans le system prompt, le recueil dans une Skill",
           "ok": true,
-          "why": "Les procédures servent à chaque demande, donc on les charge et on les met en cache. L'annexe est grosse et rare, donc elle s'ouvre au besoin."
+          "why": "Les procédures servent à chaque virement. Le recueil, ouvert 31 fois sur 3 000, revient à environ 800 tokens par virement au lieu de 3 000. S'il est oublié, la saisie refuse le format."
         }
       ],
-      "takeaway": "Ce qui sert à chaque demande se charge. Ce qui est gros et rare se diffère."
+      "takeaway": "Un prix de lecture très bas se paie à chaque demande : multiplie-le par la taille et compare à l'usage réel. Demande-toi aussi ce qui arrive si Claude n'ouvre pas le contenu."
     },
     {
       "id": "decouv-06",
@@ -267,27 +202,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent lit 3 000 lignes de ventes avec un outil, calcule le total de chaque région, puis écrit 12 lignes dans un autre système. Une exécution consomme 180 000 tokens, dont 2 000 de définitions d'outils. Toutes les lignes servent au calcul, et les totaux sont parfois faux. Quelle évolution choisis-tu ?",
+      "stem": "Chaque matin, un agent lit 3 000 lignes de ventes avec un outil, calcule le total de chaque région, puis écrit 12 lignes dans un autre système. L'exécution consomme 180 000 tokens, dont 40 000 pour les définitions de ses 60 outils. Hier, deux totaux sur douze étaient faux. Que changes-tu en premier ?",
       "options": [
         {
           "t": "Différer les outils, et laisser Claude les chercher au besoin",
           "ok": false,
-          "why": "Les définitions ne pèsent que 2 000 tokens. Tool search aide quand c'est le catalogue d'outils qui remplit le contexte."
+          "why": "Tentant : 60 outils pour deux qui servent, c'est trop. Mais les 3 000 lignes resteraient dans le contexte, et les totaux seraient aussi fragiles. Bon premier pas si les définitions pesaient le plus lourd."
+        },
+        {
+          "t": "Donner à Claude un outil de calcul pour additionner les montants",
+          "ok": false,
+          "why": "Tentant, car l'addition deviendrait exacte. Mais Claude lirait encore les 3 000 lignes, puis devrait recopier chaque montant sans erreur. Bon choix pour quelques nombres déjà dans la conversation."
+        },
+        {
+          "t": "Laisser Claude écrire un script qui lit et additionne les ventes",
+          "ok": true,
+          "why": "Les lignes pèsent l'essentiel des 140 000 autres tokens. Avec un script, elles restent dans la sandbox et le code fait l'addition : les totaux sont exacts, et Claude ne reçoit qu'un résumé."
         },
         {
           "t": "Écrire la méthode de calcul dans une Skill, avec des exemples",
           "ok": false,
-          "why": "Les 3 000 lignes entreraient toujours dans le contexte, et le total resterait calculé de tête. Une Skill aide quand la procédure est longue et mal suivie."
-        },
-        {
-          "t": "Laisser Claude écrire un script qui appelle les deux outils",
-          "ok": true,
-          "why": "Les lignes restent dans la sandbox et le code fait l'addition. Claude ne reçoit que le résumé, et les totaux sont exacts."
-        },
-        {
-          "t": "Donner à Claude un outil de recherche par motif dans les ventes",
-          "ok": false,
-          "why": "Toutes les lignes sont nécessaires, donc il finirait par toutes les lire. La recherche convient quand quelques lignes suffisent."
+          "why": "Tentant, car des exemples guident le calcul. Mais les 3 000 lignes entreraient toujours dans le contexte, et Claude additionnerait encore de tête. Utile quand une procédure longue est mal suivie."
         }
       ],
       "takeaway": "Gros résultats intermédiaires : traite-les par du code, hors du contexte."
@@ -299,30 +234,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond aux clients sur leurs factures. Un audit trouve `user_delete` et `export_all_records` parmi ses 90 outils différés. En un an, le premier a servi une trentaine de fois, pour des clients qui fermaient leur compte. Le second n'a jamais servi. L'équipe produit répond que Claude ne voit pas ces outils au départ. Que demandes-tu ?",
+      "stem": "Un agent du service client traite les factures et les résiliations. Un audit relève deux de ses 90 outils différés. Logs d'un an :\n\n- `user_delete`, seul outil qui ferme un compte : 31 appels, tous après une demande de résiliation\n- `export_all_records` (lecture seule) : 2 appels, lancés par l'équipe pendant un test\n\nL'équipe produit répond que Claude ne voit pas ces outils au départ. Que demandes-tu ?",
       "options": [
         {
           "t": "Retirer les deux outils, et les droits qui vont avec",
           "ok": false,
-          "why": "L'agent ne pourrait plus fermer un compte, alors qu'on le lui demande deux ou trois fois par mois. Ce serait juste si aucun des deux ne servait."
+          "why": "Le plus sûr en apparence. Mais l'agent est chargé des résiliations, et `user_delete` a servi 31 fois pour cela. Ce serait juste si aucun des deux ne servait à un client."
         },
         {
           "t": "Retirer `user_delete`, et faire valider chaque `export_all_records`",
           "ok": false,
-          "why": "C'est l'inverse de ce que montrent les logs : on retirerait l'outil utile et on garderait celui qui n'a jamais servi."
+          "why": "Effacer paraît plus grave que lire. Mais les logs disent l'inverse du besoin : l'effacement sert aux clients, l'export n'a servi qu'à un test. Et une lecture de toute la base est une fuite."
         },
         {
           "t": "Garder les deux outils, et faire valider chaque appel",
           "ok": false,
-          "why": "Aucune tâche ne demande d'exporter toute la base. Une validation protège une action utile, elle ne justifie pas une capacité inutile."
+          "why": "Les deux ont des appels, donc les garder semble prudent. Mais ceux de l'export viennent d'un test de l'équipe. Une validation protège une action utile, elle ne justifie pas un outil sans usage."
         },
         {
           "t": "Retirer `export_all_records`, et faire valider chaque `user_delete`",
           "ok": true,
-          "why": "Un outil différé reste trouvable et appelable, par exemple après une injection. Ce qui ne sert pas se retire, ce qui sert rarement passe par une personne."
+          "why": "Un outil différé reste trouvable et appelable, par exemple après une injection. Aucun client n'a eu besoin de l'export : on le retire. L'effacement sert, mais il est rare et définitif : une personne valide."
         }
       ],
-      "takeaway": "Différer allège le contexte, sans réduire la surface d'attaque. Retire l'outil inutile, et place l'outil rare et dangereux derrière une approbation."
+      "takeaway": "Différer allège le contexte, sans réduire la surface d'attaque. Lis qui a lancé les appels : l'outil sans usage réel se retire, l'outil utile et dangereux passe par une approbation."
     },
     {
       "id": "decouv-09",
@@ -331,30 +266,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une Skill « réponse aux appels d'offres » contient un fichier joint, `marches-publics.md`, de 2 pages. Les traces montrent que Claude ouvre la Skill à chaque appel d'offres et suit bien les étapes de `SKILL.md`. Mais il n'ouvre jamais le fichier joint, même pour une mairie, et oublie alors des clauses obligatoires. Que modifies-tu d'abord ?",
+      "stem": "La Skill « appels d'offres » joint huit guides de 20 pages, un par type de client. Pour une mairie, le dossier part sans attestation fiscale, pourtant exigée dans `marches-publics.md`. Trace :\n\n- lecture de `SKILL.md`\n- étapes 1 à 6 suivies dans l'ordre\n- rédaction du dossier\n\n`SKILL.md` se termine par : « Voir aussi le dossier `guides/`. » Que modifies-tu d'abord ?",
       "options": [
         {
-          "t": "La description, pour citer les mairies et les marchés publics",
+          "t": "La description, pour y citer les mairies et les marchés publics",
           "ok": false,
-          "why": "La Skill est déjà ouverte à chaque fois, donc sa description fait son travail. On la réécrit quand la Skill n'est jamais déclenchée."
+          "why": "C'est le remède d'une Skill que Claude n'ouvre pas. Ici, la trace commence par la lecture de `SKILL.md` : la description a déjà fait son travail."
         },
         {
-          "t": "Le fichier joint, pour le découper en parties plus courtes",
+          "t": "Le corps de `SKILL.md`, pour y copier le guide des marchés publics",
           "ok": false,
-          "why": "Il ne fait que 2 pages, et Claude ne l'ouvre pas. Le découpage aide quand un gros fichier entre en entier pour un seul détail."
+          "why": "L'attestation ne serait plus oubliée. Mais chaque appel d'offres lirait 20 pages utiles aux seules mairies, et les sept autres guides resteraient fermés. Bon choix pour une page utile à tous."
         },
         {
-          "t": "Le system prompt, pour y copier les clauses des marchés publics",
+          "t": "Le guide des marchés publics, pour le découper en fichiers plus courts",
           "ok": false,
-          "why": "Toutes les conversations paieraient ces clauses. On le fait pour une règle qui vaut à chaque demande."
+          "why": "20 pages, c'est long, mais la trace ne montre aucune lecture de ce guide : sa taille n'a pas joué. Le découpage aide quand un gros fichier entre en entier pour un seul détail."
         },
         {
-          "t": "Le corps de `SKILL.md`, pour dire quand ouvrir ce fichier",
+          "t": "Le corps de `SKILL.md`, pour relier chaque type de client à son guide",
           "ok": true,
-          "why": "Claude lit ce corps et le suit, mais rien n'y renvoie au fichier joint. Chaque niveau d'une Skill doit conduire au suivant."
+          "why": "Claude suit les six étapes, mais la dernière ligne cite un dossier sans dire quel guide ouvrir, ni quand. Une ligne par type de client suffit, et un seul guide s'ouvre à la fois."
         }
       ],
-      "takeaway": "Une Skill se répare au niveau qui précède le blocage : description, corps, puis fichiers joints."
+      "takeaway": "Cherche dans la trace le dernier niveau lu : description, corps, puis fichiers joints. C'est lui qui doit conduire au suivant, donc c'est lui qu'on corrige."
     },
     {
       "id": "decouv-10",
@@ -363,31 +298,31 @@
         "A3.7"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Un agent de code travaille sur un dépôt de 3 millions de tokens, modifié toute la journée par trente personnes. Le guide de l'API interne fait 400 pages, dont une ou deux servent à une tâche donnée. Le journal des décisions tient en 2 pages, et chaque modification doit les respecter. Que charges-tu d'office ?",
+      "level": 3,
+      "stem": "Un agent de code dispose de trois sources :\n\n- dépôt : 3 millions de tokens, modifié toute la journée\n- guide de l'API : 400 pages, ouvert dans neuf tâches sur dix, deux pages à la fois\n- journal des décisions : 12 pages, ouvert dans une tâche sur vingt\n\nEn mars, 14 pull requests refusées contredisaient une décision. Que charges-tu d'office ?",
       "options": [
         {
           "t": "Le guide de l'API ; Claude cherche dans le journal et le dépôt",
           "ok": false,
-          "why": "400 pages seraient relues à chaque requête pour en utiliser une ou deux. Le guide serait à charger s'il était court et utile à chaque tâche."
+          "why": "C'est la source la plus ouverte, d'où la tentation. Mais chaque tâche n'en lit que deux pages sur 400, et Claude les trouve déjà. Bon choix s'il tenait en quelques pages."
         },
         {
           "t": "Le journal et le guide de l'API ; Claude cherche dans le dépôt",
           "ok": false,
-          "why": "Le journal a sa place, mais les 400 pages du guide rempliraient le contexte pour rien. Ce choix convient à deux textes courts et toujours utiles."
+          "why": "Le journal a sa place. Le guide, lui, ferait relire 400 pages à chaque requête pour en utiliser deux, que Claude sait déjà trouver. Bon choix pour deux textes courts et toujours utiles."
         },
         {
           "t": "Le journal des décisions ; Claude cherche dans le guide et le dépôt",
           "ok": true,
-          "why": "Les 2 pages servent à chaque fois, donc elles sont présentes. Le guide et le dépôt sont gros et peu utiles à chaque tâche : Claude ouvre ce qu'il lui faut, dans l'état du moment."
+          "why": "Les 14 refus montrent que le journal compte pour chaque modification, et que Claude n'y pense presque jamais. 12 pages coûtent peu. Du guide et du dépôt, il ouvre ce qu'il lui faut."
         },
         {
-          "t": "Aucun des trois ; Claude cherche dans le journal, le guide et le dépôt",
+          "t": "Aucun des trois ; Claude cherche dans chacun selon la tâche",
           "ok": false,
-          "why": "Rien ne signale les décisions à Claude au moment d'écrire, alors qu'elles valent à chaque modification. Ce choix convient si aucun texte ne sert à toutes les tâches."
+          "why": "C'est le réglage actuel. Il marche pour le guide, mais rien ne signale à Claude qu'une décision existe : d'où les 14 refus. Bon choix si aucun texte ne valait pour toutes les tâches."
         }
       ],
-      "takeaway": "La stratégie hybride : un petit socle d'office, le reste au besoin. La taille et la fréquence d'usage décident du socle."
+      "takeaway": "Un texte peu ouvert n'est pas forcément peu utile. Charge d'office ce qui est court et s'applique à chaque tâche, et laisse chercher ce qui est gros et lu par morceaux."
     }
   ]
 }

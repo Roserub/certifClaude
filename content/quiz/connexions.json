@@ -65,30 +65,30 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "Dans un chatbot bancaire, l'offre souscrite par le client change toutes les réponses. Aujourd'hui, Claude la demande avec l'outil natif `get_plan` au début de chaque conversation, et il l'oublie parfois. Aucune autre application n'utilise cet outil. Quelle évolution convient ?",
+      "stem": "Dans un chatbot bancaire, Claude lit l'offre du client avec l'outil natif `get_plan`. Le centre d'appels en aura bientôt besoin aussi. Sur 10 000 conversations :\n\n- 9 640 appellent `get_plan` : premier mot en 3 s, pour 2 s visées\n- 360 ne l'appellent pas, et citent parfois une autre offre\n\nQue changer dans le chatbot ?",
       "options": [
         {
-          "t": "Exposer `get_plan` par un MCP server, avec un journal commun des appels",
+          "t": "Exposer l'offre par un MCP server, partagé entre les deux applications",
           "ok": false,
-          "why": "Une seule application s'en sert, et le modèle devrait toujours penser à appeler l'outil. MCP conviendrait à plusieurs applications."
+          "why": "Deux applications, c'est le signal de MCP. Mais Claude pourrait encore oublier l'appel, et le tour de plus resterait. Bon choix si la donnée ne servait que dans certaines conversations."
         },
         {
           "t": "Lire l'offre dans le code, et la joindre au message envoyé à Claude",
           "ok": true,
-          "why": "La donnée sert à chaque réponse, donc il n'y a aucun choix à laisser au modèle. On gagne un tour et l'oubli disparaît."
+          "why": "L'offre sert presque à chaque fois : Claude n'a aucun choix à faire. Ton code la lit avant l'appel. L'oubli disparaît, et le premier mot n'attend plus un tour de modèle."
         },
         {
-          "t": "Regrouper `get_plan` avec la lecture du solde et des cartes, dans un seul outil",
+          "t": "Exiger l'appel dans le prompt, et rejouer la réponse quand il manque",
           "ok": false,
-          "why": "Claude pourrait encore oublier cet appel. Le regroupement est utile quand plusieurs petits appels se suivent."
+          "why": "Cela corrige les oublis, mais chaque client paie encore le tour qui mène à 3 s, et chaque rejeu en ajoute. Bon choix si Claude devait décider quand lire l'offre."
         },
         {
-          "t": "Confier la lecture de l'offre à un subagent, avec son propre contexte",
+          "t": "Réunir l'offre, le solde et les cartes dans un seul outil natif",
           "ok": false,
-          "why": "On ajoute un modèle et de l'attente pour lire une valeur en base. Un subagent sert à isoler une longue recherche."
+          "why": "Regrouper aide quand plusieurs petits appels se suivent. Ici, un seul pose problème : le tour reste, et Claude peut encore l'oublier."
         }
       ],
-      "takeaway": "Ce qui sert à chaque fois se charge par le code. Un outil sert quand il y a un choix à faire."
+      "takeaway": "Un outil sert quand Claude a un choix à faire. Une donnée utile presque à chaque fois se charge par le code, même si plusieurs applications la partagent."
     },
     {
       "id": "connex-02",
@@ -217,81 +217,6 @@
         }
       ],
       "takeaway": "Autonomie, durée et autre responsable : agent-to-agent. Une seule fonction : outil."
-    },
-    {
-      "id": "connex-06",
-      "obj": [
-        "A3.2",
-        "A3.6"
-      ],
-      "type": "multi",
-      "level": 3,
-      "stem": "Un agent de code utilise `gh` et `aws` dans un shell isolé. Une revue trouve des clés valables un an dans les variables d'environnement, et une sortie réseau libre. L'équipe craint qu'un dépôt piégé fasse voler ces clés. Quelles mesures réduisent ce risque ? Choisis trois réponses.",
-      "options": [
-        {
-          "t": "Remplacer les clés par des tokens d'une heure, limités au dépôt et au rôle",
-          "ok": true,
-          "why": "Un token volé expire vite et n'ouvre qu'un périmètre étroit."
-        },
-        {
-          "t": "Figer les versions de `gh` et d'`aws` dans l'image du conteneur",
-          "ok": false,
-          "why": "Une pinned version protège d'une mise à jour malveillante de ces outils. Les clés restent lisibles dans le shell."
-        },
-        {
-          "t": "Faire ajouter les identifiants par un proxy, à la sortie de la sandbox",
-          "ok": true,
-          "why": "Le shell ne contient plus de secret. Même une injection réussie ne peut pas l'afficher."
-        },
-        {
-          "t": "Bloquer par un filtre de texte les commandes qui contiennent `printenv`",
-          "ok": false,
-          "why": "Un script ou la lecture d'un fichier donnent le même résultat. Un motif aide contre une maladresse, pas contre un dépôt piégé."
-        },
-        {
-          "t": "Limiter la sortie réseau de la sandbox à quelques hôtes connus",
-          "ok": true,
-          "why": "Un secret lu par une commande piégée n'a plus de destination libre."
-        },
-        {
-          "t": "Envoyer chaque commande du shell vers un journal externe, gardé un an",
-          "ok": false,
-          "why": "Le journal aide à comprendre un vol après coup. Il ne l'empêche pas et ne réduit pas sa portée."
-        }
-      ],
-      "takeaway": "Retire le secret, réduis sa portée, ferme la sortie. Filtrer du texte ne protège pas."
-    },
-    {
-      "id": "connex-07",
-      "obj": [
-        "A3.6"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Une startup n'a qu'un produit, un chatbot web, et veut ouvrir à Claude deux actions de son propre backend. Le directeur parle d'une application mobile pour « plus tard », et demande à l'architecte de choisir en pensant à la suite. Quel mécanisme lui conseilles-tu ?",
-      "options": [
-        {
-          "t": "Un MCP server distant avec OAuth, que l'application mobile pourra réutiliser",
-          "ok": false,
-          "why": "Aujourd'hui, il n'y a qu'un consommateur, et ce serveur serait à exploiter et à sécuriser. Il se justifiera quand le deuxième existera."
-        },
-        {
-          "t": "Un MCP server en stdio, lancé dans le conteneur du chatbot",
-          "ok": false,
-          "why": "On garde un processus et un protocole de plus, sans second consommateur. Ce format convient à un outil local installé sur un poste."
-        },
-        {
-          "t": "Une petite CLI, que Claude lance dans un shell isolé",
-          "ok": false,
-          "why": "Un chatbot web n'a pas de shell, et en ouvrir un pour deux actions élargit la surface d'attaque. Elle conviendrait à un agent de code."
-        },
-        {
-          "t": "Deux outils natifs, dont la logique vit dans un module à part",
-          "ok": true,
-          "why": "Le besoin est couvert au plus simple. Une façade MCP s'ajoutera sur le même module si l'application mobile voit le jour."
-        }
-      ],
-      "takeaway": "Sans deuxième consommateur, MCP ajoute un service sans rien simplifier."
     },
     {
       "id": "connex-08",

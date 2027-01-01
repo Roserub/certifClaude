@@ -97,30 +97,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un hook `PreToolUse` refuse les commandes qui visent la production : il écrit la raison sur stderr et sort avec le code 2. Il bloque bien chez tout le monde, sauf chez deux développeurs, dont les commandes partent. Leur trace montre que le script plante avant son test, faute de `jq`, avec le code 127. Quel réglage ferme cette faille, chez eux et chez les suivants ?",
+      "stem": "Un hook `PreToolUse` lit chaque commande avec `jq`, et sort avec le code 2 si elle vise la prod. Trois personnes demandent la même suppression en prod :\n\n- Ana : code 2, rien ne part\n- Tom : `jq: command not found`, code 127, la commande part\n- Lou : délai de 10 s dépassé, la commande part\n\nL'équipe accueille quelqu'un chaque mois. Quel changement protège la prod chez Tom, chez Lou et chez les suivants ?",
       "options": [
         {
-          "t": "Élargir le `matcher` du hook, pour qu'il couvre aussi ces commandes",
+          "t": "Installer `jq` avec les outils de base de chaque poste, et contrôler sa présence",
           "ok": false,
-          "why": "Le hook se lance bien chez eux, puisque sa trace existe. Ce serait la correction si le script n'était jamais appelé."
+          "why": "À faire aussi, et Tom serait protégé. Mais chez Lou, la panne est un délai dépassé, et la commande part quand même. Seul, ce correctif attend la panne suivante."
         },
         {
-          "t": "Remplacer `exit 1` par `exit 2` dans la branche qui refuse la commande",
+          "t": "Écrire `trap 'exit 2' ERR` en tête du script, pour que toute erreur sorte en 2",
           "ok": false,
-          "why": "Cette branche sort déjà avec le code 2, et elle bloque chez les autres. Ce serait la correction si le script détectait la production sans rien bloquer."
+          "why": "Astuce sérieuse : le 127 de Tom deviendrait un 2. Mais chez Lou, le script est coupé avant de sortir avec un code. Bon choix si les seules pannes étaient des commandes qui échouent."
         },
         {
-          "t": "Mettre `onFailure` à `\"block\"`, pour qu'une panne du script bloque l'appel",
+          "t": "Régler `onFailure` sur `\"block\"` pour ce hook, dans les settings versionnés",
           "ok": true,
-          "why": "Le code 127 est une panne, et une panne laisse passer par défaut. Ce réglage bloque quelle que soit la cause du plantage."
+          "why": "Deux pannes différentes, un même effet : par défaut, un hook en panne laisse passer. Ce réglage bloque l'appel, que le script échoue ou dépasse son délai."
         },
         {
-          "t": "Augmenter le `timeout` du hook, pour que le script finisse son contrôle",
+          "t": "Porter le `timeout` du hook à 60 secondes, pour laisser finir les postes lents",
           "ok": false,
-          "why": "Le script plante tout de suite, il ne manque pas de temps. Ce serait une piste s'il était interrompu avant la fin."
+          "why": "Lou serait peut-être protégé, mais pas Tom : son script s'arrête tout de suite. Bon choix si le contrôle était seulement lent, sans autre panne."
         }
       ],
-      "takeaway": "Par défaut, un hook en panne laisse passer. Pour un contrôle, demande-lui de bloquer : `onFailure: \"block\"`."
+      "takeaway": "Par défaut, un hook en panne laisse passer. Pour un contrôle, couvre toutes les pannes d'un coup avec `onFailure: \"block\"`, puis répare chaque cause."
     },
     {
       "id": "ccb-03",
@@ -187,48 +187,6 @@
       "takeaway": "`claude -p` lance les hooks d'un dépôt jamais approuvé. Passe `--setting-sources user` et isole le runner."
     },
     {
-      "id": "ccb-05",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "multi",
-      "level": 2,
-      "stem": "Une entreprise a deux exigences sur ses postes. L'outil de lecture de Claude ne doit jamais ouvrir un fichier `.env`. Une commande shell ne doit pas joindre un domaine inconnu sans l'accord d'une personne, même quand la connexion est ouverte par un script `npm`. Les sessions restent en mode `default`. Quelles mesures faut-il réunir ? Choisis deux réponses.",
-      "options": [
-        {
-          "t": "Une règle `deny` sur la lecture des `.env`, dans les managed settings",
-          "ok": true,
-          "why": "Le harness refuse l'appel de l'outil de lecture, et aucun autre niveau de settings ne peut lever ce `deny`."
-        },
-        {
-          "t": "Une règle `ask` sur la lecture des `.env`, dans les managed settings",
-          "ok": false,
-          "why": "Une confirmation peut être acceptée par habitude, et l'exigence dit « jamais ». Ce serait juste si une personne pouvait autoriser la lecture au cas par cas."
-        },
-        {
-          "t": "Une règle `deny` sur `Bash(curl *)` et `Bash(wget *)`, dans les managed settings",
-          "ok": false,
-          "why": "La règle lit la commande écrite. Un script `npm` ouvre sa connexion sans que `curl` apparaisse. Elle suffit comme premier filet contre un appel direct."
-        },
-        {
-          "t": "La sandbox de Bash, obligatoire, avec une liste de domaines permis",
-          "ok": true,
-          "why": "Elle agit sur la commande et sur ses processus enfants, donc aussi sur le script `npm`. Pour un domaine hors liste, le mode `default` demande un accord."
-        },
-        {
-          "t": "Un hook `PreToolUse` qui cherche une adresse dans la commande",
-          "ok": false,
-          "why": "Il ne voit que le texte de la commande, et `npm run fetch` ne contient aucune adresse. Il convient quand le motif à bloquer est écrit dans l'appel."
-        },
-        {
-          "t": "Une règle `deny` sur l'outil `WebFetch`, dans les managed settings",
-          "ok": false,
-          "why": "Elle retire l'outil web de Claude, pas le réseau du shell. Ce serait la réponse si l'exigence portait sur les pages lues par Claude."
-        }
-      ],
-      "takeaway": "Une règle protège l'outil qu'elle nomme. Ce que le shell déclenche se borne avec la sandbox."
-    },
-    {
       "id": "ccb-06",
       "obj": [
         "A7.2"
@@ -261,176 +219,6 @@
       "takeaway": "Une valeur simple se remplace, une liste s'additionne, et un `deny` gagne d'où qu'il vienne."
     },
     {
-      "id": "ccb-07",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Tes managed settings contiennent `ask: [\"Bash(kubectl *)\"]`. Les développeurs se plaignent de confirmer chaque `kubectl get`. Un collègue a ajouté un hook `PreToolUse` qui répond `permissionDecision: \"allow\"` pour ces lectures. La trace montre bien cette réponse, mais la confirmation s'affiche toujours. Que changes-tu ?",
-      "options": [
-        {
-          "t": "Le mode des sessions, à passer en `auto`",
-          "ok": false,
-          "why": "Une règle `ask` demande dans les modes interactifs, `auto` compris. Ce serait une piste si la demande venait du mode et non d'une règle."
-        },
-        {
-          "t": "La liste `allow`, à compléter avec `Bash(kubectl get *)`",
-          "ok": false,
-          "why": "`ask` est évalué avant `allow`, donc la demande resterait. Ce serait la solution si aucune règle `ask` ne couvrait la commande."
-        },
-        {
-          "t": "L'événement du hook, à déplacer vers `PostToolUse`",
-          "ok": false,
-          "why": "Le hook répond déjà au bon moment, avant l'appel. `PostToolUse` sert à journaliser ou à formater après coup."
-        },
-        {
-          "t": "La règle `ask`, à limiter aux verbes qui modifient",
-          "ok": true,
-          "why": "La règle `ask` couvre `kubectl get` et s'applique quoi que réponde le hook. C'est elle qu'il faut resserrer."
-        }
-      ],
-      "takeaway": "L'`allow` d'un hook ne lève pas une règle `ask` : resserre la règle qui demande."
-    },
-    {
-      "id": "ccb-08",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Le `CLAUDE.md` d'un dépôt fait 900 lignes. 400 décrivent la release, que n'importe quel membre de l'équipe demande à Claude deux fois par mois, depuis n'importe quel dossier. Les autres sont des conventions de code, que Claude suit de moins en moins bien. Où ranger la procédure de release ?",
-      "options": [
-        {
-          "t": "Dans l'auto memory, que Claude relit d'une session à l'autre",
-          "ok": false,
-          "why": "Elle reste sur une seule machine, et toute l'équipe lance des releases. Elle convient à ce que Claude apprend de tes propres habitudes."
-        },
-        {
-          "t": "Dans une Skill, dont la description parle de release",
-          "ok": true,
-          "why": "Seule la description reste en contexte. Le corps arrive deux fois par mois, quand quelqu'un demande une release, et ne noie plus les conventions."
-        },
-        {
-          "t": "Dans un hook `SessionStart`, qui l'ajoute au contexte",
-          "ok": false,
-          "why": "Les 400 lignes seraient encore présentes à chaque session. Ce hook convient à une information courte et changeante, comme l'état d'un déploiement."
-        },
-        {
-          "t": "Dans le `CLAUDE.md` du sous-dossier `release/`",
-          "ok": false,
-          "why": "Il n'arrive que si Claude touche un fichier de ce dossier, et la demande vient de partout. Ce serait le bon endroit pour des règles propres à ces fichiers."
-        }
-      ],
-      "takeaway": "Ce qui sert à chaque session va dans `CLAUDE.md`. Ce qui est long et sert parfois va dans une Skill."
-    },
-    {
-      "id": "ccb-09",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Pour un audit, un ingénieur lance `claude -p \"Liste les failles\" --permission-mode acceptEdits --allowedTools \"Read,Grep\"`. L'agent liste les failles, puis en corrige trois avec l'outil `Edit`. Quelle modification de la commande lui retire cette possibilité ?",
-      "options": [
-        {
-          "t": "Passer en `--permission-mode auto`, pour faire examiner les modifications",
-          "ok": false,
-          "why": "En `auto`, une modification dans le dossier passe sans demander. Ce mode aide pour une tâche longue dont les commandes doivent être surveillées."
-        },
-        {
-          "t": "Ajouter `--bare`, pour ne plus lire le `CLAUDE.md` du dépôt",
-          "ok": false,
-          "why": "Un `CLAUDE.md` peut donner l'idée de corriger, pas le droit. L'option sert à démarrer sans les hooks ni le contexte du projet."
-        },
-        {
-          "t": "Remplacer `--allowedTools` par `--tools`, avec la même liste",
-          "ok": true,
-          "why": "`--allowedTools` approuve d'avance sans rien retirer, et `acceptEdits` laisse passer `Edit`. `--tools` limite les outils intégrés disponibles."
-        },
-        {
-          "t": "Ajouter `--setting-sources user`, pour ignorer les règles du dépôt",
-          "ok": false,
-          "why": "La permission vient de la commande elle-même, pas du dépôt. Cette option protège d'une pull request externe qui apporte ses settings."
-        }
-      ],
-      "takeaway": "`--allowedTools` veut dire « sans demander ». `--tools` veut dire « uniquement ceux-là »."
-    },
-    {
-      "id": "ccb-10",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "multi",
-      "level": 3,
-      "stem": "Un agent de nuit met à jour des dépendances en `bypassPermissions`. Il doit aboutir à une pull request. Hier, après un conflit, il a lancé `git -C . push origin main`, malgré la règle `deny: [\"Bash(git push *)\"]` du dépôt. Quelles mesures auraient empêché cette écriture sur `main` ? Choisis trois réponses.",
-      "options": [
-        {
-          "t": "Copier la règle `deny` dans les managed settings",
-          "ok": false,
-          "why": "Le niveau ne change rien : le motif ne reconnaît pas `git -C . push`. Les managed settings servent quand un poste échappe à la règle."
-        },
-        {
-          "t": "Donner au runner un token sans droit d'écriture sur `main`",
-          "ok": true,
-          "why": "Quelle que soit la commande, le serveur Git refuse. Cette barrière ne dépend pas du texte de la commande."
-        },
-        {
-          "t": "Ajouter une règle `deny` sur `Bash(git push origin main)`",
-          "ok": false,
-          "why": "Cette règle est encore plus étroite que la première, et la commande lancée ne lui ressemble pas. Une règle Bash lit la commande écrite."
-        },
-        {
-          "t": "Confier le push à une étape du pipeline, sans identifiant Git pour l'agent",
-          "ok": true,
-          "why": "L'agent prépare le commit, une autre étape pousse sur une branche. Sans identifiant, sa commande échoue."
-        },
-        {
-          "t": "Passer en `dontAsk`, avec les seules commandes utiles dans `allow`",
-          "ok": true,
-          "why": "`git -C . push` ne figure pas dans la liste, donc l'appel est refusé. Une allowlist n'a pas besoin de deviner les variantes."
-        },
-        {
-          "t": "Passer en `auto`, dont le classifier juge chaque commande",
-          "ok": false,
-          "why": "Le classifier laisse pousser sur les branches du dépôt, même sur la branche par défaut. Il réduit le risque d'une tâche longue, sans garantir ce point."
-        }
-      ],
-      "takeaway": "Une règle `deny` sur Bash est un premier filet. La frontière est un droit retiré ou une allowlist."
-    },
-    {
-      "id": "ccb-11",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Tu ouvres une session en mode `plan` pour étudier une migration. Tu acceptes les commandes shell proposées. Un subagent, limité à `Read, Grep, Glob`, explore les dépendances. Le plan n'est pas terminé, donc tu ne l'as pas encore approuvé. Deux fichiers de configuration ont pourtant changé. Quelle est l'explication la plus probable ?",
-      "options": [
-        {
-          "t": "Une commande shell que tu as acceptée a écrit dans ces fichiers",
-          "ok": true,
-          "why": "Le mode `plan` bloque les outils d'édition, pas les effets d'une commande shell acceptée. C'est la seule voie restée ouverte ici."
-        },
-        {
-          "t": "Une règle `allow` sur `Edit` a laissé passer les modifications",
-          "ok": false,
-          "why": "En `plan`, les outils d'édition restent bloqués jusqu'à ton accord. Ce serait l'explication dans une session en `default`."
-        },
-        {
-          "t": "La session est passée d'elle-même en `acceptEdits`",
-          "ok": false,
-          "why": "Ce passage arrive quand tu approuves le plan. L'énoncé dit que tu ne l'as pas encore fait."
-        },
-        {
-          "t": "Le subagent, déclaré en `acceptEdits`, a modifié ces fichiers",
-          "ok": false,
-          "why": "Sa liste d'outils ne contient aucun outil d'écriture. De plus, sous un parent en `plan`, le mode du parent s'applique."
-        }
-      ],
-      "takeaway": "`plan` retient les modifications, pas les effets du shell. Pour une lecture seule stricte, retire `Bash`."
-    },
-    {
       "id": "ccb-12",
       "obj": [
         "A7.2"
@@ -461,38 +249,6 @@
         }
       ],
       "takeaway": "Une règle `deny` vaut aussi pour les subagents. Pour leur retirer un outil entier, limite leurs `tools`. Leur mode et leur prompt ne suffisent pas."
-    },
-    {
-      "id": "ccb-13",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Une migration de code va durer deux heures sur le poste d'une développeuse. Elle est à son bureau, mais en réunion. Claude lancera des commandes très variées, qu'on découvrira en route. Le poste porte ses identifiants cloud, et un push sur `main` déclenche un déploiement. Quel réglage proposes-tu ?",
-      "options": [
-        {
-          "t": "`dontAsk`, avec les commandes habituelles dans la liste `allow`",
-          "ok": false,
-          "why": "Les commandes ne sont pas connues d'avance, donc la migration s'arrêterait à chaque refus. Ce mode convient à un job dont la liste est stable."
-        },
-        {
-          "t": "`bypassPermissions`, avec une protection de branche sur `main`",
-          "ok": false,
-          "why": "Tout le reste passerait sans examen, avec de vrais identifiants cloud. Ce mode suppose un conteneur jetable et sans secret."
-        },
-        {
-          "t": "`auto`, avec une protection de branche sur `main`",
-          "ok": true,
-          "why": "Le classifier examine les commandes à sa place pendant la réunion. Le push qui déploie est refusé par le serveur, pas par un jugement de modèle."
-        },
-        {
-          "t": "`acceptEdits`, avec une règle `ask` sur `git push`",
-          "ok": false,
-          "why": "Chaque commande shell attendrait une réponse, et elle est en réunion. Ce mode convient quand on itère à côté de Claude."
-        }
-      ],
-      "takeaway": "Tâche longue, commandes imprévues : `auto`, et l'irréversible fermé hors du modèle."
     }
   ]
 }

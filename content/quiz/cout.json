@@ -65,30 +65,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un petit modèle classe des réclamations pour 0,02 $ par dossier, avec 70 % de réussite. Un grand modèle le fait pour 0,06 $, avec 97 % de réussite. Une erreur ne se voit qu'à la plainte du client, et un agent reprend alors le dossier pour 2 $. Quel choix coûte le moins ?",
+      "stem": "Une erreur de classement prend 4 minutes à un agent, payé 30 $ de l'heure. Pour 100 réclamations :\n\n- petit modèle : 2 $, 30 erreurs, les mêmes à chaque essai\n- il dit douter de 40 réponses, dont 20 sont fausses\n- grand modèle : 6 $, 3 erreurs\n\nQuel montage coûte le moins ?",
       "options": [
         {
-          "t": "Le petit modèle seul, sans contrôle",
+          "t": "Le petit modèle seul, sur chaque réclamation",
           "ok": false,
-          "why": "Ses erreurs coûtent 0,30 × 2 = 0,60 $ par dossier, trente fois le prix de l'appel. Bon calcul si une erreur ne coûtait rien."
+          "why": "Tentant, car l'appel coûte trois fois moins. Mais une erreur coûte 2 $ : 2 + 30 × 2 = 62 $. Bon choix si une erreur ne coûtait presque rien."
         },
         {
-          "t": "Le petit modèle, deux fois par dossier",
+          "t": "Le petit modèle trois fois, puis un vote",
           "ok": false,
-          "why": "Rien ne dit lequel des deux essais est bon, puisqu'une erreur ne se voit qu'à la plainte. Bon choix avec un contrôle automatique fiable."
+          "why": "Tentant, car trois appels coûtent autant qu'un appel au grand. Mais ses erreurs se répètent, donc le vote les garde : 6 + 60 = 66 $. Bon choix si ses erreurs tombaient au hasard."
         },
         {
-          "t": "Le grand modèle seul, sans contrôle",
+          "t": "Le grand modèle seul, sur chaque réclamation",
           "ok": true,
-          "why": "0,06 + 0,03 × 2 = 0,12 $, contre 0,02 + 0,30 × 2 = 0,62 $ avec le petit."
+          "why": "Une erreur coûte 4 minutes, soit 2 $. Le total est de 6 + 3 × 2 = 12 $, le plus bas des quatre, malgré les appels les plus chers."
         },
         {
           "t": "Le petit modèle, puis le grand quand le petit doute",
           "ok": false,
-          "why": "Le petit modèle juge mal ses propres erreurs, et rien d'autre ne les signale avant la plainte. Bon choix avec une vérification fiable."
+          "why": "Tentant, car les appels ne coûtent que 4,40 $. Mais 10 erreurs passent sans aucun doute affiché, soit 20 $ de reprise. Bon choix si le doute signalait presque toutes les erreurs."
         }
       ],
-      "takeaway": "Ajoute le coût de l'échec avant de comparer deux prix."
+      "takeaway": "Ajoute le coût des erreurs avant de comparer deux prix. Dans une cascade, compte celles que le contrôle laisse passer."
     },
     {
       "id": "cout-02",
@@ -97,30 +97,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent lit 91 % de son entrée depuis le cache. La sortie fait 70 % de la dépense, dont un quart en thinking. Chaque réponse reprend le dossier sur trois pages, puis conclut en dix lignes. Une eval solide existe. Quel levier essayer en premier ?",
+      "stem": "Un agent rend des avis sur des litiges. Un juriste les lit, le dossier ouvert à côté. L'entrée vient à 91 % du cache, et la sortie fait 70 % de la dépense. Une réponse type, en tokens :\n\n- thinking : 1 800\n- rappel du dossier : 2 000\n- avis motivé : 500\n\nUne eval solide existe. Quel levier essayer en premier ?",
       "options": [
         {
-          "t": "Imposer une réponse plus courte, et vérifier la qualité sur l'eval",
+          "t": "Imposer une réponse plus courte",
           "ok": true,
-          "why": "Le texte visible fait la moitié de la dépense, et trois pages répètent un dossier déjà connu. Retirer ces tokens passe avant tout compromis."
+          "why": "Le juriste a déjà le dossier : ces 2 000 tokens, presque la moitié de la sortie, peuvent partir sans toucher à l'avis. Retirer l'inutile passe avant tout compromis, et l'eval le vérifie."
         },
         {
-          "t": "Baisser l'effort d'un cran, et vérifier la qualité sur l'eval",
+          "t": "Baisser l'effort d'un cran",
           "ok": false,
-          "why": "Le thinking pèse moins d'un cinquième de la dépense. Bon choix s'il dominait la sortie."
+          "why": "Tentant, car le thinking pèse 1 800 tokens. Mais un cran de moins n'en retire qu'une partie, et peut rendre l'avis moins juste. Bon choix si le thinking dominait la sortie."
         },
         {
-          "t": "Passer à un modèle moins cher, et vérifier la qualité sur l'eval",
+          "t": "Passer à un modèle moins cher",
           "ok": false,
-          "why": "Changer de modèle modifie ce que l'agent sait réussir. Ce levier vient en dernier, s'il reste un écart."
+          "why": "Le prix baisserait d'un coup. Mais changer de modèle change ce que l'agent sait réussir. Ce levier vient en dernier, s'il reste un écart."
         },
         {
-          "t": "Allonger la durée du cache à une heure, et suivre le taux de lecture",
+          "t": "Allonger la durée du cache à une heure",
           "ok": false,
-          "why": "L'entrée pèse peu et le cache est déjà sain. Bon choix si des pauses faisaient expirer le préfixe."
+          "why": "Le cache est souvent le plus gros levier d'un agent. Mais ici, 91 % de l'entrée en vient déjà. Bon choix si des pauses faisaient expirer le préfixe."
         }
       ],
-      "takeaway": "Le levier suit le poste dominant : si le texte domine, change la forme demandée ; si le thinking domine, regarde l'effort."
+      "takeaway": "Cherche d'abord dans la sortie ce qui ne sert à personne. Si le texte domine, change la forme demandée ; si le thinking domine, regarde l'effort."
     },
     {
       "id": "cout-03",
@@ -192,36 +192,36 @@
         "D6.1"
       ],
       "type": "multi",
-      "level": 2,
-      "stem": "Une équipe veut réduire sa facture en passant des traitements par la Batch API. Elle a listé cinq candidats. Lesquels peuvent y aller tels quels ? Choisis deux réponses.",
+      "level": 3,
+      "stem": "Cinq traitements, avec l'échéance de chacun :\n\n- bugs : 12 requêtes, tes tests entre deux, J+3\n- fiches : 90 000 requêtes, J+4\n- risques : 1 requête à 17 h, pour 7 h\n- veille : 1 requête avec `web_search`, J+2\n- santé : 1 requête, zero data retention, J+5\n\nLesquels passent en batch, sans plan de secours ? Choisis deux réponses.",
       "options": [
         {
-          "t": "L'agent qui corrige du code la nuit, avec les tests de l'équipe comme outil",
+          "t": "La correction des bugs",
           "ok": false,
-          "why": "Personne n'attend, mais chaque résultat de test demande une nouvelle requête. Un batch ne fait pas ces allers-retours."
+          "why": "Tentant, car trois jours suffiraient largement. Mais chaque résultat de tes tests demande une nouvelle requête, donc un nouveau lot : douze lots par bug, de 24 heures au pire. Bon choix si une requête suffisait."
         },
         {
-          "t": "Le résumé de 500 000 fiches produit, à livrer dans la semaine",
+          "t": "La rédaction des fiches",
           "ok": true,
-          "why": "Une requête par fiche, et une échéance bien plus large que 24 heures."
+          "why": "Des requêtes indépendantes, et quatre jours de marge pour un lot qui expire à 24 heures. Le volume ne gêne pas : un lot accepte 100 000 requêtes."
         },
         {
-          "t": "Le rapport de risques, lancé à 5 h pour la réunion de 7 h",
+          "t": "Le rapport de risques",
           "ok": false,
-          "why": "Un batch peut prendre jusqu'à 24 heures. Possible en le lançant la veille, avec un rattrapage en temps réel."
+          "why": "Tentant, car la plupart des lots finissent en moins d'une heure. Mais il n'a que 14 heures, et un lot peut en prendre 24. Possible avec un rattrapage en temps réel, exclu ici."
         },
         {
-          "t": "Les 4 000 cas de l'eval de nuit, d'une seule requête chacun",
+          "t": "La veille des concurrents",
           "ok": true,
-          "why": "Les cas sont indépendants, et l'équipe lit le résultat dans la journée."
+          "why": "`web_search` est un server tool : Anthropic l'exécute pendant la requête, sans allers-retours avec ton code. Il fonctionne en batch, et deux jours suffisent."
         },
         {
-          "t": "La réponse suggérée au conseiller, pendant l'appel du client",
+          "t": "Le résumé des dossiers de santé",
           "ok": false,
-          "why": "Le conseiller et le client attendent. Ce traitement reste en temps réel, avec le préfixe en cache."
+          "why": "Tentant, car c'est une seule requête, avec cinq jours de marge. Mais l'API garde les résultats d'un lot jusqu'à 29 jours, ce qu'exclut la zero data retention. Bon choix sans cette exigence."
         }
       ],
-      "takeaway": "Batch : requêtes indépendantes, sans allers-retours avec tes outils, que personne n'attend."
+      "takeaway": "Avant un batch, vérifie quatre points : plus de 24 heures de marge, aucun aller-retour avec tes outils, pas de zero data retention, un volume accepté."
     },
     {
       "id": "cout-06",
@@ -231,62 +231,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "La facture d'un assistant de voyage double en trois mois, comme son trafic. Il rédige des propositions d'itinéraire, envoyées aux clients sous trois jours. Chacune tient en une requête, et les prompts n'ont que 300 tokens en commun. Il n'existe aucune eval. Par quoi commencer ?",
+      "stem": "Un assistant rédige des circuits de voyage, qu'un conseiller relit le surlendemain. La facture a doublé. Une requête par circuit :\n\n- 2 000 tokens de consignes communes, sans cache\n- 1 000 tokens sur le client\n- 1 200 tokens de sortie, 5 fois plus chers\n\nQuel changement baisse le plus la facture, sans risque pour la qualité ?",
       "options": [
         {
-          "t": "Mettre le préfixe en cache, puis comparer `usage` avant et après",
+          "t": "Mettre les consignes communes en cache, et suivre les lectures dans `usage`",
           "ok": false,
-          "why": "300 tokens communs, c'est moins que le minimum accepté dans le cache. Bon choix avec un long préfixe partagé par toutes les requêtes."
+          "why": "Tentant, car ce levier est gratuit et souvent le premier. Mais il ne gagne ici que 1 800 tokens environ sur un coût de 9 000, soit 20 %. Bon choix si le préfixe dominait la facture."
         },
         {
-          "t": "Baisser l'effort d'un cran, puis comparer les tokens de sortie",
+          "t": "Baisser l'effort d'un cran, et suivre les tokens de sortie dans `usage`",
           "ok": false,
-          "why": "C'est un compromis sur la qualité, et sans eval personne n'en verrait l'effet. Bon choix ensuite, si le thinking domine."
+          "why": "Tentant, car la sortie fait les deux tiers du coût. Mais c'est un compromis : la qualité peut baisser, et il faut une eval. Bon choix ensuite, si le coût reste trop haut."
         },
         {
-          "t": "Passer au modèle inférieur, puis comparer le coût par proposition",
+          "t": "Prendre un modèle deux fois moins cher, et suivre le coût par circuit",
           "ok": false,
-          "why": "Le coût baisserait peut-être en livrant de moins bonnes propositions, sans que rien le montre. Ce levier vient en dernier."
+          "why": "Tentant, car la facture baisserait autant qu'en batch. Mais un autre modèle peut écrire de moins bons circuits. Bon choix en dernier, avec une eval à l'appui."
         },
         {
-          "t": "Passer les requêtes en batch, puis comparer la facture du mois",
+          "t": "Envoyer les requêtes en batch, et suivre la facture de chaque mois",
           "ok": true,
-          "why": "Le prix baisse de moitié sur tous les tokens, et le modèle comme le prompt restent les mêmes. Trois jours de délai dépassent largement les 24 heures d'un batch."
+          "why": "Le prix de tous les tokens baisse de moitié, avec le même modèle et le même prompt. Le conseiller relit après deux jours, et un lot prend 24 heures au plus."
         }
       ],
-      "takeaway": "Leviers gratuits d'abord. Un compromis attend une eval."
-    },
-    {
-      "id": "cout-07",
-      "obj": [
-        "D6.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Sur l'API Claude, 800 clients partagent un préfixe de 25 000 tokens, mis en cache avec la durée par défaut. Chacun envoie une requête toutes les quinze minutes environ. Pour lire les coûts par client, un architecte propose un workspace par client. Quel effet sur la facture ?",
-      "options": [
-        {
-          "t": "Aucun : le cache se retrouve par le contenu du préfixe",
-          "ok": false,
-          "why": "Sur l'API Claude, une entrée de cache reste dans le workspace qui l'a écrite. Vrai si le cache était partagé par toute l'organisation."
-        },
-        {
-          "t": "Une baisse : chaque client relit un préfixe réservé à son usage",
-          "ok": false,
-          "why": "Avec la durée par défaut de cinq minutes, ce préfixe expire avant la requête suivante. Même à une requête par minute, il ferait au mieux aussi bien que le préfixe partagé."
-        },
-        {
-          "t": "Une légère hausse : chaque client écrit le préfixe une fois de plus",
-          "ok": false,
-          "why": "Une écriture ne dure que cinq minutes, et les requêtes arrivent tous les quarts d'heure. Vrai si une entrée durait tout le mois."
-        },
-        {
-          "t": "Une forte hausse : le préfixe est réécrit à presque chaque requête",
-          "ok": true,
-          "why": "Ensemble, 800 clients relisent le préfixe avant qu'il expire. Séparés, chacun le retrouve expiré et le réécrit."
-        }
-      ],
-      "takeaway": "Séparer les workspaces sépare aussi les caches. Attribue le coût dans tes traces quand l'isolation n'est pas exigée."
+      "takeaway": "Parmi les leviers sans effet sur la qualité, calcule lequel touche la plus grosse part du coût."
     },
     {
       "id": "cout-08",
@@ -326,38 +294,6 @@
       "takeaway": "Prévois avec la moyenne et la queue, tous les appels annexes, et le bon tokenizer."
     },
     {
-      "id": "cout-09",
-      "obj": [
-        "A4.6"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent corrige des bugs, et les tests du dépôt disent si la correction marche. À effort bas, le coût baisse de 35 %, mais la réussite passe de 94 à 88 %. Le contrat demande 92 %. Les échecs touchent autant les petits tickets que les gros. Que proposer ?",
-      "options": [
-        {
-          "t": "Effort bas sur les petits tickets, effort haut sur les gros",
-          "ok": false,
-          "why": "Les échecs ne dépendent pas de la taille, donc ce tri n'en éviterait qu'une partie. Bon choix si les gros tickets échouaient plus."
-        },
-        {
-          "t": "Effort bas partout, avec deux essais lancés sur chaque ticket",
-          "ok": false,
-          "why": "Deux essais à 65 % du prix coûtent plus qu'un essai à effort haut. Bon choix si le délai comptait plus que la facture."
-        },
-        {
-          "t": "Effort bas partout, puis effort haut quand les tests échouent",
-          "ok": true,
-          "why": "Les tests repèrent les 12 % d'échecs. On garde l'économie sur le reste, et la reprise remonte la réussite, à confirmer sur l'eval."
-        },
-        {
-          "t": "Effort haut partout, avec un modèle de la gamme inférieure",
-          "ok": false,
-          "why": "Personne n'a mesuré sa réussite, et le plancher est proche. À tester ensuite, si l'économie ne suffit pas."
-        }
-      ],
-      "takeaway": "Avec un vérificateur fiable, effort bas puis reprise des échecs garde le plancher et l'essentiel du gain."
-    },
-    {
       "id": "cout-10",
       "obj": [
         "D6.1",
@@ -365,62 +301,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "À nombre de tâches égal, la facture passe de 41 000 à 78 000 $ en un mois. Chaque appel du service enregistre `usage`, avec la fonction, la tâche et la version du prompt. Un script applique les prix du mois, et ces traces donnent 40 000 $, comme le mois dernier. Plusieurs équipes partagent l'organisation Claude. Par quoi commencer ?",
+      "stem": "En un mois, la facture Claude de l'entreprise passe de 41 000 à 78 000 $. Ton service enregistre `usage` à chaque appel. Un script en tire le coût des deux mois, aux prix en vigueur :\n\n- recherche : 22 000 $, puis 15 000 $\n- résumés, avec un nouveau prompt : 14 000 $, puis 21 000 $\n- tri : 4 000 $, puis 4 000 $\n\nPar quoi commencer ?",
       "options": [
         {
           "t": "Comparer les traces au rapport de coût, clé d'API par clé d'API",
           "ok": true,
-          "why": "Les traces n'ont pas bougé, donc la hausse vient d'appels que personne ne trace. Le rapport d'Anthropic les compte, et la clé dit d'où ils partent."
+          "why": "Additionne : tes traces donnent 40 000 $ les deux mois. La hausse de 37 000 $ vient donc d'appels que tu ne traces pas. Le rapport d'Anthropic les compte, et la clé dit d'où ils partent."
         },
         {
-          "t": "Comparer le coût par tâche des versions du prompt, à partir des traces",
+          "t": "Mesurer le coût moyen d'un résumé, avant et après le nouveau prompt",
           "ok": false,
-          "why": "Ce que les traces voient n'a pas changé. Bon point de départ quand leur total monte comme la facture."
+          "why": "Tentant, car les résumés prennent 7 000 $. Mais la recherche en perd autant, et il reste 37 000 $ à expliquer. Bon point de départ quand le total des traces monte comme la facture."
         },
         {
-          "t": "Comparer la taille des prompts avec `count_tokens`, d'un mois à l'autre",
+          "t": "Contrôler la lecture du cache, fonction par fonction",
           "ok": false,
-          "why": "Un prompt plus long ferait monter `usage`, donc le total des traces. Bon choix pour prévoir l'effet d'un nouveau prompt."
+          "why": "Un cache cassé fait vite doubler une facture. Mais `usage` compte aussi les écritures de cache : le total de tes traces aurait monté. Bon réflexe quand c'est le cas."
         },
         {
-          "t": "Comparer les tâches les plus longues à la médiane, puis plafonner leurs tours",
+          "t": "Repérer les tâches les plus chères, et plafonner leurs tours",
           "ok": false,
-          "why": "Les tours en trop seraient dans les traces, et leur total est stable. Bon levier quand quelques tâches font la moitié de la dépense."
+          "why": "Quelques tâches trop longues peuvent doubler une dépense. Mais leurs tours seraient dans tes traces, dont le total n'a pas bougé. Bon levier quand 5 % des tâches font la moitié du coût."
         }
       ],
       "takeaway": "Tes traces servent à piloter, le rapport de coût sert à réconcilier. Un écart entre les deux signale des appels non tracés."
-    },
-    {
-      "id": "cout-11",
-      "obj": [
-        "D6.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une banque reçoit des demandes par cinq formulaires web, et le client attend la réponse à l'écran. Tout passe par un grand modèle. Sur trois formulaires, un petit modèle atteint le plancher de qualité. Sur les deux autres, il se trompe souvent, et un juge accepte ses erreurs. Quel montage réduit le coût sans passer sous le plancher ?",
-      "options": [
-        {
-          "t": "Une cascade : le petit modèle répond, et le grand reprend ce que le juge rejette",
-          "ok": false,
-          "why": "Le juge accepte les erreurs, donc elles partiraient chez le client. Bon choix avec une vérification fiable."
-        },
-        {
-          "t": "Un batch : le grand modèle garde tout, à moitié prix",
-          "ok": false,
-          "why": "La qualité tiendrait, mais le client attend à l'écran. Bon choix pour des dossiers traités la nuit."
-        },
-        {
-          "t": "Un routeur en code : le formulaire d'origine décide du modèle",
-          "ok": true,
-          "why": "Le formulaire est connu avant l'appel et prédit la difficulté. On économise sur trois formulaires sans dépendre du juge."
-        },
-        {
-          "t": "Un routeur par LLM : un petit appel estime la difficulté de la demande",
-          "ok": false,
-          "why": "Il ajoute un coût et des erreurs pour deviner ce que le formulaire dit déjà. Bon choix si toutes les demandes arrivaient par le même champ libre."
-        }
-      ],
-      "takeaway": "Un signal connu avant l'appel : routeur. Un échec détectable après l'appel : cascade. Ni l'un ni l'autre : le grand modèle."
     },
     {
       "id": "cout-12",

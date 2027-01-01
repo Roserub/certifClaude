@@ -50,37 +50,37 @@
     "cas": [
      {
       "b": "Active",
-      "s": "Pris en charge et recommandé. Note sa date « pas avant le », qui est une date au plus tôt.",
+      "s": "Anthropic le recommande et le maintient. Note sa date « pas avant le » : il ne sera pas retiré plus tôt.",
       "oui": [
        0
       ]
      },
      {
       "b": "Legacy",
-      "s": "Plus de mise à jour, pas encore de retrait fixé chez Anthropic. Sur Bedrock, Legacy veut dire que la fin est déjà fixée.",
+      "s": "Anthropic ne le met plus à jour, mais n'a pas encore fixé de date de retrait. Attention : sur Amazon Bedrock, Legacy veut dire que la fin est déjà fixée.",
       "oui": [
        1
       ]
      },
      {
       "b": "Deprecated",
-      "s": "Il marche encore, avec une date de retrait, annoncée au moins 60 jours avant pour un modèle public.",
+      "s": "Il marche encore, mais sa date de retrait est fixée. Pour un modèle public, Anthropic l'annonce au moins 60 jours avant.",
       "oui": [
        2
       ]
      },
      {
       "b": "Retired",
-      "s": "Les requêtes échouent : 404 not_found_error sur l'API Claude.",
+      "s": "Le modèle est retiré, et chaque requête échoue. L'API Claude répond par une erreur 404, not_found_error.",
       "non": [
        3
       ]
      }
     ],
     "retenir": [
-     "Active, Legacy, Deprecated, Retired. Bedrock et Google Cloud géré par Google ont leurs propres dates : deux plateformes, deux calendriers.",
-     "Le remplaçant recommandé est un point de départ : élimine ce qui viole une contrainte, puis départage avec tes evals.",
-     "Sans date depuis la 4.6, l'identifiant reste une pinned version. Les alias comme opus avancent."
+     "Un modèle passe par quatre états : Active, Legacy, Deprecated, Retired. Bedrock et Google Cloud géré par Google fixent leurs propres dates. Sur deux plateformes, tu tiens donc deux calendriers.",
+     "Anthropic recommande un remplaçant, sans connaître tes contraintes. Élimine d'abord les modèles qui en violent une, puis départage les autres avec tes evals (tes tests de qualité).",
+     "Un identifiant comme claude-opus-5-6 désigne une version figée (pinned version), même sans date. Dans Claude Code, un alias comme opus change de version au fil des sorties : évite-le en CI."
     ],
     "schema": true
    }
@@ -90,7 +90,7 @@
    "accroche": "Quelque part, un script que tout le monde a oublié",
    "lien": "Une date est fixée : reste à trouver tous les endroits qui appellent ce modèle.",
    "voir": {
-    "q": "Tu trouves l'identifiant. Que faire ?",
+    "q": "Tu trouves l'ancien identifiant quelque part. Que faire ?",
     "signes": [
      [
       "Changer",
@@ -108,35 +108,35 @@
     "cas": [
      {
       "b": "Un appelant",
-      "s": "Le code qui envoie les requêtes : il change de modèle.",
+      "s": "C'est le code qui envoie les requêtes à Claude. Remplace l'ancien identifiant par le nouveau.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Un registre autorisé",
-      "s": "Garde l'ancien et ajoute le nouveau, sinon tu bloques les services pas encore migrés.",
+      "b": "Liste des modèles autorisés",
+      "s": "Garde l'ancien et ajoute le nouveau. Si tu retires l'ancien trop tôt, tu bloques les services qui n'ont pas encore migré.",
       "oui": [
        1
       ]
      },
      {
-      "b": "« contient opus-5 »",
-      "s": "claude-opus-5 est aussi le début de claude-opus-5-6 : compare l'identifiant entier et relis la condition.",
+      "b": "Condition « contient opus-5 »",
+      "s": "Cette condition attrape aussi claude-opus-5-6, car claude-opus-5 en est le début. Fais-la comparer l'identifiant entier.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Cherche dans l'export CSV d'usage de la Console, le code, la configuration, le juge, les tableaux de bord, les alertes et le fallback."
+     "Exporte le CSV de la page Usage de la Console : il montre quelle clé appelle quel modèle. Cherche ensuite dans le code, la configuration, les alertes, le modèle de secours (fallback) et le modèle qui note les réponses (le juge)."
     ]
    }
   },
   "ce-qui-casse-et-ce-qui-change-sans-bruit": {
    "dessin": "lampadaire",
    "accroche": "L'erreur 400, c'est la bonne nouvelle",
-   "lien": "Avant de basculer, distingue ce qui crie de ce qui se tait.",
+   "lien": "Avant de basculer, sépare les changements qui renvoient une erreur de ceux qui passent inaperçus.",
    "voir": {
     "q": "Erreur visible ou surprise ?",
     "signes": [
@@ -156,28 +156,28 @@
     "cas": [
      {
       "b": "temperature, prefill",
-      "s": "Erreur 400 dès le premier appel, comme budget_tokens, un outil forcé ou un thinking désactivé sur les modèles récents.",
+      "s": "Les modèles récents refusent une temperature réglée et le prefill (écrire le début de la réponse à la place de Claude). L'API renvoie une erreur 400 dès le premier appel.",
       "oui": [
        0
       ]
      },
      {
       "b": "Effort par défaut",
-      "s": "Aucune erreur : passé de high à medium entre Opus 5 et 5.5. Fixe effort explicitement.",
+      "s": "L'effort dose la réflexion de Claude. Si ton code ne l'écrit pas, il passe de high à medium entre Opus 5 et Opus 5.5, sans erreur. Écris-le toujours.",
       "oui": [
        1
       ]
      },
      {
       "b": "Réponses coupées",
-      "s": "Aucune erreur : le thinking compte dans max_tokens et le tokenizer peut compter environ 30 % de plus.",
+      "s": "Aucune erreur, mais la réponse s'arrête en route. Le même texte peut compter 30 % de tokens en plus, et la réflexion de Claude (thinking) compte aussi dans max_tokens.",
       "oui": [
        1
       ]
      },
      {
       "b": "Modèle à 30 jours de rétention",
-      "s": "En ZDR (zéro conservation) sans exception : erreur 400. Une contrainte élimine avant les evals.",
+      "s": "Certains modèles obligent à conserver les données 30 jours. Si ton organisation est en ZDR (aucune conservation) sans exception, l'API répond 400. Écarte ce modèle avant même de le tester.",
       "oui": [
        0,
        2
@@ -185,15 +185,15 @@
      }
     ],
     "retenir": [
-     "Silencieux : effort, thinking actif par défaut, tokenizer, longueur, outils, formulation, nouveaux stop_reason. Sans evals, tu les découvres en production.",
-     "Recompte avec count_tokens sur tes vraies requêtes, puis revois max_tokens, seuils et alertes. Plus de tokens ne veut pas dire plus cher : multiplie par le prix.",
-     "Rétention de 30 jours : sur l'API Claude, elle peut s'activer pour un seul workspace, si ta conformité l'accepte."
+     "Sans aucune erreur, le modèle peut changer d'effort par défaut, de comptage des tokens, de longueur de réponse ou de stop_reason (la raison de l'arrêt). Sans evals, tu le découvres en production.",
+     "Recompte tes vraies requêtes avec count_tokens, puis ajuste max_tokens, les seuils et les alertes. Plus de tokens ne veut pas dire plus cher : multiplie par le prix du nouveau modèle.",
+     "Sur l'API Claude, tu peux activer la rétention de 30 jours dans un seul workspace, si ta conformité le permet. Les autres workspaces restent en ZDR."
     ]
    }
   },
   "preparer-la-bascule": {
    "dessin": "camion",
-   "accroche": "Tour 40 : raisonnement perdu, et code 200",
+   "accroche": "Le raisonnement s'est perdu, et l'API répond 200",
    "lien": "Tu sais ce qui peut casser : voici dans quel ordre avancer.",
    "voir": {
     "q": "Comment bien basculer ?",
@@ -218,36 +218,36 @@
     "cas": [
      {
       "b": "Premiers tests",
-      "s": "Corrige les erreurs 400, puis compare ancien et nouveau le même jour, prompts inchangés.",
+      "s": "Corrige d'abord les erreurs 400. Fais ensuite passer les mêmes tests à l'ancien et au nouveau modèle, sans toucher aux prompts. L'écart vient alors du modèle.",
       "oui": [
        0
       ]
      },
      {
       "b": "Canary d'un agent",
-      "s": "Répartis par conversation, pas par requête, et n'envoie au nouveau modèle que les nouvelles : cache et thinking en dépendent.",
+      "s": "Envoie une petite part des nouvelles conversations au nouveau modèle, et garde chacune entière. Changer de modèle en route perd le cache, et parfois le raisonnement.",
       "oui": [
        1
       ]
      },
      {
       "b": "Rollback",
-      "s": "Reviens au lot entier (modèle, prompt, outils, effort, max_tokens), seuils écrits d'avance. Impossible après le retrait.",
+      "s": "Remets tout le lot d'avant : modèle, prompt, outils, effort, max_tokens. Écris à l'avance les seuils qui déclenchent ce retour. Une fois l'ancien modèle retiré, il est trop tard.",
       "oui": [
        2
       ]
      },
      {
       "b": "Gel des mises en production",
-      "s": "Retire ces semaines du compte à rebours, en partant de la date de retrait.",
+      "s": "Ton entreprise interdit les mises en production pendant les fêtes ? Pars de la date de retrait, remonte le calendrier, et retire ces semaines du temps disponible.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Ordre : inventaire, erreurs 400, suite sans toucher aux prompts, puis une retouche à la fois, shadow (essai sans effet) et canary (petite part).",
-     "Retouche d'abord en retirant : consignes en majuscules et descriptions d'outils écrites pour l'ancien modèle."
+     "Fais l'inventaire, corrige les erreurs 400, rejoue les evals, puis retouche un point à la fois. Viennent enfin le shadow (le nouveau modèle répond, personne ne le voit) et le canary (une petite part du trafic).",
+     "Pour retoucher, commence par retirer les consignes qui compensaient l'ancien modèle, comme « relis TOUJOURS trois fois ». Regarde aussi dans les descriptions d'outils."
     ],
     "schema": true
    }
@@ -278,37 +278,37 @@
     ],
     "cas": [
      {
-      "b": "Active, sans gain du candidat",
-      "s": "Figer : garde l'identifiant, note la date « pas avant le » et planifie une revue.",
+      "b": "Le nouveau n'apporte rien",
+      "s": "Fige : ton modèle est encore Active, donc garde son identifiant. Note sa date « pas avant le » et prévois une revue.",
       "oui": [
        0
       ]
      },
      {
       "b": "Gate raté sur la longueur",
-      "s": "Retoucher le prompt, un changement à la fois, et rejouer toute la suite.",
+      "s": "Un gate est un seuil à tenir pour passer en production. Ici, le prompt peut corriger le défaut : retouche-le, un changement à la fois, et rejoue tous les tests.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Qualité tenue, coût déplacé",
-      "s": "Refaire la baseline (la référence) : tokens, coût, latence, seuils et alertes.",
+      "b": "Qualité stable, coût changé",
+      "s": "Refais la baseline, c'est-à-dire tes chiffres de référence : tokens, coût, latence. Recalcule ensuite les seuils et les alertes.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Gate critique raté, temps devant",
-      "s": "Reporter, avec une condition de reprise et une date.",
+      "b": "Gate critique raté, délai long",
+      "s": "Reporte la migration. Écris la condition qui la relancera, et une date.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Une fois le retrait annoncé, figer ne fait que gagner du temps : tu choisis entre des cibles actives.",
-     "Score en baisse : lis 10 à 20 échecs. Fond faux, régression. Mots différents, corrige le grader et renote les deux modèles."
+     "Une fois le retrait annoncé, rester n'est plus un choix : figer ne fait que gagner du temps jusqu'à la date. Choisis entre les modèles encore actifs.",
+     "Quand le score baisse, lis 10 à 20 échecs. Si le fond est faux, c'est une vraie régression. Si seuls les mots changent, corrige le grader (ce qui note), puis renote les deux modèles."
     ],
     "schema": true
    }
@@ -316,16 +316,16 @@
   "quand-le-juge-change-aussi": {
    "dessin": "claude",
    "accroche": "88 devient 83, et pourtant le modèle a progressé",
-   "lien": "Un piège dans la mesure : et si le juge a changé en même temps que le modèle ?",
+   "lien": "Et si le juge, le modèle qui note les réponses, changeait en même temps que le modèle noté ?",
    "voir": {
-    "q": "De 88 à 83. Qui est responsable ?",
+    "q": "Le score passe de 88 à 83. Qui est responsable ?",
     "jauges": [
      "Score"
     ],
     "cas": [
      {
       "b": "Départ : tout ancien",
-      "s": "Ancien modèle et ancien juge.",
+      "s": "L'ancien modèle répond, et l'ancien juge note.",
       "v": [
        [
         88,
@@ -335,7 +335,7 @@
      },
      {
       "b": "Nouveau modèle seul",
-      "s": "Avec le même juge, il gagne 2 points.",
+      "s": "L'ancien juge note aussi le nouveau modèle, qui gagne 2 points.",
       "v": [
        [
         90,
@@ -345,7 +345,7 @@
      },
      {
       "b": "Nouveau juge seul",
-      "s": "Sur les mêmes sorties, il est plus sévère de 7 points.",
+      "s": "Le nouveau juge renote les réponses de l'ancien modèle. Il est plus sévère de 7 points.",
       "v": [
        [
         81,
@@ -355,7 +355,7 @@
      },
      {
       "b": "Les deux nouveaux",
-      "s": "Le score affiché de 83 cachait un gain du modèle et une sévérité du juge.",
+      "s": "Le score affiché, 83, mélange deux effets : le modèle a gagné 2 points, et le juge en a retiré 7.",
       "v": [
        [
         83,
@@ -365,8 +365,8 @@
      }
     ],
     "retenir": [
-     "Ne change jamais modèle et juge dans la même comparaison. Sinon, fais renoter les sorties archivées par le nouveau juge.",
-     "Ordre : migre et recalibre le juge, refais la baseline de l'ancien modèle, puis migre le modèle."
+     "Ne change jamais le modèle et le juge dans la même comparaison. Si c'est déjà fait, demande au nouveau juge de renoter les anciennes réponses, que tu as archivées.",
+     "Change d'abord le juge, et vérifie ses notes face à celles d'humains. Mesure avec lui la nouvelle baseline de l'ancien modèle. Change le modèle en dernier."
     ],
     "schema": true
    }
@@ -376,7 +376,7 @@
    "accroche": "Changer de modèle et d'adresse le même jour ?",
    "lien": "Changer de plateforme est un autre projet, avec ses propres surprises.",
    "voir": {
-    "q": "Vers Bedrock : qu'est-ce qui diffère ?",
+    "q": "Tu passes sur Bedrock. Qu'est-ce qui change ?",
     "signes": [
      [
       "ID",
@@ -398,53 +398,48 @@
     "cas": [
      {
       "b": "L'identifiant",
-      "s": "Préfixe anthropic. et parfois une zone. Foundry attend le nom de ton déploiement.",
+      "s": "Bedrock ajoute le préfixe anthropic. et parfois une zone, comme global. Microsoft Foundry, lui, attend le nom de ton déploiement.",
       "oui": [
        0
       ]
      },
      {
       "b": "Les fonctions",
-      "s": "Message Batches et Files API n'existent ni sur Bedrock ni sur Google Cloud géré par Google.",
+      "s": "Message Batches (les lots d'Anthropic) et la Files API n'existent ni sur Bedrock, ni sur Google Cloud géré par Google. Ces clouds ont leur propre service de lots : vérifie qu'il accepte ton modèle.",
       "oui": [
        1
       ]
      },
      {
       "b": "Les dates de retrait",
-      "s": "Elles ne sont pas les mêmes : inscris pour chaque plateforme la sienne.",
+      "s": "Bedrock fixe ses propres dates de retrait. Note dans ton calendrier celle de chaque plateforme que tu utilises.",
       "oui": [
        2
       ]
      },
      {
       "b": "Conversations en cours",
-      "s": "Le thinking des modèles récents reste lié au compte qui l'a produit : termine-les là où elles ont commencé.",
+      "s": "Le raisonnement d'un modèle récent ne se relit que dans le compte qui l'a produit. Termine donc chaque conversation là où elle a commencé.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Sépare changement de modèle et changement de plateforme, pour savoir d'où vient un écart."
+     "Change de modèle et de plateforme en deux projets séparés. Sinon, tu ne sauras pas d'où vient un écart."
     ]
    }
   },
   "pieges-d-examen": {
    "dessin": "attention",
-   "lien": "Les distracteurs de migration supposent qu'un changement silencieux n'existe pas."
+   "lien": "Beaucoup de mauvaises réponses oublient qu'un changement peut arriver sans aucune erreur."
   }
  },
  "indices": {
   "migr-01": "figer-retoucher-refaire-la-baseline-ou-reporter",
   "migr-02": "ce-qui-casse-et-ce-qui-change-sans-bruit",
-  "migr-03": "quand-le-juge-change-aussi",
-  "migr-04": "preparer-la-bascule",
-  "migr-05": "preparer-la-bascule",
-  "migr-06": "figer-retoucher-refaire-la-baseline-ou-reporter",
   "migr-07": "le-cycle-de-vie-d-un-modele",
   "migr-08": "preparer-la-bascule",
-  "migr-09": "preparer-la-bascule",
   "migr-10": "le-cycle-de-vie-d-un-modele",
   "migr-11": "figer-retoucher-refaire-la-baseline-ou-reporter"
  },

@@ -21,7 +21,7 @@ const glisse = (el, x = {}) => el.scrollIntoView({ behavior: calm() ? 'auto' : '
 /* ---------- État ---------- */
 const KEY = 'certifclaude.v1';
 const FRAMED = window.top !== window; // dans un artefact, ni téléchargement ni impression
-const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0, jours: {}, jourJ: '' });
+const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0, lang: 'fr', langSe: null });
 let S = blank(), canSave = true;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { canSave = false; }
 /* Deux leçons ont été coupées en deux : l'ancienne adresse mène à la moitié la plus proche, et ce qui était lu le reste. */
@@ -48,10 +48,10 @@ CC.sur((n, x) => {
 const paquet = (m) => 'm-' + m, TOUTES = () => ORDER.map(paquet);
 /* Tout charger : la recherche dans le cours, et les contrôles (tools/smoke.mjs). */
 CC.tout = () => CC.charge(...TOUTES(), 'examens', 'cartes', 'glossaire', 'palace');
-const JOUR = 864e5, cejour = (t = Date.now()) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const JOUR = 864e5;
 /* Une réponse juste repousse la question de 1, 3, 7, 16 puis 35 jours (r.b, r.due ; GAP, comme les flashcards). Ratée, elle est à revoir tout de suite.
-   Rejouée avant son échéance, elle ne monte pas d'un cran. S.jours compte les réponses de chaque jour. */
-const record = (id, ok) => { const r = S.q[id] ??= { n: 0, k: 0 }, t = Date.now(); r.n++; if (ok) r.k++; r.b = !ok ? 0 : r.due > t ? r.b : Math.min(GAP.length - 1, (r.b || 0) + 1); r.due = ok ? (r.due > t ? r.due : t + GAP[r.b] * JOUR) : t; r.last = ok ? 1 : 0; r.t = t; const j = cejour(t); (S.jours ||= {})[j] = (S.jours[j] || 0) + 1; };
+   Rejouée avant son échéance, elle ne monte pas d'un cran. */
+const record = (id, ok) => { const r = S.q[id] ??= { n: 0, k: 0 }, t = Date.now(); r.n++; if (ok) r.k++; r.b = !ok ? 0 : r.due > t ? r.b : Math.min(GAP.length - 1, (r.b || 0) + 1); r.due = ok ? (r.due > t ? r.due : t + GAP[r.b] * JOUR) : t; r.last = ok ? 1 : 0; r.t = t; };
 
 /* Maîtrise d'un objectif : dernières réponses, pleine confiance à partir de 4 questions différentes. */
 const mastery = (o) => { const a = (QOBJ[o] || []).filter((i) => S.q[i]); if (!a.length) return { n: 0, v: 0 }; return { n: a.length, v: (a.filter((i) => S.q[i].last).length / a.length) * Math.min(1, a.length / 4) }; };
@@ -76,18 +76,25 @@ const ENCORE = ['Toujours pas. Tu avances par élimination, je vois.', 'Non plus
 const GAGS = ["Ça grésille. C'est du néon, c'est son charme.", 'Je lis un million de tokens, et toi tu tripotes les enseignes.', "Je n'ai aucune mémoire entre deux requêtes. Tu peux recommencer.", 'stop_reason : curiosité.', "Cette enseigne n'ouvre rien. Les portes, si.", "Un sous-agent s'occupe déjà de ta question.", 'Tu cherches une fenêtre à allumer ? Réponds à une question.', "Interrupteur absent de l'allowlist.", 'Encore un clic et je facture la sortie.'];
 const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/programme/${o[0]}" title="${e(OBJ[o]?.en || '')}">${o}</a>`).join(' ');
 
+/* ---------- Langue des questions : le français pour apprendre, l'anglais pour s'entraîner ----------
+   « lang » (menu) vaut partout ; « langSe » (Ma séance) ne vaut que là, et suit le menu tant qu'on n'y a pas touché. Les explications restent en français. */
+const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${t}<small>${x}</small></button>`).join('')}</div>`;
+const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
 /* ---------- Sommaire ---------- */
-const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['entrainement', 'Entraînement ciblé'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
+const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
     <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
+    <p class="seg-t" id="seg-lang">Langue des questions</p>
+    ${choixLangue('data-lang', S.lang, 'seg-lang')}
     ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-    <button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!(S.nuit && S.lune)}"${S.lune ? '' : ' disabled'}><span>Garder la nuit<small>${S.lune ? 'Tes lumières restent allumées' : 'À gagner : la moitié de la ville rallumée'}</small></span><i aria-hidden="true"></i></button><hr>
+    ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}<hr>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
       return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
+  const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
   const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (route()[0] === 'programme') history.replaceState(null, '', '#/programme'); if (['', 'fiches', 'programme'].includes(route()[0]) || route().join('/') === 'flashcards') render(); return; }
   if (ev.target.closest('a,[data-ferme]')) closeMenu();
 });
@@ -106,20 +113,24 @@ const isRight = (q, pick) => q.options.every((o, i) => o.ok === pick.includes(i)
 const LV = ['', 'Base', 'Niveau examen', 'Difficile'];
 /* Chaque réponse est un interrupteur. mode : 'learn' corrige tout de suite, 'exam' ne montre rien, 'review' montre la correction.
    onDone(ok) dit si la première réponse était juste ; onTry(ok) suit chaque essai. */
-function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, onPick, onTry, onDone } = {}) {
+function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, lang = () => S.lang, onPick, onTry, onDone } = {}) {
   const el = document.createElement('div'); el.className = `q ${q.type}`; let sel = [...pick0], done = mode === 'review', rates = 0;
   const seul = q.type === 'single', ord = q.fixe ? q.options.map((_, i) => i) : shuffle(q.options, hash(q.id) ^ (seed * 7919)), need = q.options.filter((o) => o.ok).length;
   el.innerHTML = `<div class="q-h"><b>${label}</b>${mode === 'exam' ? '' : `${q.titres ? '' : `<span>${LV[q.level]}</span>`}<span class="grow"></span>${chips(q.obj)}`}</div><div class="q-s">${q.stem}</div>
     <div class="ops" role="${seul ? 'radiogroup' : 'group'}" aria-label="Réponses">${ord.map((i) => `<button class="opt" role="${seul ? 'radio' : 'checkbox'}" aria-checked="${sel.includes(i)}" data-i="${i}"><span class="itr" aria-hidden="true"></span><span class="t">${q.options[i].t}</span></button>`).join('')}</div><div class="suite"></div><div class="ver" role="status"></div>`;
   const B = Object.fromEntries($$('.opt', el).map((b) => [b.dataset.i, b])), ver = $('.ver', el), ops = $('.ops', el);
+  /* L'énoncé et les réponses changent de langue sur place ; une question sans traduction (examens blancs : déjà en anglais) reste telle quelle. */
+  el.parle = () => { const en = lang() === 'en' && q.en, ecrit = (x, h) => { x.innerHTML = h; if (en) x.lang = 'en'; else x.removeAttribute('lang'); }; ecrit($('.q-s', el), en ? q.en.stem : q.stem); for (const i in B) ecrit($('.t', B[i]), en ? q.en.t[i] : q.options[i].t); };
+  if (q.en) el.parle();
   const why = (i) => { const b = B[i], o = q.options[i], c = sel.includes(i); if (!$('.why', b)) b.insertAdjacentHTML('beforeend', `<span class="why entre">${o.ok && !c ? '<span class="vd">Il fallait celle-ci.</span> ' : ''}${o.why}</span>`); };
   const montre = (i) => { const o = q.options[i], c = sel.includes(i); if (o.ok) B[i].classList.add('good'); else if (c) B[i].classList.add('wrong'); if (o.ok && !c) B[i].classList.add('rate-o'); };
   /* Fin de la question : la bonne réponse et les essais sont expliqués, le reste attend qu'on le demande. */
-  function clot(ok, titre, extra = '') {
-    done = true; ord.forEach((i) => { B[i].disabled = true; montre(i); if (q.options[i].ok || B[i].classList.contains('wrong')) why(i); });
-    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = `<b class="entre">${q.titres ? q.titres[+!ok] : titre}</b><p class="entre">${q.seule ? '' : extra}${q.takeaway}</p>${reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : ''}`;
-    const f = $('.fold', ver); if (f) f.onclick = () => { reste.forEach(why); f.parentNode.remove(); }; onDone?.(ok);
+  function explique() { ord.forEach((i) => { B[i].disabled = true; montre(i); if (q.options[i].ok || B[i].classList.contains('wrong')) why(i); }); }
+  function verdict(html) {
+    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = html + (reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : '');
+    const f = $('.fold', ver); if (f) f.onclick = () => { reste.forEach(why); f.parentNode.remove(); };
   }
+  function clot(ok, titre, extra = '') { done = true; explique(); verdict(`<b class="entre">${q.titres ? q.titres[+!ok] : titre}</b><p class="entre">${q.seule ? '' : extra}${q.takeaway}</p>`); onDone?.(ok); }
   function note(ok) { S.run = ok ? Math.max(0, S.run || 0) + 1 : Math.min(0, S.run || 0) - 1; if (S.run > (S.best || 0)) S.best = S.run; record(q.id, ok); save(); }
   function juge() {
     const ok = isRight(q, sel), F = mots(q.src);
@@ -137,7 +148,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, o
     for (const k in B) B[k].setAttribute('aria-checked', sel.includes(+k)); onPick?.(sel); if (mode === 'learn') { if (seul) juge(); else barre(); }
   });
   el.addEventListener('keydown', (ev) => { if (!['ArrowDown', 'ArrowUp'].includes(ev.key) || !ev.target.closest('.opt')) return; ev.preventDefault(); const a = $$('.opt:not(:disabled)', el), i = a.indexOf(ev.target.closest('.opt')); a[(i + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length]?.focus(); });
-  if (mode === 'review') { ord.forEach((i) => { B[i].disabled = true; montre(i); why(i); }); ver.innerHTML = `<p class="tk"><span>Le principe :</span> ${q.takeaway}</p>`; }
+  if (mode === 'review') { explique(); verdict(`<p class="tk"><span>Le principe :</span> ${q.takeaway}</p>`); }
   barre(); return el;
 }
 
@@ -145,7 +156,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, o
 const tpl = (id) => document.getElementById(id)?.content.cloneNode(true);
 const page = (html, wide) => { main.replaceChildren(h(`<div class="page${wide ? ' wide' : ''}">${html}</div>`)); const p = main.firstElementChild; banner(p); return p; };
 /* Tête des pages hors modules : un pan de mur, le titre et quelques enseignes qui grésillent quand on les touche. */
-const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], entrainement: ['cible', 'code', 'aimant'], seance: ['horloge', 'cible', 'trophee'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
+const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], seance: ['horloge', 'cible', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
 function banner(p) {
   const t = MURS[route()[0] === 'm' ? PALACE : route()[0]], h1 = $(':scope > h1', p); if (!t || !h1) return;
   const crumb = h1.previousElementSibling, lead = h1.nextElementSibling?.tagName === 'P' ? h1.nextElementSibling : null, b = h(`<div class="tete mur-b${p.classList.contains('wide') ? '' : ' etroit'}"><div></div><div class="neons">${t.map((x) => `<button tabindex="-1" aria-hidden="true" data-sfx="flip">${signe(x)}</button>`).join('')}</div></div>`).firstElementChild;
@@ -176,7 +187,7 @@ const PIECE = Object.fromEntries(Object.entries({
   bureau: 'messages-api claude-code-bases prompts patterns surfaces-runtimes ancrage juge-llm migration-modele diagnostic risques adr flotte-parallele', cuisine: 'tool-use choix-modele-effort connexions cout experiences biais plugins-distribution',
   serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
 }).flatMap(([p, l]) => l.split(' ').map((m) => [m, p])));
-/* La pièce d'une page, derrière le titre et autour de la vidéo. Une leçon n'y a que ses meubles ; l'hôtel y ajoute ses hôtes et l'assistant (gens). Rien n'y bouge. */
+/* La pièce d'une page, derrière le titre et autour de la vidéo. Une leçon n'y a que ses meubles ; l'hôtel y ajoute ses hôtes et l'assistant (gens). */
 function ambiance(lieu, gens = [], cadre = null) {
   const P = PIECES[lieu], tete = $('.tete', main), film = $('.video', main), dessin = (q, x = {}) => (TABLEAU.QUI[q] || TABLEAU.QUOI[q])(x), objet = (role) => { const x = P[role]; return x ? [dessin([x].flat()[0]), Array.isArray(x) ? x[1] : PLACES[role]] : null; };
   const [un, deux, trois] = gens.map(([o, x]) => dessin(o, x)), robot = gens.length ? dessin('robot') : null, la = (x, place) => (x ? [x, place] : null);
@@ -192,8 +203,9 @@ function decor(id) {
   const D = DECORS[id], tete = $('.tete', main), film = $('.video', main), p = BATIMENTS.photo(LECONS_BAT[id], part(id), 3.5);
   const gens = D.gens.map(([o, nom]) => `<figure>${TABLEAU.QUI[o]({})}<figcaption>${e(nom)}</figcaption></figure>`).join('');
   const z = h(`<div class="decor d-${id}"><div class="d-art" aria-hidden="true">${D.art()}</div>${gens ? `<div class="d-gens" aria-hidden="true">${gens}</div>` : ''}</div>`).firstElementChild;
-  $('.neons', tete).replaceWith(h(`<div class="d-bat"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
-  tete.before(z); z.prepend(tete); $('.d-art', z).after(film);
+  $('.neons', tete).replaceWith(h(`<div class="d-bat${lights(id).some(Boolean) ? '' : ' nuit'}"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
+  if (D.fond) z.style.setProperty('--fond', D.fond);
+  tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
 function devanture(id) {
@@ -202,6 +214,21 @@ function devanture(id) {
   $('.tete', main).classList.add('a-bati');
   $('.tete .neons', main).before(h(`<div class="bati-t"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
 }
+/* La fin d'une leçon, comme à l'hôtel : son bâtiment, d'abord éteint, s'allume dès qu'on le voit. Sur PC il prend la place de la façade des QCM (tour) ; sur téléphone, où elle est restée en haut, il est dans le bloc de fin (fin). */
+function allumage(id, tour, fin) {
+  const plan = LECONS_BAT[id]; if (!plan) return;
+  const [noir, jour] = [0, 1].map((k) => BATIMENTS.photo(plan, k, 3.5));
+  const z = h(`<div class="cliche bat"><div><img src="${noir.url}" width="${noir.l}" height="${noir.h}" alt=""><img src="${jour.url}" width="${jour.l}" height="${jour.h}" alt="Le bâtiment de la leçon, tout allumé"></div></div>`).firstElementChild;
+  rallie(tour);
+  if (matchMedia('(max-width:900px)').matches) $(':scope > .neon', fin).replaceWith(z); else { tour.classList.add('fini'); tour.append(z); }
+  /* Celui du haut de la leçon ne reste pas en arrière. */
+  $$('.d-bat img, .bati-t img', main).forEach((i) => { i.src = jour.url; });
+  const vu = new IntersectionObserver(([x]) => { if (x.isIntersecting) { z.classList.add('on'); vu.disconnect(); } }, { threshold: 0.6 }); vu.observe(z);
+}
+/* Le toit de la façade des QCM : le bâtiment de la leçon, éclairé autant que ses fenêtres. */
+const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2);
+/* On rejoue : la façade des QCM revient à sa place. */
+const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
 function map(k) {
@@ -280,12 +307,12 @@ function home() {
     <p class="devise">Ici, le courant se paie en bonnes réponses.</p>
     <h2>Où tu en es</h2><div class="pret">${ks.map((k) => `<a class="${k}" href="#/programme/${k}"><span class="gros">${pct(examM(k))}</span><strong>${D.bp[k].code}</strong><span class="nom">${D.bp[k].titre}</span><small>Selon tes réponses et le poids officiel de chaque domaine.</small><span class="doms" aria-hidden="true">${D.bp[k].domains.map((d) => `<i style="--k:${d.weight};--v:${Math.round(domM(d) * 100)}%"></i>`).join('')}</span></a>`).join('')}</div>
     <div class="murs mur-b" style="margin-top:clamp(3rem,6vw,5rem)"><div class="jouets">
-      <a class="jouet" href="#/seance">${signe('horloge', { c: 'jaune' })}<b>Ma séance</b><span>${(() => { const n = tirage().attente; return n ? `${pl(n, 'question')} à revoir` : 'Douze questions, cinq minutes'; })()}</span></a>
+      <a class="jouet" href="#/seance">${signe('horloge', { c: 'jaune' })}<b>Ma séance</b><span>${(() => { const n = tirage().attente; return n ? `${pl(n, 'question')} à revoir` : 'Douze questions, ou un domaine précis'; })()}</span></a>
       <button class="jouet" data-jeu="tout">${signe('de', { c: 'rose' })}<b>Une question surprise</b><span>N'importe laquelle. Là, maintenant.</span></button>
       <button class="jouet${ratees ? '' : ' eteint'}" data-jeu="miss"${ratees ? '' : ' disabled'}>${signe('eclair', { c: 'rouge' })}<b>Me venger</b><span>${ratees ? pl(ratees, 'question ratée', 'questions ratées') + ' à reprendre' : "Rien à venger. Pour l'instant."}</span></button>
       <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard sue', 'flashcards sues')} sur ${cartes.length}</span></a>
       <a class="jouet" href="#/examens-blancs">${signe('sablier', { c: 'turq' })}<b>Examen blanc</b><span>${S.exams.length ? `Meilleur score : ${pct(Math.max(...S.exams.map((r) => r.g / r.n)))}` : '70 questions, 120 minutes, en anglais'}</span></a>
-      ${[['examen', 'boussole', 'orange', "L'examen en clair", 'Le format, le seuil et tes deux heures'], ['entrainement', 'jauge', 'jaune', 'Entraînement ciblé', 'Des séries courtes de QCM'], ['fiches', 'liste', 'turq', 'Fiches de révision', 'Une par leçon, à relire la veille'], ['glossaire', 'livre', 'violet', 'Glossaire', "Les mots de l'examen, expliqués"]].map(([k, n, c, t, d]) => `<a class="jouet" href="#/${k}">${signe(n, { c })}<b>${t}</b><span>${d}</span></a>`).join('')}</div></div>
+      ${[['examen', 'boussole', 'orange', "L'examen en clair", 'Le format, le seuil et tes deux heures'], ['fiches', 'liste', 'turq', 'Fiches de révision', 'Une par leçon, à relire la veille'], ['glossaire', 'livre', 'violet', 'Glossaire', "Les mots de l'examen, expliqués"]].map(([k, n, c, t, d]) => `<a class="jouet" href="#/${k}">${signe(n, { c })}<b>${t}</b><span>${d}</span></a>`).join('')}</div></div>
     <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="rangee" aria-hidden="true">${ms.map(batisse).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${batisse(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
     <h2>Ta progression</h2><p>Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.</p>
     <p class="row"><button class="btn sm" data-a="exp">${FRAMED ? 'Copier ma progression' : 'Exporter'}</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="paste" hidden><label>Colle ici une progression copiée, ou <button class="btn sm" data-a="file">choisis un fichier</button><textarea rows="4" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><button class="btn sm pri" data-a="load">Charger</button></div><p role="status" class="crumb" id="msg"></p>${INSTALL.bouton()}${FOOT}`;
@@ -299,7 +326,7 @@ function home() {
     if (a === 'imp') { $('#paste', bas).hidden = false; $('textarea', bas).focus(); }
     if (a === 'file') $('input[type=file]', bas).click();
     if (a === 'load') charge($('textarea', bas).value);
-    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
+    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter, lang: S.lang, langSe: S.langSe }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
   secteur(); reveal(); let parti = false;
   const range = () => { if (!guide) return; guide.remove(); guide = null; removeEventListener('pointerdown', range, true); };
@@ -337,12 +364,13 @@ let venaitDe = null;
 document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(render, 300); });
 
 /* La question suivante arrive au-dessus de l'écran quand la correction était longue : on y ramène la page, et la musique continue. */
-const suivre = (el) => { if (el && el.getBoundingClientRect().top < 70) glisse(el); };
+/* Sur téléphone, la barre des volets couvre le haut de l'écran : la question doit arriver dessous, pas derrière. */
+const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. */
 function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q); vise?.(k);
+  const show = () => { const q = line[0]; if (!q) return finish(); end?.rejoue?.(); const k = qs.indexOf(q); vise?.(k);
     const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
       onDone: (ok) => { line.shift();
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
@@ -356,6 +384,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
     const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
     $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
   show(); return () => on && sfx('quiz-leave');
 }
@@ -364,15 +393,17 @@ function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
   S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], F = mots(id);
   const scene = D.scenes[id], etat = lights(id);
+  let ouvre = null; /* posé plus bas, sur téléphone */
+  const vers = (v) => (ouvre ? ouvre(v) : glisse(v === 'detail' ? $('.video', main).nextElementSibling : $(v === 'cartes' ? '.retourne' : '.coupure')));
   main.replaceChildren(h(`<div class="mod" data-p="${m.p}">
     <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${m.o.length ? chips(m.o) : '<span class="chip">Pas à l’examen</span>'}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
     ${D.videos?.[id] ? '<section class="video" id="video"></section>' : ''}
     ${scene ? `<section class="animee"><p class="intro">${e(m.i)}</p><h2 class="sc-t">${e(scene.titre)}</h2><div id="film"></div></section>` : ''}
-    <section class="retourne"><h2>Retourne les cartes</h2><div id="flips"></div></section>
-    <section class="cours"><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
+    <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
+    <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${FACADE(false, etat, enseigne(id, { off: !etat.some(Boolean) }))}${FACADE(true, etat)}</div><div id="deck"></div></section>
-    <div class="page" style="margin-top:0"><p class="row"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
+    <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row aux-cartes"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <p class="row au-menu">${AU_MENU}</p>${FOOT}</div></div>`));
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
@@ -388,11 +419,11 @@ function moduleView(id, anchor) {
   /* La leçon continue en parties numérotées, chacune repliée sous son titre : on les ouvre sur place, l'une après l'autre. */
   const paint = () => { heads.forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); const apres = S.mode !== 'txt' && open && rooms[k - 1] === open; b.classList.toggle('apres', !!apres); $('.ou', b).textContent = `${apres ? 'Ensuite · ' : ''}Partie ${k + 1} sur ${rooms.length}${v ? ', lue' : ''}`; }); const lues = rooms.filter((x) => seen()[key(x)]).length; $('#avance').textContent = `La même notion, en ${rooms.length} parties. ${lues ? `${lues} lue${lues > 1 ? 's' : ''} sur ${rooms.length}.` : 'Ouvre la première.'}`; $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
   let montrePartie = null;
-  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
+  const enter = (x, go, discret) => { tais(); if (x && go) ouvre?.('detail'); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
   const suivi = rooms.some((x) => (F.portes || {})[key(x)]?.voir);
   if (suivi) parcours();
   else rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
-  if (!suivi) { const fin = h('<div class="row sortie"><button class="btn pri" data-q data-sfx="suite">Aux questions</button></div>'); $('[data-q]', fin).onclick = () => glisse($('.coupure')); rooms.at(-1)?.append(fin); }
+  if (!suivi) { const fin = h('<div class="row sortie"><button class="btn pri" data-q data-sfx="suite">Aux questions</button></div>'); $('[data-q]', fin).onclick = () => vers('questions'); rooms.at(-1)?.append(fin); }
   function parcours() {
     const fil = rooms;
     $('.cours>.row').hidden = true; $('.cours').classList.add('suivi');
@@ -400,14 +431,14 @@ function moduleView(id, anchor) {
     /* Les cartes reprennent la notion : elles viennent après le parcours, pas avant. */
     const r = $('.retourne'); $('h2', r).textContent = 'Récapitule : retourne les cartes'; $('.cours').after(r);
     const vu = new IntersectionObserver((es) => es.forEach((z) => { if (z.isIntersecting) { seen()[key(z.target.parentElement)] = 1; save(); vu.unobserve(z.target); } })); fil.forEach((x) => vu.observe($('.etape', x)));
-    if (PC.matches) colonnes(fil);
+    if (PC.matches || TEL.matches) colonnes(fil);
   }
-  /* Sur PC : pas de long défilement. Un menu numéroté, et chaque partie tient en deux colonnes, le schéma à gauche, le texte à droite. */
+  /* Sur PC et sur téléphone : pas de long défilement. Un menu numéroté, une partie à la fois. Sur PC, chacune tient en deux colonnes, le schéma à gauche, le texte à droite. */
   function colonnes(fil) {
     const histoire = $('.animee'), cours = $('.cours'), vues = [histoire, ...fil].filter(Boolean), boite = h('<div class="lecon"><nav class="menu" aria-label="Parties de la leçon"><div></div><p></p></nav></div>').firstElementChild, barre = $('.menu>div', boite);
     (histoire || cours).before(boite); boite.append(...[histoire, cours].filter(Boolean));
     const titre = (x) => (x === histoire ? D.scenes[id].titre : ($('h2>span', x) || $('h2', x)).textContent);
-    for (const x of fil) {
+    if (PC.matches) for (const x of fil) {
       const v = $('.voir', x), vus = $$(':scope > .dg:not(.more), :scope > .lab', x); if (!v && !vus.length) continue;
       const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
       d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
@@ -418,7 +449,7 @@ function moduleView(id, anchor) {
     const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
       /* Un schéma que sa colonne couperait passe en pleine largeur, le texte dessous. */
       if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8)) x.classList.add('large'); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
-    vues.forEach((x, k) => { if (x === histoire) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : glisse($('.coupure'))); x.append(f); });
+    vues.forEach((x, k) => { if (x === histoire && !TEL.matches) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : vers('questions')); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
   }
@@ -427,21 +458,37 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
-  const V = D.videos?.[id]; if (V && DECORS[id]) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
-    suites: [['Explications', () => glisse($('.video', main).nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]] }) : null, coupe = () => film.pause();
+  const V = D.videos?.[id]; if (DECORS[id]) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
+    suites: [['Explications', () => vers('detail')], ['Questions', () => vers('questions')], ['Flashcards', () => vers('cartes')]].filter((x) => !m.v || x[0] === 'Questions') }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
-    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU } });
+    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
+  if (TEL.matches && !m.v) ouvre = volets();
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
-  goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
+  goAnchor = (k) => { if (k === 'qcm') return ouvre ? ouvre('questions') : $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return ouvre ? ouvre('cartes') : $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { ouvre?.('detail'); enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
+}
+/* Sur téléphone, la leçon tient en trois volets sous la vidéo, un seul à la fois : on arrive aux questions d'un toucher. */
+function volets() {
+  const mod = $('.mod', main), V = {
+    questions: ['Questions', $$(':scope > .coupure, :scope > .jeu', mod)],
+    detail: ['Détail', $$(':scope > .lecon, :scope > .animee, :scope > .cours', mod)],
+    cartes: ['Cartes', $$(':scope > .retourne, .aux-cartes', mod)] };
+  const repere = h('<div class="volets-haut"></div>').firstElementChild, barre = h(`<nav class="volets" aria-label="Volets de la leçon">${Object.entries(V).map(([k, [nom]]) => `<button type="button" data-v="${k}" data-sfx="suite">${nom}</button>`).join('')}</nav>`).firstElementChild;
+  mod.classList.add('a-volets'); V.detail[1][0].before(repere, barre);
+  const montre = (v) => { for (const [k, [, l]] of Object.entries(V)) l.forEach((x) => { x.hidden = k !== v; }); $$('button', barre).forEach((b) => b.toggleAttribute('aria-current', b.dataset.v === v)); };
+  /* Le volet choisi vient sous la barre, qui reste en haut de l'écran. */
+  const ouvre = (v) => { tais(); montre(v); glisse(repere); };
+  $$('button', barre).forEach((b) => { b.onclick = () => ouvre(b.dataset.v); });
+  montre('questions');
+  return ouvre;
 }
 let goAnchor = null;
 /* Les mots de l'examen appris ailleurs : soulignés en pointillé à leur première apparition dans chaque partie, leur définition s'ouvre sur place. */
@@ -449,14 +496,14 @@ let laBulle = null, motOuvert = null;
 const fermeBulle = () => { laBulle?.remove(); motOuvert?.setAttribute('aria-expanded', 'false'); laBulle = motOuvert = null; };
 async function glose(body, id) {
   if (!(await charger('glossaire')) || !body.isConnected) return;
-  const dico = new Map(); for (const g of D.glo) if (g.m !== id) for (const k of g.term.replace(/\s*\(.*\)/, '').split(', ')) if (k.length > 2) dico.set(k.toLowerCase(), [k, g]);
+  const dico = new Map(); for (const g of D.glo) if (g.m !== id) for (const k of g.term.split(/, | \(|\)/)) if (k.length > 2) dico.set(k.toLowerCase(), [k, g]);
   const re = new RegExp(`(?<![\\p{L}\\p{N}_./-])(${[...dico.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s?)(?![\\p{L}\\p{N}_/]|[-.]\\p{L})`, 'giu');
   const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), textes = [], vus = [];
   while (w.nextNode()) if (!w.currentNode.parentElement.closest('h1,h2,h3,h4,a,button,code,pre,summary,svg,label,.dg,.lab,.q')) textes.push(w.currentNode);
   for (const n of textes) {
     /* Une fois par partie, et encore une fois dans son texte replié, qui se lit à part. */
     const ou = n.parentElement.closest('section'), pli = !!n.parentElement.closest('.more'), deja = ((vus[pli ? 1 : 0] ||= new Map()).get(ou) || vus[pli ? 1 : 0].set(ou, new Set()).get(ou));
-    /* Un sigle doit être écrit comme au glossaire : « RAG » oui, « rag » non. */
+    /* Un sigle doit être écrit comme au glossaire : « RAG » oui, « rag » non. Le mot entre parenthèses compte aussi : ZDR, TTFT. */
     const la = [...n.data.matchAll(re)].filter((m) => { const [k, g] = dico.get(m[1].toLowerCase()); if (deja.has(g) || (k === k.toUpperCase() && m[1] !== k)) return false; deja.add(g); return true; });
     for (const m of la.reverse()) {
       const fin = n.splitText(m.index), s = document.createElement('span'); fin.splitText(m[0].length);
@@ -475,6 +522,8 @@ function ouvreBulle(s) {
 document.addEventListener('click', (ev) => { const s = ev.target.closest?.('.gl'); if (s) ouvreBulle(s); else if (!ev.target.closest?.('.gl-bulle')) fermeBulle(); });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fermeBulle(); else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList?.contains('gl')) { ev.preventDefault(); ouvreBulle(ev.target); } });
 addEventListener('hashchange', fermeBulle); addEventListener('resize', fermeBulle);
+/* Un téléphone le reste quand on le tourne : la page n'est pas redessinée, la vidéo continue. */
+const TEL = matchMedia('(max-width:700px), (max-height:500px) and (pointer:coarse)');
 /* Le plein écran de la vidéo change la largeur sans changer d'appareil : on ne redessine que si la mise en page change vraiment. */
 const PC = matchMedia('(min-width:1100px)'); let large = PC.matches; PC.addEventListener('change', () => { if (document.fullscreenElement || PC.matches === large) return; large = PC.matches; if (location.hash.startsWith('#/m/')) render(); });
 /* Apparition au défilement */
@@ -603,6 +652,8 @@ function sit() {
     if (a === 'end') { const miss = Q.length - Object.keys(c.a).length; if (!sure) { sure = true; $('#em', p).textContent = miss ? `${pl(miss, 'question')} sans réponse. Clique encore pour terminer.` : 'Clique encore pour terminer et voir la correction.'; } else end(); } });
   tick(); show();
 }
+/* Le début d'un énoncé, en texte courant : la ligne repliée d'une correction. */
+const extrait = (s) => s.replace(/<\/?(p|ul|ol|li|pre|br)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '');
 function result(i) {
   const r = S.exams[i], x = r && D.exams.find((y) => y.id === r.id); if (!x) return notFound();
   const v = r.g / r.n, rows = D.bp[x.exam].domains.map((d) => { const qs = x.questions.filter((q) => DOM[OBJ[q.obj[0]].d].id === d.id), g = qs.filter((q) => isRight(q, r.a[q.id] || [])).length; return { d, g, n: qs.length, v: g / qs.length }; });
@@ -612,48 +663,46 @@ function result(i) {
     <div class="tw"><table class="score-t"><thead><tr><th>Domaine</th><th>Résultat</th><th style="width:38%"></th></tr></thead><tbody>${rows.map((y) => `<tr><td>${e(y.d.fr)} (${y.d.weight}\u00a0%)</td><td>${y.g}/${y.n}</td><td><div class="bar ${x.exam}" style="margin-top:.45rem"><i style="width:${y.v * 100}%"></i></div></td></tr>`).join('')}</tbody></table></div>
     ${weak.length ? `<h2>À travailler en premier</h2>${weak.map((y) => { const os = [...new Set(x.questions.filter((q) => OBJ[q.obj[0]].d === y.d.id && !isRight(q, r.a[q.id] || [])).map((q) => q.obj[0]))]; return `<p><b>${e(y.d.fr)}</b> : ${[...new Set(os.map((o) => ORDER.find((m) => D.mods[m].o[0] === o) || ORDER.find((m) => D.mods[m].o.includes(o))))].map((m) => `<a href="#/m/${m}">${e(D.mods[m].t)}</a>`).join(', ')}</p>`; }).join('')}` : ''}
     <h2>Correction</h2><div class="row" style="margin-bottom:1rem"><button class="btn sm" data-v="bad" aria-pressed="true">Seulement mes erreurs (${r.n - r.g})</button><button class="btn sm" data-v="all" aria-pressed="false">Les ${r.n} questions</button></div><div id="cor"></div>${FOOT}`);
-  const show = (all) => $('#cor', p).replaceChildren(...x.questions.map((q, n) => [q, n]).filter(([q]) => all || !isRight(q, r.a[q.id] || [])).map(([q, n]) => question(q, { mode: 'review', pick: r.a[q.id] || [], label: `Question ${n + 1}`, seed: r.seed })));
+  /* La correction arrive repliée, une ligne par question : dépliée d'un bloc, elle faisait des dizaines d'écrans. La question ne se construit qu'à l'ouverture. */
+  const show = (all) => {
+    const liste = x.questions.map((q, n) => [q, n]).filter(([q]) => all || !isRight(q, r.a[q.id] || []));
+    $('#cor', p).replaceChildren(...liste.map(([q, n], k) => {
+      const a = r.a[q.id] || [], [c, etat] = isRight(q, a) ? ['ok', 'Juste'] : a.length ? ['ko', 'Faux'] : ['vide', 'Sans réponse'];
+      const d = h(`<details class="cq ${c}"><summary><span class="dot${c === 'ok' ? ' full' : ''}" aria-hidden="true"></span><span><b>Question ${n + 1}</b><i>${etat}</i><span class="cq-t" lang="en">${extrait(q.stem)}</span></span></summary></details>`).firstElementChild;
+      d.ontoggle = () => {
+        if (!d.open || d.children.length > 1) return;
+        const suite = k + 1 < liste.length ? `<button class="btn pri" data-c="suite">${all ? 'Question' : 'Erreur'} suivante</button>` : '';
+        d.append(question(q, { mode: 'review', pick: a, seed: r.seed }), h(`<div class="row cq-bas"><button class="btn" data-c="plie">Replier</button>${suite}</div>`));
+      };
+      return d;
+    }));
+  };
   if (v >= 0.8) party();
-  p.addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (b) { $$('[data-v]', p).forEach((z) => z.setAttribute('aria-pressed', z === b)); show(b.dataset.v === 'all'); } }); show(false);
-}
-
-/* Entraînement */
-function training() {
-  const p = page(`<h1>Entraînement ciblé</h1><p class="lead">Des séries courtes tirées des QCM du cours. Les questions des examens blancs restent à part, pour que tu les découvres le moment venu.</p>
-    <div class="jouets lib">${[['weak', 'loupe', 'jaune', 'Mes points faibles', 'Là où ça pique'], ['miss', 'eclair', 'rouge', 'Mes erreurs', 'La revanche'], ['A', 'pont', 'violet', 'Tout Architecte', 'Quoi construire'], ['D', 'terminal', 'orange', 'Tout Développeur', 'Comment le faire tourner']].map(([v, d, c, t, x]) => `<button class="jouet" data-s="${v}">${signe(d, { c })}<b>${t}</b><span>${x}</span></button>`).join('')}</div>
-    <div class="row" style="margin-bottom:1.2rem"><label>Ou un domaine précis<br><select id="t-d">${Object.values(DOM).map((d) => `<option value="${d.id}">${d.id}. ${e(d.fr)}</option>`).join('')}</select></label><label>Nombre<br><select id="t-n"><option>10</option><option>20</option><option>40</option></select></label><button class="btn pri" style="align-self:end">Lancer la série</button></div><div id="t"></div>`, true);
-  $('.btn.pri', p).onclick = () => start($('#t-d', p).value); $$('[data-s]', p).forEach((b) => { b.onclick = () => start(b.dataset.s); });
-  async function start(v) {
-    const n = +$('#t-n', p).value, all = ORDER.flatMap((m) => D.quiz[m]); let pool;
-    if (v === 'miss') pool = all.filter((q) => S.q[q.id]?.last === 0);
-    else if (v === 'weak') { const w = Object.keys(OBJ).filter((o) => S.filter === 'all' || o[0] === S.filter).sort((a, b) => mastery(a).v - mastery(b).v).slice(0, 12); pool = all.filter((q) => q.obj.some((o) => w.includes(o)) && S.q[q.id]?.last !== 1); }
-    else pool = all.filter((q) => q.obj.some((o) => o.startsWith(v.length === 1 ? v : v + '.')));
-    pool = pool.map((q) => [Math.random() + (S.q[q.id]?.last === 1 ? 1 : 0), q]).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, n);
-    if (!await charger(...new Set(pool.map((q) => paquet(q.src)))) || !p.isConnected) return;
-    pool = pool.map((q) => D.quiz[q.src].find((x) => x.id === q.id));
-    const t = $('#t', p); if (!pool.length) { t.innerHTML = `<div class="verdict">${v === 'miss' ? "Aucune erreur en attente. Lance une série sur un domaine ou passe un examen blanc." : 'Aucune question pour ce choix.'}</div>`; return; }
-    cleanup = enchaine(t, pool, (g) => `<b>${g} sur ${pool.length}.</b> ${g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les questions ratées reviendront dans « Mes erreurs ».'}`);
-  }
+  p.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v]'); if (b) { $$('[data-v]', p).forEach((z) => z.setAttribute('aria-pressed', z === b)); show(b.dataset.v === 'all'); }
+    const c = ev.target.closest('[data-c]'); if (!c) return;
+    const d = c.closest('.cq'), vers = c.dataset.c === 'suite' ? d.nextElementSibling : d;
+    d.open = false; if (vers === d) suivre(d); else { vers.open = true; glisse(vers); } $('summary', vers).focus({ preventScroll: true });
+  }); show(false);
 }
 
 /* Des questions à la suite, une à la fois, puis le bilan. Rend de quoi prévenir le son si l'on part avant la fin. */
-function enchaine(box, pool, bilan, apres) {
+function enchaine(box, pool, bilan, apres, lang) {
   let i = 0, g = 0; const res = []; sfx('quiz-start', { mode: 'module', total: pool.length });
   const step = () => {
     if (i) sfx(i < pool.length ? 'question' : 'quiz-end', { index: i + 1, score: g / pool.length });
     if (i >= pool.length) { box.innerHTML = `<div class="verdict">${bilan(g)}</div>`; apres?.(g); suivre(box); return; }
     const q = pool[i]; box.innerHTML = `<div class="fc-suite" aria-hidden="true">${pool.map((_, k) => `<i class="${res[k] === true ? 'on' : res[k] === false ? 'ko' : k === i ? 'ici' : ''}"></i>`).join('')}</div>`;
-    box.append(question(q, { label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; res[i] = ok; $$('.fc-suite i', box)[i].className = ok ? 'on' : 'ko';
+    box.append(question(q, { lang, label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; res[i] = ok; $$('.fc-suite i', box)[i].className = ok ? 'on' : 'ko';
       const r = h(`<div class="row next entre"><button class="btn pri">${i + 1 === pool.length ? 'Voir le bilan' : 'Question suivante'}</button>${D.mods[q.src] ? `<a class="btn" href="#/m/${q.src}">Revoir la leçon</a>` : ''}</div>`);
       const b = $('button', r); b.onclick = () => { i++; step(); suivre(box); }; $('.suite', box).append(r); b.focus({ preventScroll: true }); } })); $('.q', box).classList.add('entre');
   };
   step(); return () => i < pool.length && sfx('quiz-leave');
 }
 
-/* ---------- Ma séance : ce qui risque de s'oublier revient avant le neuf ---------- */
+/* ---------- Ma séance : ce qui risque de s'oublier revient avant le neuf ; dessous, les séries à la carte ---------- */
 /* Les réponses d'avant les échéances : justes, on les revoit trois jours après. */
 const echeance = (s) => s.due ?? (s.t || 0) + (s.last ? 3 * JOUR : 0);
-const joursDeSuite = () => { let n = 0, t = Date.now(); if (!S.jours?.[cejour(t)]) t -= JOUR; while (S.jours?.[cejour(t)]) { n++; t -= JOUR; } return n; };
 function tirage(n = 12) {
   const ms = ORDER.filter(inFilter), all = ms.flatMap((m) => D.quiz[m]), t = Date.now(), ech = (q) => echeance(S.q[q.id]);
   const ratees = all.filter((q) => S.q[q.id]?.last === 0).sort((a, b) => ech(a) - ech(b));
@@ -666,28 +715,40 @@ function tirage(n = 12) {
   if (pool.length < n) { const pris = new Set(pool); pool.push(...all.filter((q) => S.q[q.id] && !pris.has(q)).sort((a, b) => ech(a) - ech(b)).slice(0, n - pool.length)); }
   return { pool, r: r.length, d: d.length, nv: nv.length, attente: ratees.length + dues.length };
 }
+const SERIES = [['weak', 'loupe', 'jaune', 'Mes points faibles', 'Là où ça pique'], ['miss', 'eclair', 'rouge', 'Mes erreurs', 'La revanche'], ['A', 'pont', 'violet', 'Tout Architecte', 'Quoi construire'], ['D', 'terminal', 'orange', 'Tout Développeur', 'Comment le faire tourner']];
+/* Les questions d'une série à la carte : d'abord celles qu'on n'a pas encore réussies. */
+function serie(v, n) {
+  const all = ORDER.flatMap((m) => D.quiz[m]); let pool;
+  if (v === 'miss') pool = all.filter((q) => S.q[q.id]?.last === 0);
+  else if (v === 'weak') { const w = Object.keys(OBJ).filter((o) => S.filter === 'all' || o[0] === S.filter).sort((a, b) => mastery(a).v - mastery(b).v).slice(0, 12); pool = all.filter((q) => q.obj.some((o) => w.includes(o)) && S.q[q.id]?.last !== 1); }
+  else pool = all.filter((q) => q.obj.some((o) => o.startsWith(v.length === 1 ? v : v + '.')));
+  return pool.map((q) => [Math.random() + (S.q[q.id]?.last === 1 ? 1 : 0), q]).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, n);
+}
 function seance() {
-  const p = page(`<h1>Ma séance</h1><p class="lead">Ce qui risque de s'oublier revient d'abord, puis un peu de neuf. Douze questions, cinq minutes.</p><div id="se"></div>`, true), z = $('#se', p);
+  const p = page(`<h1>Ma séance</h1><p class="lead">Ce qui risque de s'oublier revient d'abord, puis un peu de neuf. Ou choisis ta série.</p><div id="se"></div>`, true), z = $('#se', p);
   if (!S.hotel) { z.innerHTML = `<div class="verdict"><b>Celui-là en premier.</b> La séance s'ouvre quand le Raclette Palace est allumé. <a class="btn pri" href="#/${PALACE}">Y aller</a></div>`; return; }
   const tableau = () => {
     const P = tirage(), objs = Object.keys(OBJ).filter((o) => (S.filter === 'all' || o[0] === S.filter) && QOBJ[o]?.length).map((o) => ({ o, m: mastery(o) })).sort((a, b) => a.m.v - b.m.v || b.m.n - a.m.n).slice(0, 5);
     const detail = [P.r && pl(P.r, 'erreur'), P.d && pl(P.d, 'à revoir', 'à revoir'), P.nv && pl(P.nv, 'nouvelle')].filter(Boolean).join(', ');
-    z.innerHTML = `<div class="se-tete"><div class="se-lance"><p><b>${P.pool.length}</b> questions prêtes</p><p class="crumb">${detail || 'De quoi entretenir la mémoire.'}</p><button class="btn pri" data-go>Lancer ma séance</button></div>
-      <dl class="se-chiffres"><div><dt>Jours d'affilée</dt><dd>${joursDeSuite()}</dd></div><div><dt>Réponses aujourd'hui</dt><dd>${S.jours?.[cejour()] || 0}</dd></div><div><dt>En attente</dt><dd>${P.attente}</dd></div></dl></div>
-      <h2>Le jour J</h2><div class="se-date"><label>La date de ton examen<input type="date" id="jj" min="${cejour()}" value="${S.jourJ || ''}"></label><p id="plan" role="status"></p></div>
+    z.innerHTML = `<div class="se-lance"><p><b>${P.pool.length}</b> questions prêtes</p><p class="crumb">${detail || 'De quoi entretenir la mémoire.'}</p><p class="seg-t" id="se-lang">Langue des questions, pour Ma séance seulement</p>${choixLangue('data-se-lang', langueSeance(), 'se-lang')}<button class="btn pri" data-go>Lancer ma séance</button></div>
+      <div class="se-choix"><label>Ou un domaine précis<br><select id="t-d">${Object.values(DOM).map((d) => `<option value="${d.id}">${d.id}. ${e(d.fr)}</option>`).join('')}</select></label><label>Nombre<br><select id="t-n"><option>10</option><option>20</option><option>40</option></select></label><button class="btn pri" data-dom>Lancer la série</button></div>
+      <div class="jouets lib">${SERIES.map(([v, d, c, t, x]) => `<button class="jouet" data-s="${v}">${signe(d, { c })}<b>${t}</b><span>${x}</span></button>`).join('')}</div><div id="vide" role="status"></div>
       <h2>Tes cinq points les plus faibles</h2><ol class="se-faibles">${objs.map(({ o, m }) => { const l = ORDER.find((i) => D.mods[i].o[0] === o) || ORDER.find((i) => D.mods[i].o.includes(o)); return `<li><span class="chip ${o[0]}">${o}</span><div><b>${e(OBJ[o].fr)}</b><span class="bar ${o[0]}"><i style="width:${Math.round(m.v * 100)}%"></i></span><small>${m.n ? `Maîtrise : ${pct(m.v)}` : 'Pas encore testé'}</small></div><p>${l ? `<a class="btn sm" href="#/m/${l}">La leçon</a>` : ''}<button class="btn sm" data-o="${o}">Questions</button></p></li>`; }).join('')}</ol>`;
-    const plan = () => { const reste = ORDER.filter(inFilter).reduce((s, m) => s + lights(m).filter((x) => !x).length, 0), j = S.jourJ ? Math.round((new Date(S.jourJ + 'T12:00') - new Date(cejour() + 'T12:00')) / JOUR) : null;
-      $('#plan', z).textContent = j == null ? 'Donne la date : la page te dira combien de fenêtres allumer par jour.' : j < 0 ? "La date est passée. Alors, c'était comment ?" : j === 0 ? "C'est aujourd'hui. Respire : tu connais la ville." : reste ? `J-${j}. Il reste ${fenetres(reste)} à allumer : ${Math.ceil(reste / j)} par jour suffisent.` : `J-${j}. Toute la ville est allumée : une séance par jour pour qu'elle le reste.`; };
-    $('#jj', z).onchange = (ev) => { S.jourJ = ev.target.value; save(); plan(); }; plan();
+    const nombre = () => +$('#t-n', z).value;
+    $$('[data-se-lang]', z).forEach((b) => { b.onclick = () => { S.langSe = b.dataset.seLang; save(); $$('[data-se-lang]', z).forEach((x) => x.setAttribute('aria-pressed', x === b)); }; });
     $('[data-go]', z).onclick = () => lance(P.pool);
+    $('[data-dom]', z).onclick = () => lance(serie($('#t-d', z).value, nombre()));
+    $$('[data-s]', z).forEach((b) => { b.onclick = () => lance(serie(b.dataset.s, nombre()), b.dataset.s); });
     $$('[data-o]', z).forEach((b) => { b.onclick = () => lance(ORDER.flatMap((m) => D.quiz[m]).filter((q) => q.obj.includes(b.dataset.o)).sort((a, b2) => (S.q[a.id]?.last === 1) - (S.q[b2.id]?.last === 1) || Math.random() - 0.5).slice(0, 10)); });
   };
-  async function lance(choix) {
-    if (!choix.length || !await charger(...new Set(choix.map((q) => paquet(q.src)))) || !p.isConnected) return;
+  /* « v » nomme la série choisie ; sans lui, c'est la séance ou un domaine. */
+  async function lance(choix, v) {
+    if (!choix.length) { const x = $('#vide', z); x.innerHTML = `<div class="verdict">${v === 'miss' ? 'Aucune erreur en attente. Lance une série sur un domaine ou passe un examen blanc.' : 'Aucune question pour ce choix.'}</div>`; suivre(x); return; }
+    if (!await charger(...new Set(choix.map((q) => paquet(q.src)))) || !p.isConnected) return;
     const pool = shuffle(choix, Date.now() % 1e6).map((i) => choix[i]).map((q) => D.quiz[q.src].find((x) => x.id === q.id));
     z.innerHTML = '<div id="serie"></div>';
-    cleanup = enchaine($('#serie', z), pool, (g) => { const n = joursDeSuite(); return `<b>${g} sur ${pool.length}.</b> ${g === pool.length ? 'Sans faute.' : 'Les ratées restent à revoir ; les autres reviendront plus tard.'} ${n > 1 ? `${n} jours d'affilée.` : ''}<p class="row"><button class="btn pri" data-encore>Encore une séance</button><a class="btn" href="#/">Retour à la ville</a></p>`; },
-      (g) => { if (g / pool.length >= 0.8) party(); $('[data-encore]', z).onclick = () => { tableau(); scrollTo(0, 0); }; });
+    cleanup = enchaine($('#serie', z), pool, (g) => `<b>${g} sur ${pool.length}.</b> ${g === pool.length ? 'Sans faute.' : g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les ratées restent à revoir ; les autres reviendront plus tard.'}<p class="row"><button class="btn pri" data-encore>Encore une série</button><a class="btn" href="#/">Retour à la ville</a></p>`,
+      (g) => { if (g / pool.length >= 0.8) party(); $('[data-encore]', z).onclick = () => { tableau(); scrollTo(0, 0); }; }, langueSeance);
     scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   }
   tableau();
@@ -715,7 +776,8 @@ function proposee() {
 const immeuble = (m, rangs) => `<span class="lot" style="--rangs:${rangs}"><span class="corps t${ORDER.indexOf(m) % 4}" aria-hidden="true">${allCards(m).map((c, k) => (sue(c) ? `<i class="on" style="--d:${k}"></i>` : '<i></i>')).join('')}</span></span>`;
 const hauteur = (ms) => Math.max(...ms.map((m) => Math.ceil(allCards(m).length / 3)));
 function paquets() {
-  const s = proposee(), c = s.list[0], ms = ORDER.filter(inFilter), rangs = hauteur(ms), tout = allCards();
+  /* Une leçon en vidéo seule n'a pas de flashcards : pas de bâtiment pour elle ici. */
+  const s = proposee(), c = s.list[0], ms = ORDER.filter((k) => inFilter(k) && D.cards[k]?.length), rangs = hauteur(ms), tout = allCards();
   page(`<h1>Flashcards</h1><p class="lead">Réponds de tête, retourne la carte, puis juge-toi honnêtement.</p>
     <section class="jour" aria-label="Série proposée">
       <a class="paquet" href="#/flashcards/serie" data-p="${D.mods[c.m].p}" tabindex="-1" aria-hidden="true"><i></i><i></i><span><small>Première carte, ${e(D.mods[c.m].t)}</small><span>${c.q}</span></span></a>
@@ -729,8 +791,9 @@ function paquets() {
   $('.vers', main).onclick = () => glisse($('.les-bats', main)); reveal();
 }
 function flash(m) {
+  if (m && D.mods[m]?.v) return location.replace('#/m/' + m);
   const now = Date.now(); const list = m ? allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]) : proposee().list; let i = 0, back = false, known = 0; const res = [];
-  const ms = ORDER.filter(inFilter), rang = ms.indexOf(m), nx = rang >= 0 && ms[rang + 1];
+  const ms = ORDER.filter((k) => inFilter(k) && D.cards[k]?.length), rang = ms.indexOf(m), nx = rang >= 0 && ms[rang + 1];
   const p = page(`<div class="fc-tete"><a class="retour" href="#/flashcards">Toutes les séries</a><h1>${m ? e(D.mods[m].t) : 'Ta série du jour'}</h1></div><div class="fc-suite" aria-hidden="true">${'<i></i>'.repeat(list.length)}</div><div id="f"></div>
     ${m ? `<section class="cartes"><h2>Les ${allCards(m).length} cartes de ce bâtiment</h2><p class="crumb">Touche une question pour voir sa réponse.</p>${allCards(m).map((c) => `<details data-c="${c.id}"><summary><i aria-hidden="true"></i><span>${c.q}</span></summary><p>${c.a}</p></details>`).join('')}</section>` : ''}`);
   const z = $('#f', p), marque = () => { [...$('.fc-suite', p).children].forEach((x, k) => { x.classList.toggle('on', res[k] === true); x.classList.toggle('ko', res[k] === false); x.classList.toggle('ici', k === i); }); $$('[data-c]', p).forEach((d) => $('i', d).classList.toggle('on', S.cards[d.dataset.c]?.b > 0)); };
@@ -864,7 +927,7 @@ function render() {
 }
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });

@@ -2,7 +2,7 @@
 id: choix-modele-effort
 title: Choisir le modèle et l'effort
 summary: Une méthode pour trancher sous contraintes, dire pourquoi chaque autre option échoue, et mesurer au coût par tâche réussie plutôt qu'au prix du token.
-intro: "Deux réglages pèsent sur la qualité et le prix : le modèle choisi et l'effort, c'est-à-dire la quantité de réflexion qu'on lui laisse."
+intro: "Deux réglages pèsent sur la qualité et le prix : le modèle choisi et l'effort, c'est-à-dire la quantité de travail que Claude met dans sa réponse."
 minutes: 40
 objectives: [A2.1, A2.6, A1.5]
 sources:
@@ -26,13 +26,13 @@ sources:
 - Une réponse complète dit pourquoi l'option retenue passe **et** quelle limite chaque autre option viole.
 - L'**effort**, le réglage de la profondeur de travail de Claude, s'essaie avant de changer de modèle. C'est un seul paramètre, sans nouveau composant à exploiter.
 - L'unité de comparaison est le **coût par tâche réussie** (*cost per successful task*), échecs compris. Le prix du token ne suffit pas à décider.
-- Combiner plusieurs modèles, avec un routeur, une cascade ou un orchestrateur, doit **battre un modèle unique bien réglé**, sur tes données. Sinon, garde le modèle unique.
+- Un montage à plusieurs modèles (routeur, cascade, orchestrateur) ne se justifie que s'il **bat un modèle unique bien réglé**, sur tes données.
 
 La gamme est décrite dans [les modèles](#/m/modeles). Ici, on décide.
 
 ## Trouver la contrainte limitante
 
-Un assistant d'aide en ligne doit répondre juste dans au moins 92 % des cas, avec un p95 de 3 secondes au plus (95 % des réponses arrivent dans ce délai) et un coût maximal de 0,010 $ par requête. L'équipe a mesuré cinq configurations sur le même jeu de test. Les chiffres sont illustratifs.
+Un assistant d'aide en ligne a trois limites. Il doit répondre juste dans au moins 92 % des cas. Son p95, le délai que 95 % des réponses respectent, ne doit pas dépasser 3 secondes. Et une requête doit coûter 0,010 $ au plus. L'équipe a mesuré cinq configurations sur le même jeu de test. Les chiffres sont illustratifs.
 
 | Modèle et effort | Qualité | p95 | Coût | Verdict |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Un assistant d'aide en ligne doit répondre juste dans au moins 92 % des cas, av
 | Opus, `low` | 96 % | 3,9 s | 0,013 $ | Rejeté : p95 et coût dépassés |
 | Fable, `high` | 97 % | 9 s | 0,050 $ | Rejeté : p95 et coût dépassés |
 
-La latence est ici la contrainte limitante : elle seule élimine Sonnet `medium`. Sans elle, il l'emporterait dès qu'un échec coûte plus de 0,15 $, car il demande 0,003 $ de plus par requête pour 2 points de réussite. Une fois le seuil de qualité franchi, les points en plus n'ont **pas** de valeur s'ils font dépasser une limite dure (*hard constraint*), un seuil que la solution n'a pas le droit de franchir. L'erreur classique est de choisir l'option la plus intelligente alors qu'elle dépasse une limite.
+La latence est ici la contrainte limitante : elle seule élimine Sonnet `medium`. Sans cette limite, Sonnet `medium` coûterait 0,003 $ de plus par requête que Sonnet `low`, et éviterait 2 échecs sur 100. Il serait préférable dès qu'un échec coûte plus de 0,15 $ (0,003 $ / 2 %). Mais une **limite dure** (*hard constraint*) est un seuil que la solution n'a pas le droit de franchir. Au-delà du seuil, les points de qualité en plus ne comptent **pas**.
 
 Passe les limites en revue dans cet ordre :
 
@@ -52,7 +52,7 @@ Passe les limites en revue dans cet ordre :
 
 ```flow
 title: Élimine d'abord, compare ensuite, renégocie en dernier
-caption: Une limite dure est un seuil de délai, de budget ou de qualité qu'une option n'a pas le droit de franchir. Le p95 est le délai que 95 % des réponses respectent.
+caption: Filtrer, c'est écarter ce qui est interdit : durée de conservation des données, région, fonction absente. Une limite dure porte sur le délai, le budget ou la qualité.
 dir: TB
 node f "Filtrer\nconservation, région, fonctions" plain
 node m "Mesurer sur tes cas\nqualité, p95, coût" code
@@ -86,7 +86,7 @@ Le prix par requête trompe dès qu'un échec coûte quelque chose. Prends 100 0
 
 ```stack
 title: Les reprises humaines pèsent bien plus que la facture d'API
-caption: Coût par mois. En rose, à gauche, la facture d'API, celle qu'on regarde en premier. La cascade essaie A, puis B quand un contrôle détecte un échec.
+caption: Coût par mois. En rose, à gauche, la facture d'API. La cascade essaie A, puis B quand un contrôle détecte un échec.
 row "Modèle A : 200 $ d'API"
 seg "" 200 claude
 seg "Reprises humaines" 15000 danger "15 000 $"
@@ -100,11 +100,11 @@ seg "Reprises" 4500 danger "4 500 $"
 seg "10 300 $ de moins que A" 10300 plain
 ```
 
-Le modèle « dix fois moins cher » coûte plus du double. La troisième colonne suppose que B réussit 7 documents sur les 10 que A rate. Elle montre l'intérêt d'une cascade, et sa condition : un **contrôle** qui détecte les échecs. S'il ne repère que la moitié des échecs de A, 5 000 documents faux partent en production sans que personne ne les voie.
+Le modèle A, « dix fois moins cher », coûte plus du double. La cascade paie A pour tous les documents (200 $), puis B pour les 10 000 que A rate (200 $). Le tableau suppose que B en réussit 7 000. Une cascade n'a d'intérêt qu'avec un **contrôle** qui détecte les échecs. S'il ne repère que la moitié des échecs de A, 5 000 documents faux partent en production sans que personne ne les voie.
 
-L'effort se choisit avec le même calcul. Anthropic a publié les deux premières colonnes de chiffres ci-dessous pour Opus 5.5, sur un extrait de SWE-bench Pro, un jeu de tâches de code. La ligne `xhigh` vient d'un seul passage, les autres de deux. Les trois dernières colonnes sont un calcul de ce cours : coût du modèle par tentative, plus coût des échecs. Les chiffres changent d'une génération à l'autre, donc retiens la forme de la courbe et refais la mesure.
+L'effort se choisit avec le même calcul. Anthropic a mesuré la réussite et le coût ci-dessous pour Opus 5.5, sur un extrait de SWE-bench Pro, un jeu de tâches de code. Le test a tourné une seule fois à `xhigh`, deux fois aux autres niveaux. Les trois colonnes « Total » sont un calcul de ce cours. Exemple à `low`, avec un échec à 8 $ : 0,11 $ de modèle + 12,6 % d'échecs × 8 $ = 1,12 $. Ces chiffres changent d'une génération de modèles à l'autre, donc retiens la forme de la courbe et refais la mesure.
 
-| Effort | Tâches résolues | Coût par tâche | Échec à 1 $ | Échec à 8 $ | Échec à 50 $ |
+| Effort | Tâches résolues | Coût du modèle par tâche | Total si un échec coûte 1 $ | Total à 8 $ l'échec | Total à 50 $ l'échec |
 |---|---|---|---|---|---|
 | `low` | 87,4 % | 0,11 $ | **0,24 $** | 1,12 $ | 6,41 $ |
 | `medium` | 92,8 % | 0,21 $ | 0,28 $ | 0,79 $ | 3,81 $ |
@@ -131,19 +131,19 @@ seg "Échecs" 26.4 danger "0,26 $"
 seg "Gain" 11.4 plain "0,11 $"
 ```
 
-Avec le même modèle et la même courbe, trois coûts d'échec donnent trois réponses différentes. Le bon effort dépend du **coût d'un échec pour le métier**. C'est une décision fondée sur la valeur (*value-based decision*) : chaque point de qualité en plus doit rapporter davantage qu'il ne coûte, et le total doit rester sous le plafond. Une option qui rapporte plus mais dépasse le plafond reste éliminée.
+Avec le même modèle et la même courbe, trois coûts d'échec donnent trois réponses différentes. Le bon effort dépend du **coût d'un échec pour le métier**. C'est une décision fondée sur la valeur (*value-based decision*) : chaque point de qualité en plus doit rapporter davantage qu'il ne coûte.
 
 ::: key
 Pour comparer deux options qui respectent les limites dures, calcule pour chacune : **coût du modèle + taux d'échec × coût d'un échec**.
 :::
 
-Cette formule suppose qu'une personne reprend chaque échec. Si tu abandonnes les tâches ratées, ou si tu les relances avec la même chance de réussir à chaque essai, divise plutôt le coût d'un essai par le taux de réussite : 0,20 $ par essai et 80 % de réussite font 0,25 $ par tâche réussie.
+Cette formule suppose qu'une personne reprend chaque échec. Si tu abandonnes ou relances les tâches ratées, divise plutôt le coût d'un essai par le taux de réussite. À 0,20 $ l'essai et 80 % de réussite, une tâche réussie coûte 0,25 $.
 
 Regarde aussi la **queue de distribution** (*tail*), c'est-à-dire les cas les plus lourds. Quelques tâches difficiles peuvent faire une grosse part de la dépense : dans un test d'Anthropic, deux problèmes sur vingt en portaient 43 %. Compare donc aussi les options sur les 10 % de cas les plus durs de ton jeu de test, pas seulement sur le cas médian.
 
 ## L'effort avant l'architecture
 
-Selon la documentation d'Anthropic, régler l'effort fonctionne souvent mieux que changer de modèle. L'effort est un paramètre de la requête. Il agit sur le thinking, le texte et le nombre de tool calls, donc sur la qualité, la latence et le coût à la fois.
+Selon la documentation d'Anthropic, régler l'effort fonctionne souvent mieux que changer de modèle. L'effort est un paramètre de la requête. Il agit sur le thinking (la réflexion avant la réponse), le texte et le nombre de tool calls, donc sur la qualité, la latence et le coût à la fois. Plus il est bas, moins Claude vérifie son travail.
 
 | Niveau | Point de départ pour |
 |---|---|
@@ -153,7 +153,7 @@ Selon la documentation d'Anthropic, régler l'effort fonctionne souvent mieux qu
 | `xhigh` | Agents autonomes de longue durée |
 | `max` | Raisonnement le plus profond. Mesure d'abord les autres niveaux, car il peut coûter bien plus sans rien apporter |
 
-Sur la Messages API, le niveau par défaut dépend du modèle : `medium` pour Haiku 5.5, Sonnet 5.6, Opus 5.5 et Opus 5.6, `high` pour les autres modèles qui acceptent ce paramètre, dont Fable 5.2. Dans Claude Code et les Managed Agents, il peut être différent. Écris donc le niveau voulu, pour qu'un changement de modèle ne le modifie pas sans prévenir.
+Sur la Messages API, le niveau par défaut dépend du modèle. C'est `medium` pour Haiku 5.5, Sonnet 5.6, Opus 5.5 et Opus 5.6. C'est `high` pour les autres modèles qui acceptent ce paramètre, dont Fable 5.2. Dans Claude Code et les Managed Agents, il peut être différent. Écris donc le niveau voulu, pour qu'un changement de modèle ne le modifie pas sans prévenir.
 
 Méthode de mesure, en quatre temps :
 
@@ -162,7 +162,7 @@ Méthode de mesure, en quatre temps :
 3. Répète chaque cas plusieurs fois. Sur 50 cas, un écart de 2 points tient à un seul cas : c'est du bruit, un effet du hasard.
 4. Lis la courbe de la qualité selon l'effort. Si elle est **plate**, prends le niveau bas. Si elle **monte**, tranche avec le coût d'un échec. Si elle change **selon la tâche**, règle l'effort par type de tâche.
 
-La forme de la courbe dépend du travail. Sur les tâches de code du tableau, chaque niveau en fait résoudre davantage. Sur de la recherche documentaire, l'effet varie : dans deux tests différents d'Anthropic, passer de `low` à `medium` n'a rien apporté de mesurable à Fable 5.2 et a rapporté 13 points à Opus 5.5. Mesure donc le modèle que tu déploies.
+La forme de la courbe dépend du travail. Sur les tâches de code de SWE-bench Pro, chaque niveau d'effort en plus augmente la part de tâches résolues. Sur de la recherche documentaire, l'effet varie. Dans un test d'Anthropic, passer de `low` à `medium` n'a rien apporté de mesurable à Fable 5.2. Dans un autre, Opus 5.5 y a gagné 13 points. Mesure donc le modèle que tu déploies.
 
 Quand la qualité manque, monte l'effort, puis passe au niveau de gamme (*tier*) suivant, par exemple de Sonnet à Opus, **en repartant de son effort par défaut**. Quand le coût est trop haut, fais l'inverse : baisse l'effort, puis descends d'un tier. À effort bas, un modèle du tier supérieur égale parfois, presque au même prix, un modèle du tier inférieur à effort haut. Mesure donc les deux.
 
@@ -186,14 +186,14 @@ Un seul modèle bien réglé est la référence (*baseline*). Chaque architectur
 
 | Architecture | Principe | Gagne quand | Échoue quand |
 |---|---|---|---|
-| **Routing** | Chaque type de tâche a son modèle et son effort | Ton application connaît déjà le type, par la route, l'écran ou la file | Il faut un classifier pour deviner le type : il coûte et se trompe parfois |
-| **Cascade** (*model cascade*) | Le petit modèle essaie, le grand reprend les échecs | Un signal d'échec fiable et bon marché existe (tests, schéma, total) | Le petit modèle échoue sans le dire, ou le second passage fait dépasser le p95 |
+| **Routing** | Chaque type de tâche a son modèle et son effort | Ton application connaît déjà le type, grâce à l'URL ou à l'écran | Un classifier doit deviner le type, et ses erreurs ou son coût annulent le gain |
+| **Cascade** (*model cascade*) | Le petit modèle essaie, le grand reprend les échecs | Un signal d'échec fiable et bon marché existe (tests, schéma, total) | Rien ne signale les échecs du petit modèle, ou le second passage fait dépasser le p95 |
 | **Escalade d'effort** (*effort escalation*) | Le même modèle essaie à `low`, puis à `high` en cas d'échec | Ce signal d'échec existe, et un seul modèle suffit | Trop de tâches ont besoin de deux passages |
-| **Orchestrateur** (*orchestrator-workers*) | Un grand modèle délègue à de plus petits | Le travail est volumineux et se découpe en parts indépendantes, surtout s'il dépasse une fenêtre | Les étapes dépendent les unes des autres, ou tout tient dans une fenêtre |
+| **Orchestrateur** (*orchestrator-workers*) | Un grand modèle délègue à de plus petits | Le travail est volumineux et se découpe en parts indépendantes, surtout s'il dépasse une context window | Les étapes dépendent les unes des autres, ou tout tient dans une seule context window |
 | **Conseiller** (*advisor*) | Un petit modèle consulte un grand au besoin | Le petit modèle sait reconnaître qu'il bloque | Il ne consulte jamais, ou trop tard. Compare son coût à celui d'un effort plus haut, qui apporte parfois autant |
 
 ::: note La confiance déclarée n'est pas un signal d'échec
-Demander au petit modèle sa confiance de 0 à 100, puis appeler Opus sous 70, est un piège classique. Un modèle qui se trompe peut se déclarer sûr. Préfère un signal externe : un test, un schéma, un total recalculé, un identifiant retrouvé en base. À défaut, un [juge calibré](#/m/juge-llm) sur des cas annotés.
+Demander au petit modèle sa confiance de 0 à 100, puis appeler Opus sous 70, est un piège classique. Un modèle qui se trompe peut se déclarer sûr. Préfère un signal externe : un test, un schéma, un total recalculé, un identifiant retrouvé en base. À défaut, utilise un [juge calibré](#/m/juge-llm) : un autre modèle note les réponses, et tu as vérifié ses notes sur des cas annotés par des humains.
 :::
 
 ```flow
@@ -214,9 +214,9 @@ v2 -> ok "conforme"
 v2 -> h "encore en échec"
 ```
 
-Deux chiffres décident de la valeur d'une cascade : la part d'échecs que le contrôle détecte, et la part de requêtes renvoyées au grand modèle, le taux d'escalade (*escalation rate*). Le premier protège la qualité. Le second fixe le coût et la latence des cas lents (*tail latency*).
+Deux chiffres décident de la valeur d'une cascade. La part d'échecs que le contrôle détecte protège la qualité. La part de requêtes renvoyées au grand modèle, le taux d'escalade (*escalation rate*), fixe le coût et la latence des cas lents (*tail latency*).
 
-L'escalade d'effort suit la même logique. Sur les tâches de code du tableau précédent, Anthropic a calculé deux politiques. Tout lancer à `high` résout 95,3 % des tâches, pour 0,29 $ par tâche. Tout lancer à `low`, puis relancer les échecs à `high`, en résout environ 97 % pour 0,17 $. Retiens l'économie : le petit gain de réussite vient surtout du second essai. Les tests du benchmark donnaient le signal d'échec, et chaque échec attend deux passages.
+L'escalade d'effort suit la même logique. Sur les tâches de code de SWE-bench Pro, Anthropic a comparé deux politiques. Tout lancer à `high` résout 95,3 % des tâches, pour 0,29 $ par tâche. Tout lancer à `low`, puis relancer les échecs à `high`, en résout environ 97 % pour 0,17 $. Retiens surtout l'économie, car le petit gain de réussite vient du second essai. Deux conditions : un signal d'échec, ici les tests du benchmark, et assez de temps pour deux passages.
 
 Le routing le plus simple est souvent le bon : l'endpoint « résumer un ticket » appelle Haiku, l'endpoint « analyser un incident » appelle Opus. Le type est connu avant l'appel, donc aucun classifier n'est nécessaire.
 
@@ -255,7 +255,7 @@ seg "Notes" 10 ok
 seg "Libre" 76 plain
 ```
 
-Le context editing sert à **faire de la place**, pas à économiser. Comme il oblige à réécrire le cache, il peut coûter plus qu'il ne rapporte s'il se déclenche souvent. Efface donc rarement, et beaucoup à la fois. La compaction, elle, a fait économiser 32 % sur la plus longue session mesurée par Anthropic, et presque rien sur la courte.
+Le context editing sert à **faire de la place**, pas à économiser. Comme il oblige à réécrire le cache, il peut coûter plus qu'il ne rapporte s'il se déclenche souvent. Efface donc rarement, et beaucoup à la fois. La compaction peut, elle, faire économiser sur une longue session : 32 % dans un test d'Anthropic sur un ancien modèle, mais presque rien sur une session courte.
 
 Ne confie une interdiction absolue (« ne jamais toucher au namespace payments ») à aucun de ces mécanismes : un résumé, par exemple, peut l'oublier. Écris-la dans le system prompt pour que Claude la voie, et bloque l'action dans le [harness](#/m/outils-moindre-privilege), ton code autour du modèle, pour qu'elle soit respectée à coup sûr. Les réglages détaillés sont dans [contexte et mémoire](#/m/contexte-memoire).
 
@@ -272,7 +272,7 @@ Quatre réglages se ressemblent. Deux seulement arrêtent vraiment quelque chose
 
 **L'effort n'est pas un plafond.** À `low`, Claude réfléchit et écrit moins en général, mais il peut encore réfléchir longtemps sur un cas dur. Imagine un service dont la réponse médiane fait 400 tokens à `low` : un dossier difficile peut en demander 3 000, et l'effort ne l'arrêtera pas. La limite ferme (*hard cap*) d'une réponse est `max_tokens`. Celle d'une tâche est un budget compté par ton harness. Pour obtenir un texte visible plus court, demande-le dans le prompt, car sur plusieurs modèles l'effort change surtout le thinking.
 
-Un task budget aide un agent à ne pas explorer sans fin, car Claude sait combien de tokens il lui reste. Il ne garantit rien : le vrai plafond de dépense reste dans ton code. Pour le fixer, mesure d'abord la consommation par tâche sans budget, puis pars du p99, la valeur que 99 % des tâches ne dépassent pas. Le minimum accepté est de 20 000 tokens. Un budget trop serré peut pousser Claude à réduire la tâche, à s'arrêter tôt ou à refuser. Ce réglage n'existe ni dans Claude Code, ni dans les Managed Agents, ni sur Amazon Bedrock. Les Managed Agents ont leur propre **budget de session**, un vrai plafond en dollars : la session se met en pause quand il est atteint, à un léger dépassement près.
+Un task budget aide un agent à ne pas explorer sans fin, car Claude sait combien de tokens il lui reste. Il ne garantit rien : le vrai plafond de dépense reste dans ton code. Pour le fixer, mesure d'abord la consommation par tâche sans budget, puis pars du p99, la valeur que 99 % des tâches ne dépassent pas. Le minimum accepté est de 20 000 tokens. Un budget trop serré peut pousser Claude à réduire la tâche, à s'arrêter tôt ou à refuser. Ce réglage n'existe ni dans Claude Code, ni dans les Managed Agents, ni sur Amazon Bedrock. Les Managed Agents ont leur propre **budget de session**, un vrai plafond en dollars. La session se met en pause quand il est atteint, à un léger dépassement près.
 
 ::: case Le contrôle de factures sous trois limites
 **Situation.** Un service contrôle 60 000 dossiers de factures par mois. La réponse est attendue en 10 s au p95, car un comptable patiente devant l'écran. Le plafond pour le modèle est de 6 000 $ par mois. Une erreur coûte 4 $ de reprise. L'équipe a mesuré quatre options sur 3 000 dossiers réels (chiffres illustratifs) :
@@ -284,13 +284,13 @@ Un task budget aide un agent à ne pas explorer sans fin, car Claude sait combie
 | Opus, `medium` | 97 % | 9 s | 4 800 $ | 7 200 $ | **12 000 $** |
 | Opus, `xhigh` | 98 % | 24 s | 13 200 $ | 4 800 $ | 18 000 $ |
 
-**Ce qu'on élimine.** Opus `xhigh` viole le p95 et le budget. Haiku respecte les deux limites, mais ses 7 200 erreurs mensuelles en font l'option la plus chère. Sonnet respecte aussi les limites et économise 3 000 $ de modèle, mais ajoute 4 800 $ de reprises.
+**Ce qu'on élimine.** Opus `xhigh` viole le p95 et le budget. Haiku respecte les deux limites, mais ses 7 200 erreurs mensuelles en font l'option la plus chère. Sonnet respecte aussi les limites. Par rapport à Opus `medium`, il économise 3 000 $ de modèle, mais ajoute 4 800 $ de reprises.
 
-**La tentation de la cascade.** Elle appellerait Sonnet d'abord, puis Opus quand le total de la facture ne tombe pas juste. Ce contrôle signale 4 000 dossiers, et le coût total estimé tombe vers 9 300 $. Mais ces dossiers passent par les deux modèles et prennent environ 14 s. Ils font 6,7 % du volume, donc plus de 5 % des réponses dépassent 10 s : **le p95 n'est plus tenu**.
+**La tentation de la cascade.** Une cascade appellerait Sonnet d'abord, puis Opus quand le total de la facture ne tombe pas juste. Ce contrôle signale 4 000 dossiers. Coût estimé : 1 800 $ pour Sonnet, 320 $ pour Opus sur ces dossiers, et environ 7 200 $ de reprises, comme avec Opus seul. Le total tombe vers 9 300 $. Mais les dossiers signalés passent par les deux modèles et prennent environ 14 s (5 s + 9 s). Ils font 6,7 % du volume, donc plus de 5 % des réponses dépassent 10 s : **le p95 n'est plus tenu**.
 
 **Décision.** On prend Opus `medium`, et on accepte un compromis. Le modèle consomme 80 % du budget, donc la marge est faible si le volume monte. Il ne reste aussi qu'une seconde de marge sur la latence. On pose une alerte sur la dépense et une autre sur le p95.
 
-**Ce qu'on n'a pas fait.** On n'a pas déployé la cascade, mais on l'a présentée au métier : si les dossiers signalés peuvent être rendus plus tard, elle devient la meilleure option. C'est au responsable du SLA d'en décider.
+**Ce qu'on n'a pas fait.** On n'a pas déployé la cascade, mais on l'a présentée au métier. Si les dossiers signalés peuvent être rendus plus tard, elle devient la meilleure option. C'est au responsable du SLA d'en décider.
 :::
 
 ## Justifier le choix
@@ -300,7 +300,7 @@ Une décision défendable tient en quatre phrases. Entraîne-toi à les écrire 
 1. **Retenu** : « Opus `medium` respecte 10 s au p95 et 6 000 $ par mois, avec le coût total le plus bas. »
 2. **Rejetés** : la limite violée ou le coût total supérieur, option par option.
 3. **Accepté** : ce que tu perds. « Peu de marge de budget. »
-4. **À revoir si** : le fait qui changerait la décision. « Le volume dépasse 75 000 dossiers par mois, ou certains dossiers peuvent attendre. »
+4. **À revoir si** : le fait qui changerait la décision. « Le volume dépasse 75 000 dossiers par mois (le budget est épuisé), ou certains dossiers peuvent attendre. »
 
 Recopie ces quatre phrases dans l'[ADR](#/m/adr), le document qui garde la trace d'une décision. Refais la mesure à chaque [changement de modèle](#/m/migration-modele), effort compris.
 
@@ -312,25 +312,25 @@ Recopie ces quatre phrases dans l'[ADR](#/m/adr), le document qui garde la trace
 - **« Monter une cascade »** ne vaut rien sans signal d'échec vérifiable, et son second passage s'ajoute à la latence.
 - **« Mettre l'effort à `low` pour garantir moins de 2 000 tokens par réponse »** ne garantit rien. L'effort est une tendance, `max_tokens` est la limite.
 - **« Monter de tier »** ne remplace pas une information absente du contexte. Aucun modèle ne devine ta politique interne.
-- **« Activer le context editing pour économiser »** confond deux buts : il libère de la place.
+- **« Activer le context editing pour économiser »** confond deux buts. Le context editing libère surtout de la place.
 - **« La latence moyenne est sous la limite »** ne prouve rien face à un SLA en p95. Seul le p95 répond à la question.
 
 ## Fiche de révision
 
 | Situation | Réflexe |
 |---|---|
-| Plusieurs limites dans l'énoncé | Trouve celle qui limite, élimine, puis compare |
-| Qualité insuffisante, alors que tous les faits sont présents | Monte l'effort, puis prends le tier au-dessus à son effort par défaut |
-| Coût trop haut, qualité au-dessus du seuil | Baisse l'effort, puis descends d'un tier |
-| Erreur chère | Calcule le coût total : modèle + taux d'échec × coût d'un échec |
-| Type de tâche connu à l'avance | Route depuis l'application, sans classifier |
-| Signal d'échec fiable, délai souple | Essaie une cascade ou une escalade d'effort |
-| Travail volumineux, en parts indépendantes | Utilise un orchestrateur et des subagents |
-| Étapes dépendantes | Garde un seul modèle, à l'effort bien réglé |
-| Vieux résultats d'outils | Utilise le context editing, rarement, en effaçant beaucoup à la fois |
-| Fenêtre bientôt pleine | Utilise la compaction |
-| Savoir à garder entre sessions | Utilise la memory tool |
-| Agent qui explore sans fin | Guide-le avec un task budget, garantis l'arrêt dans le harness |
+| Plusieurs limites dans l'énoncé | Trouve la contrainte limitante, celle qui réduit vraiment la liste. Élimine, puis compare |
+| Qualité insuffisante, mais tous les faits utiles sont dans le contexte | Monte l'effort. Si cela ne suffit pas, prends le tier (gamme) au-dessus à son effort par défaut |
+| Coût trop haut, qualité au-dessus du seuil | Baisse l'effort. S'il reste trop haut, descends d'un tier |
+| Une erreur coûte cher | Calcule le coût total : modèle + taux d'échec × coût d'un échec |
+| Type de tâche connu à l'avance | Ton application choisit le modèle, sans classifier |
+| Signal d'échec fiable, délai souple | Essaie le petit modèle puis le grand (cascade), ou un effort bas puis haut (escalade) |
+| Travail volumineux, en parts indépendantes | Un orchestrateur le répartit entre des subagents |
+| Étapes qui dépendent l'une de l'autre | Garde un seul modèle, à l'effort bien réglé |
+| Vieux résultats d'outils | Efface-les avec le context editing, rarement et beaucoup à la fois |
+| Fenêtre bientôt pleine | Résume l'historique avec la compaction |
+| Savoir à garder entre sessions | Fais-le noter avec la memory tool |
+| Agent qui explore sans fin | Guide-le avec un task budget (il voit ses tokens restants). Garantis l'arrêt dans le harness |
 | Réponse ou tâche à limiter à coup sûr | Fixe `max_tokens` pour la réponse, un budget dans le harness pour la tâche. L'effort n'est qu'une tendance |
 | Réponse coupée | Relève `max_tokens` ou baisse l'effort |
 | Aucune option sous toutes les limites | Renégocie une limite avec son responsable, chiffres en main |

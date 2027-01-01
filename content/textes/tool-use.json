@@ -42,14 +42,14 @@
     "cas": [
      {
       "b": "get_pod_events",
-      "s": "Claude émet un tool_use ; ton code vérifie, exécute et renvoie un tool_result.",
+      "s": "Claude émet une demande, le tool_use. Ton code la vérifie, exécute l'outil et renvoie le résultat, le tool_result.",
       "oui": [
        0
       ]
      },
      {
       "b": "Recherche web",
-      "s": "Server tool : la plateforme l'exécute, tu n'as aucun tool_result à renvoyer.",
+      "s": "C'est un server tool, un outil que la plateforme exécute elle-même. Tu n'as aucun tool_result à renvoyer.",
       "oui": [
        1
       ]
@@ -66,8 +66,8 @@
      }
     ],
     "retenir": [
-     "Tout ce qui doit être garanti se place entre tool_use et l'exécution : autorisation, validation, plafond, approbation, journal.",
-     "Claude n'exécute pas tes outils, seuls les server tools tournent côté plateforme."
+     "Tout ce qui doit être garanti se place entre la demande (tool_use) et l'exécution : autorisation, validation, plafond, approbation, journal.",
+     "Claude n'exécute pas tes outils : ton code s'en charge. Seuls les server tools, comme la recherche web, tournent côté plateforme."
     ],
     "schema": true
    }
@@ -95,28 +95,28 @@
     "cas": [
      {
       "b": "stop_reason : tool_use",
-      "s": "Exécute, puis renvoie le message assistant entier et tous les résultats dans un seul message user, avant tout texte.",
+      "s": "Exécute les outils demandés. Renvoie le message de Claude en entier, puis tous les résultats dans un seul message user, avant tout texte.",
       "oui": [
        0
       ]
      },
      {
       "b": "max_tokens ou refusal",
-      "s": "N'exécute rien : le dernier appel peut être incomplet, même s'il a l'air correct.",
+      "s": "La réponse est coupée ou refusée. N'exécute rien : le dernier appel peut être incomplet, même s'il a l'air correct.",
       "non": [
        0
       ]
      },
      {
       "b": "pause_turn",
-      "s": "Server tool en pause : renvoie la réponse telle quelle et continue.",
+      "s": "Un outil exécuté par la plateforme est en pause. Renvoie la réponse telle quelle, et Claude reprend.",
       "oui": [
        1
       ]
      },
      {
       "b": "end_turn",
-      "s": "La réponse est finie.",
+      "s": "Claude a fini sa réponse. Ta boucle s'arrête et rend le texte.",
       "oui": [
        2
       ]
@@ -124,8 +124,8 @@
     ],
     "retenir": [
      "Chaque tool_use reçoit un tool_result avec le même tool_use_id.",
-     "Fixe une limite de tours dans le code. Le tool runner gère la boucle ; écris-la pour approuver, journaliser ou conditionner.",
-     "Des résultats répartis sur plusieurs messages poussent Claude à ne plus grouper ses appels."
+     "Fixe une limite de tours dans le code. Le tool runner du SDK gère la boucle pour toi. Écris-la toi-même s'il faut approuver, journaliser ou poser une condition.",
+     "Si tu répartis les résultats sur plusieurs messages, Claude apprend à ne plus demander plusieurs outils à la fois."
     ]
    }
   },
@@ -152,21 +152,21 @@
     "cas": [
      {
       "b": "search(q) appelé pour tout",
-      "s": "Nom précis et description qui dit quand l'appeler, quand ne pas l'appeler et ce qu'il renvoie.",
+      "s": "Donne-lui un nom précis. Sa description dit quand l'appeler, quand ne pas l'appeler et ce qu'il renvoie.",
       "oui": [
        0
       ]
      },
      {
       "b": "Date « 03/04/2026 »",
-      "s": "Ambiguë : renvoie AAAA-MM-JJ avec fuseau, montant avec devise, mesure avec unité. Corrige l'outil, pas la consigne.",
+      "s": "Claude peut lire 3 avril ou 4 mars. Renvoie AAAA-MM-JJ avec le fuseau, et donne aussi la devise et l'unité. Corrige l'outil, pas la consigne.",
       "oui": [
        1
       ]
      },
      {
       "b": "200 lignes brutes",
-      "s": "Seulement les champs utiles, nombre de lignes limité, pagination.",
+      "s": "Renvoie seulement les champs utiles, limite le nombre de lignes et ajoute une pagination.",
       "oui": [
        2
       ]
@@ -174,7 +174,7 @@
     ],
     "retenir": [
      "La description fait partie du prompt et compte le plus : elle dit quand appeler l'outil.",
-     "Deux outils voisins : écris ce qui les sépare ou fusionne-les. Une action irréversible garde son propre outil."
+     "Si deux outils se ressemblent, écris ce qui les sépare ou fusionne-les. Une action irréversible garde son propre outil, pour que ton code puisse la bloquer."
     ]
    }
   },
@@ -186,39 +186,39 @@
     "q": "Que garantit ce réglage ?",
     "signes": [
      [
-      "Appel sûr",
+      "L'appel",
       "cible"
      ],
      [
-      "Forme",
+      "La forme",
       "regle"
      ]
     ],
     "cas": [
      {
       "b": "tool_choice auto",
-      "s": "Claude décide : nomme l'outil dans la consigne, vérifie dans ton code qu'il a été appelé, relance sinon.",
+      "s": "Claude décide s'il appelle un outil. Nomme l'outil dans la consigne, vérifie dans ton code qu'il a été appelé, et relance sinon.",
       "non": [
        0
       ]
      },
      {
       "b": "any sur Opus ou Sonnet 5.6",
-      "s": "Erreur 400 : forcer un outil n'est plus possible sur ces modèles (ni sur Fable et Mythos 5.1 et 5.2).",
+      "s": "any oblige Claude à appeler un outil. Ces modèles le refusent par une erreur 400, tout comme Opus et Sonnet 5.5, et Fable et Mythos 5.1 et 5.2.",
       "non": [
        0
       ]
      },
      {
       "b": "strict: true",
-      "s": "Il garantit la forme des arguments, pas le droit d'agir ni l'intention.",
+      "s": "Les arguments suivent ton schéma : champs obligatoires présents, types justes. Le réglage ne vérifie ni le droit d'agir ni l'intention.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Un customer_id bien formé peut être celui d'un autre client : la vérification métier reste dans ton code.",
+     "Un customer_id bien formé peut être celui d'un autre client. Ton code doit donc toujours vérifier à qui il appartient.",
      "Pour obtenir du JSON, utilise un schéma de sortie plutôt que de forcer un outil."
     ]
    }
@@ -235,7 +235,7 @@
     "cas": [
      {
       "b": "Trois lectures indépendantes",
-      "s": "Oui : 4 secondes au lieu de 10 dans l'exemple, si ton code les exécute vraiment ensemble.",
+      "s": "Oui. Dans l'exemple, tu passes de 10 à 4 secondes, si ton code les exécute vraiment en même temps.",
       "v": [
        [
         40,
@@ -245,7 +245,7 @@
      },
      {
       "b": "Les mêmes, une par une",
-      "s": "Deux allers-retours de plus avec Claude et des attentes qui s'ajoutent.",
+      "s": "Claude attend chaque résultat avant de demander le suivant. Cela fait deux allers-retours de plus, et les attentes s'ajoutent.",
       "v": [
        [
         100,
@@ -255,7 +255,7 @@
      },
      {
       "b": "Deux écritures liées",
-      "s": "Exécute-les l'une après l'autre.",
+      "s": "Non. Elles modifient la même ressource : exécute-les l'une après l'autre.",
       "v": [
        [
         100,
@@ -265,10 +265,10 @@
      }
     ],
     "retenir": [
-     "Parallèle pour les lectures indépendantes, pas pour deux modifications de la même ressource.",
-     "disable_parallel_tool_use: true limite à un appel par réponse."
+     "Lance en parallèle les lectures indépendantes. Exécute l'une après l'autre deux modifications de la même ressource.",
+     "Pour limiter Claude à un appel par réponse, ajoute disable_parallel_tool_use: true dans tool_choice."
     ],
-    "note": "Durées hypothétiques du module ; la dernière barre est illustrative.",
+    "note": "Les durées sont des hypothèses. La dernière barre n'est pas chiffrée : elle montre seulement que tu ne gagnes pas de temps.",
     "schema": true
    }
   },
@@ -291,36 +291,36 @@
     "cas": [
      {
       "b": "« Error 404 »",
-      "s": "Claude risque de réessayer au hasard.",
+      "s": "Ce message ne dit pas quoi corriger. Claude risque de réessayer au hasard.",
       "non": [
        0
       ]
      },
      {
       "b": "is_error + comment corriger",
-      "s": "« Namespace introuvable, voici les accessibles » : Claude corrige au tour suivant.",
+      "s": "« Namespace introuvable, voici les accessibles » : Claude sait quoi changer et corrige au tour suivant.",
       "oui": [
        0
       ]
      },
      {
       "b": "Accès refusé par la politique",
-      "s": "Dis « ne pas réessayer » : quand rien n'est à corriger, dis de ne pas insister.",
+      "s": "Claude n'a rien à corriger ici. Écris « ne pas réessayer », sinon il risque d'insister.",
       "oui": [
        0
       ]
      },
      {
       "b": "Rien trouvé, ou donnée périmée",
-      "s": "Écris « 0 incident sur 30 jours ». Au-delà de l'âge maximal, renvoie is_error.",
+      "s": "Si la recherche a marché sans rien trouver, écris « 0 incident sur 30 jours ». Si la donnée est trop vieille, renvoie is_error et dis pourquoi.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Une erreur d'outil se renvoie avec is_error: true et un message qui dit comment corriger ; jamais de résultat vide sans explication.",
-     "N'y mets ni secret ni chaîne de connexion. Sur 40 tours, lis ce que l'outil répond avant d'accuser le modèle."
+     "Renvoie une erreur d'outil avec is_error: true et un message qui dit comment corriger. Ne renvoie jamais un résultat vide sans explication.",
+     "Ne mets ni secret ni chaîne de connexion dans ce message. Si l'agent tourne en rond, lis ce que l'outil lui répond avant d'accuser le modèle."
     ]
    }
   },
@@ -329,7 +329,7 @@
    "accroche": "Chez toi, ou chez Anthropic ?",
    "lien": "Tous les outils ne s'exécutent pas au même endroit, et ça change ce que tu gères.",
    "voir": {
-    "q": "Bash ou outil dédié ?",
+    "q": "Bash, outil dédié ou server tool ?",
     "signes": [
      [
       "Bash",
@@ -347,29 +347,29 @@
     "cas": [
      {
       "b": "Explorer avec une commande",
-      "s": "Bash dans une sandbox : grande liberté, mais ton code ne reçoit qu'une chaîne.",
+      "s": "Donne Bash à Claude, dans une sandbox. Il est très libre, mais ton code ne reçoit qu'une chaîne de caractères, difficile à filtrer.",
       "oui": [
        0
       ]
      },
      {
       "b": "Action à approuver ou tracer",
-      "s": "Outil dédié à arguments typés, surtout si l'action est irréversible.",
+      "s": "Crée un outil dédié, comme restart_deployment(name), surtout si l'action est irréversible. Ton code voit l'action et peut la bloquer.",
       "oui": [
        1
       ]
      },
      {
       "b": "Server tool avec pause",
-      "s": "pause_turn : renvoie la réponse sans ajouter « Continue », et le container s'il y en a un.",
+      "s": "stop_reason vaut pause_turn. Renvoie la réponse sans ajouter « Continue », avec l'identifiant du container (là où le code s'exécute) s'il y en a un.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Client tools (les tiens, Bash, mémoire, computer use) : ton code exécute. Server tools : la plateforme.",
-     "L'exécution de code conserve des données jusqu'à 30 jours : incompatible avec la zero data retention."
+     "Ton code exécute les client tools : les tiens, Bash, mémoire, computer use (pilotage d'un écran). La plateforme exécute les server tools.",
+     "L'exécution de code garde des données jusqu'à 30 jours. Elle est donc incompatible avec la zero data retention, l'accord où Anthropic ne garde pas tes échanges après la réponse."
     ]
    }
   },
@@ -399,37 +399,37 @@
     ],
     "cas": [
      {
-      "b": "Tests 4 min, autre travail",
-      "s": "Async tools : réponds status running, déclare l'outil wait, écris la boucle toi-même et fixe un délai.",
+      "b": "Tests de 4 min, autre travail",
+      "s": "Async tools : réponds tout de suite « en cours » (status: running), et Claude avance ailleurs. Déclare l'outil wait, que Claude appelle pour attendre. Écris la boucle toi-même et fixe un délai.",
       "oui": [
        0
       ]
      },
      {
       "b": "Réponse en quelques secondes",
-      "s": "Reste au résultat ordinaire : pas besoin d'async tools.",
+      "s": "Renvoie simplement le résultat quand il arrive. Les async tools n'apportent rien ici.",
       "oui": [
        2
       ]
      },
      {
       "b": "60 appels, résultats jetables",
-      "s": "Programmatic tool calling : un script lit les résultats, Claude reçoit la synthèse.",
+      "s": "Programmatic tool calling : Claude écrit un script qui appelle tes outils. Le script lit les résultats, et Claude ne reçoit que la synthèse.",
       "oui": [
        1
       ]
      },
      {
       "b": "Plus de 30 à 50 outils",
-      "s": "Tool search : les définitions se chargent à la demande.",
+      "s": "Au-delà, Claude choisit moins bien. Avec tool search, la définition d'un outil ne se charge que quand Claude le cherche.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Programmatic tool calling : pas de strict: true, résultat en 4 minutes, identifiant du container ; allowed_callers ne bloque rien.",
-     "Async : seulement tes propres outils, sur modèles récents."
+     "Avec le programmatic tool calling, renvoie chaque résultat en 4 minutes environ, avec l'identifiant du container. strict: true est interdit, et allowed_callers guide Claude sans rien bloquer.",
+     "Seuls tes propres outils peuvent être asynchrones, pas Bash ni les server tools. Il faut aussi un modèle récent."
     ],
     "schema": true
    }
@@ -441,14 +441,10 @@
  },
  "indices": {
   "tools-03": "quand-un-outil-echoue",
-  "tools-04": "la-boucle-dans-le-detail",
-  "tools-05": "les-outils-lents-et-les-longues-chaines",
   "tools-07": "les-outils-lents-et-les-longues-chaines",
   "tools-08": "ecrire-un-outil-que-claude-utilise-bien",
-  "tools-10": "les-outils-lents-et-les-longues-chaines",
   "tools-11": "ecrire-un-outil-que-claude-utilise-bien",
-  "tools-12": "appels-paralleles",
-  "tools-13": "ou-s-execute-l-outil"
+  "tools-12": "la-boucle-dans-le-detail"
  },
  "moqueries": [
   "Argument manquant : la bonne réponse.",

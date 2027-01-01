@@ -18,12 +18,32 @@ await Promise.all([[1360, 900], [390, 844]].map(async ([w, hgt]) => {
     if (!la || err.length) { bad++; console.log(w, r, 'ne se charge pas à froid', err.splice(0).join(' | ')); }
   }
   await p.goto('about:blank'); await p.goto(url); await p.evaluate(() => CC.tout());
-  for (const r of ['', 'examen', 'programme', 'examens-blancs', 'entrainement', 'flashcards', 'flashcards/serie', 'flashcards/modeles', 'fiches', 'glossaire', 'auto-evaluation', 'raclette-palace', ...mods.map((m) => 'm/' + m)].filter((_, i) => i % parts === part)) {
-    await p.evaluate((x) => { location.hash = '#/' + x; }, r); await p.waitForTimeout(60); if (r.startsWith('m/')) { await p.evaluate(() => document.querySelector('#tout').getAttribute('data-on') || document.querySelector('.cours section:not([hidden])') || document.querySelector('#tout').click()); await p.waitForTimeout(40); }
+  for (const r of ['', 'examen', 'programme', 'examens-blancs', 'seance', 'entrainement', 'flashcards', 'flashcards/serie', 'flashcards/modeles', 'fiches', 'glossaire', 'auto-evaluation', 'raclette-palace', ...mods.map((m) => 'm/' + m)].filter((_, i) => i % parts === part)) {
+    await p.evaluate((x) => { location.hash = '#/' + x; }, r); await p.waitForTimeout(60); if (r.startsWith('m/')) { await p.evaluate(() => document.querySelector('#tout').getAttribute('data-on') || document.querySelector('.cours[hidden]') || document.querySelector('.cours section:not([hidden])') || document.querySelector('#tout').click()); await p.waitForTimeout(40); }
     const s = await p.evaluate(() => ({ h: document.querySelector('main h1')?.textContent, over: Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main > *, .mod > *, #body > section, .q')].map((x) => x.getBoundingClientRect().right - innerWidth)), labs: [...document.querySelectorAll('.lab')].filter((l) => !l.children.length || l.querySelector('noscript')).length,
       dead: [...document.querySelectorAll('main a[href^="#/m/"]')].filter((a) => { const [, , id, an] = a.getAttribute('href').split('/'); const t = document.getElementById('m-' + id); return !t || (an && an !== 'qcm' && !t.content.getElementById(id + '--' + an)); }).map((a) => a.getAttribute('href')) }));
     if (!s.h || /introuvable/.test(s.h) || s.over > 1 || s.labs || s.dead.length || err.length) { bad++; console.log(w, r || 'accueil', JSON.stringify(s), err.splice(0).join(' | ')); }
+    /* Sur téléphone, une leçon a trois volets : un seul affiché à la fois, et aucun ne déborde. */
+    if (w < 700 && r.startsWith('m/')) { const v = await p.evaluate(() => [...document.querySelectorAll('.volets button')].map((x) => { x.click(); const vu = (s) => [...document.querySelectorAll(s)].some((y) => y.getClientRects().length); return { v: x.dataset.v, seul: [vu('.mod > .lecon, .mod > .cours'), vu('.mod > .retourne'), vu('.mod > .jeu')].filter(Boolean).length === 1, over: Math.round(document.documentElement.scrollWidth - innerWidth) }; })); const mal = v.filter((x) => !x.seul || x.over > 1); if (mal.length) { bad++; console.log(w, r, 'volets', JSON.stringify(mal)); } }
   }
   await p.close();
 }));
+/* Les personnages des vidéos bougent : une règle faite pour un décor immobile ne doit pas les figer. */
+if (!part) {
+  const p = await b.newPage(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}'));
+  for (const r of ['raclette-palace', 'm/intro']) {
+    await p.goto('about:blank'); await p.goto(url + '#/' + r); await p.waitForSelector('.vp .bonhomme', { state: 'attached' });
+    const figes = await p.$$eval('.vp .bonhomme', (l) => l.filter((x) => getComputedStyle(x).animationName === 'none').length);
+    if (figes) { bad++; console.log(r, figes, 'personnages figés dans la vidéo'); }
+  }
+  await p.close();
+}
+/* La correction d'un examen blanc arrive repliée : la question ne se construit qu'à l'ouverture. */
+if (!part) {
+  const p = await b.newPage(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', JSON.stringify({ v: 1, hotel: 1, exams: [{ id: 'architecte-1', t: Date.now(), g: 0, n: 70, a: {}, used: 60, seed: 1 }] })));
+  await p.goto('about:blank'); await p.goto(url + '#/resultat/0'); await p.waitForSelector('.cq');
+  const avant = [await p.locator('.cq').count(), await p.locator('#cor .q').count()]; await p.locator('.cq > summary').first().click(); await p.waitForSelector('.cq[open] .why');
+  if (avant[0] !== 70 || avant[1]) { bad++; console.log('correction non repliée', avant.join(' lignes, ') + ' questions ouvertes'); }
+  await p.close();
+}
 await b.close(); console.log(bad ? `${bad} problème(s)` : 'Toutes les pages passent'); process.exit(bad ? 1 : 0);

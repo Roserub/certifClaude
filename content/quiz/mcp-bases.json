@@ -16,47 +16,14 @@
   "questions": [
     {
       "id": "mcpb-01", "obj": ["A3.6"], "type": "single", "level": 1,
-      "stem": "Un MCP server expose une base clients. Dans les traces, Claude appelle un outil pour lire le schéma des tables au début de presque chaque conversation. Ce schéma change deux fois par an. L'équipe veut que l'application le fournisse d'office. Sous quelle forme l'exposer ?",
+      "stem": "Dans un chat que tu développes, des techniciens interrogent un parc de machines en texte libre. Un MCP server lance les requêtes. Son tool `parc_tables` donne les noms des tables, modifiés deux fois par an. Sur 1 000 conversations, 120 ne l'ont pas appelé et ont visé une table inexistante. Sous quelle forme exposer ces noms ?",
       "options": [
-        {"t": "Un tool `crm_lire_schema`", "ok": false, "why": "C'est le montage actuel : Claude décide de l'appel, et chaque conversation paie un aller-retour. Bon choix pour une donnée utile de temps en temps."},
-        {"t": "Une resource `crm://schema/clients`", "ok": true, "why": "L'application lit une resource et l'ajoute au contexte quand elle le décide. Une donnée stable, utile à chaque fois, s'y prête bien."},
-        {"t": "Un prompt « charger le schéma »", "ok": false, "why": "L'utilisateur devrait le choisir dans un menu à chaque conversation. Bon choix pour une méthode de travail validée par l'équipe."},
-        {"t": "Une elicitation « quel schéma utiliser ? »", "ok": false, "why": "L'elicitation demande une information à l'utilisateur, et il ne connaît pas le schéma. Bon choix pour lui faire préciser une valeur."}
+        {"t": "Le même tool, dont la description dira de l'appeler en premier", "ok": false, "why": "Tentant, car la description guide le choix de Claude. Mais l'appel resterait sa décision, alors que chaque requête a besoin de ces noms. Bon choix pour une donnée utile de temps en temps."},
+        {"t": "Une resource `parc://tables`, que l'application joindra au contexte", "ok": true, "why": "Chaque requête a besoin de ces noms, et ils bougent peu. Avec une resource, l'application les lit et les fournit : plus rien ne dépend d'un appel que Claude peut oublier."},
+        {"t": "Un prompt `/parc`, qui insérera les noms devant la question posée", "ok": false, "why": "Les noms seraient bien là, mais seulement si le technicien choisit la commande. Ici, il écrit en texte libre. Bon choix pour une façon de faire que l'équipe lance elle-même."},
+        {"t": "Une elicitation, qui fera choisir la table dans un formulaire", "ok": false, "why": "Le technicien parle de machines, pas de tables : il ne saurait pas quoi choisir. Bon choix pour une valeur que lui seul connaît, comme un site ou une date."}
       ],
-      "takeaway": "Demande-toi qui déclenche : le modèle (tool), l'application (resource) ou l'utilisateur (prompt)."
-    },
-    {
-      "id": "mcpb-02", "obj": ["D2.3"], "type": "single", "level": 2,
-      "stem": "Un MCP server passe d'un à quatre réplicas. Depuis, environ trois appels sur quatre échouent avec « brouillon inconnu ». Un premier outil crée un brouillon de commande et le garde en mémoire, un second le valide. Les pods sont remplacés plusieurs fois par jour. Quelle correction retenir ?",
-      "options": [
-        {"t": "Activer l'affinité de session sur l'ingress, pour que chaque client garde son pod", "ok": false, "why": "L'erreur reculerait, mais chaque remplacement de pod efface encore les brouillons. Dépannage acceptable si les pods duraient et si tu ne pouvais pas modifier le serveur."},
-        {"t": "Ranger le brouillon en base, et passer son identifiant en argument au second outil", "ok": true, "why": "L'état quitte le pod. N'importe quel réplica valide le brouillon, même après un remplacement."},
-        {"t": "Passer à la révision 2026-07-28, qui retire la session et le message d'ouverture", "ok": false, "why": "Le brouillon vit dans la mémoire du serveur, pas dans la session du protocole : il resterait sur un seul pod. Bon choix si l'erreur portait sur `Mcp-Session-Id`."},
-        {"t": "Renvoyer les appels en échec, avec une idempotency key sur le second outil", "ok": false, "why": "Un nouvel essai retombe au hasard sur un pod qui, trois fois sur quatre, ne connaît pas le brouillon. La clé sert contre les commandes en double après une coupure."}
-      ],
-      "takeaway": "Un MCP server à plusieurs réplicas ne garde rien en mémoire : l'état devient une référence explicite."
-    },
-    {
-      "id": "mcpb-03", "obj": ["D2.3"], "type": "single", "level": 2,
-      "stem": "Une gateway autorise les appels MCP d'après l'en-tête `Mcp-Name`. Pour rester rapide, elle n'ouvre pas le corps. Les journaux montrent pourtant une commande supprimée par une requête annoncée `Mcp-Name: orders_get`. Où corriger le défaut ?",
-      "options": [
-        {"t": "Dans la gateway : retirer `orders_delete` de la liste des outils autorisés", "ok": false, "why": "La requête ne s'annonce pas sous ce nom, donc la liste ne la verrait pas. Bon choix si l'en-tête disait vrai et que l'outil était de trop."},
-        {"t": "Dans la gateway : exiger un access token émis pour le serveur de commandes", "ok": false, "why": "L'audience dit pour quel service le token est émis, pas quel outil est appelé. Bon choix si un token d'un autre service passait."},
-        {"t": "Dans le serveur : refuser une requête dont l'en-tête contredit le corps", "ok": true, "why": "Le serveur a exécuté le corps, qui demandait une suppression, sans le comparer à l'en-tête. Ce contrôle rend le filtre de la gateway fiable."},
-        {"t": "Dans le serveur : déclarer `orders_delete` avec l'annotation `destructiveHint`", "ok": false, "why": "L'annotation aide l'hôte à demander une confirmation. Elle ne vérifie pas ce que la requête annonce."}
-      ],
-      "takeaway": "Une gateway peut filtrer sur les en-têtes MCP seulement si le serveur refuse ceux qui contredisent le corps."
-    },
-    {
-      "id": "mcpb-04", "obj": ["A3.6"], "type": "single", "level": 2,
-      "stem": "Une équipe appelle Claude par la Messages API, avec le MCP connector. Son MCP server tourne dans un VPC et répond bien à Claude Code depuis les postes reliés au VPN. Avec le connector, l'appel échoue, et le journal du serveur ne montre aucune requête. Que faut-il ajouter ?",
-      "options": [
-        {"t": "Un `authorization_token` valide, passé et renouvelé par ton code", "ok": false, "why": "Un token refusé laisserait un 401 dans le journal du serveur, qui est vide. Bon choix si la requête arrivait et était rejetée."},
-        {"t": "Un `mcp_toolset` qui active les outils de ce serveur", "ok": false, "why": "Il règle les outils que Claude voit, pas le trajet réseau. Bon choix si la connexion passait et que l'outil restait invisible."},
-        {"t": "Un transport HTTP streamable, à la place de l'ancien HTTP+SSE", "ok": false, "why": "Aucune requête n'atteint le serveur, donc le transport n'est pas encore en jeu. Bon choix pour moderniser un vieux serveur."},
-        {"t": "Un tunnel entre l'infrastructure d'Anthropic et le VPC", "ok": true, "why": "Avec le connector, le client MCP tourne chez Anthropic, hors de ton VPN. Le journal vide montre que la connexion n'arrive jamais."}
-      ],
-      "takeaway": "Avant tout diagnostic MCP, demande qui joue le client : c'est de là que part la connexion."
+      "takeaway": "Demande-toi qui déclenche : le modèle (tool), l'application (resource) ou l'utilisateur (prompt). Une donnée nécessaire à chaque fois ne doit pas dépendre d'un choix de Claude."
     },
     {
       "id": "mcpb-05", "obj": ["D2.3"], "type": "single", "level": 2,
@@ -71,37 +38,15 @@
     },
     {
       "id": "mcpb-06", "obj": ["D2.3", "A3.6"], "type": "multi", "level": 3,
-      "stem": "Un MCP server de réservation tourne sur cinq réplicas. Un outil prépare un devis, un second le confirme après l'accord de l'utilisateur, demandé par `input_required`. Entre les deux, le prix voyage dans le `requestState`, encodé en base64. Les tests montrent trois défauts : quatre devis sur cinq sont introuvables, un testeur a confirmé à 40 € un devis de 400 €, et une coupure réseau laisse parfois deux réservations. Quels changements les corrigent ? Choisis trois réponses.",
+      "stem": "Un MCP server de réservation tourne sur cinq réplicas, redéployés plusieurs fois par jour. Un outil prépare un devis, un autre le confirme après l'accord de l'utilisateur, demandé par `input_required`. Le prix voyage dans le `requestState`, en base64. Les tests montrent :\n\n- « devis introuvable » dans 80 % des confirmations\n- un devis de 400 € confirmé à 40 €\n- deux réservations après une coupure réseau\n\nQue faut-il changer ? Choisis trois réponses.",
       "options": [
-        {"t": "Ranger le devis dans une base commune et passer son `devis_id` en argument", "ok": true, "why": "Les devis étaient introuvables parce qu'ils restaient sur un seul réplica. L'identifiant permet à tous de les relire."},
-        {"t": "Annoter l'outil de confirmation avec `idempotentHint` et `destructiveHint`", "ok": false, "why": "Ces annotations déclarent un comportement à l'hôte, elles ne le créent pas. Elles l'aident à décider s'il demande une confirmation."},
-        {"t": "Signer le `requestState`, avec une expiration courte", "ok": true, "why": "Cet état passe par le client, et un texte en base64 se modifie sans peine. La signature rend la modification visible, sur tous les réplicas."},
-        {"t": "Demander l'accord par une elicitation en mode URL, sur une page du service", "ok": false, "why": "Ce mode sert à saisir un secret, comme un numéro de carte, hors du client. Aucun des trois défauts ne porte sur un secret."},
+        {"t": "Ranger le devis dans une base commune et passer son `devis_id` en argument", "ok": true, "why": "80 %, c'est quatre réplicas sur cinq : le devis reste dans la mémoire de celui qui l'a créé. Avec la base et l'identifiant, tous peuvent le relire, même après un déploiement."},
+        {"t": "Annoter l'outil de confirmation avec `idempotentHint` et `destructiveHint`", "ok": false, "why": "Ces annotations déclarent un comportement à l'hôte, elles ne le créent pas : la seconde réservation partirait quand même. Elles aident l'hôte à décider s'il demande une confirmation."},
+        {"t": "Signer le `requestState`, avec une expiration courte", "ok": true, "why": "Cet état passe par le client, et un texte en base64 se modifie sans peine : 400 € y devient 40 €. La signature rend la modification visible, sur tous les réplicas."},
+        {"t": "Activer l'affinité de session, pour garder chaque client sur son réplica", "ok": false, "why": "Le devis serait retrouvé tant que le réplica vit, d'où la tentation. Mais chaque déploiement efface sa mémoire, plusieurs fois par jour. Acceptable pour un état qu'on peut perdre."},
         {"t": "Exiger une idempotency key sur l'outil qui confirme", "ok": true, "why": "Après une coupure, le client renvoie l'appel. La clé fait reconnaître la réservation déjà créée."}
       ],
       "takeaway": "Plusieurs réplicas : état désigné par une référence, état confié au client signé, écritures idempotentes."
-    },
-    {
-      "id": "mcpb-07", "obj": ["D2.3"], "type": "single", "level": 3,
-      "stem": "Un MCP server demande un accord avant chaque remboursement. Le `requestState` contient la commande et le montant. Il est signé et expire après cinq minutes. Un testeur lance une demande avec son compte, copie l'état reçu et le renvoie aussitôt depuis le compte d'une collègue. Le remboursement est accepté au nom de la collègue. Que faut-il ajouter à l'état ?",
-      "options": [
-        {"t": "Un chiffrement, pour que le client ne lise ni la commande ni le montant", "ok": false, "why": "Le testeur n'a eu besoin de rien lire : il a renvoyé l'état tel quel. Bon choix si le contenu devait rester secret."},
-        {"t": "Une expiration plus courte, d'une minute au lieu de cinq", "ok": false, "why": "L'état a été renvoyé aussitôt. Bon choix contre un état rejoué longtemps après."},
-        {"t": "L'identité du demandeur, comparée à celle de la requête reçue", "ok": true, "why": "La signature prouve que l'état n'a pas changé, pas qu'il appartient à celui qui le renvoie. Il faut le lier à l'utilisateur."},
-        {"t": "Une référence vers une base, pour que chaque réplica retrouve la demande", "ok": false, "why": "L'état a bien été relu, puisque le remboursement est passé. Bon choix si des demandes se perdaient d'un réplica à l'autre."}
-      ],
-      "takeaway": "Un état confié au client, et qui décide d'une action, doit être signé, borné dans le temps et lié à son propriétaire."
-    },
-    {
-      "id": "mcpb-08", "obj": ["A3.6"], "type": "single", "level": 3,
-      "stem": "Une plateforme de santé appelle Claude par la Messages API d'Amazon Bedrock, imposée par contrat. Elle a six MCP servers internes en HTTP, partagés par quatre applications. Le prototype, bâti sur l'API Claude, passait par le MCP connector et un tunnel. Comment donner ces outils à Claude en production ?",
-      "options": [
-        {"t": "Garder le connector, avec un tunnel ouvert vers Bedrock", "ok": false, "why": "Le connector n'existe pas sur Bedrock, quel que soit le réseau. Bon choix si l'API Claude restait autorisée."},
-        {"t": "Faire tourner le client MCP dans chaque application", "ok": true, "why": "Ton code lit les outils des six serveurs et les déclare à Claude comme des outils ordinaires, que Bedrock accepte."},
-        {"t": "Passer les six serveurs en stdio, à côté de chaque application", "ok": false, "why": "Il faudrait toujours un client, et les serveurs partagés deviendraient vingt-quatre processus. Bon choix pour un outil de poste, sur des fichiers locaux."},
-        {"t": "Réécrire les six serveurs en outils natifs, dans chaque application", "ok": false, "why": "Quatre copies seraient à tenir à jour, alors que les serveurs existent. Bon choix pour une seule application et un seul système."}
-      ],
-      "takeaway": "Quand la plateforme n'offre pas le connector, ton code devient le client MCP. Les serveurs ne changent pas."
     },
     {
       "id": "mcpb-09", "obj": ["A3.6"], "type": "single", "level": 2,
@@ -113,17 +58,6 @@
         {"t": "Une erreur JSON-RPC, avec un code que le client sait traiter", "ok": true, "why": "La version est l'affaire du protocole, et Claude ne peut pas la changer. L'erreur s'adresse au code du client, qui peut reprendre avec une version acceptée."}
       ],
       "takeaway": "Demande-toi qui peut corriger. Le modèle lit un résultat avec `isError: true`, le code du client lit une erreur JSON-RPC."
-    },
-    {
-      "id": "mcpb-10", "obj": ["A3.6", "D2.3"], "type": "single", "level": 3,
-      "stem": "Un MCP server d'achats range les paniers dans une base commune. Il les désigne par un `panier_id` tiré au hasard, et vérifie l'access token à chaque appel. Un acheteur colle sa conversation avec Claude dans un ticket. Une minute plus tard, une collègue connectée avec son propre compte fait reprendre ce ticket par Claude, qui modifie le panier de l'acheteur. Que faut-il ajouter ?",
-      "options": [
-        {"t": "Une signature sur l'identifiant, pour refuser ceux que le serveur n'a pas créés", "ok": false, "why": "Cet identifiant a bien été créé par le serveur, donc sa signature serait valable. Utile contre un identifiant fabriqué, ce que le tirage au hasard évite déjà."},
-        {"t": "Un scope `paniers:write`, exigé dans le token pour toute modification", "ok": false, "why": "Un scope dit quel genre d'action est permis, pas sur quel panier. La collègue achète aussi, elle l'aurait donc. Bon choix pour bloquer un compte en lecture seule."},
-        {"t": "Le propriétaire du panier, comparé à l'utilisateur du token à chaque appel", "ok": true, "why": "Les deux comptes sont valides, mais un seul possède ce panier. L'identifiant dit de quel panier on parle, et le token dit qui parle : il faut rapprocher les deux."},
-        {"t": "Une expiration du panier après une heure, annoncée dans la description de l'outil", "ok": false, "why": "L'identifiant a servi au bout d'une minute. Bon complément contre un identifiant retrouvé des mois plus tard dans un log."}
-      ],
-      "takeaway": "Une référence d'état désigne, elle n'autorise pas : le serveur vérifie son propriétaire à chaque appel."
     }
   ]
 }

@@ -56,7 +56,7 @@
 
 - **La citer pour** : savoir ce qui oriente Claude Code et ce qui l'arrête vraiment
 - **Son image** : un chantier : le panneau de consignes, le badge et le portique
-- **Ses notions** : settings, permissions allow, ask et deny, claude -p, AGENTS.md, CLAUDE.md, Headless, Hook, Permission mode
+- **Ses notions** : settings, permissions allow, ask et deny, claude -p, AGENTS.md, Auto memory, CLAUDE.md, Headless, Hook, Permission mode, Workspace trust
 - **À proposer à la fin** : Déployer Claude Code dans une organisation (`config-entreprise`) ; Emballer et distribuer des workflows Claude Code (`plugins-distribution`) ; Guardrails à l'exécution (`garde-fous`)
 - **Citée par** : `config-entreprise`, `plugins-distribution`
 
@@ -82,7 +82,7 @@
 
 - **La citer pour** : garder un agent long lucide
 - **Son image** : un plan de travail qu'on range : jeter, résumer, noter dans un carnet, confier ailleurs
-- **Ses notions** : fenêtre saturée, budget de tokens, Compaction, Context editing, Context rot, Context window, Memory tool, Preserved thinking
+- **Ses notions** : fenêtre saturée, budget de tokens, Append-only, Compaction, Context editing, Context rot, Context window, Memory tool, Path traversal, Preserved thinking
 - **À proposer à la fin** : Découverte progressive ou tout charger (`decouverte-progressive`) ; Prompt caching et emballage réutilisable (`prompt-caching`) ; Orchestrateur et subagents (`multi-agents`)
 - **Citée par** : `prompt-caching`, `decouverte-progressive`, `multi-agents`, `execution-durable`
 
@@ -90,7 +90,7 @@
 
 - **La citer pour** : ne pas repayer ce qui ne change pas
 - **Son image** : un marque-page : on reprend la lecture là où rien n'a bougé
-- **Ses notions** : règle du préfixe, écriture et lecture du cache, durée de vie du cache, Cache breakpoint, Cache hit rate, Prompt caching
+- **Ses notions** : règle du préfixe, écriture et lecture du cache, durée de vie du cache, Cache breakpoint, Cache hit rate, Lookback, Prompt caching, TTL (time to live)
 - **À proposer à la fin** : Contexte et mémoire d'un agent long (`contexte-memoire`) ; Le coût d'une flotte d'agents (`cout`) ; La latence, du premier token à la tâche finie (`latence`)
 - **Citée par** : `messages-api`, `contexte-memoire`, `rag`, `latence`, `cout`
 
@@ -166,7 +166,7 @@
 
 - **La citer pour** : donner les bons passages de tes documents
 - **Son image** : un examen à livre ouvert, avec quelqu'un qui choisit les pages
-- **Ses notions** : droits d'accès par document, corpus complet, Agentic search, BM25, Chunking, Contextual retrieval, Embedding, Fine-tuning, Hybrid search, RAG, Reranking
+- **Ses notions** : droits d'accès par document, corpus complet, Agentic search, BM25, Chunking, Contextual retrieval, Embedding, Fine-tuning, Hybrid search, RAG, Reranker, Reranking, Top-k
 - **À proposer à la fin** : Ancrage, citations et diagnostic du retrieval (`ancrage`) ; Découverte progressive ou tout charger (`decouverte-progressive`) ; Prompt caching et emballage réutilisable (`prompt-caching`)
 - **Citée par** : `intro`, `decouverte-progressive`, `ancrage`
 
@@ -174,7 +174,7 @@
 
 - **La citer pour** : vérifier qu'une réponse repose sur une source
 - **Son image** : un journaliste qui doit montrer la phrase de son témoin
-- **Ses notions** : dire « je ne sais pas », métriques de retrieval, Citations, Groundedness, Hallucination, Recall@k
+- **Ses notions** : dire « je ne sais pas », métriques de retrieval, Abstention threshold, Citations, Groundedness, Hallucination, Oracle context, Recall@k
 - **À proposer à la fin** : RAG, agentic search ou corpus complet (`rag`) ; Concevoir un système d'évaluation (`evals`) ; Diagnostiquer une panne complexe (`diagnostic`)
 - **Citée par** : `rag`, `evals`, `diagnostic`
 
@@ -182,7 +182,7 @@
 
 - **La citer pour** : retirer à un agent les droits en trop
 - **Son image** : une carte d'hôtel : elle ouvre ta chambre, pas toutes les autres
-- **Ses notions** : audit des outils, retirer, réduire, remplacer, Blast radius, Capability bloat, Excessive agency, Least privilege
+- **Ses notions** : audit des outils, retirer, réduire, remplacer, Blast radius, Capability bloat, Excessive agency, Least privilege, Minimal footprint
 - **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; Identité, autorisation et secrets (`identite-secrets`) ; Découverte progressive ou tout charger (`decouverte-progressive`)
 - **Citée par** : `tool-use`, `decouverte-progressive`, `identite-secrets`, `injection-menaces`
 
@@ -190,7 +190,7 @@
 
 - **La citer pour** : savoir au nom de qui un agent agit
 - **Son image** : une procuration : qui signe, pour qui, et jusqu'à quel montant
-- **Ses notions** : OAuth, clé API statique, identité de l'agent ou de l'utilisateur, Audience (aud), Audit log, Claim, Confused deputy, JWT (JSON Web Token), On-behalf-of, Scope, Secret scanning, Token passthrough, Vault, Workload Identity Federation (WIF), Workspace
+- **Ses notions** : OAuth, clé API statique, identité de l'agent ou de l'utilisateur, Audience (aud), Audit log, Claim, Confused deputy, JWT (JSON Web Token), On-behalf-of, Scope, Secret scanning, Step-up, Token passthrough, Vault, Workload Identity Federation (WIF), Workspace
 - **À proposer à la fin** : Outils et moindre privilège (`outils-moindre-privilege`) ; MCP en production (`mcp-production`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
 - **Citée par** : `mcp-bases`, `connexions`, `outils-moindre-privilege`, `mcp-production`, `conformite`, `sans-surveillance`
 
@@ -208,7 +208,7 @@
 
 - **La citer pour** : faire survivre un agent long à un crash
 - **Son image** : la sauvegarde d'un jeu vidéo : on repart du dernier point, pas du début
-- **Ses notions** : reprise de session, fenêtre entre l'effet et la note, Checkpoint, Durable execution, Event sourcing, Fencing token, Lease
+- **Ses notions** : reprise de session, fenêtre entre l'effet et la note, Checkpoint, Durable execution, Durable workflow engine, Event sourcing, Fencing token, Graceful shutdown, Lease
 - **À proposer à la fin** : Fiabilité d'un service Claude (`fiabilite`) ; Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`) ; Contexte et mémoire d'un agent long (`contexte-memoire`)
 - **Citée par** : `sdk-managed-agents`, `fiabilite`, `hitl`, `sans-surveillance`
 
@@ -232,7 +232,7 @@
 
 - **La citer pour** : savoir ce que coûte vraiment une tâche réussie
 - **Son image** : la note d'un restaurant partagée entre tables : qui a commandé quoi
-- **Ses notions** : coût par tâche réussie d'une flotte, budgets par tenant, Cascade, Escalation rate, Task budget
+- **Ses notions** : coût par tâche réussie d'une flotte, budgets par tenant, Cascade, Cost per successful task, Escalation rate, Task budget
 - **À proposer à la fin** : Prompt caching et emballage réutilisable (`prompt-caching`) ; Débit, quotas et planification de capacité (`debit-capacite`) ; Choisir le modèle et l'effort (`choix-modele-effort`)
 - **Citée par** : `prompt-caching`, `choix-modele-effort`, `architecture-valeur`, `debit-capacite`, `latence`
 
@@ -250,7 +250,7 @@
 
 - **La citer pour** : mesurer si un système marche avant de le livrer
 - **Son image** : l'examen du permis : des situations choisies d'avance, et une note qui autorise à rouler
-- **Ses notions** : eval de capacité, eval de régression, couverture, Eval, Golden set, Grader, Holdout set, pass@k, pass^k, Proxy metric, Slice, Trajectory
+- **Ses notions** : eval de capacité, eval de régression, couverture, Contamination, Eval, Eval saturation, Golden set, Grader, Holdout set, Outcome, pass@k, pass^k, Proxy metric, Slice, Trajectory, Transcript
 - **À proposer à la fin** : Construire et calibrer un LLM-as-judge (`juge-llm`) ; Comparer deux configurations sans se tromper (`experiences`) ; Ancrage, citations et diagnostic du retrieval (`ancrage`)
 - **Citée par** : `prompts`, `choix-modele-effort`, `ancrage`, `juge-llm`, `experiences`, `changements`, `biais`
 
@@ -258,7 +258,7 @@
 
 - **La citer pour** : faire noter des réponses par un modèle
 - **Son image** : un correcteur à qui on fait d'abord noter des copies déjà notées
-- **Ses notions** : pouvoir de blocage du juge, Anchor set, Base rate, Calibration, Cohen's kappa, Confusion matrix, Inter-rater reliability, Judge drift, LLM-as-judge, Position bias, Precision, Recall, Rubric, Verbosity bias
+- **Ses notions** : pouvoir de blocage du juge, Anchor set, Base rate, Calibration, Cohen's kappa, Confusion matrix, Control pair, Inter-rater reliability, Judge drift, LLM-as-judge, Position bias, Precision, Recall, Rubric, Self-preference, Verbosity bias
 - **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`) ; Comparer deux configurations sans se tromper (`experiences`)
 - **Citée par** : `evals`, `experiences`, `monitoring`, `garde-fous`, `revue-responsabilite`
 
@@ -266,7 +266,7 @@
 
 - **La citer pour** : savoir si un progrès est réel ou un coup de chance
 - **Son image** : deux recettes goûtées par les mêmes personnes, à l'aveugle
-- **Ses notions** : nombre de cas, comparaisons multiples, A/B test, Confidence interval, Interleaving, Minimum detectable effect, Non-inferiority, Novelty effect, Paired comparison, Power, Sample ratio mismatch, Standard error
+- **Ses notions** : nombre de cas, comparaisons multiples, A/B test, Confidence interval, Discordant pairs, Interleaving, Minimum detectable effect, Multiple comparisons, Non-inferiority, Novelty effect, Paired comparison, Peeking, Power, Sample ratio mismatch, Standard error
 - **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; Construire et calibrer un LLM-as-judge (`juge-llm`) ; Télémétrie et instrumentation (`telemetrie`)
 - **Citée par** : `evals`, `juge-llm`, `migration-modele`, `plugins-distribution`
 
@@ -274,7 +274,7 @@
 
 - **La citer pour** : changer un outil sans casser ceux qui s'en servent
 - **Son image** : refaire un pont sans couper la circulation
-- **Ses notions** : déploiement progressif, versions d'outils et de prompts, Breaking change, Canary
+- **Ses notions** : déploiement progressif, versions d'outils et de prompts, Breaking change, Canary, Expand and contract
 - **À proposer à la fin** : Migrer d'un modèle à l'autre (`migration-modele`) ; Concevoir un système d'évaluation (`evals`) ; Télémétrie et instrumentation (`telemetrie`)
 - **Citée par** : `mcp-production`, `migration-modele`
 
@@ -326,7 +326,7 @@
 
 - **La citer pour** : empêcher un texte piégé de donner des ordres
 - **Son image** : un inconnu glisse un faux ordre du patron dans une pile de courrier
-- **Ses notions** : contenu non fiable, tests adverses, Canary token, DNS rebinding, Domain fronting, Exfiltration, Jailbreak, Lethal trifecta, Memory poisoning, OWASP Top 10 for LLM Applications, Prompt injection, Red teaming, SSRF (Server-Side Request Forgery), Taint tracking, Tool poisoning
+- **Ses notions** : contenu non fiable, tests adverses, Canary token, Content Security Policy (CSP), DNS rebinding, Domain fronting, Exfiltration, Jailbreak, Lethal trifecta, Memory poisoning, OWASP Top 10 for LLM Applications, Prompt injection, Red teaming, SSRF (Server-Side Request Forgery), Taint tracking, Tool poisoning
 - **À proposer à la fin** : Outils et moindre privilège (`outils-moindre-privilege`) ; Guardrails à l'exécution (`garde-fous`) ; Évaluer et classer les risques d'un déploiement (`risques`)
 - **Citée par** : `tool-use`, `outils-moindre-privilege`, `garde-fous`, `risques`, `sans-surveillance`
 
@@ -342,7 +342,7 @@
 
 - **La citer pour** : placer une validation humaine au bon endroit
 - **Son image** : le bouton d'arrêt d'une ligne : un seul, au bon poste, qu'on regarde vraiment
-- **Ses notions** : fatigue d'approbation, délais et escalade, Gate, Human-in-the-loop (HITL), Seeded errors
+- **Ses notions** : fatigue d'approbation, délais et escalade, canUseTool, Gate, Human-in-the-loop (HITL), Seeded errors
 - **À proposer à la fin** : Déléguer : Claude, l'humain ou les deux (`delegation`) ; Exécution durable d'un agent (`execution-durable`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`)
 - **Citée par** : `delegation`, `garde-fous`, `biais`, `revue-responsabilite`
 
@@ -358,7 +358,7 @@
 
 - **La citer pour** : traduire une obligation en réglage
 - **Son image** : un coffre de banque : où il est, combien de temps on garde, qui a signé le registre
-- **Ses notions** : HIPAA, RGPD, chiffrement, BAA (Business Associate Agreement), CMEK, Data residency, PHI (Protected Health Information), PII, Retention, Tenant isolation, Zero data retention (ZDR)
+- **Ses notions** : HIPAA, RGPD, chiffrement, BAA (Business Associate Agreement), CMEK, Data residency, Data retention, Enterprise Frontier Safeguards (EFS), HIPAA, PHI (Protected Health Information), PII, Pseudonymisation, Retention, Tenant isolation, Zero data retention (ZDR)
 - **À proposer à la fin** : Choisir la surface et le runtime (`surfaces-runtimes`) ; Télémétrie et instrumentation (`telemetrie`) ; Identité, autorisation et secrets (`identite-secrets`)
 - **Citée par** : `modeles`, `surfaces-runtimes`, `identite-secrets`, `telemetrie`, `config-entreprise`
 
@@ -366,7 +366,7 @@
 
 - **La citer pour** : mesurer un écart entre groupes et trouver sa source
 - **Son image** : une balance mal réglée : deux colis identiques, deux poids différents
-- **Ses notions** : métriques d'équité, sources d'un biais, Counterfactual test, Ground truth
+- **Ses notions** : métriques d'équité, sources d'un biais, Counterfactual test, Fairness metrics, Ground truth, Proxy variable
 - **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; L'humain dans la boucle (`hitl`) ; Écrire une décision : l'ADR (`adr`)
 - **Citée par** : aucune pour l'instant
 
@@ -426,7 +426,7 @@
 
 - **La citer pour** : vérifier du code écrit par une IA
 - **Son image** : une signature au bas d'un plan : quelqu'un en répond
-- **Ses notions** : revue IA, faux contrôles, propriétaire humain, Escaped defect, Rubber stamping, Separation of duties, Shadow mode
+- **Ses notions** : revue IA, faux contrôles, propriétaire humain, Code owner, Escaped defect, Rubber stamping, Separation of duties, Shadow mode
 - **À proposer à la fin** : Construire et calibrer un LLM-as-judge (`juge-llm`) ; L'humain dans la boucle (`hitl`) ; Lancer une flotte d'agents sur du code (`flotte-parallele`)
 - **Citée par** : `juge-llm`, `hitl`, `flotte-parallele`
 
@@ -434,7 +434,7 @@
 
 - **La citer pour** : laisser tourner un agent la nuit
 - **Son image** : un gardien de nuit : une ronde précise, peu de clés, et un numéro à appeler
-- **Ses notions** : déclencheur livré deux fois, planification, escalade, Alert storm
+- **Ses notions** : déclencheur livré deux fois, planification, escalade, Alert storm, Dead man's switch
 - **À proposer à la fin** : Exécution durable d'un agent (`execution-durable`) ; Injection, exfiltration et tests adverses (`injection-menaces`) ; Identité, autorisation et secrets (`identite-secrets`)
 - **Citée par** : `execution-durable`, `flotte-parallele`
 
@@ -444,6 +444,7 @@
 |---|---|
 | A/B test | `experiences` |
 | A2A (Agent2Agent) | `connexions` |
+| Abstention threshold | `ancrage` |
 | Adaptive thinking | `modeles` |
 | ADR (Architecture Decision Record) | `adr` |
 | Advisor | `multi-agents` |
@@ -461,12 +462,14 @@
 | API Claude | `surfaces-runtimes` |
 | API sans mémoire (stateless) | `messages-api` |
 | appels parallèles | `tool-use` |
+| Append-only | `contexte-memoire` |
 | ask et deny | `claude-code-bases` |
 | Async tools | `tool-use` |
 | Audience (aud) | `identite-secrets` |
 | audit des outils | `outils-moindre-privilege` |
 | Audit log | `identite-secrets` |
 | Augmented LLM | `patterns` |
+| Auto memory | `claude-code-bases` |
 | Automation bias | `delegation` |
 | BAA (Business Associate Agreement) | `conformite` |
 | Backoff | `fiabilite` |
@@ -493,6 +496,7 @@
 | Calibration | `juge-llm` |
 | Canary | `changements` |
 | Canary token | `injection-menaces` |
+| canUseTool | `hitl` |
 | Capability bloat | `outils-moindre-privilege` |
 | capture du contenu | `telemetrie` |
 | Cascade | `cout` |
@@ -515,6 +519,7 @@
 | clé API statique | `identite-secrets` |
 | client | `mcp-bases` |
 | CMEK | `conformite` |
+| Code owner | `revue-responsabilite` |
 | Cohen's kappa | `juge-llm` |
 | communication | `incidents` |
 | Compaction | `contexte-memoire` |
@@ -524,6 +529,8 @@
 | Confidence interval | `experiences` |
 | Confused deputy | `identite-secrets` |
 | Confusion matrix | `juge-llm` |
+| Contamination | `evals` |
+| Content Security Policy (CSP) | `injection-menaces` |
 | contenu non fiable | `injection-menaces` |
 | Context editing | `contexte-memoire` |
 | Context isolation | `multi-agents` |
@@ -533,8 +540,10 @@
 | contexte | `intro` |
 | Contextual retrieval | `rag` |
 | contrainte limitante du choix | `choix-modele-effort` |
+| Control pair | `juge-llm` |
 | corpus complet | `rag` |
 | Correlated failure | `flotte-parallele` |
+| Cost per successful task | `cout` |
 | couches de contrôle | `garde-fous` |
 | Counterfactual test | `biais` |
 | coût et cache dans les traces | `telemetrie` |
@@ -546,7 +555,9 @@
 | critères de sortie | `prompts` |
 | Custom tool | `sdk-managed-agents` |
 | Data residency | `conformite` |
+| Data retention | `conformite` |
 | date de coupure | `modeles` |
+| Dead man's switch | `sans-surveillance` |
 | déclencheur livré deux fois | `sans-surveillance` |
 | décomposition de l'attente | `latence` |
 | découpage par fichiers et contrats | `flotte-parallele` |
@@ -559,17 +570,20 @@
 | dérive et régression | `monitoring` |
 | description d'un outil | `tool-use` |
 | dire « je ne sais pas » | `ancrage` |
+| Discordant pairs | `experiences` |
 | Distribution drift | `monitoring` |
 | DNS rebinding | `injection-menaces` |
 | Domain fronting | `injection-menaces` |
 | droits d'accès par document | `rag` |
 | Durable execution | `execution-durable` |
+| Durable workflow engine | `execution-durable` |
 | durée de vie du cache | `prompt-caching` |
 | Dynamic workflow | `flotte-parallele` |
 | écriture et lecture du cache | `prompt-caching` |
 | Effort | `choix-modele-effort` |
 | Elicitation | `mcp-bases` |
 | Embedding | `rag` |
+| Enterprise Frontier Safeguards (EFS) | `conformite` |
 | environnement et événements de Managed Agents | `sdk-managed-agents` |
 | erreurs 429 et 529 | `fiabilite` |
 | erreurs HTTP | `messages-api` |
@@ -581,6 +595,7 @@
 | Eval | `evals` |
 | eval de capacité | `evals` |
 | eval de régression | `evals` |
+| Eval saturation | `evals` |
 | Evaluator-optimizer | `patterns` |
 | événements du streaming | `messages-api` |
 | Event sourcing | `execution-durable` |
@@ -588,9 +603,11 @@
 | Exemplar | `monitoring` |
 | exemples | `prompts` |
 | Exfiltration | `injection-menaces` |
+| Expand and contract | `changements` |
 | Fable) | `modeles` |
 | Fail open, fail closed | `garde-fous` |
 | Failure cohort | `monitoring` |
+| Fairness metrics | `biais` |
 | Fallback | `fiabilite` |
 | Fan-out | `flotte-parallele` |
 | Fast mode | `latence` |
@@ -608,6 +625,7 @@
 | Golden set | `evals` |
 | Google Cloud | `surfaces-runtimes` |
 | goulot de la chaîne | `architecture-valeur` |
+| Graceful shutdown | `execution-durable` |
 | Grader | `evals` |
 | Ground truth | `biais` |
 | Groundedness | `ancrage` |
@@ -622,6 +640,7 @@
 | Hedged request | `latence` |
 | Hidden dependency | `plugins-distribution` |
 | hiérarchie d'agents | `multi-agents` |
+| HIPAA | `conformite` |
 | HIPAA | `conformite` |
 | Holdout set | `evals` |
 | Hook | `claude-code-bases` |
@@ -650,6 +669,7 @@
 | LLM-as-judge | `juge-llm` |
 | Load shedding | `incidents` |
 | Loi de Little | `architecture-valeur` |
+| Lookback | `prompt-caching` |
 | maintenance | `architecture-valeur` |
 | Managed settings | `config-entreprise` |
 | Marketplace | `plugins-distribution` |
@@ -666,10 +686,12 @@
 | métriques d'équité | `biais` |
 | métriques de retrieval | `ancrage` |
 | Microsoft Foundry | `surfaces-runtimes` |
+| Minimal footprint | `outils-moindre-privilege` |
 | Minimum detectable effect | `experiences` |
 | mitigation | `incidents` |
 | modèle | `diagnostic` |
 | MRTR (Multi Round-Trip Requests) | `mcp-bases` |
+| Multiple comparisons | `experiences` |
 | Noisy neighbor | `debit-capacite` |
 | nombre de cas | `experiences` |
 | Non-inferiority | `experiences` |
@@ -679,8 +701,10 @@
 | On-behalf-of | `identite-secrets` |
 | OpenTelemetry | `telemetrie` |
 | Opus | `modeles` |
+| Oracle context | `ancrage` |
 | Orchestrator-workers | `multi-agents` |
 | ordre d'intégration | `flotte-parallele` |
+| Outcome | `evals` |
 | outil ou données | `diagnostic` |
 | Over-redaction | `garde-fous` |
 | OWASP Top 10 for LLM Applications | `injection-menaces` |
@@ -692,6 +716,8 @@
 | parité entre plateformes | `mcp-production` |
 | pass@k, pass^k | `evals` |
 | passage de relais | `handoff` |
+| Path traversal | `contexte-memoire` |
+| Peeking | `experiences` |
 | Permission mode | `claude-code-bases` |
 | permissions allow | `claude-code-bases` |
 | PHI (Protected Health Information) | `conformite` |
@@ -717,6 +743,8 @@
 | prompts | `mcp-bases` |
 | propriétaire humain | `revue-responsabilite` |
 | Proxy metric | `evals` |
+| Proxy variable | `biais` |
+| Pseudonymisation | `conformite` |
 | questions de discovery | `exigences-sla` |
 | quotas | `debit-capacite` |
 | RAG | `rag` |
@@ -732,6 +760,7 @@
 | règle du préfixe | `prompt-caching` |
 | remplacer | `outils-moindre-privilege` |
 | reprise de session | `execution-durable` |
+| Reranker | `rag` |
 | Reranking | `rag` |
 | Residual risk | `risques` |
 | resources | `mcp-bases` |
@@ -758,6 +787,7 @@
 | Scope | `identite-secrets` |
 | Secret scanning | `identite-secrets` |
 | Seeded errors | `hitl` |
+| Self-preference | `juge-llm` |
 | Semantic conflict | `flotte-parallele` |
 | Sensitivity analysis | `architecture-valeur` |
 | Separation of duties | `revue-responsabilite` |
@@ -782,6 +812,7 @@
 | Stakes | `delegation` |
 | Standard error | `experiences` |
 | stdio | `mcp-bases` |
+| Step-up | `identite-secrets` |
 | Stop reason | `messages-api` |
 | Stopping criterion | `architecture-valeur` |
 | Straggler | `multi-agents` |
@@ -810,10 +841,13 @@
 | tool_choice | `tool-use` |
 | tool_use et tool_result | `tool-use` |
 | tools | `mcp-bases` |
+| Top-k | `rag` |
 | Trace | `telemetrie` |
 | Trade-off | `adr` |
 | Trajectory | `evals` |
+| Transcript | `evals` |
 | tri | `incidents` |
+| TTL (time to live) | `prompt-caching` |
 | tunnel vers un serveur privé | `mcp-production` |
 | Underspecified prompt | `prompts` |
 | usage | `messages-api` |
@@ -827,6 +861,7 @@
 | Workflow | `patterns` |
 | Workload Identity Federation (WIF) | `identite-secrets` |
 | Workspace | `identite-secrets` |
+| Workspace trust | `claude-code-bases` |
 | Worktree | `flotte-parallele` |
 | Zero data retention (ZDR) | `conformite` |
 | Zero-shot | `prompts` |

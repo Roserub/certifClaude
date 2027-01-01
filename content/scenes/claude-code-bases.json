@@ -12,7 +12,7 @@
   },
   "tubes": [["consigne", "claude"], ["claude", "hook"], ["hook", "deny"], ["deny", "ask"], ["ask", "allow"], ["allow", "exec"]],
   "etapes": [
-    { "leg": "Tu écris « ne lis jamais .env » dans CLAUDE.md. Claude reçoit la consigne et essaie de la suivre. <b>Le harness, lui, ne la fait pas respecter</b>.",
+    { "leg": "Tu écris « ne lis jamais .env » dans CLAUDE.md. Claude essaie de suivre la consigne. <b>Le harness (le programme claude) ne la fait pas respecter</b>.",
       "flux": [["consigne", "claude", "jaune", "consigne"]], "on": ["consigne", "claude"],
       "txt": { "appel": "aucun" },
       "ecran": "[j]# CLAUDE.md[/]\nNe lis JAMAIS le fichier .env.\n\n[j]// .claude/settings.json[/]\n\"permissions\": {\n  \"deny\": [r][][/]\n}" },
@@ -32,7 +32,7 @@
       "flux": [["claude", "hook", "rose"], ["hook", "deny", "rose"], ["deny", "ask", "orange"], ["ask", "allow", "orange", "stop"]], "on": ["claude", "hook", "deny", "ask"],
       "txt": { "appel": "git push" },
       "ecran": "[j]// mode bypassPermissions[/]\n\"ask\":  [\"Bash(git push *)\"]\n\"deny\": [\"Read(./.env)\"]\n\nnpm test               exécuté\n[v]git push origin main   demandé[/]\n[r]Read(.env)              refusé[/]" },
-    { "leg": "Un hook PreToolUse voit l'appel avant les règles. <b>Le code 2 bloque</b> : avec exit 1 ou un script en panne, le hook ne bloque rien par défaut.",
+    { "leg": "Un hook PreToolUse est ton propre script, lancé avant les règles. <b>Son code de sortie 2 bloque</b>. Avec exit 1 ou une panne, il ne bloque rien par défaut.",
       "flux": [["claude", "hook", "rose"], ["hook", "deny", "rouge", "stop"]], "on": ["claude", "hook"],
       "txt": { "appel": "kubectl" },
       "ecran": "[j]# hook PreToolUse[/]\n[v]exit 2          appel bloqué[/]\nexit 1          appel continue\nscript absent   appel continue\n\n[j]// avec un réglage de plus[/]\n\"onFailure\": \"block\"\n[v]exit 1          appel bloqué\nscript absent   appel bloqué[/]" },

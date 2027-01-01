@@ -77,30 +77,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent lit des e-mails externes. Dans son ADR, le risque résiduel dit : « En test, 4 e-mails piégés sur 200 ont orienté une réponse. Aucun n'a déclenché d'envoi, car une personne approuve chaque message. Le test est rejoué chaque mois. » Que manque-t-il pour que ce risque soit complet ?",
+   "stem": "Un agent prépare des réponses à des e-mails externes. Son ADR décrit ainsi le risque résiduel :\n\n« Le 11 janvier, 4 e-mails piégés sur 200 ont orienté un brouillon. Claire, au support, approuve chaque envoi. La sécurité relit 200 envois par semaine et donne l'alerte au premier cas. »\n\nQue manque-t-il à ce paragraphe ?",
    "options": [
     {
-     "t": "La mesure qui montre que l'événement arrive",
+     "t": "La mesure qui dit à quelle fréquence l'événement arrive",
      "ok": false,
-     "why": "Elle y est : 4 e-mails piégés sur 200. Elle manque dans une phrase comme « le risque d'injection est faible »."
+     "why": "Elle y est : 4 e-mails piégés sur 200, avec la date. Elle manque dans une phrase comme « le risque d'injection est faible »."
     },
     {
-     "t": "Le contrôle qui limite l'effet de l'événement",
+     "t": "Le contrôle qui arrête l'événement avant un envoi",
      "ok": false,
-     "why": "Il y est : une personne approuve chaque message avant l'envoi."
+     "why": "Tu peux trouver ce contrôle fragile, mais il est écrit : Claire approuve chaque envoi. Il manquerait si l'agent envoyait ses brouillons seul."
     },
     {
-     "t": "Le moyen de voir que l'événement se reproduit",
+     "t": "Le signal qui révèle l'événement une fois en production",
      "ok": false,
-     "why": "Il y est : le test est rejoué chaque mois."
+     "why": "Il y est : la sécurité relit de vrais envois chaque semaine, avec une alerte. Il manquerait si l'équipe ne faisait que rejouer son test."
     },
     {
-     "t": "La personne qui accepte que l'événement arrive",
+     "t": "La personne qui accepte l'événement malgré les contrôles",
      "ok": true,
-     "why": "Le texte donne l'événement, sa limite et sa détection. Personne n'a encore accepté ce qui reste, donc personne n'en répond."
+     "why": "Claire contrôle, la sécurité détecte : deux noms donnent l'impression que tout est couvert. Mais personne n'a accepté ce qui passera quand même, donc personne n'en répond."
     }
    ],
-   "takeaway": "Un risque résiduel utile nomme l'événement, la limite, la détection et la personne qui l'accepte."
+   "takeaway": "Un risque résiduel utile nomme l'événement, son effet, sa limite, sa détection et la personne qui l'accepte. Contrôler un risque n'est pas l'accepter."
   },
   {
    "id": "adr-03",
@@ -109,67 +109,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "Un agent d'analyse a été testé sur 350 contrats en français : il a trouvé 91 % des clauses à risque. Le code du service refuse tout contrat de plus de 200 pages. Quelles phrases de l'ADR affirment plus que ce que l'équipe sait ? Choisis deux réponses.",
+   "stem": "Le 11 janvier, un agent trouve 91 % des clauses à risque dans 350 contrats de trois clients pilotes. Le 20, l'équipe raccourcit son prompt. Il sert maintenant quarante clients. Le service commence par `if pages > 200: raise ValueError`. Quelles phrases de l'ADR affirment plus que ce que l'équipe sait ? Choisis deux réponses.",
    "options": [
     {
-     "t": "« Aucun contrat de plus de 200 pages n'arrive jusqu'au modèle. »",
+     "t": "« Un contrat de 250 pages n'atteindra jamais le modèle. »",
      "ok": false,
-     "why": "Le ton est absolu, et c'est justifié : le code impose cette règle, et un test le vérifie."
+     "why": "Le ton est absolu, et c'est justifié : la première ligne du service refuse ce contrat. La phrase serait trop sûre si la limite n'était qu'une consigne du prompt."
     },
     {
-     "t": "« Sur les contrats en anglais, environ neuf clauses sur dix seront trouvées. »",
+     "t": "« Chez nos clients, l'agent trouve environ neuf clauses à risque sur dix. »",
      "ok": true,
-     "why": "Le test ne contenait que des contrats en français. Le taux ne se transporte pas à une autre langue."
+     "why": "Le test couvre trois clients pilotes, et l'agent en sert quarante. Pour les autres, ce taux est une supposition écrite comme une mesure."
     },
     {
-     "t": "« Sur les contrats testés, environ une clause à risque sur dix a été manquée. »",
+     "t": "« Au test de janvier, l'agent a manqué près d'une clause à risque sur dix. »",
      "ok": false,
-     "why": "C'est la mesure, dite par son mauvais côté : 9 % des clauses à risque ont été manquées."
+     "why": "C'est la mesure, dite par son mauvais côté : 9 % des clauses manquées, avec sa date. Elle irait trop loin si elle parlait de la version d'aujourd'hui."
     },
     {
-     "t": "« Le modèle suivant trouvera au moins 91 % des clauses à risque. »",
+     "t": "« La version en service trouve 91 % des clauses à risque du jeu de test. »",
      "ok": true,
-     "why": "Le score appartient à la configuration mesurée. Un autre modèle demande une nouvelle eval."
+     "why": "Le jeu est le bon, donc la phrase paraît prudente. Mais le prompt a été raccourci après le test : le score appartient à l'ancienne version, et l'eval est à relancer."
     },
     {
-     "t": "« Nous supposons que les contrats resteront en français, et une alerte suit leur langue. »",
+     "t": "« Nous supposons que les autres contrats ressemblent à ceux du test ; une alerte suit l'écart. »",
      "ok": false,
-     "why": "La phrase s'annonce comme une hypothèse et donne le signal qui la contredirait."
+     "why": "La phrase paraît fragile, mais elle s'annonce comme une hypothèse et donne le signal qui la contredirait. C'est la bonne forme pour ce qu'on n'a pas mesuré."
     }
    ],
-   "takeaway": "Classe chaque affirmation : imposée, mesurée ou supposée. Une phrase peut être absolue et vraie si le code l'impose."
-  },
-  {
-   "id": "adr-04",
-   "obj": [
-    "A6.2"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un ADR laisse un agent clore des alertes mineures, jour et nuit. L'agent prend 93 % de bonnes décisions sur 400 cas, pour un plancher de 90 %. En cas de doute, il passe la main à l'opérateur. Dans les notes, l'exploitation dit : « Personne ne prend la main entre 22 h et 6 h. » Quelle correction demander en premier ?",
-   "options": [
-    {
-     "t": "Ajouter au taux de 93 % son intervalle de confiance",
-     "ok": false,
-     "why": "L'ADR y gagnerait en honnêteté, mais les doutes de la nuit iraient encore à une personne absente. À demander ensuite."
-    },
-    {
-     "t": "Laisser les alertes douteuses ouvertes jusqu'au matin",
-     "ok": true,
-     "why": "Le seul guardrail prévu est une personne absente la nuit. Pour des alertes mineures, attendre 6 h est un défaut sûr."
-    },
-    {
-     "t": "Relever le plancher à 95 % pour les décisions de nuit",
-     "ok": false,
-     "why": "Un agent meilleur aurait encore des doutes, et personne pour les traiter. Utile si une erreur coûtait plus cher la nuit."
-    },
-    {
-     "t": "Élargir les cas de doute transmis à l'opérateur",
-     "ok": false,
-     "why": "Plus d'alertes partiraient vers un poste vide. Bon réglage aux heures où l'opérateur est là."
-    }
-   ],
-   "takeaway": "Vérifie que chaque contrôle de l'ADR est compatible avec les contraintes de ceux qui doivent l'exécuter."
+   "takeaway": "Classe chaque affirmation : imposée, mesurée ou supposée. Une mesure ne vaut que pour la version et la population testées."
   },
   {
    "id": "adr-05",
@@ -178,30 +146,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Le modèle choisi dans l'ADR-007 sera retiré au printemps. L'équipe rejoue l'évaluation sur le même jeu de test. Un autre modèle fait mieux, pour un coût plus bas, et la direction valide le changement. Que faire de l'ADR-007 ?",
+   "stem": "En janvier, l'ADR-007 retient un modèle à 92 % de bonnes réponses, pour un plancher de 90 %. Il se rouvre si un modèle moins cher sort. En avril, l'équipe rejoue l'eval : 91 % pour le modèle retenu, 88 % pour un nouveau, deux fois moins cher. Un audit est prévu en mai. Que faire de l'ADR-007 ?",
    "options": [
     {
-     "t": "Le garder en vigueur, avec une note de revue datée",
+     "t": "Le passer à « remplacé », et signer un nouvel ADR avec les scores d'avril",
      "ok": false,
-     "why": "C'est la bonne suite quand la nouvelle évaluation confirme le choix. Ici, le modèle change."
+     "why": "Bon réflexe quand le choix change, et l'ADR vient d'être rouvert. Mais à 88 %, le nouveau modèle est sous le plancher de 90 % : la décision reste la même, et rien ne la remplace."
     },
     {
-     "t": "Le mettre à jour avec le nouveau modèle et les nouveaux scores",
+     "t": "Mettre ses scores à jour, pour que l'audit lise les chiffres d'avril",
      "ok": false,
-     "why": "On perdrait la décision telle qu'elle a été signée. Elle explique les données et les incidents de cette période."
+     "why": "Les chiffres seraient frais, mais on perdrait ceux qui ont fondé la décision signée en janvier. Cette mise à jour convient à un tableau de suivi, pas à un ADR accepté."
     },
     {
-     "t": "Le marquer « remplacé », et écrire un ADR pour le nouveau choix",
+     "t": "Ajouter à la fin une note de revue datée d'avril, et garder le reste",
      "ok": true,
-     "why": "La décision change, donc elle a son propre ADR, avec ses preuves et ses compromis. L'ancien reste lisible."
+     "why": "Le nouveau modèle est sous le plancher, donc le choix tient. La note montre que l'équipe a revu la décision et pourquoi, et le texte signé en janvier reste intact."
     },
     {
-     "t": "Le garder en vigueur, et noter le nouveau modèle dans le manifeste",
+     "t": "Le laisser tel quel, et ranger les scores d'avril dans le manifeste",
      "ok": false,
-     "why": "Le manifeste dit ce qui tourne, pas pourquoi. L'ADR en vigueur contredirait la production."
+     "why": "Le manifeste dit ce qui tourne, pas pourquoi on a gardé ce choix. En mai, l'auditeur lirait un ADR qui devait se rouvrir, sans savoir qu'il l'a été. Bon endroit pour la version de l'eval."
     }
    ],
-   "takeaway": "Un ADR accepté ne se réécrit pas. Une nouvelle décision donne un nouvel ADR."
+   "takeaway": "Un ADR accepté ne se réécrit pas. Si le choix change, un nouvel ADR le remplace. Si le choix tient, une note de revue datée suffit."
   },
   {
    "id": "adr-10",
@@ -242,30 +210,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un ADR a retenu une sandbox maison pour exécuter du code, car la plateforme cloud choisie ne proposait pas cette fonction. L'ADR se rouvre si la qualité baisse, si le coût dépasse le plafond ou si le modèle est retiré. Un an plus tard, la plateforme propose la fonction depuis huit mois, et l'équipe entretient toujours sa sandbox. Quelle ligne manquait à l'ADR ?",
+   "stem": "Extraits d'un ADR signé en janvier :\n\n- Décision : une sandbox maison pour exécuter du code\n- Écarté : la sandbox du cloud, qui ne joint pas le réseau interne\n\nEn novembre, un collègue découvre que la sandbox du cloud joint ce réseau depuis mars. Entretenir la nôtre prend trois jours par mois. Quelle ligne de l'ADR aurait alerté l'équipe avant l'été ?",
    "options": [
     {
-     "t": "Un seuil de coût plus bas, pour que l'entretien de la sandbox déclenche la revue",
+     "t": "« Revoir la décision chaque année en janvier, avec les parties prenantes »",
      "ok": false,
-     "why": "Le coût de la sandbox n'a pas bougé, donc aucun seuil raisonnable ne signale l'arrivée de la fonction. Bon ajout quand une dépense dérive."
+     "why": "Une date fixe est une bonne idée. Mais la fonction est arrivée en mars : cette revue serait tombée dix mois plus tard. Ce rythme convient à une règle qui change rarement."
     },
     {
-     "t": "Une revue de qualité chaque mois, sur un échantillon des exécutions de code",
+     "t": "« Relire chaque mois les annonces de retrait publiées par le fournisseur »",
      "ok": false,
-     "why": "La sandbox fonctionne, et sa qualité est stable. Cette revue ne dit rien des options qui apparaissent ailleurs."
+     "why": "Le rythme est bon, et on surveille bien le fournisseur. Mais ces annonces disent ce qui disparaît, pas ce qui arrive. Bonne ligne pour un ADR qui dépend d'un modèle précis."
     },
     {
-     "t": "Une date de revue liée à la raison du choix : la fonction absente de la plateforme",
+     "t": "« Vérifier chaque trimestre si la raison du rejet tient encore »",
      "ok": true,
-     "why": "L'option avait été écartée faute de fonction. Cette raison peut disparaître sans qu'aucune mesure de l'équipe ne change, donc on la surveille à date fixe."
+     "why": "La sandbox du cloud a été écartée pour une seule raison, disparue en mars. C'est donc cette raison qu'il fallait vérifier, à date fixe : aucune mesure de l'équipe ne pouvait la montrer."
     },
     {
-     "t": "Une mise à jour régulière de l'ADR, pour y décrire l'état de la sandbox maison",
+     "t": "« Comparer chaque trimestre le tarif du cloud au coût de la sandbox »",
      "ok": false,
-     "why": "On ne réécrit pas un ADR accepté, et décrire la sandbox ne fait pas découvrir la nouvelle option."
+     "why": "Le rythme est bon, mais l'option n'a pas été écartée pour son prix. Un tarif ne dit pas si elle joint le réseau interne. Bon déclencheur quand le prix a fait le choix."
     }
    ],
-   "takeaway": "Une option écartée faute de fonction, ou à cause de son prix, devient un déclencheur daté."
+   "takeaway": "Une option écartée faute de fonction, ou à cause de son prix, devient un déclencheur daté : on surveille la raison du rejet."
   },
   {
    "id": "adr-13",
@@ -306,35 +274,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "Une équipe hésite sur ce qui mérite un ADR. Lesquelles de ces décisions en demandent un ? Choisis deux réponses.",
+   "stem": "Une équipe range les réglages de son agent dans une configuration versionnée. L'eval complète tourne en vingt minutes, et un rollback en prend cinq. Ce mois-ci, elle a fait cinq choix. Lesquels méritent un ADR ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Reformuler la phrase d'accueil du system prompt",
+     "t": "Passer l'effort de `high` à `medium`, pour économiser 3 000 € par mois",
      "ok": false,
-     "why": "Elle se change en une minute et se retrouve dans l'historique Git."
+     "why": "La somme impressionne. Mais l'eval juge ce choix en vingt minutes, et un rollback l'annule en cinq. Un commit suffit, sauf si le retour en arrière devenait coûteux."
     },
     {
-     "t": "Laisser l'agent rembourser seul jusqu'à 100 €",
+     "t": "Envoyer sans relecture les réponses aux réclamations simples",
      "ok": true,
-     "why": "L'autonomie d'un agent engage le métier et la sécurité. Il faut dire qui l'accepte, et quand la revoir."
+     "why": "Le réglage se défait vite, pas ses effets : une réponse envoyée ne se rattrape pas. L'autonomie de l'agent engage le métier, et quelqu'un doit accepter ce risque par écrit."
     },
     {
-     "t": "Renommer une colonne du tableau de bord",
+     "t": "Réécrire tout le system prompt, après l'accord de trois directions",
      "ok": false,
-     "why": "Personne ne demandera pourquoi dans deux ans. Un message de commit suffit."
+     "why": "Trois directions, cela ressemble à une décision d'architecture. Mais le prompt est versionné et testé : l'ancien revient en cinq minutes. L'historique Git garde l'accord."
     },
     {
-     "t": "Héberger l'agent sur Bedrock plutôt que sur l'API Claude",
+     "t": "Appeler Claude par notre compte cloud, où la facture est déjà négociée",
      "ok": true,
-     "why": "Changer de plateforme plus tard coûterait des mois, et certaines fonctions y manquent."
+     "why": "Cela ressemble à un sujet de facture. C'est un choix de plateforme : les fonctions, les régions et les dates de retrait y diffèrent, et en repartir demanderait un vrai chantier."
     },
     {
-     "t": "Passer le délai d'une requête de 30 à 40 secondes",
+     "t": "Tripler les appels simultanés avant les soldes, avec un renfort d'astreinte",
      "ok": false,
-     "why": "Le réglage se défait sans coût. Il va dans la configuration versionnée."
+     "why": "Le choix mobilise du monde, donc il paraît lourd. Mais c'est un chiffre, remis à sa valeur après les soldes. Un ticket de changement suffit."
     }
    ],
-   "takeaway": "Un ADR se réserve à ce qui coûte cher à défaire."
+   "takeaway": "Un ADR se réserve à ce qui coûte cher à défaire. Le montant ou le nombre de validations ne suffit pas à le justifier."
   }
  ]
 }

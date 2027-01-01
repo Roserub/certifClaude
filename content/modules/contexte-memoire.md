@@ -30,8 +30,8 @@ sources:
 
 - La **context window** contient **tout** : définitions d'outils, system prompt, messages, résultats d'outils, images, thinking et la réponse en cours.
 - Plus elle se remplit, plus la précision baisse. C'est le **context rot**. Avoir de la place ne veut pas dire qu'il faut l'occuper.
-- Dans une boucle d'agent, Claude relit toute la conversation à chaque **tour** (*turn*), c'est-à-dire ici à chaque appel au modèle. Si chaque tour ajoute autant de tokens, l'entrée cumulée croît à peu près comme le **carré** du nombre de tours.
-- Quatre gestes allègent la fenêtre. Essaie-les dans cet ordre : **réduire à la source**, **isoler** dans un subagent, **effacer** (context editing), **résumer** (compaction). La **memory tool** répond à un autre besoin : garder un fait d'une session à l'autre.
+- Dans une boucle d'agent, Claude relit toute la conversation à chaque **tour** (*turn*), c'est-à-dire ici à chaque appel au modèle. Si chaque tour ajoute le même nombre de tokens, le total envoyé (l'**entrée cumulée**) croît à peu près comme le **carré** du nombre de tours : deux fois plus de tours, presque quatre fois plus de tokens.
+- Quatre gestes allègent la fenêtre. Avant l'entrée d'un contenu : **réduire à la source** (filtrer) ou **isoler** (faire lire un subagent). Après : **résumer** les vieux tours (compaction, premier choix pour une conversation longue) ou **effacer** de vieux résultats d'outils (context editing). La **memory tool** répond à un autre besoin : garder un fait d'une session à l'autre.
 - Traite l'historique comme **append-only** (ajout seul) : tu ajoutes à la fin et tu ne réécris rien. Sinon, tu perds le cache et, sur les modèles récents, le raisonnement que Claude avait conservé.
 
 ## Ce qui remplit la fenêtre
@@ -40,7 +40,7 @@ Un agent de support démarre avec 10 000 tokens. Au tour 40, il en porte 127 000
 
 ```stack
 title: Ce sont les résultats d'outils qui remplissent la fenêtre
-caption: Chiffres d'illustration, en milliers de tokens. La barre entière est une fenêtre de 200 000 tokens. « Fixe » : définitions d'outils et system prompt. Au tour 2, le 5 représente les premiers textes échangés. Dans une fenêtre d'un million, le tour 40 occuperait 13 %.
+caption: Chiffres d'illustration, en milliers de tokens. La barre entière est une fenêtre de 200 000 tokens. « Fixe » : définitions d'outils et system prompt.
 row "Tour 2 : 13 000 tokens"
 seg "8" 8 claude "fixe"
 seg "5" 5 code "textes"
@@ -57,9 +57,9 @@ seg "31" 31 code "thinking et textes"
 seg "73" 73 plain "libre"
 ```
 
-Trois points souvent mal connus :
+Trois points à connaître :
 
-- **Le thinking compte.** Sur les modèles récents (Opus depuis 4.5, Sonnet depuis 4.6, Haiku 5.5, les Fable), les blocs de thinking des tours passés restent par défaut dans le contexte. Tu les as payés en sortie, et tu les paies de nouveau en entrée à chaque tour.
+- **Le thinking compte.** Sur les modèles récents (Opus depuis 4.5, Sonnet depuis 4.6, Haiku 5.5, les modèles Fable), les blocs de thinking des tours passés restent par défaut dans le contexte. Tu les as payés en sortie, et tu les paies de nouveau en entrée à chaque tour.
 - **Le cache ne libère rien.** Un préfixe (le début du prompt) lu depuis le cache occupe la même place. [Le prompt caching](#/m/prompt-caching) change le prix, pas la taille.
 - **Le dépassement se manifeste de deux façons.** Si l'entrée seule dépasse la fenêtre, l'API répond une erreur 400 (`prompt is too long`). Si l'entrée tient mais que la génération atteint la limite, la réponse s'arrête, depuis Claude 4.5, avec `stop_reason: "model_context_window_exceeded"`. Dans les deux cas, allège la conversation : renvoyer la même requête ne règle rien. L'erreur 413 (`request_too_large`) est différente : la requête pèse trop d'octets.
 
@@ -75,7 +75,7 @@ La question utile n'est pas « est-ce que ça tient ? » mais « quel est le plu
 
 ## Le budget : tokens fois volume
 
-Prends la boucle précédente : 10 000 tokens au départ, 3 000 ajoutés par tour, 40 tours. La taille finale est de 127 000 tokens. L'**entrée cumulée** est la somme de tous les tours : 40 fois 10 000, plus 3 000 fois (0 + 1 + ... + 39), soit 400 000 + 2 340 000 = **2 740 000 tokens**.
+Reprends cette boucle de 40 tours, avec 3 000 tokens ajoutés à chaque fois. Le premier tour envoie 10 000 tokens, le deuxième 13 000, et le dernier 10 000 + 39 × 3 000 = 127 000. L'**entrée cumulée** est la somme des 40 envois : 40 fois 10 000, plus 3 000 fois (0 + 1 + ... + 39), soit 400 000 + 2 340 000 = **2 740 000 tokens**.
 
 ```stack
 title: Pour réduire l'entrée cumulée, ajoute moins à chaque tour ou fais moins de tours
@@ -93,13 +93,13 @@ seg "Entrée cumulée" 770 ok "taille finale : 67 000"
 seg "évité" 1970 plain
 ```
 
-Multiplie ensuite par le nombre de tâches. À 5 000 tâches par jour, la première barre donne 13,7 milliards de tokens d'entrée.
+Multiplie ensuite par le nombre de tâches : 5 000 tâches comme celle de la première barre font 13,7 milliards de tokens d'entrée.
 
-Le cache baisse le prix de ces tokens, pas leur nombre. Sur cette boucle, 2 613 000 des 2 740 000 tokens étaient déjà là au tour précédent. Ils se lisent donc depuis le cache, s'il est activé et n'a pas expiré. Une économie de contexte qui casse le cache peut donc coûter plus cher que ce qu'elle économise. Voir [le coût d'une flotte](#/m/cout).
+Le cache baisse le prix de ces tokens, pas leur nombre. Sur cette boucle, chacun des 127 000 tokens finaux n'est nouveau qu'une fois. Les 2 613 000 autres sont des relectures : elles se font depuis le cache, s'il est activé et n'a pas expiré. Une coupe qui oblige à le réécrire peut coûter plus qu'elle n'économise. Voir [le coût d'une flotte](#/m/cout).
 
 ## Réduire à la source
 
-Le token le moins cher est celui qui n'entre jamais. Un outil qui renvoie 50 champs quand l'agent en lit 3 est la première chose à corriger. Un `kubectl get -o yaml` de 8 000 tokens, lu au tour 3, est relu à tous les tours suivants.
+Le token le moins cher est celui qui n'entre jamais. Un outil qui renvoie 50 champs quand l'agent en lit 4 est la première chose à corriger. Un `kubectl get -o yaml` de 8 000 tokens, lu au tour 3, est relu à tous les tours suivants.
 
 ```stack
 title: Filtrer dans l'outil libère bien plus de place que raccourcir les définitions
@@ -119,7 +119,7 @@ seg "libéré" 70 plain "70"
 - **Limite posée dans ton code.** Tronque le résultat avant de le renvoyer, et dis-le : « 40 lignes sur 3 200, affine le filtre ou demande la page suivante ». Une coupe silencieuse fait croire à l'agent qu'il a tout vu.
 - **Fichier plutôt que texte.** Un CSV de 1 800 lignes collé dans le prompt pèse des dizaines de milliers de tokens à chaque tour. Dépose-le dans une sandbox avec l'exécution de code (*code execution*) : seuls le script de Claude et ce qu'il affiche entrent dans le contexte.
 - **Programmatic tool calling.** Claude écrit un script qui enchaîne les tool calls. Les résultats intermédiaires restent dans la sandbox, hors du contexte.
-- **Grand catalogue d'outils.** Trois cents définitions pèsent des dizaines de milliers de tokens à chaque tour, et Claude choisit moins bien au-delà de 30 à 50 outils. Avec le **tool search**, tu ajoutes un outil de recherche et tu marques les outils rares `defer_loading: true`. Leur définition reste hors du contexte : Claude cherche dans le catalogue et charge les quelques outils utiles. La définition chargée s'ajoute à la suite des messages, donc le cache reste valable. La documentation conseille le tool search à partir de 10 outils ou de 10 000 tokens de définitions. Voir [la découverte progressive](#/m/decouverte-progressive).
+- **Grand catalogue d'outils.** Trois cents définitions pèsent des dizaines de milliers de tokens à chaque tour, et Claude choisit moins bien au-delà de 30 à 50 outils. Avec le **tool search**, tu ajoutes un outil de recherche et tu marques les outils rares `defer_loading: true`. Leur définition reste hors du contexte jusqu'à ce que Claude les cherche. Elle s'ajoute alors à la suite des messages, donc le cache reste valable. La documentation conseille le tool search à partir de 10 outils ou de 10 000 tokens de définitions. Voir [la découverte progressive](#/m/decouverte-progressive).
 
 ### Mesurer avant de couper
 
@@ -128,22 +128,22 @@ L'appel d'API `count_tokens` donne la taille d'une requête sans l'envoyer au mo
 1. **Compter** la requête entière, puis retirer un bloc à la fois et recompter. La différence est le poids du bloc.
 2. **Multiplier** chaque poids par le nombre d'appels qui le portent.
 3. **Réduire un seul poste**, le plus lourd.
-4. **Rejouer l'eval** et recompter. Une coupe n'est une économie que si la qualité tient.
+4. **Rejouer l'eval** (tes tests de qualité) et recompter. Une coupe n'est une économie que si la qualité tient.
 
-| Requête comptée (exemple) | Tokens | Poids trouvé |
+| Requête comptée (exemple) | Total compté | Poids du bloc qu'on vient de retirer |
 |---|---|---|
-| Entière | 46 000 | point de départ |
-| Sans l'historique | 32 000 | historique : 14 000 |
-| Sans l'historique ni les documents | 8 000 | **documents : 24 000** |
-| Sans les outils non plus | 2 000 | outils : 6 000 |
+| Requête entière | 46 000 | rien n'est encore retiré |
+| Sans l'historique | 32 000 | l'historique pèse 14 000 |
+| Sans l'historique ni les documents | 8 000 | **les documents pèsent 24 000** |
+| Sans l'historique, les documents ni les outils | 2 000 | les outils pèsent 6 000 |
 
 À 200 000 appels par mois, les documents pèsent 4,8 milliards de tokens. L'équipe passe donc de 24 à 8 extraits de documents, de 1 000 tokens chacun, et garde ce réglage seulement si l'eval ne baisse pas.
 
-`count_tokens` refuse une requête qui contient le connecteur MCP ou presque n'importe quel server tool, comme la recherche web. Lis alors `usage` dans une vraie réponse.
+`count_tokens` refuse une requête qui contient le MCP connector ou un server tool (un outil exécuté par Anthropic, comme la recherche web), sauf exception. Dans ce cas, envoie une vraie requête et lis le champ `usage` de la réponse.
 
 ## Effacer ou résumer : ce qui reste dans la fenêtre
 
-Quand le contenu est déjà entré, deux mécanismes le réduisent : l'un efface selon une règle, l'autre résume. Voici ce que chacun laisse de la fenêtre du tour 40.
+Quand le contenu est déjà entré, le context editing l'efface selon une règle, et la compaction le résume. Voici ce que chacun laisse de la fenêtre du tour 40.
 
 ```stack
 title: Effacer garde le raisonnement mot pour mot, résumer libère davantage
@@ -169,7 +169,7 @@ seg "libéré" 93 plain "93 000 tokens"
 Le **context editing** (bêta) est appliqué **par l'API**, côté serveur, avant que le prompt n'atteigne Claude. Ton application continue d'envoyer l'historique complet, et rien n'est résumé. Il existe deux stratégies :
 
 - `clear_tool_uses_20250919` remplace les plus anciens résultats d'outils par un court texte. Par défaut, l'appel lui-même reste visible : Claude sait qu'il l'a fait et peut le refaire.
-- `clear_thinking_20251015` retire les anciens blocs de thinking. Si tu combines les deux, place-la en premier dans `edits`.
+- `clear_thinking_20251015` retire les anciens blocs de thinking. Si tu utilises les deux stratégies, place celle-ci en premier dans `edits`.
 
 ```python
 r = client.beta.messages.create(
@@ -189,10 +189,10 @@ r = client.beta.messages.create(
 print(r.context_management.applied_edits)
 ```
 
-Sans réglage, l'effacement commence à 100 000 tokens d'entrée et garde les 3 derniers tool calls. Chaque effacement change le contenu au milieu de l'historique, donc invalide le cache à partir de ce point. Efface donc **rarement et beaucoup** : `clear_at_least` fixe le minimum à libérer, et l'API n'efface rien si elle ne peut pas l'atteindre. Si l'agent a encore besoin de certains résultats, protège-les avec `exclude_tools`, ou fais-lui noter l'essentiel avec la memory tool.
+Sans réglage, l'effacement commence à 100 000 tokens d'entrée et garde les résultats des 3 derniers tool calls. Chaque effacement change le contenu au milieu de l'historique, donc invalide le cache à partir de ce point. Efface donc **rarement et beaucoup** : `clear_at_least` fixe le minimum à libérer, et l'API n'efface rien si elle ne peut pas l'atteindre. Si l'agent a encore besoin de certains résultats, protège-les avec `exclude_tools`, ou fais-lui noter l'essentiel avec la memory tool.
 
 ::: trap Le context editing n'est pas d'abord un outil d'économie
-Il sert surtout à garder un contexte propre, et chaque effacement réécrit le cache. Dans un test publié par Anthropic, sur un modèle antérieur, il a augmenté de 73 % le coût d'une session courte et n'a rien changé sur une longue, où la compaction a économisé 32 %. Si l'énoncé parle seulement de facture, regarde d'abord le cache et la taille des résultats.
+Il sert surtout à garder un contexte propre. Dans un test publié par Anthropic, sur un modèle antérieur, il a augmenté de 73 % le coût d'une session courte et n'a rien changé sur une longue, où la compaction a économisé 32 %. Si l'énoncé parle seulement de facture, regarde d'abord le cache et la taille des résultats.
 :::
 
 ## Résumer : compaction
@@ -208,15 +208,15 @@ L'API Messages propose deux formes :
 | Qui décide du moment | Toi, avec une requête dédiée | L'API, quand l'entrée atteint le seuil (150 000 tokens par défaut, 50 000 au minimum) |
 | Paramètre | `compaction: {"type": "summarize"}` | Stratégie `compact_20260112` dans `context_management` |
 | Ce que tu renvoies ensuite | Le bloc `compaction` en tête, à la place des messages résumés | La réponse entière, ajoutée comme d'habitude |
-| Peut garder les derniers tours mot pour mot | Oui, avec leur thinking | Oui, si tu demandes une pause après le résumé (`pause_after_compaction`), mais sans leur thinking sur les modèles récents |
+| Peut garder les derniers tours mot pour mot | Oui, avec leur thinking | Oui, avec une pause après le résumé (`pause_after_compaction`), mais sur les modèles récents leur thinking est perdu |
 | Peut tourner en arrière-plan | Oui | Non : la requête qui franchit le seuil attend le résumé |
 | À choisir quand | Tu veux choisir le moment, ne pas faire attendre l'utilisateur, ou garder le raisonnement récent | Tu veux ajouter un seul paramètre, sans code de plus |
 
-La documentation recommande la forme on demand là où elle est disponible. Une même requête ne peut pas porter `compaction` et `context_management` : demander un résumé on demand exclut donc aussi le context editing. Si tu gardes des tours après le résumé, renvoie-les sans aucun changement, avec les mêmes `system` et `tools`. Sinon, leur thinking n'est plus valide.
+La documentation recommande la forme on demand là où elle est disponible. Une même requête ne peut pas porter `compaction` et `context_management` : celle qui demande le résumé n'active donc pas le context editing. Si tu gardes des tours après le résumé, renvoie-les sans aucun changement, avec les mêmes `system` et `tools`. Sinon, l'API peut refuser leur thinking (voir plus loin le thinking conservé).
 
 ```seq
 title: En arrière-plan, personne n'attend que le résumé soit écrit
-caption: Compaction on demand. Le bloc compaction est le résumé des tours 1 à 30, signé par l'API. Il arrive après la réponse du tour 31, sans la retarder.
+caption: Compaction on demand. Ton harness est ton code autour du modèle. Le bloc compaction est le résumé des tours 1 à 30, signé par l'API. Il arrive après la réponse du tour 31, sans la retarder.
 actor u "Utilisateur" human
 actor h "Ton harness" code
 actor c "Claude API" claude
@@ -233,11 +233,11 @@ h -> c "bloc, tour 31, tour 32"
 
 Cinq erreurs à éviter :
 
-1. **Garder seulement le texte de la réponse.** Avec la forme à seuil, le résumé est un bloc `compaction` dans `response.content`. Si tu n'ajoutes que le texte à l'historique, le résumé disparaît. Ajoute `response.content` en entier.
-2. **Écrire des `instructions` trop courtes.** Elles **remplacent** le prompt de résumé par défaut. Liste ce qui doit survivre : objectif, décisions prises, fichiers modifiés, contraintes, prochaines étapes. Ajoute « n'appelle aucun outil » : si Claude appelle un outil au lieu d'écrire, tu n'as pas de résumé.
+1. **Garder seulement le texte de la réponse.** Avec la forme à seuil, le résumé est un bloc `compaction` dans `response.content`. Si tu n'ajoutes que le texte à l'historique, le résumé disparaît. Ajoute donc `response.content` en entier.
+2. **Écrire des `instructions` trop courtes.** Ce paramètre contient tes consignes de résumé, et elles **remplacent** celles d'Anthropic. Liste ce qui doit survivre : objectif, décisions prises, fichiers modifiés, contraintes, prochaines étapes. Ajoute « n'appelle aucun outil » : si Claude appelle un outil au lieu d'écrire, tu n'as pas de résumé.
 3. **Oublier les consignes données en route.** Un message `role: "system"` envoyé au tour 12 cesse de s'appliquer si la compaction on demand résume ce tour. Renvoie-le juste après le prochain message `user`.
 4. **Compter sur une image ou un document résumé.** Le résumé est du texte. Les images et les fichiers des tours remplacés ont disparu : renvoie ceux qui servent encore.
-5. **Fixer un `max_tokens` trop bas.** Il plafonne aussi le résumé, et un résumé manqué n'affiche aucune erreur. Avec la forme on demand, la réponse porte le code 200, mais son contenu est vide : vérifie que `stop_reason` vaut `"compaction"` avant de remplacer l'historique. Avec la forme à seuil, c'est le `content` du bloc `compaction` qui est nul : garde les messages d'origine. Sur Opus 5.6, prévois au moins 16 000 tokens, et au moins 64 000 à l'effort `xhigh` ou `max`.
+5. **Fixer un `max_tokens` trop bas.** Il plafonne aussi le résumé, et un résumé manqué n'affiche aucune erreur. Avec la forme on demand, la réponse a le code 200, mais elle est vide : vérifie que `stop_reason` vaut `"compaction"` avant de remplacer l'historique. Avec la forme à seuil, le bloc `compaction` arrive avec un `content` nul : garde alors les messages d'origine. Sur Opus 5.6, prévois au moins 16 000 tokens, et au moins 64 000 à l'effort `xhigh` ou `max`.
 
 Le résumé est une génération facturée. Les champs `input_tokens` et `output_tokens` de `usage` ne la comptent pas : pour suivre le coût, additionne toutes les entrées de `usage.iterations`.
 
@@ -251,20 +251,20 @@ seuil au plus = fenêtre - max_tokens - plus gros résultat d'outil - marge
               = 944 000
 ```
 
-La marge couvre au moins la longueur du résumé. Ce calcul donne un **maximum**, pas une cible : le context rot et le prix conseillent souvent bien moins. Avec un résumé en arrière-plan, retire aussi la place des tours qui arrivent pendant qu'il s'écrit. Avec la forme on demand, la conversation à résumer doit elle-même tenir dans la fenêtre.
+La marge couvre au moins la longueur du résumé. Ce calcul donne un **maximum** : le context rot et le prix conseillent souvent bien moins. Si le résumé s'écrit en arrière-plan, retire aussi la place des tours qui arrivent pendant ce temps. Avec la forme on demand, la conversation à résumer doit elle-même tenir dans la fenêtre.
 
-À l'inverse, un seuil trop bas multiplie les résumés. Or chacun relit toute la conversation, puis s'écrit au prix de la sortie.
+À l'inverse, un seuil trop bas multiplie les résumés. Or, pour chacun, Claude relit toute la conversation, puis écrit le résumé au prix de la sortie.
 
 ### Le prompt de résumé se teste
 
-Un mauvais résumé ne déclenche aucune erreur : l'agent continue, avec une contrainte en moins. Teste donc tes `instructions` comme n'importe quel prompt, sur de **vraies conversations longues**. Dans chacune, relève à la main ce qui doit survivre. Fais résumer, puis compte ce qui manque.
+Un mauvais résumé ne déclenche aucune erreur : l'agent continue, avec une contrainte en moins. Teste tes `instructions` comme n'importe quel prompt, sur de **vraies conversations longues**. Dans chacune, relève à la main ce qui doit survivre. Fais résumer, puis compte ce qui manque.
 
-Corrige ensuite le prompt dans cet ordre :
+Corrige ensuite les `instructions` dans cet ordre :
 
-1. **Ne rien perdre.** Complète les instructions jusqu'à ce que chaque contrainte survive, même si le résumé est trop long. Une contrainte perdue ne revient pas.
+1. **Ne rien perdre.** Complète-les jusqu'à ce que chaque contrainte survive, même si le résumé est trop long. Une contrainte perdue ne revient pas.
 2. **Raccourcir.** Retire alors le superflu, et recompte les contraintes après chaque coupe.
 
-Prends l'agent d'une agence de voyages. Au tour 4, une cliente signale une allergie aux crustacés. Au tour 70, après une compaction, il lui réserve un plateau de fruits de mer. L'équipe relève 120 contraintes dans 30 conversations réelles (chiffres d'exemple).
+Prends l'agent d'une agence de voyages. Au tour 4, une cliente signale une allergie aux crustacés. Au tour 70, après une compaction, l'agent lui réserve un plateau de fruits de mer. L'équipe relève 120 contraintes dans 30 conversations réelles (chiffres d'exemple).
 
 | Version des `instructions` | Contraintes gardées | Longueur moyenne du résumé |
 |---|---|---|
@@ -272,12 +272,12 @@ Prends l'agent d'une agence de voyages. Au tour 4, une cliente signale une aller
 | On ajoute « recopie mot pour mot santé, budget, dates et refus du client » | 120 sur 120 | 2 600 tokens |
 | On ajoute « laisse de côté les horaires déjà remplacés et les politesses » | 120 sur 120 | 1 400 tokens |
 
-Le résumé le plus court est le plus dangereux. La troisième part en production, après un contrôle sur des conversations qui n'ont pas servi au réglage.
+Le résumé le plus court est ici le plus dangereux. La troisième version part en production, après un contrôle sur des conversations qui n'ont pas servi au réglage.
 
-Une contrainte présente dans le résumé peut encore être ignorée. Termine donc par un **test de bout en bout** : donne une information au tour 5, déclenche la compaction, puis confie à l'agent une tâche qui en dépend, comme réserver ce dîner. Compare son taux de réussite avec et sans compaction. S'il baisse avec la compaction, corrige les `instructions`, garde plus de tours récents, ou écris l'information en mémoire.
+L'agent peut encore ignorer une contrainte présente dans le résumé. Termine par un **test de bout en bout**. Donne une information au tour 5, déclenche la compaction, puis confie à l'agent une tâche qui en dépend, comme réserver ce dîner. Compare son taux de réussite avec et sans compaction. S'il baisse avec la compaction, corrige les `instructions`, garde plus de tours récents, ou écris l'information en mémoire.
 
 ::: deep Un cas où le seuil par défaut coûte cher
-Le prix de Haiku 5.5 change quand le prompt dépasse 100 000 tokens, cache compris : au-delà, chaque token de la requête coûte cinq fois plus, sortie comprise. Avec un seuil laissé à 150 000, un agent peut passer de longs moments dans la zone chère. Place alors le seuil sous cette limite, avec une marge égale à ce qu'un gros tour peut ajouter.
+Le prix de Haiku 5.5 change quand le prompt dépasse 100 000 tokens, ceux du cache compris. Au-delà, tous les tokens de la requête coûtent cinq fois plus, en entrée comme en sortie. Avec un seuil laissé à 150 000, un agent peut y rester longtemps. Place alors le seuil sous cette limite, avec une marge égale à ce qu'un gros tour peut ajouter.
 :::
 
 Dans le simulateur, regarde une fenêtre se remplir sans mécanisme, avec context editing, puis avec compaction.
@@ -289,7 +289,7 @@ Dans le simulateur, regarde une fenêtre se remplir sans mécanisme, avec contex
 
 Effacer et résumer agissent **dans** une session. La suivante repart de zéro. La **memory tool** donne à Claude un dossier `/memories` qu'il peut lire et écrire d'une session à l'autre.
 
-L'outil est exécuté **chez toi**. (Managed Agents a son propre équivalent, hébergé par Anthropic : les *memory stores*.) Tu déclares `{"type": "memory_20250818", "name": "memory"}`. Claude émet des commandes (`view`, `create`, `str_replace`, `insert`, `delete`, `rename`), et ton code les applique au stockage de ton choix. L'API ajoute d'elle-même une consigne qui demande de consulter le dossier avant de commencer.
+L'outil est exécuté **chez toi**. (Managed Agents, les agents hébergés par Anthropic, a son propre équivalent : les *memory stores*.) Tu déclares `{"type": "memory_20250818", "name": "memory"}`. Claude émet des commandes (`view`, `create`, `str_replace`, `insert`, `delete`, `rename`), et ton code les applique au stockage de ton choix. L'API ajoute d'elle-même une consigne qui demande de consulter le dossier avant de commencer.
 
 ```seq
 title: Claude demande, ton code décide, et seule la mémoire passe d'une session à l'autre
@@ -311,28 +311,33 @@ h --> c "journal d'avancement"
 note c "reprend au dernier point vérifié" ok
 ```
 
-Pour une tâche qui s'étale sur plusieurs sessions, organise toi-même la mémoire. La première session crée un journal d'avancement et une liste de travaux. Chaque session commence par les lire et finit par les mettre à jour. Une ligne passe à « fait » après vérification, pas après écriture du code.
+Pour une tâche qui s'étale sur plusieurs sessions, organise toi-même la mémoire. La première session crée un journal d'avancement et une liste de travaux. Chaque session commence par les lire et finit par les mettre à jour. Un travail passe à « fait » une fois vérifié, pas une fois le code écrit.
 
 Comme ton code exécute ces commandes, la sécurité est à ta charge :
 
-- **Isoler les tenants** (*tenant isolation*)**.** Le dossier d'un client ne doit jamais être servi à un autre. Le chemin réel vient de l'identité authentifiée, pas d'un argument choisi par le modèle.
-- **Bloquer le path traversal**, un chemin qui remonte hors du dossier permis. Résous le chemin réel et refuse tout ce qui sort du dossier de ce client, comme `/memories/../../secrets.env`.
+- **Isoler les tenants** (*tenant isolation*)**.** Ne sers jamais le dossier d'un client à un autre. Ton code déduit le dossier de l'identité authentifiée, pas d'un argument choisi par le modèle.
+- **Bloquer le path traversal**, un chemin qui remonte hors du dossier permis, comme `/memories/../../secrets.env`. Calcule le chemin réel, et refuse tout ce qui sort du dossier de ce client.
 - **Se méfier du contenu.** Une instruction malveillante écrite en mémoire revient à chaque session. C'est l'empoisonnement de la mémoire (*memory poisoning*), expliqué dans [l'injection et les menaces](#/m/injection-menaces).
 - **Limiter la taille et la durée de vie** des fichiers, et ne pas y stocker de secrets.
 
-**Entretenir les faits.** Une mémoire qui ne fait que grossir finit par se contredire. Range un fait par note, avec sa date et sa source. Quand un contrat change, **remplace** la note au moment d'écrire, au lieu d'en ajouter une seconde à côté. Fixe aussi une durée de validité : passé ce délai, une note non confirmée se vérifie à la source ou se retire. Au démarrage, charge seulement un index d'une ligne par note, et laisse l'agent ouvrir celles que la tâche demande.
+**Entretenir les faits.** Une mémoire qui ne fait que grossir finit par se contredire. Range un fait par note, avec sa date et sa source. Quand un contrat change, **remplace** la note au moment d'écrire, au lieu d'en ajouter une seconde à côté. Fixe aussi une durée de validité. Passé ce délai, vérifie la note à la source, ou retire-la. Au démarrage, charge seulement un index d'une ligne par note, et laisse l'agent ouvrir celles que la tâche demande.
 
 ## Isoler : subagents
 
 Prends une recherche dans 60 fichiers : 90 000 tokens de lectures, pour un résumé de 300 tokens. Confie-la à un **subagent** : il fait ses lectures dans sa propre fenêtre et ne renvoie que le résumé. C'est l'isolation du contexte (*context isolation*) : la fenêtre du parent reste légère. Les lectures se paient quand même, mais elles ne reviennent pas à chaque tour du parent.
 
-Cette isolation a deux limites. En général, le subagent démarre sans rien savoir de la conversation, donc sa consigne doit être complète. (Dans Claude Code, un *fork* fait exception : il hérite de tout l'historique.) Et si le parent a besoin des détails pour bien juger, le résumé ne suffit pas. Voir [les multi-agents](#/m/multi-agents).
+Cette isolation a deux limites. En général, le subagent démarre sans rien savoir de la conversation, donc sa consigne doit être complète. (Dans Claude Code, un *fork* fait exception : il hérite de tout l'historique.) Ensuite, si le parent a besoin des détails pour bien juger, le résumé ne suffit pas. Voir [les multi-agents](#/m/multi-agents).
 
 ## Changer une consigne sans casser l'historique
 
-Un agent tourne depuis 60 tours. L'opérateur, c'est-à-dire l'équipe qui exploite l'agent, veut ajouter une règle. Modifier le champ `system`, placé avant tous les messages, fait relire tout l'historique au prix fort. Ajoute plutôt un message `{"role": "system", "content": "..."}` à la suite (*mid-conversation system message*). Le préfixe ne bouge pas, et la consigne a l'autorité de l'opérateur, qu'un texte glissé dans un message `user` n'aurait pas.
+Un agent tourne depuis 60 tours. L'opérateur, c'est-à-dire l'équipe qui exploite l'agent, veut ajouter une règle. Modifier le champ `system`, placé avant tous les messages, fait perdre leur cache : tout l'historique se relit au prix fort. Ajoute plutôt un message `{"role": "system", "content": "..."}` à la suite (*mid-conversation system message*). Le préfixe ne bouge pas, et la consigne a l'autorité de l'opérateur, qu'un texte glissé dans un message `user` n'aurait pas.
 
-Ce message se place en général juste après un message `user`, résultats d'outils compris, et jamais en premier. Mal placé, ou envoyé à un modèle qui ne l'accepte pas (Sonnet 5, Haiku 4.5 et Opus 4.7, par exemple), il provoque une erreur 400. Pour un rappel d'un seul tour, l'option `clear_at: "next_user_message"` (bêta) le désactive dès le message `user` suivant, même s'il ne contient qu'un résultat d'outil. Laisse-le ensuite dans l'historique : le retirer serait une retouche. Ne mets jamais le texte d'un tiers dans un message `system` : il recevrait l'autorité de l'opérateur. De même, pour ajouter ou retirer un **outil**, place un bloc `tool_addition` ou `tool_removal` (bêta) dans un message `system`, au lieu de modifier `tools`. Et si l'agent doit passer en lecture seule au tour 25, ne compte pas sur la consigne : garde `tools` identique, et **refuse l'écriture dans le harness** avec un `is_error` explicite.
+Ce message se place en général juste après un message `user`, résultats d'outils compris, et jamais en premier. Mal placé, ou envoyé à un modèle qui ne l'accepte pas (Sonnet 5, Haiku 4.5 et Opus 4.7, par exemple), il provoque une erreur 400. Quatre cas méritent une précaution :
+
+- **Le texte d'un tiers.** Ne le mets jamais dans un message `system` : il recevrait l'autorité de l'opérateur.
+- **Un rappel d'un seul tour.** Ajoute l'option `clear_at: "next_user_message"` (bêta) : Claude cesse de lire le rappel dès le message `user` suivant, même si ce message ne contient qu'un résultat d'outil. Laisse le rappel dans l'historique, car le retirer serait une retouche.
+- **Un outil à ajouter ou à retirer.** Sur un modèle récent, place un bloc `tool_addition` ou `tool_removal` (bêta) dans un message `system`, au lieu de modifier `tools`.
+- **Une interdiction.** Si l'agent doit passer en lecture seule au tour 25, ne compte pas sur la consigne. Garde `tools` identique, et **refuse l'écriture dans le harness**, avec un message d'erreur `is_error`.
 
 ### Le thinking conservé impose un historique append-only
 
@@ -352,18 +357,18 @@ seg "ajout" 1 code
 
 Si ton harness retouche un ancien message, les modèles 5.6 et Fable 5.2 rejettent la requête par une erreur 400. Les modèles 5.5 et Fable 5.1 la rejettent aussi, ou bien l'acceptent sans rien dire, et Claude s'appuie alors sur un raisonnement périmé. L'option `prefix_mismatch_behavior: "drop_block"` (bêta) évite l'erreur : l'API retire les blocs concernés, et leur raisonnement est perdu.
 
-Une retouche reste obligatoire dans un cas : un secret ou une donnée personnelle à supprimer. Retire alors aussi tous les blocs de thinking qui suivent, car ils peuvent répéter ce texte.
+Supprimer un secret ou une donnée personnelle reste une bonne raison de retoucher. Retire alors aussi tous les blocs de thinking qui suivent, car ils peuvent répéter ce texte.
 
-Changer de **modèle** en cours de route demande une autre précaution. Garde l'historique tel quel : l'API ignore, sans erreur, les blocs de thinking que le nouveau modèle ne sait pas lire. La méthode est dans [l'exécution durable](#/m/execution-durable).
+Si tu changes de **modèle** en cours de route, garde l'historique tel quel : l'API ignore, sans erreur, les blocs de thinking que le nouveau modèle ne sait pas lire. La méthode est dans [l'exécution durable](#/m/execution-durable).
 
-| Ce que fait le harness | Effet sur le cache | Effet sur le thinking conservé |
+| Ce qui change dans la conversation | Effet sur le cache | Effet sur le thinking conservé |
 |---|---|---|
-| Ajouter des messages à la fin | intact | intact |
-| Context editing ou compaction à seuil, par l'API | réécrit à partir du point modifié | intact |
-| Compaction on demand | réécrit à partir du résumé | intact si les tours gardés, `system` et `tools` n'ont pas changé |
-| Tronquer d'anciens `tool_result` **côté client** | perdu à partir de ce point | invalide à partir de ce point |
-| Fenêtre glissante (garder les N derniers messages) | perdu pour les messages | invalide |
-| Changer la date écrite dans le `system` | perdu à partir du `system` | invalide |
+| Des messages sont ajoutés à la fin | intact | reste valide |
+| L'API efface (context editing) ou résume (compaction à seuil) | à réécrire à partir du point modifié | celui qui reste dans la fenêtre est valide |
+| Ton code demande un résumé (compaction on demand) | à réécrire à partir du résumé | valide si les tours gardés, `system` et `tools` n'ont pas changé |
+| **Ton code** raccourcit d'anciens `tool_result` | perdu à partir de ce point | invalide à partir de ce point |
+| Ton code ne garde que les N derniers messages (fenêtre glissante) | perdu pour les messages | invalide |
+| Ton code change la date écrite dans `system` | perdu à partir de `system` | invalide |
 
 ::: key
 Coupe les gros résultats **avant** leur premier envoi. Après, ne retouche plus les anciens messages : laisse l'API effacer ou résumer.
@@ -396,25 +401,25 @@ q4 -> d2 "non"
 
 | Problème | Mécanisme | Ce que tu perds |
 |---|---|---|
-| Un outil renvoie 40 000 tokens | Filtre, pagination, fichier et exécution de code | Rien, si l'agent peut redemander |
+| Un outil renvoie 40 000 tokens | Filtre, pagination, ou fichier lu avec l'exécution de code | Rien, si l'agent peut demander la suite |
 | Les vieux résultats d'outils sont périmés, les décisions restent utiles | Context editing | Le contenu effacé, récupérable par un nouvel appel |
 | La session doit durer au-delà de la fenêtre | Compaction | Les détails absents du résumé |
 | Un fait doit survivre à la session | Memory tool | Rien, mais tu gères le stockage et la sécurité |
 | Une recherche volumineuse aboutit à un résumé court | Subagent | Les détails intermédiaires |
-| 300 outils sont déclarés, 5 sont utiles | Tool search | Du temps : une étape de recherche en plus |
+| 300 outils sont déclarés, 5 sont utiles | Tool search | Un peu de temps, pour l'étape de recherche |
 | Une règle change en cours de route | Message `role: "system"` ajouté à la fin | Rien |
 | Le même préfixe est payé plein tarif à chaque appel | [Prompt caching](#/m/prompt-caching) | Rien, mais la place reste occupée |
 
-Ces mécanismes se combinent. Un agent qui tourne des heures peut réunir des outils aux résultats limités, un seuil d'effacement haut, un seuil de compaction plus haut encore, et une mémoire pour ce qui doit survivre au résumé.
+Ces mécanismes se combinent. Un agent qui tourne des heures peut limiter ses résultats d'outils, effacer à un seuil haut, résumer à un seuil plus haut encore, et noter en mémoire ce qui doit survivre.
 
 ### L'effort agit aussi sur le contexte
 
 Un `effort` élevé produit plus de thinking et plus de tool calls, donc une fenêtre qui se remplit plus vite. Pour un agent long, règle l'effort d'après la difficulté des tours : par exemple bas pour lire et trier, plus haut pour planifier ou trancher. Mesure sur tes evals où la qualité décroche. Changer l'effort de la requête en pleine session peut invalider le cache des messages. Les modèles récents, dont Opus 5.6, acceptent un effort **par message** (*per-message effort*, bêta), qui laisse le préfixe intact. Voir [le modèle et l'effort](#/m/choix-modele-effort).
 
 ::: case L'agent d'astreinte qui oublie la consigne
-**Situation.** Un agent enquête sur des incidents de production. Au début, l'opérateur écrit : « Ne redémarre aucun service sans accord. » Les sessions font 80 tours, avec des lectures de logs de 15 000 tokens. Vers le tour 50, l'agent relance des requêtes déjà faites. Une fois, il a redémarré un service sans demander. La fenêtre, d'un million de tokens, est remplie à 60 %, et 93 % des tokens d'entrée sont lus depuis le cache.
+**Situation.** Un agent enquête sur des incidents de production. Au début, l'opérateur écrit : « Ne redémarre aucun service sans accord. » Les sessions font 80 tours, avec des lectures de logs de 15 000 tokens. Vers le tour 50, l'agent relance des requêtes déjà faites. Une fois, il a redémarré un service sans demander. La fenêtre d'un million de tokens est remplie à 60 %. Le cache fournit 93 % des tokens d'entrée.
 
-**Ce qu'on élimine.** La limite de la fenêtre n'est pas atteinte, donc un modèle avec plus de place ne change rien. Le cache fonctionne. L'effort suffit, car l'agent raisonnait bien pendant 40 tours.
+**Ce qu'on élimine.** La limite de la fenêtre n'est pas atteinte, donc un modèle avec plus de place ne règle rien. Le cache fonctionne bien. L'effort suffit, car l'agent a bien raisonné pendant 40 tours.
 
 **Le diagnostic.** C'est du context rot : des centaines de milliers de tokens de logs périmés noient une consigne du début.
 
@@ -424,7 +429,7 @@ Un `effort` élevé produit plus de thinking et plus de tool calls, donc une fen
 3. L'agent note ses hypothèses éliminées dans un journal en mémoire.
 4. Le redémarrage passe par un outil que le harness bloque sans approbation humaine.
 
-**Ce qu'on n'a pas fait.** Garder les 20 derniers messages aurait effacé la consigne elle-même et invalidé le thinking conservé. Répéter la règle à chaque tour aurait traité le symptôme. Aucune de ces options n'aurait **garanti** l'absence de redémarrage : seul le point 4 le fait.
+**Ce qu'on n'a pas fait.** Garder les 20 derniers messages aurait effacé la consigne elle-même et invalidé le thinking conservé. Répéter la règle à chaque tour aurait traité le symptôme. Aucune de ces deux options n'aurait **garanti** l'absence de redémarrage : seul le blocage par le harness le fait.
 :::
 
 ## Pièges d'examen
@@ -433,25 +438,25 @@ Un `effort` élevé produit plus de thinking et plus de tool calls, donc une fen
 - **« Utiliser la compaction pour retenir une préférence entre deux sessions »** : un résumé reste dans sa conversation. C'est le rôle de la memory tool.
 - **« Compacter »** quand un détail exact sert encore plus tard, comme un numéro de contrat : le résumé peut le perdre. Écris-le en mémoire.
 - **« Répéter la consigne critique dans le prompt »** quand elle se perd : nettoie le contexte, et fais bloquer l'action par ton code.
-- **« Charger les définitions à la demande »** quand ce sont les résultats d'outils qui remplissent la fenêtre. Repère d'abord ce qui prend le plus de place.
+- **« Charger les définitions à la demande »** quand ce sont les résultats d'outils qui remplissent la fenêtre. Repère d'abord ce qui prend la place.
 - **« Retirer un outil de `tools` au tour 30 »** casse le cache. Le refus dans le harness donne la garantie sans ce coût.
 
 ## Fiche de révision
 
 | À savoir | Valeur ou règle |
 |---|---|
-| Entrée plus grande que la fenêtre | Erreur 400 (`prompt is too long`). Trop d'octets : erreur 413 (`request_too_large`) |
-| Limite atteinte en générant | `stop_reason: "model_context_window_exceeded"` |
-| Entrée cumulée d'une boucle | Croît à peu près comme le carré du nombre de tours |
-| Mesurer avec `count_tokens` | Retire un bloc à la fois, réduis le plus lourd, rejoue l'eval |
-| Context editing | Efface côté serveur selon une règle, sans résumer. Règle un seuil haut et de gros lots, et protège avec `exclude_tools` ce qui servira encore |
-| Compaction | Premier choix de la documentation pour une conversation longue. Les détails absents du résumé sont perdus |
-| Compaction on demand ou à seuil | À la demande, tu choisis le moment. À seuil, un paramètre suffit, mais une requête attend le résumé, et tu renvoies `response.content` complet |
-| Seuil de compaction | Règle prudente : au plus fenêtre − `max_tokens` − plus gros résultat d'outil − marge, et souvent bien moins |
-| `instructions` de compaction | Remplacent le prompt de résumé par défaut. Ne perds d'abord aucune contrainte, puis raccourcis. Teste avec une tâche qui dépend d'une vieille information |
-| Memory tool | Garde des fichiers d'une session à l'autre dans `/memories`. C'est ton code qui l'exécute. Date chaque fait, et remplace l'ancienne note au moment d'écrire |
-| Nouvelle consigne | Ajoute un message `role: "system"` à la fin, juste après un message `user`. Mal placé, ou sur un modèle qui ne l'accepte pas : erreur 400 |
-| Preserved thinking (modèles 5.5 et 5.6, Fable 5.1 et 5.2) | Le passé (`system`, `tools`, messages) ne change plus, sinon erreur 400 ou raisonnement périmé |
-| Effacement et compaction par l'API | Ne comptent pas comme une retouche du passé. Avec la forme on demand, renvoie les tours gardés sans changement, avec les mêmes `system` et `tools` |
+| Entrée plus grande que la fenêtre | L'API répond 400 (`prompt is too long`). Si la requête pèse trop d'octets, c'est 413 (`request_too_large`) |
+| Limite atteinte en générant | La réponse s'arrête avec `stop_reason: "model_context_window_exceeded"`. Allège la conversation |
+| Entrée cumulée d'une boucle | Elle croît à peu près comme le carré du nombre de tours : deux fois plus de tours, presque quatre fois plus de tokens |
+| Mesurer avec `count_tokens` | Retire un bloc à la fois et recompte. Réduis le plus lourd, puis rejoue l'eval |
+| Context editing | L'API efface de vieux résultats d'outils, sans résumer. Choisis un seuil haut et de gros lots. Protège avec `exclude_tools` ce qui servira encore |
+| Compaction | Un résumé remplace les vieux tours. Premier choix pour une conversation longue, mais les détails absents du résumé sont perdus |
+| Compaction on demand ou à seuil | On demand, tu choisis le moment. À seuil, un paramètre suffit, mais une requête attend le résumé, et tu dois renvoyer `response.content` complet |
+| Seuil de compaction | Au plus : fenêtre − `max_tokens` − plus gros résultat d'outil − marge. Vise souvent bien moins |
+| `instructions` de compaction | Elles remplacent les consignes de résumé par défaut. Vérifie d'abord qu'aucune contrainte ne se perd, puis raccourcis. Teste avec une tâche qui dépend d'une vieille information |
+| Memory tool | Claude garde des fichiers dans `/memories` d'une session à l'autre, et ton code exécute l'outil. Date chaque fait, et remplace l'ancienne note |
+| Nouvelle consigne en route | Ajoute un message `role: "system"` à la fin, juste après un message `user`. Mal placé, ou refusé par le modèle, il donne une erreur 400 |
+| Preserved thinking (modèles 5.5 et 5.6, Fable 5.1 et 5.2) | L'API vérifie que le passé n'a pas bougé. Si tu retouches `system`, `tools` ou un ancien message : erreur 400 ou raisonnement périmé |
+| Effacement et compaction faits par l'API | Le thinking conservé reste valable. Avec la forme on demand, renvoie les tours gardés sans changement, avec les mêmes `system` et `tools` |
 
 **Le réflexe** : un résultat trop gros se réduit à la source, un résultat périmé s'efface, une conversation trop longue se résume, et ce qui doit servir demain s'écrit en mémoire.

@@ -92,6 +92,22 @@ globalThis.DECORS = (() => {
       + gauche('<path d="M108 392L-40 700H330L196 378z" fill="#ffd98a" opacity=".13"/><path d="M40 690q40-22 80 0z" fill="#c98a26" stroke="#1a0b2e" stroke-width="5"/><path d="M80 678L30 500 128 372" fill="none" stroke="#c98a26" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M104 340q52-34 94 6l10 40-112 16z" fill="#2f9f6f" stroke="#1a0b2e" stroke-width="6" stroke-linejoin="round"/><ellipse cx="153" cy="394" rx="52" ry="12" fill="#fff3c8" transform="rotate(-8 153 394)"/>');
   }
 
+  /* La trousse des décors des fichiers decors-*.js : mêmes calques, plus de quoi poser les formes. */
+  const n0 = (v) => Math.round(v * 10) / 10;
+  const R = (x, y, l, h, f, plus = '') => `<rect x="${n0(x)}" y="${n0(y)}" width="${n0(l)}" height="${n0(h)}" fill="${f}" ${plus}/>`;
+  const F = (d, f, plus = '') => `<path d="${d}" fill="${f}" ${plus}/>`;
+  const L = (d, c, e, plus = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" ${plus}/>`;
+  const G = (x, y, corps, s = 1, a = 0, plus = '') => `<g transform="translate(${n0(x)} ${n0(y)})${a ? ` rotate(${n0(a)})` : ''}${s !== 1 ? ` scale(${s})` : ''}" ${plus}>${corps}</g>`;
+  const T = (x, y, txt, taille, f, plus = '') => `<text x="${n0(x)}" y="${n0(y)}" text-anchor="middle" font-size="${taille}" font-weight="800" fill="${f}" ${plus}>${txt}</text>`;
+  const fois = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+  const etoiles = (h, n, y, c = '#fff') => fois(n, () => rond(h() * 1600, h() * y, 0.8 + h() * 1.4, c, `opacity="${(0.25 + h() * 0.6).toFixed(2)}"`));
+  /* Une lueur ronde ou aplatie, avec son dégradé (« id » unique dans la scène). */
+  const lueur = (id, x, y, rx, ry, c, o = 0.5) => `<defs>${halo(id, c, o)}</defs><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>`;
+  const ENCRE = '#1a0b2e';
+  /* Le calque du téléphone seul : de part et d'autre du bâtiment, en haut. */
+  const haut = (corps) => svg('d-tel', '0 0 390 300', 'xMidYMin meet', corps);
+  globalThis.DKIT = { ciel, sol, gauche, droite, haut, des, rond, halo, faisceau, lueur, R, F, L, G, T, fois, etoiles, ENCRE };
+
   return {
     incidents: { art: incidents, gens: [] },
     'multi-agents': { art: pieuvre, gens: [['expert', 'La rédactrice'], ['employe', 'Un reporter']] },

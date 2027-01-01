@@ -22,9 +22,9 @@
   "ce-que-claude-change-dans-un-adr": {
    "dessin": "claude",
    "accroche": "Une décision qui a une date de péremption",
-   "lien": "Avant de juger un ADR, regarde ce qu'un modèle y change par rapport à une brique classique.",
+   "lien": "Un ADR est la page qui garde une décision d'architecture. Quand la décision porte sur un modèle, trois choses changent.",
    "voir": {
-    "q": "Qu'est-ce qui change avec un modèle ?",
+    "q": "Qu'est-ce qui change quand la décision porte sur un modèle ?",
     "signes": [
      [
       "Preuve",
@@ -42,29 +42,29 @@
     "cas": [
      {
       "b": "La preuve",
-      "s": "« Claude classe bien nos tickets » se mesure sur un jeu de cas, avec une version, une date et une marge d'erreur.",
+      "s": "« PostgreSQL gère nos transactions » se vérifie dans une documentation. « Claude classe bien nos tickets » se mesure, avec un jeu de cas, une version, une date et une marge d'erreur.",
       "oui": [
        0
       ]
      },
      {
       "b": "La durée de vie",
-      "s": "Anthropic retire régulièrement ses anciens modèles : une décision fondée sur leurs qualités expire avec eux.",
+      "s": "Anthropic retire régulièrement ses anciens modèles. Une décision fondée sur les qualités d'un modèle expire avec lui.",
       "oui": [
        1
       ]
      },
      {
       "b": "Les personnes",
-      "s": "Juridique, sécurité, finance, exploitation, métier : chacun a une contrainte, souvent dite à l'oral pendant le recueil des besoins.",
+      "s": "Le juridique, la sécurité, la finance, l'exploitation et le métier ont chacun une contrainte. Ils la disent souvent à l'oral, en réunion, et elle se perd.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Un ADR (Architecture Decision Record) fixe une décision, en une ou deux pages : contexte, options, choix, compromis, risque résiduel. Une décision par fichier, dans le dépôt.",
-     "On ne réécrit pas un ADR accepté : quand la décision change, on en écrit un nouveau et l'ancien passe au statut « remplacé »."
+     "Un ADR (Architecture Decision Record) tient en une ou deux pages : le contexte, les options, le choix, ce qu'il coûte et le risque qui reste. Écris un fichier par décision, dans le dépôt.",
+     "Ne réécris pas un ADR accepté. Quand la décision change, écris-en un nouveau, et donne à l'ancien le statut « remplacé »."
     ],
     "schema": true
    }
@@ -88,39 +88,39 @@
     "cas": [
      {
       "b": "« Moins cher, un peu moins bon »",
-      "s": "Aucun chiffre, personne de nommé : on ne peut pas décider. Il manque qui gagne, qui perd, et combien.",
+      "s": "Non. Cette phrase ne dit ni qui gagne, ni qui perd, ni combien. Personne ne peut juger si l'économie vaut la perte.",
       "oui": [
        0
       ]
      },
      {
       "b": "Le compromis complet",
-      "s": "La finance gagne 600 euros par mois, les clients perdent environ 200 réponses justes, le support les corrige en 33 heures.",
+      "s": "Oui : « La finance gagne 600 euros par mois. Le support corrige 200 réponses de plus, soit 33 heures de travail. » Chacun peut comparer les deux côtés.",
       "oui": [
        0
       ]
      },
      {
       "b": "« Aucun risque identifié »",
-      "s": "« Aucun risque » est presque toujours faux. Le risque résiduel nomme l'événement, sa limite, sa détection et qui l'accepte.",
+      "s": "Non, et c'est presque toujours faux. Écris ce qui peut encore arriver malgré les contrôles : c'est le risque résiduel. Dis aussi comment tu le verras, et qui l'accepte.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Compromis et risque résiduel diffèrent : le compromis est certain et se lit des deux côtés (gain et perte, pour qui, combien), le risque est seulement possible.",
-     "Un risque résiduel complet nomme l'événement, son effet, sa limite, sa détection et la personne qui l'accepte.",
-     "Autres défauts : statut resté « proposé », une seule vraie option, décision floue, « les tests sont bons » sans chiffres."
+     "Le compromis (trade-off) est certain : écris ce qu'on gagne, ce qu'on perd, qui est touché et combien. Le risque résiduel, lui, est seulement possible.",
+     "Un risque résiduel complet nomme l'événement, son effet, ce qui le limite, ce qui le détecte et la personne qui l'accepte.",
+     "Cherche aussi un statut resté « proposé », une seule option sérieuse, une décision floue, ou « les tests sont bons » sans chiffres."
     ]
    }
   },
   "trouver-la-contrainte-ignoree": {
    "dessin": "loupe",
    "accroche": "Quelqu'un l'a dit en réunion. Qui l'a noté ?",
-   "lien": "La section la plus piégée est le contexte : une contrainte dite en réunion peut y manquer.",
+   "lien": "Le contexte est la section la plus piégée : une contrainte dite en réunion peut y manquer.",
    "voir": {
-    "q": "Le juridique refuse toute conservation. Que faire ?",
+    "q": "L'ADR viole une contrainte posée en réunion. Que faire ?",
     "signes": [
      [
       "Signature",
@@ -138,7 +138,7 @@
     "cas": [
      {
       "b": "Faire signer l'écart",
-      "s": "La contrainte est ferme, venue d'une loi ou d'un contrat : une signature ne suffit pas quand l'option ne peut pas la respecter.",
+      "s": "Une signature suffit seulement si la contrainte se négocie. Quand elle vient d'une loi ou d'un contrat, elle est ferme : change la décision.",
       "oui": [
        2
       ],
@@ -148,14 +148,14 @@
      },
      {
       "b": "Ajouter un contrôle",
-      "s": "Valable seulement si l'option choisie peut respecter la contrainte avec ce contrôle. Alors tu gardes l'option et tu écris le contrôle.",
+      "s": "C'est la bonne réponse si ce contrôle suffit à respecter la contrainte. Garde alors l'option choisie, et écris le contrôle dans l'ADR.",
       "oui": [
        1
       ]
      },
      {
       "b": "Changer de modèle",
-      "s": "Contrainte ferme violée : change la décision, puis écris la perte de qualité comme compromis.",
+      "s": "Le juridique interdit de garder les échanges, et le modèle choisi les garde 30 jours. Change de modèle, puis écris la perte de qualité comme compromis.",
       "oui": [
        2
       ],
@@ -165,7 +165,7 @@
      },
      {
       "b": "Améliorer le schéma",
-      "s": "Plus de détails ou un comparatif de prix ne réparent rien : corrige d'abord la contradiction.",
+      "s": "Un plus beau schéma ou un comparatif de prix ne répare rien. Corrige d'abord la contradiction.",
       "non": [
        0,
        1,
@@ -174,8 +174,9 @@
      }
     ],
     "retenir": [
-     "Méthode : une ligne par partie prenante (stakeholder), puis cherche où l'ADR y répond. Vérifie que chaque contrôle convient à ceux qui l'exécutent : pas de relecteur humain la nuit sans astreinte.",
-     "Zero data retention (ZDR, rien gardé après la réponse) : la loi et la sûreté peuvent quand même faire conserver, et certaines fonctions sont hors de l'accord."
+     "Écris une ligne par partie prenante (stakeholder), avec ce qu'elle exige. Puis cherche où l'ADR y répond.",
+     "Vérifie aussi qui exécute chaque contrôle. Si personne ne travaille la nuit, une relecture humaine ne protège rien la nuit.",
+     "Avec la zero data retention (ZDR), le fournisseur ne garde pas les échanges, sauf si la loi l'exige ou si un abus est signalé. Et cet accord ne couvre pas toutes les fonctions."
     ],
     "schema": true
    }
@@ -183,9 +184,9 @@
   "dire-l-incertitude-sans-se-cacher-derriere": {
    "dessin": "balance",
    "accroche": "« Plus fiable », d'accord. De combien, et mesuré quand ?",
-   "lien": "Les contraintes sont couvertes. Reste à ne pas affirmer plus que ce que tu as vraiment mesuré.",
+   "lien": "Les contraintes sont couvertes. Il reste à ne pas affirmer plus que ce que tu as vraiment mesuré.",
    "voir": {
-    "q": "Cette phrase, comment la classer ?",
+    "q": "Cette phrase est-elle imposée, mesurée ou supposée ?",
     "signes": [
      [
       "Imposé",
@@ -203,28 +204,28 @@
     "cas": [
      {
       "b": "Refus au-dessus de 100 euros",
-      "s": "Imposée par le code : tu peux l'écrire de façon absolue, avec le test du code ou des droits comme preuve.",
+      "s": "C'est imposé : l'outil refuse à chaque fois. Tu peux l'écrire sans réserve, et un test du code ou des droits le prouve.",
       "oui": [
        0
       ]
      },
      {
       "b": "92 % justes sur 400 tickets",
-      "s": "Mesurée : donne le jeu de test, la version, la date et l'intervalle de confiance, la marge autour du score.",
+      "s": "C'est mesuré. Donne le jeu de test, la version du modèle, la date et l'intervalle de confiance, c'est-à-dire la marge autour du score.",
       "oui": [
        1
       ]
      },
      {
       "b": "Les demandes resteront pareilles",
-      "s": "Supposée : écris-le, avec le signal de surveillance qui invaliderait l'hypothèse.",
+      "s": "C'est supposé, car personne ne peut le vérifier d'avance. Écris-le comme une hypothèse, avec le signal qui te dira si elle devient fausse.",
       "oui": [
        2
       ]
      },
      {
       "b": "« 91 % aussi en anglais »",
-      "s": "Un score ne vaut que pour ce qui a été mesuré. Autre langue, autre modèle ou autre prompt : relance l'eval.",
+      "s": "C'est supposé, si le test était en français. Un score ne vaut que pour ce que tu as testé. Si la langue, le modèle ou le prompt change, refais le test (eval).",
       "oui": [
        2
       ],
@@ -235,8 +236,8 @@
      }
     ],
     "retenir": [
-     "Chaque affirmation est imposée (code), mesurée (eval, avec version et date) ou supposée (avec un signal).",
-     "« Le modèle peut se tromper » est trop vague : un bon risque nomme l'événement, son effet, sa limite, sa détection et qui l'accepte."
+     "Classe chaque affirmation : imposée par le code, mesurée par un test daté (eval), ou supposée. N'écris jamais une supposition comme une mesure.",
+     "« Le modèle peut se tromper » est trop vague pour décider. Écris ce qui peut arriver, avec quel effet, et qui accepte ce risque."
     ],
     "schema": true
    }
@@ -244,9 +245,9 @@
   "un-adr-complet-avant-et-apres": {
    "dessin": "pile",
    "accroche": "Deux versions. Le juridique n'en signera qu'une.",
-   "lien": "Mets tout ensemble : voici un ADR avant correction, puis après.",
+   "lien": "Le texte complet montre un ADR avant et après. Voici la section qui manque le plus souvent : quand le rouvrir.",
    "voir": {
-    "q": "Qu'est-ce qui rouvre cet ADR ?",
+    "q": "Quels signaux obligent à revoir la décision ?",
     "signes": [
      [
       "Score",
@@ -268,37 +269,37 @@
     "cas": [
      {
       "b": "Qualité sous 90 %",
-      "s": "Seuil et durée écartent la variation normale : « sous 90 % deux semaines de suite », avec un responsable nommé.",
+      "s": "Écris un seuil, une durée et un nom : « sous 90 % deux semaines de suite, le responsable support décide ». La durée évite de rouvrir pour une variation normale.",
       "oui": [
        0
       ]
      },
      {
       "b": "Retrait du modèle annoncé",
-      "s": "Un modèle public est annoncé au moins 60 jours avant sur l'API Claude. Bedrock et Google Cloud géré par Google fixent leurs dates.",
+      "s": "Sur l'API Claude, Anthropic annonce le retrait d'un modèle public au moins 60 jours avant. Bedrock et Google Cloud géré par Google fixent leurs propres dates.",
       "oui": [
        1
       ]
      },
      {
       "b": "Fonction absente qui arrive",
-      "s": "Une option écartée faute de fonction devient un déclencheur daté, sinon on entretient des années une solution maison inutile.",
+      "s": "Ta plateforme n'avait pas la fonction, donc l'équipe a construit la sienne. Note une date pour vérifier si elle est arrivée. Sinon, l'équipe entretient sa solution pour rien.",
       "oui": [
        2
       ]
      },
      {
       "b": "Prix ou règle qui change",
-      "s": "Tarif, modèle moins cher à qualité égale, règle du juridique, autonomie en hausse : chaque signal a un responsable et une fréquence.",
+      "s": "Un modèle moins cher devient aussi bon, le juridique change sa règle, ou l'agent gagne en autonomie. Donne à chaque signal un responsable et une fréquence de contrôle.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Une condition de réouverture utile contient un seuil, une durée et un décideur, et reprend la limite du métier.",
-     "Une nouvelle décision donne un nouvel ADR ; l'ancien reste lisible avec le statut « remplacé ». Si le choix tient, une note de revue datée suffit.",
-     "Montre l'incertitude : si la borne basse de l'intervalle passe sous le plancher, écris-le et surveille-le."
+     "Une condition de réouverture utile contient un seuil, une durée et la personne qui décide. Le seuil reprend la limite fixée par le métier.",
+     "Si la nouvelle évaluation change le choix, écris un nouvel ADR et marque l'ancien « remplacé ». Si elle le confirme, ajoute une note de revue datée.",
+     "Montre l'incertitude. Si, avec la marge d'erreur, le vrai score peut passer sous ton minimum, écris-le dans l'ADR et surveille-le."
     ],
     "schema": true
    }
@@ -310,7 +311,6 @@
  },
  "indices": {
   "adr-01": "trouver-la-contrainte-ignoree",
-  "adr-04": "trouver-la-contrainte-ignoree",
   "adr-02": "dire-l-incertitude-sans-se-cacher-derriere",
   "adr-03": "dire-l-incertitude-sans-se-cacher-derriere",
   "adr-05": "ce-que-claude-change-dans-un-adr",

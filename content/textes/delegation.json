@@ -28,7 +28,7 @@
    "accroche": "« Claude peut-il s'en charger ? » Mauvaise question",
    "lien": "« Claude peut-il gérer les remboursements ? » La question est mal posée. Découpons la tâche.",
    "voir": {
-    "q": "À qui confies-tu cette étape ?",
+    "q": "Un remboursement client : à qui confies-tu chaque étape ?",
     "signes": [
      [
       "Claude",
@@ -46,14 +46,14 @@
     "cas": [
      {
       "b": "Lire la demande",
-      "s": "Une force de Claude, et l'erreur se corrige facilement.",
+      "s": "Lire un texte libre est une force de Claude, et une erreur s'y corrige facilement.",
       "oui": [
        0
       ]
      },
      {
       "b": "Le délai de retour",
-      "s": "Soustraire deux dates : ton code le fait à l'identique à chaque fois. Pareil pour un barème qu'on additionne.",
+      "s": "Il suffit de soustraire deux dates : ton code donne toujours le même résultat. Une addition de prix fixes lui revient aussi.",
       "oui": [
        1
       ],
@@ -63,14 +63,14 @@
      },
      {
       "b": "Un geste hors règle",
-      "s": "Il engage la politique commerciale : un responsable décide.",
+      "s": "Un geste commercial hors règle engage l'entreprise : un responsable décide.",
       "oui": [
        2
       ]
      },
      {
       "b": "La photo douteuse",
-      "s": "Claude donne un avis, une personne tranche les cas douteux.",
+      "s": "Claude dit si le produit semble abîmé, et une personne tranche les cas douteux.",
       "oui": [
        0,
        2
@@ -78,15 +78,15 @@
      }
     ],
     "retenir": [
-     "La bonne unité est l'étape, pas le métier. Si une étape mêle jugement et action irréversible, coupe-la en deux.",
-     "La tâche se délègue, la responsabilité reste à une personne nommée."
+     "Décide étape par étape, jamais pour un métier entier. Si une étape mêle un jugement et une action irréversible, coupe-la en deux.",
+     "Tu délègues la tâche, mais la responsabilité reste à une personne nommée."
     ]
    }
   },
   "les-cinq-criteres": {
    "dessin": "balance",
    "accroche": "Claude se dit sûr à 90 %. Et alors ?",
-   "lien": "Mais sur quoi décider pour chaque étape ? Cinq critères.",
+   "lien": "Pour chaque étape, cinq critères aident à choisir entre Claude et une personne.",
    "voir": {
     "q": "Quel critère fait pencher la balance ?",
     "signes": [
@@ -109,37 +109,37 @@
     ],
     "cas": [
      {
-      "b": "Un e-mail mis en file 10 min",
-      "s": "Tu fabriques la réversibilité : moins coûteux qu'une validation humaine pour toujours.",
+      "b": "Un e-mail retardé de 10 min",
+      "s": "Pendant dix minutes, l'envoi peut encore être annulé. Rendre l'action réversible coûte souvent moins cher que de faire valider chaque envoi par une personne.",
       "oui": [
        0
       ]
      },
      {
       "b": "Une erreur touche la santé",
-      "s": "Enjeu fort : l'humain tranche.",
+      "s": "L'enjeu est fort, car une erreur peut blesser quelqu'un : l'humain tranche.",
       "oui": [
        1
       ]
      },
      {
       "b": "La loi exige une signature",
-      "s": "Claude prépare, la personne signe : 99 % de précision n'y change rien.",
+      "s": "Claude prépare le dossier, et la personne désignée signe. Même 99 % de précision n'y change rien.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Un schéma ou un test le dit",
-      "s": "Résultat vérifiable vite et pour peu cher : Claude peut agir seul.",
+      "b": "Un test vérifie le résultat",
+      "s": "Tu sais vite et pour peu cher si le résultat est juste : c'est un argument pour laisser Claude agir seul.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Le cinquième critère, la fréquence : un gros volume rentabilise et mesure, mais rend la revue intégrale impossible.",
-     "Irréversible et fort enjeu : l'humain décide. Irréversible et faible : bornes dans le code. Une confiance déclarée par Claude ne compte pas."
+     "Le cinquième critère est la fréquence. Un gros volume rentabilise la mise en place et aide à mesurer la qualité, mais il empêche souvent de tout relire.",
+     "Action irréversible et enjeu fort : l'humain décide. Irréversible mais enjeu faible : Claude agit sous un plafond imposé par le code. La confiance que Claude déclare ne compte pas."
     ],
     "schema": true
    }
@@ -149,14 +149,14 @@
    "accroche": "Valider en 40 secondes, c'est relire ou cliquer ?",
    "lien": "Souvent la réponse est « les deux ». Mais ce mot cache des montages très différents.",
    "voir": {
-    "q": "La validation protège-t-elle ?",
+    "q": "2 000 dossiers par jour à valider : la validation protège-t-elle ?",
     "jauges": [
      "Temps par dossier"
     ],
     "cas": [
      {
       "b": "Il faudrait 3 minutes",
-      "s": "100 heures par jour, soit plus de treize personnes.",
+      "s": "Une vraie relecture prend 3 minutes par dossier. Il faudrait 100 heures par jour, soit plus de treize personnes.",
       "v": [
        [
         100,
@@ -166,7 +166,7 @@
      },
      {
       "b": "L'équipe n'en a que 40 s",
-      "s": "La validation devient un clic : biais d'automatisation, on approuve sans vérifier.",
+      "s": "À trois, l'équipe approuve d'un clic, sans vérifier. C'est le biais d'automatisation (automation bias).",
       "v": [
        [
         22,
@@ -176,27 +176,27 @@
      },
      {
       "b": "Relire les cas risqués",
-      "s": "Relis à fond les réponses à risque (santé) et un échantillon des autres.",
+      "s": "Relis à fond les cas à risque, par exemple ceux qui touchent à la santé, et un échantillon des autres.",
       "v": [
        [
         100,
-        "risque"
+        "3 min"
        ]
       ]
      }
     ],
     "retenir": [
-     "Claude propose et l'humain décide ; Claude agit et l'humain prend les exceptions ; l'humain fait et Claude relit ; Claude agit et l'humain relit un échantillon.",
-     "Gain = coût sans Claude, moins coût de Claude, de relecture et des erreurs. Relecture trop lente : lie chaque affirmation à sa source."
+     "Quatre partages sont courants. Claude propose et l'humain décide. Claude agit et l'humain traite les exceptions. L'humain fait et Claude relit. Claude agit et l'humain relit un échantillon.",
+     "Gain = coût sans Claude, moins le coût de Claude, de la relecture et des erreurs restantes. Si relire prend trop de temps, affiche la source à côté de chaque affirmation."
     ],
-    "note": "2 000 dossiers par jour, trois personnes à 7 h 30.",
+    "note": "L'équipe compte trois personnes, à 7 h 30 de travail par jour.",
     "schema": true
    }
   },
   "decouper-un-processus-pas-a-pas": {
    "dessin": "branche",
    "accroche": "Huit étapes, et une seule qui attend quelqu'un",
-   "lien": "Passons à la pratique sur un dégât des eaux, étape par étape.",
+   "lien": "Passons à la pratique : une assurance traite un dégât des eaux, étape par étape.",
    "voir": {
     "q": "Dégât des eaux : qui fait quoi ?",
     "signes": [
@@ -216,21 +216,21 @@
     "cas": [
      {
       "b": "Vérifier la garantie",
-      "s": "Une règle exacte (contrat, dates, franchise) : le code.",
+      "s": "Le contrat, les dates et la franchise suivent une règle exacte : ton code s'en charge.",
       "oui": [
        1
       ]
      },
      {
       "b": "Estimer le montant",
-      "s": "Claude propose, le code ou le gestionnaire tranche : une erreur coûte cher.",
+      "s": "Claude propose un montant. Comme une erreur coûte cher, ton code ou le gestionnaire tranche.",
       "oui": [
        0
       ]
      },
      {
       "b": "Refuser ou payer gros",
-      "s": "La responsabilité engage une personne : le gestionnaire décide et signe.",
+      "s": "Quelqu'un doit répondre de cette décision : le gestionnaire décide et signe.",
       "oui": [
        2
       ],
@@ -240,14 +240,14 @@
      },
      {
       "b": "Payer un petit montant",
-      "s": "Le code, sous un plafond : l'outil refuse 1 501 € là où le prompt ne fait que demander.",
+      "s": "Ton code paie, sous un plafond de 1 500 €. L'outil refuse 1 501 €, alors qu'une phrase du prompt ne fait que demander.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Méthode : étapes réelles, séparer juger et agir, donner au code les règles exactes, appliquer les critères, définir le passage de main, nommer un responsable."
+     "Liste les étapes réelles et sépare juger et agir. Donne au code les règles exactes, et applique les critères au reste. Prévois comment Claude passe la main, et nomme un responsable par étape."
     ],
     "schema": true
    }
@@ -257,14 +257,14 @@
    "accroche": "Zéro erreur sur 50 cas : tu montes, ou pas ?",
    "lien": "On n'accorde pas l'autonomie d'un coup : on monte par paliers, sur des preuves.",
    "voir": {
-    "q": "Zéro erreur observée : quel taux reste possible ?",
+    "q": "Aucune erreur observée : quel taux d'erreur reste possible ?",
     "jauges": [
      "Erreur possible"
     ],
     "cas": [
      {
       "b": "50 dossiers",
-      "s": "Jusqu'à 6 % : à 5 000 € l'erreur, 300 € de perte moyenne possible par dossier.",
+      "s": "Jusqu'à 6 %, soit 3 divisé par 50. Si une erreur coûte 5 000 €, tu acceptes jusqu'à 300 € de perte moyenne par dossier.",
       "v": [
        [
         100,
@@ -274,7 +274,7 @@
      },
      {
       "b": "300 dossiers",
-      "s": "Jusqu'à 1 %.",
+      "s": "Jusqu'à 1 %, soit 3 divisé par 300.",
       "v": [
        [
         17,
@@ -284,7 +284,7 @@
      },
      {
       "b": "Nouveau modèle ou prompt",
-      "s": "La preuve repart de zéro sur les cas sensibles : on redescend d'un palier, comme après un incident, un nouveau type de dossier ou trop de corrections.",
+      "s": "Tu avais mesuré l'ancien système. Sur les cas sensibles, redescends et refais la preuve. Fais de même après un incident, un nouveau type de dossier ou trop de corrections.",
       "v": [
        [
         100,
@@ -294,26 +294,27 @@
      }
     ],
     "retenir": [
-     "Paliers : shadow mode, prépare, agit sur accord, agit dans des bornes, agit sous alerte. La preuve vaut pour le segment mesuré seulement.",
-     "Managed Agents, par action : always_ask pour ce qu'un humain doit voir ; auto n'est pas un contrôle humain. Lis evaluated_permission."
+     "Cinq paliers : shadow mode (personne n'utilise ses décisions), prépare, agit sur accord, agit dans des bornes, agit sous alerte. Une preuve ne vaut que pour le type de cas mesuré.",
+     "Dans Managed Agents, règle chaque outil. always_ask attend ta réponse : choisis-le pour ce qu'une personne doit voir. Avec auto, un appel jugé sûr part sans que personne ne le voie.",
+     "Tes propres outils (custom tools) sont exécutés par ton application. Avant chaque appel, elle lit evaluated_permission : allow, ask ou deny."
     ],
-    "note": "Règle des 3/n, à 95 % de confiance, dès 30 cas environ.",
+    "note": "Règle des 3/n (rule of three) : 3 divisé par le nombre de cas, à 95 % de confiance, dès 30 cas environ.",
     "schema": true
    }
   },
   "choisir-la-repartition-qui-rapporte-le-plus": {
    "dessin": "piece",
    "accroche": "Claude seul, forcément moins cher ? Pose le calcul",
-   "lien": "Plusieurs répartitions passent le risque. Reste à comparer ce qu'elles coûtent.",
+   "lien": "Souvent, plusieurs répartitions sont assez sûres. Reste à comparer ce qu'elles coûtent.",
    "voir": {
-    "q": "Quelle répartition coûte le moins ?",
+    "q": "Pour un dossier, quelle répartition coûte le moins ?",
     "jauges": [
      "Coût par dossier"
     ],
     "cas": [
      {
       "b": "Humain seul",
-      "s": "11,00 € : travail et erreurs.",
+      "s": "11,00 € : douze minutes de travail, plus le coût des erreurs.",
       "v": [
        [
         100,
@@ -323,7 +324,7 @@
      },
      {
       "b": "Claude seul",
-      "s": "7,80 € : peu de travail, mais plus d'erreurs.",
+      "s": "7,80 € : aucun travail humain, mais des erreurs plus nombreuses.",
       "v": [
        [
         71,
@@ -333,7 +334,7 @@
      },
      {
       "b": "Claude propose, tout est relu",
-      "s": "5,22 € par dossier.",
+      "s": "5,22 € : relire prend moins de temps que faire, et il reste peu d'erreurs.",
       "v": [
        [
         47,
@@ -343,7 +344,7 @@
      },
      {
       "b": "Standard seul, complexe relu",
-      "s": "3,28 € : l'attention vise les cas complexes, si le tri est fiable et le taux mesuré.",
+      "s": "3,28 € : une personne relit seulement les cas complexes. Il faut un tri fiable et un taux d'erreur mesuré.",
       "v": [
        [
         30,
@@ -353,17 +354,17 @@
      }
     ],
     "retenir": [
-     "Compare travail, modèle et erreurs, et respecte la limite d'erreur fixée. Sans chiffres fiables, commence au palier 1 pour les produire.",
-     "Pilote utile : un volume fréquent, beaucoup à gagner et une relecture bien plus courte que l'écriture (des comptes rendus)."
+     "Additionne le travail, le modèle et les erreurs, sans dépasser la limite d'erreur fixée. Sans chiffres fiables, commence par le palier « prépare » pour les produire.",
+     "Pour un premier pilote, prends un travail fréquent, où relire va bien plus vite qu'écrire, comme des comptes rendus."
     ],
-    "note": "10 000 dossiers par mois, exemple du module.",
+    "note": "Exemple fictif : 10 000 dossiers par mois.",
     "schema": true
    }
   },
   "le-cadre-ai-fluency-en-bref": {
    "dessin": "drapeau",
    "accroche": "Quatre mots en D pour une délégation complète",
-   "lien": "Pour vérifier que rien n'a été oublié, Anthropic propose quatre réflexes.",
+   "lien": "Pour vérifier que rien n'a été oublié, Anthropic enseigne quatre compétences.",
    "voir": {
     "q": "Quelle compétence répond à cette question ?",
     "signes": [
@@ -415,27 +416,23 @@
      }
     ],
     "retenir": [
-     "4D : Delegation, Description, Discernment, Diligence. Description et Discernment forment une boucle.",
-     "Trois façons de travailler : Automation (elle exécute), Augmentation (ensemble), Agency (elle agit seule ensuite)."
+     "Les 4D : Delegation, Description, Discernment, Diligence. Description et Discernment forment une boucle : tu décris, tu évalues, tu précises.",
+     "Tu peux travailler avec l'IA de trois façons. Elle exécute ta tâche (Automation), vous la faites ensemble (Augmentation), ou tu la configures pour agir seule (Agency)."
     ]
    }
   },
   "pieges-d-examen": {
    "dessin": "attention",
-   "lien": "Avant de finir, les réponses qui confondent précision et responsabilité."
+   "lien": "Avant de finir, repère les réponses qui confondent un bon taux de réussite et le droit de décider."
   }
  },
  "indices": {
-  "delegation-01": "pourquoi-raisonner-par-etape",
   "delegation-02": "ce-que-les-deux-veut-dire",
   "delegation-03": "les-cinq-criteres",
-  "delegation-04": "les-cinq-criteres",
   "delegation-05": "les-paliers-d-autonomie",
   "delegation-06": "decouper-un-processus-pas-a-pas",
-  "delegation-07": "choisir-la-repartition-qui-rapporte-le-plus",
   "delegation-08": "les-cinq-criteres",
-  "delegation-09": "les-paliers-d-autonomie",
-  "delegation-10": "les-paliers-d-autonomie"
+  "delegation-09": "les-paliers-d-autonomie"
  },
  "moqueries": [
   "Réponse tamponnée sans lire. Ça se voit.",

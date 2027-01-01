@@ -74,7 +74,7 @@ globalThis.BATIMENTS = (() => {
 
   const PLANS = {
     /* Le Raclette Palace, un grand hôtel Belle Époque : deux tourelles, un dôme, l'enseigne en travers de la façade. */
-    'palace-hotel': { l: 340, h: 420, peint(o) {
+    'palace-hotel': { l: 340, h: 420, e: 1.2, peint(o) {
       o.vol(o.boite(20, 0, 300, 252), 20, 300, 0, 252, 0.66, 0.45); o.eclaire(o.boite(20, 0, 300, 252), 0, 252, 0.12, 0.42, 0.16); o.vol(o.trace([[20, 252], [320, 252], [300, 296], [40, 296]]), 20, 300, 252, 44, 0.32, 0.5);
       for (const u of [106, 234]) { o.vol(o.trace([[u - 13, 256], [u + 13, 256], [u + 13, 276], [u, 288], [u - 13, 276]]), u - 13, 26, 256, 32, 0.66, 0.3); o.fenetre(o.arche(u - 7, 258, 14, 20)); }
       for (const u of [4, 264]) { o.vol(o.boite(u, 0, 72, 286), u, 72, 0, 286, 0.74, 0.6); o.eclaire(o.boite(u, 0, 72, 286), 0, 286, 0.12, 0.55, 0.26); o.vol(o.trace([[u - 2, 286], [u + 74, 286], [u + 70, 326, u + 36, 350], [u + 2, 326, u - 2, 286]]), u, 72, 286, 64, 0.36, 0.7); o.eclaire(o.trace([[u - 2, 286], [u + 74, 286], [u + 70, 326, u + 36, 350], [u + 2, 326, u - 2, 286]]), 286, 64, VIOLET, 0.42, 0.12); o.plat(o.boite(u + 34, 348, 4, 26), 0.4, 0.4); o.ampoule(u + 36, 376, 4, ROSE); o.plat(o.boite(u - 3, 283, 78, 6), 0.85, 0.4); for (const v of [70, 118, 236]) for (const k of [12, 41]) o.fenetre(o.arche(u + k, v, 19, 32)); o.fenetre(o.rond(u + 36, 306, 9)); }
@@ -121,15 +121,33 @@ globalThis.BATIMENTS = (() => {
      MARGE : la place laissée au halo, à gauche, à droite et en haut. */
   const MARGE = 30, faites = {}, mel = (x, y, k) => x.map((q, i) => q + (y[i] - q) * k), A = [1, 0.78, 0.46], B = [1, 0.6, 0.42], R = [1, 0.3, 0.62], V = [0.66, 0.5, 1], T = [0.28, 0.92, 0.92], F = [1, 0.2, 0.3];
   const teinte = (u) => (u > 0.89 && u < 0.92 ? [1, 0.7, 0.14] : u > 0.93 && u < 0.952 ? [0.98, 0.42, 0.1] : u < 0.2 ? mel(A, B, u * 5) : u < 0.4 ? mel(B, R, u * 5 - 1) : u < 0.6 ? mel(R, V, u * 5 - 2) : u < 0.8 ? mel(V, T, u * 5 - 3) : mel(T, F, u * 5 - 4)), TEINTES = Array.from({ length: 256 }, (_, i) => teinte(i / 255));
+  /* Le bâtiment sans courant, au clair de lune : il garde ses couleurs, mates et refroidies. Ses néons sont des tubes éteints, ses vitres reflètent le ciel. Rien n'y brille. */
+  const FROID = [0.84, 0.76, 1], lisse = (x, a, b) => { const z = Math.max(0, Math.min(1, (x - a) / (b - a))); return z * z * (3 - 2 * z); };
+  function lune(p, i, teinte, seuil, force, diag) {
+    const a = p[i + 3] / 255, r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, clair = Math.min(1, 0.5 * r + 0.42 * s), C = [0.07 + 0.3 * r + 0.3 * s + 0.3 * c, 0.06 + 0.27 * r + 0.42 * s + 0.4 * c, 0.15 + 0.5 * r + 0.5 * s + 0.6 * c];
+    let m = a;
+    /* Une ampoule éteinte est crème, pas marron. */
+    const creme = teinte[1] > 0.58 && teinte[0] > 0.98 && teinte[2] > 0.3 ? 0.6 * lisse(force, 0.66, 0.84) : 0; if (creme) teinte = teinte.map((x, j) => x + ([1, 0.95, 0.84][j] - x) * creme);
+    const peins = (z, v) => { const g = 0.3 * teinte[0] + 0.5 * teinte[1] + 0.2 * teinte[2]; teinte.forEach((x, j) => { C[j] += ((g + (x - g) * 0.98) * (v + creme * 0.14) * (FROID[j] + ([0.92, 0.93, 1][j] - FROID[j]) * creme * 1.6) + [0.02, 0.02, 0.07][j] - C[j]) * z; }); };
+    if (seuil > 15 && a > 0.5) { /* une vitre */
+      const z = lisse(force, 0.3, 0.6), v = 0.2 + 0.36 * c + 0.4 * Math.sqrt(Math.max(0, 1 - Math.abs(((diag % 74) + 74) % 74 - 16) / 13)); [0.5, 0.72, 1].forEach((x, j) => { C[j] += (x * v + [0.03, 0.03, 0.1][j] - C[j]) * z; });
+    } else if (force > 0.02 && a > 0.5) peins(lisse(force, 0, 0.3), 0.42 + 0.4 * clair + 0.24 * force); /* posée sur le mur, la couleur se voit d'autant plus qu'elle éclairera fort */
+    else if (force > 0.02) { m = Math.max(a, lisse(force, 0.42, 0.72)); peins(1, 0.76); } /* un tube dans le vide ; un faisceau, lui, n'existe pas encore */
+    else if (seuil) peins(lisse(clair, 0.1, 0.24), 0.44 + 0.4 * clair); /* le bord d'une lumière, sauf sur un panneau noir */
+    p[i] = 255 * C[0]; p[i + 1] = 255 * C[1]; p[i + 2] = 255 * C[2]; p[i + 3] = 255 * m;
+  }
   function photo(plan, courant = 1, k = 2.2) {
     const cle = [plan, courant, k].join(); if (faites[cle]) return faites[cle];
     const { l, h } = PLANS[plan], W = Math.round((l + 2 * MARGE) * k), H = Math.round((h + MARGE) * k), toile = (w, x) => Object.assign(document.createElement('canvas'), { width: w, height: x }), [ca, ce] = [toile(W, H), toile(W, H)], a = ca.getContext('2d', { willReadFrequently: true }), e = ce.getContext('2d', { willReadFrequently: true });
     let g = 4242; e.fillRect(0, 0, W, H); a.scale(k, k); e.scale(k, k); peint(a, e, { plan, x: MARGE, cote: 1 }, h + MARGE, () => (g = (g * 16807) % 2147483647) / 2147483647);
-    const da = a.getImageData(0, 0, W, H), de = e.getImageData(0, 0, W, H).data, p = da.data, feu = new ImageData(W, H), q = feu.data;
-    for (let i = 0; i < p.length; i += 4) { const b = de[i + 1] <= courant * 255 && !(de[i + 1] > 2 && de[i + 1] < 13) ? de[i + 2] / 255 : 0; /* de 3 à 12 : les images suivantes d’une animation */ if (!p[i + 3] && !b) continue; const r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, t = TEINTES[de[i]], m = b * 0.9, bl = 0.2 * b ** 6; p[i] = 255 * ((0.32 * r + 0.62 * s + 0.6 * c) * (1 - m) + t[0] * m + bl); p[i + 1] = 255 * ((0.17 * r + 0.27 * s + 0.24 * c) * (1 - m) + t[1] * m + bl); p[i + 2] = 255 * ((0.5 * r + 0.34 * s + 0.44 * c) * (1 - m) + t[2] * m + bl); p[i + 3] = Math.max(p[i + 3], b * 255); q[i] = 255 * t[0]; q[i + 1] = 255 * t[1]; q[i + 2] = 255 * t[2]; q[i + 3] = 255 * b; }
+    const da = a.getImageData(0, 0, W, H), de = e.getImageData(0, 0, W, H).data, p = da.data, feu = new ImageData(W, H), q = feu.data, sombre = courant < COURANT;
+    for (let i = 0; i < p.length; i += 4) { const anime = de[i + 1] > 2 && de[i + 1] < 13, b = de[i + 1] <= courant * 255 && !anime ? de[i + 2] / 255 : 0; /* de 3 à 12 : les images suivantes d’une animation */ if (!b && sombre && (p[i + 3] || (de[i + 2] && !anime))) { const n = (i / 4) | 0; lune(p, i, TEINTES[de[i]], de[i + 1], anime ? 0 : de[i + 2] / 255, ((n % W) + ((n / W) | 0) * 1.1) / k); continue; } if (!p[i + 3] && !b) continue; const r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, t = TEINTES[de[i]], m = b * 0.9, bl = 0.2 * b ** 6; p[i] = 255 * ((0.32 * r + 0.62 * s + 0.6 * c) * (1 - m) + t[0] * m + bl); p[i + 1] = 255 * ((0.17 * r + 0.27 * s + 0.24 * c) * (1 - m) + t[1] * m + bl); p[i + 2] = 255 * ((0.5 * r + 0.34 * s + 0.44 * c) * (1 - m) + t[2] * m + bl); p[i + 3] = Math.max(p[i + 3], b * 255); q[i] = 255 * t[0]; q[i + 1] = 255 * t[1]; q[i + 2] = 255 * t[2]; q[i + 3] = 255 * b; }
     const o = toile(W, H), x = o.getContext('2d'); a.setTransform(1, 0, 0, 1, 0, 0); a.putImageData(da, 0, 0); e.setTransform(1, 0, 0, 1, 0, 0); e.putImageData(feu, 0, 0);
     /* Le halo : la lumière seule, réduite puis agrandie. */
-    x.imageSmoothingQuality = 'high'; x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }
+    x.imageSmoothingQuality = 'high';
+    /* Éteint, un trait sombre le détache du décor, comme les autres objets dessinés. */
+    if (sombre) { const c = toile(W, H), y = c.getContext('2d'); y.drawImage(ca, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#150a2c'; y.fillRect(0, 0, W, H); for (let w = 0; w < 12; w++) x.drawImage(c, Math.cos(w * Math.PI / 6) * 2 * k, Math.sin(w * Math.PI / 6) * 2 * k); }
+    x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }
     return (faites[cle] = { url: o.toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
   }
   return { PLANS, peint, photo };

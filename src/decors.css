@@ -1,11 +1,12 @@
 /* Décors propres à une leçon (decors.js) : la scène derrière le titre et la vidéo, son bâtiment en grand, et les personnages qu'elle présente. */
 .decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) 150px;background:var(--fond)}
 .mod>.decor{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}
-.decor *{animation:none!important}.mod>.decor.d-tool-use>.tete{padding-top:4.6rem}
+/* Seul le dessin du fond reste immobile : la vidéo, posée dans le même cadre, garde ses animations. */
+.d-art *,.d-gens *{animation:none!important}.decor.sans-film{padding-bottom:350px}.decor.sans-film>.tete{margin-bottom:0}.mod>.decor.sans-film{margin-bottom:1.6rem}.mod>.decor.d-tool-use>.tete{padding-top:4.6rem}
 .mod>.decor>.tete{position:static;background:none;border:0;margin:0 calc(-1*var(--g)) 2.4rem;padding-top:2.2rem;padding-bottom:0}
 .decor .tete>div:first-child{text-shadow:0 2px 14px #0a0418,0 0 4px #0a0418}.decor .lead{color:#f3e6fa}
 .decor>.video{position:relative;margin-bottom:0}.decor .vp{box-shadow:0 0 0 7px #1a0b2e,0 0 0 13px #c98a26,0 0 0 16px #1a0b2e,0 26px 50px -10px #000}
-.d-art{position:absolute;inset:0;z-index:-1;pointer-events:none}.d-art>svg{position:absolute;display:block}
+.d-art{position:absolute;inset:0;z-index:-1;pointer-events:none}.d-art>svg{position:absolute;display:block}.d-art .d-tel{display:none;top:0;left:0;width:100%;height:auto}
 .d-art .d-ciel{top:0;left:0;width:100%;aspect-ratio:1600/640;min-height:min(640px,100%)}.d-art .d-sol{bottom:0;left:0;width:100%;height:260px}
 .d-art .d-g,.d-art .d-d{bottom:0;width:min(400px,26vw);height:min(700px,100%)}.d-art .d-g{left:0}.d-art .d-d{right:0}
 .d-incidents{--fond:linear-gradient(#0a0e2c,#221049 45%,#4b1640 82%,#12081f)}
@@ -13,7 +14,8 @@
 .d-tool-use{--fond:linear-gradient(#241252,#5b2470 44%,#b84f7c 80%,#4a1636)}
 .d-prompts{--fond:linear-gradient(#24122e,#47223f 52%,#7d3b2c 86%,#2a1420)}
 /* Le bâtiment de la leçon : à côté du titre, et au pied de la vidéo quand l'écran a des côtés. */
-.d-bat{display:flex;justify-content:center;align-items:flex-end}.d-bat img{display:block;width:auto;height:360px;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 24px rgb(5 2 14/.6))}
+.d-bat{display:flex;justify-content:center;align-items:flex-end;position:relative}.d-bat.nuit::before{content:"";position:absolute;z-index:-1;inset:-14% -34% -8%;background:radial-gradient(closest-side,rgb(196 206 255/.34),rgb(150 150 255/.13) 55%,transparent)}
+@media(max-width:1499px){.d-bat::after{content:"";position:absolute;left:7%;right:7%;bottom:-11px;height:13px;background:#2a1550;border:3px solid #150a2c;border-top-color:#c98a26;border-radius:3px 3px 9px 9px;box-shadow:0 14px 22px -6px rgb(5 2 14/.7)}}.d-bat img{display:block;width:auto;height:360px;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 24px rgb(5 2 14/.6))}
 .d-gens{display:flex;justify-content:center;align-items:flex-end;gap:2rem;margin:1.8rem auto -130px;position:relative}
 .d-gens figure{margin:0;width:128px;text-align:center}.d-gens svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 1px rgb(255 235 200/.8)) drop-shadow(0 8px 10px rgb(5 2 14/.6))}
 .d-gens figcaption{display:inline-block;margin-top:-6px;position:relative;padding:3px 12px 4px;border-radius:9px;background:#1b0d38;border:2px solid #ffc83d;font-size:.9rem;font-weight:700;color:#ffe9a8;white-space:nowrap}
@@ -23,9 +25,10 @@
 }
 @media(max-width:700px){
   .decor{padding-bottom:110px}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
-  .decor .d-bat{order:-1}.d-bat img{height:250px}
-  .d-art .d-sol{height:170px}.d-art .d-g,.d-art .d-d{width:46vw;opacity:.75}
+  .decor .d-bat{order:-1;width:fit-content;justify-self:center}.d-bat img{height:250px}
+  .d-art .d-tel{display:block}.d-art .d-sol{height:170px}.d-art .d-g,.d-art .d-d{width:46vw;opacity:.75}
   .decor .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}
   .d-gens{margin-bottom:-96px;gap:1.2rem}.d-gens figure{width:104px}
 }
 @media print{.decor{background:none}.d-art,.d-gens,.d-bat{display:none!important}}
+@media(max-width:700px){.d-mcp-production .d-art .d-ciel{opacity:.3}}

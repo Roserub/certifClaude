@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { parseModule, renderBody, inline, md } from './md.mjs';
 import { esc } from './diagrams.mjs';
 import { videos, adresse } from './videos.mjs';
+import { anglais } from './anglais.mjs';
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const json = (f) => JSON.parse(read(f));
 export const wrapSections = (html) => html.split(/(?=<h2 )/).map((s) => {
@@ -34,7 +35,9 @@ export function css() {
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
 export const sons = () => JSON.stringify(json('src/sons/index.json').map((x) => ({ ...x, d: b64(`src/sons/${x.f}.mp3`) })));
-const renderQ = (q) => ({ ...q, stem: q.stem.includes('\n') ? md.render(q.stem) : inline(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })) });
+const enonce = (s) => (s.includes('\n') ? md.render(s) : inline(s));
+/* « en » : l'énoncé et les réponses en anglais, quand la traduction est à jour (tools/anglais.mjs). */
+const renderQ = (q, en) => ({ ...q, stem: enonce(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })), ...(en && { en: { stem: enonce(en.stem), t: en.options.map(inline) } }) });
 async function main() {
   /* La page de travail des sons, quand elle est sur cet ordinateur. */
   if (fs.existsSync('tools/catalogue-sons.mjs')) await import('./catalogue-sons.mjs');
@@ -48,19 +51,19 @@ async function main() {
     const f = `content/modules/${id}.md`; if (!fs.existsSync(f)) { console.warn('absent :', id); continue; }
     const { meta, body } = parseModule(read(f));
     const r = await renderBody(body, null, `${id}--`);
-    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id };
+    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id, v: meta.videoSeule ? 1 : undefined };
     const q = json(`content/quiz/${id}.json`), T = textesDe(id);
     /* Les questions suivent l'ordre des parties du cours qui les enseignent. */
     const ou = T?.indices || {}, rang = (x) => r.html.indexOf(`id="${id}--${ou[x.id]}"`);
-    const complet = [...q.questions].sort((a, b) => rang(a) - rang(b)).map(renderQ);
+    const en = anglais(id, q.questions), complet = [...q.questions].sort((a, b) => rang(a) - rang(b)).map((x) => renderQ(x, en[x.id]));
     /* Une même question posée dans deux modules ne fait qu'une carte : « u » la désigne. */
     const cartes = q.cards.map((c) => { if (!uniques.has(c.q)) uniques.set(c.q, uniques.size); return { q: inline(c.q), a: inline(c.a), u: uniques.get(c.q) }; });
     quiz[id] = complet.map((x) => ({ id: x.id, obj: x.obj })); cards[id] = cartes.map((c) => ({ u: c.u })); lus[id] = cartes;
     textes[id] = { embleme: T?.embleme }; nq += complet.length; nc += cartes.length;
-    const scene = fs.existsSync(`content/scenes/${id}.json`) ? json(`content/scenes/${id}.json`) : (console.warn(`scenes : il manque ${id}`), undefined);
+    const scene = fs.existsSync(`content/scenes/${id}.json`) ? json(`content/scenes/${id}.json`) : (meta.videoSeule || console.warn(`scenes : il manque ${id}`), undefined);
     paquets[`m-${id}`] = { html: wrapSections(r.html), quiz: complet, textes: T, scene, video: films[id], src: meta.sources };
   }
-  const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map(renderQ) }; });
+  const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map((q) => renderQ(q)) }; });
   for (const f of fs.existsSync('content/pages') ? fs.readdirSync('content/pages') : []) {
     const id = path.basename(f, '.md'); const r = await renderBody(read('content/pages/' + f), null, `${id}--`); tpl.push(`<template id="p-${id}">${r.html}</template>`);
   }
@@ -79,7 +82,7 @@ async function main() {
   for (const [n, x] of Object.entries(sources)) if (!fs.existsSync(`donnees/${n}.js`) || read(`donnees/${n}.js`) !== x) fs.writeFileSync(`donnees/${n}.js`, x);
   const liste = Object.entries(sources).map(([n, x]) => `${n}:${empreinte(x)}`).join(' ');
 
-  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'];
+  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
   const page = (dedans) => read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
     .replace('/*JS*/', () => JS.map((f) => read(`src/${f}.js`)).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));

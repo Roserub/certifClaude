@@ -61,6 +61,17 @@ async function checkModule(id) {
   for (const o of meta.objectives || []) if (!OBJ.has(o)) E(id, `objectif inconnu ${o}`);
   if ((meta.sources || []).length < 2) E(id, 'au moins 2 sources');
   for (const s of meta.sources || []) if (!s.title || !/^https:\/\//.test(s.url || '')) E(id, 'source sans title ou url https');
+  /* « videoSeule » : la vidéo puis quelques questions, sans cours écrit ni flashcards (hors examen seulement). */
+  if (meta.videoSeule) {
+    if (!hors) E(id, 'videoSeule est réservé aux modules hors examen');
+    if (body.trim()) E(id, 'une leçon en vidéo seule n’a pas de cours écrit');
+    if (!fs.existsSync(`content/videos/${id}.json`)) E(id, `content/videos/${id}.json manquant`);
+    style(id, JSON.stringify([meta.title, meta.summary, meta.intro]));
+    if (!fs.existsSync(qf)) return E(id, `${qf} manquant`);
+    const q = JSON.parse(fs.readFileSync(qf, 'utf8'));
+    if (q.cards?.length) E(id, 'pas de flashcards dans une leçon en vidéo seule');
+    return checkQuestions(id, q.questions || [], { min: 2, hors });
+  }
   const h2 = [...body.matchAll(/^## (.+)$/gm)].map((x) => x[1].trim());
   if (h2[0] !== 'En une minute') E(id, 'la première section doit être « ## En une minute »');
   for (const s of hors ? ['Fiche de révision'] : ["Pièges d'examen", 'Fiche de révision']) if (!h2.includes(s)) E(id, `section « ## ${s} » manquante`);
@@ -78,7 +89,8 @@ async function checkModule(id) {
   let q; try { q = JSON.parse(fs.readFileSync(qf, 'utf8')); } catch (e) { return E(id, 'JSON du quiz : ' + e.message); }
   if ((q.cards || []).length < 8) E(id, 'au moins 8 flashcards'); for (const c of q.cards || []) if (!c.q || !c.a) E(id, 'flashcard sans q ou a');
   style(id + ' cartes', JSON.stringify(q.cards || []));
-  checkQuestions(id, q.questions || [], { min: 8, hors });
+  /* Une question par notion, sans quota : le plancher ne sert qu'à repérer un fichier tronqué. */
+  checkQuestions(id, q.questions || [], { min: 4, hors });
   for (const o of meta.objectives || []) if (!(q.questions || []).some((x) => x.obj?.includes(o))) E(id, `aucune question pour l'objectif ${o}`);
 }
 function checkExam(f) {
@@ -101,5 +113,14 @@ else if (args[0] === '--all') {
   const cov = new Set(); for (const id of ALL) { const f = `content/modules/${id}.md`; if (fs.existsSync(f)) parseModule(fs.readFileSync(f, 'utf8')).meta.objectives?.forEach((o) => cov.add(o)); }
   for (const o of OBJ) if (!cov.has(o)) E('couverture', `objectif ${o} dans aucun module`);
 } else for (const id of args) await checkModule(id);
+/* Chaque leçon a sa façade de QCM, avec assez d'objets différents pour ses questions. */
+if (process.argv.includes('--all')) {
+  await import('../src/vignettes.js'); await import('../src/facade.js');
+  for (const id of ALL) {
+    const f = globalThis.FACADE.L[id], n = JSON.parse(fs.readFileSync(`content/quiz/${id}.json`)).questions.length; if (!f) { E(id, 'pas de façade de QCM (src/facade.js)'); continue; }
+    const o = f[4].split(' '), inconnus = o.filter((k) => !globalThis.VIG.G[k]);
+    if (inconnus.length) E(id, `façade : objet(s) inconnu(s) ${inconnus.join(', ')}`); if (new Set(o).size < n) E(id, `façade : ${new Set(o).size} objets pour ${n} questions`);
+  }
+}
 console.log(`\n${errors} erreur(s), ${warnings} avis`);
 process.exit(errors ? 1 : 0);

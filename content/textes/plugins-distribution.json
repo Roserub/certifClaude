@@ -11,11 +11,11 @@
   },
   {
    "dessin": "etiquette",
-   "devant": "Numéro ou empreinte : lequel fige vraiment le contenu ?"
+   "devant": "Numéro de version ou commit : lequel fige le contenu ?"
   },
   {
    "dessin": "loupe",
-   "devant": "Ça marche chez toi. Grâce à quoi, au juste ?"
+   "devant": "Qu'est-ce qui ne marche que chez la première équipe ?"
   },
   {
    "dessin": "cadenas",
@@ -32,7 +32,7 @@
    "accroche": "Trois copies, trois versions, une seule corrigée",
    "lien": "Tout commence par un dossier que d'autres équipes copient, chacune à sa façon.",
    "voir": {
-    "q": "Ce workflow marche chez toi. Et ailleurs ?",
+    "q": "Ce workflow marche chez toi. Qu'est-ce qui casse ailleurs ?",
     "signes": [
      [
       "Chemin",
@@ -54,43 +54,43 @@
     "cas": [
      {
       "b": "Chemin /home/lea/scripts",
-      "s": "Introuvable ailleurs : livre le script dans le plugin et appelle-le par ${CLAUDE_PLUGIN_ROOT}.",
+      "s": "Ce dossier n'existe que chez Léa. Livre le script dans le plugin et appelle-le par ${CLAUDE_PLUGIN_ROOT}, la variable qui contient le dossier du plugin installé.",
       "oui": [
        0
       ]
      },
      {
       "b": "Token dans le shell de l'auteur",
-      "s": "Accès refusé, ou tout passe sous un seul nom : demande la valeur à chacun par userConfig, avec \"sensitive\": true.",
+      "s": "Ailleurs, l'accès est refusé, ou tout passe sous le nom de l'auteur. Déclare ce token dans userConfig, avec \"sensitive\": true : Claude Code demandera le sien à chaque personne.",
       "oui": [
        1
       ]
      },
      {
       "b": "jq absent du poste",
-      "s": "Un script de contrôle peut tout laisser passer : vérifie l'outil au début et refuse s'il manque.",
+      "s": "Un script de contrôle qui compte sur jq peut alors tout laisser passer. Il doit vérifier l'outil au début, et refuser l'action s'il manque.",
       "oui": [
        2
       ]
      },
      {
       "b": "Règle jamais écrite",
-      "s": "Résultat faux sans aucune erreur : écris la règle dans la Skill avec un exemple. CLAUDE.md du dépôt d'origine : pareil.",
+      "s": "Le résultat est faux, sans aucune erreur. Écris la règle dans la Skill, avec un exemple. Déplaces-y aussi les règles du CLAUDE.md d'origine, que les autres dépôts n'ont pas.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Trois étapes : éprouver dans .claude/, emballer en plugin quand une deuxième équipe en a besoin, imposer seulement sécurité et conformité.",
-     "Pour trouver les dépendances cachées : poste neuf, dépôt d'une autre équipe, compte sans droits particuliers, tâche au résultat connu."
+     "Éprouve d'abord le workflow dans le dossier .claude/. Fais-en un plugin pour le partager, l'installer dans plusieurs projets ou publier des versions. N'impose que la sécurité et la conformité.",
+     "Pour trouver les dépendances cachées, essaie le plugin sur un poste neuf, dans le dépôt d'une autre équipe, avec un compte ordinaire. Donne-lui une tâche au résultat connu."
     ]
    }
   },
   "choisir-la-bonne-brique": {
    "dessin": "puzzle",
    "accroche": "« Toujours » et « parfois » ne se rangent pas ensemble",
-   "lien": "Avant d'emballer, vérifie que chaque morceau est dans la bonne brique.",
+   "lien": "Avant d'emballer, choisis la bonne brique pour chaque besoin : hook, Skill, subagent ou MCP server.",
    "voir": {
     "q": "Quelle brique pour ce besoin ?",
     "signes": [
@@ -114,7 +114,7 @@
     "cas": [
      {
       "b": "« Toujours », sans exception",
-      "s": "Hook (ou règle de permission deny) : Claude Code l'exécute, le modèle ne décide pas.",
+      "s": "Prends un hook, un script que Claude Code lance lui-même à un moment précis. Pour interdire une commande, une règle de permission deny convient aussi. Le modèle ne décide pas.",
       "oui": [
        0
       ],
@@ -124,29 +124,29 @@
      },
      {
       "b": "Procédure longue, rare",
-      "s": "Skill : seule la description est là au départ, le corps se charge à la demande.",
+      "s": "Prends une Skill. Au départ, Claude ne voit que sa description. Il charge la procédure entière quand il en a besoin.",
       "oui": [
        1
       ]
      },
      {
       "b": "Gros journaux à lire en entier",
-      "s": "Subagent : il travaille dans son propre contexte et ne rend qu'un résumé.",
+      "s": "Prends un subagent. Il lit tout dans son propre contexte et ne rend qu'un résumé à la conversation principale.",
       "oui": [
        2
       ]
      },
      {
       "b": "Lire ou écrire dans un système",
-      "s": "MCP server : outils typés, authentification et droits propres.",
+      "s": "Prends un MCP server. Il donne à Claude des outils pour ce système, avec leur propre authentification et leurs propres droits.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Une règle qui doit tenir à chaque fois ne va pas dans une Skill : hook PreToolUse ou règle deny. Une Skill reste un conseil.",
-     "Un raccourci tapé par une personne : Skill appelée par /nom. Un workflow qui combine plusieurs briques mérite un plugin."
+     "Une interdiction qui doit tenir à chaque fois se met dans une règle deny ou un hook PreToolUse, lancé avant chaque tool call. Dans une Skill, elle reste un conseil.",
+     "Un raccourci tapé par une personne est une Skill, appelée par /nom. Un plugin sert à partager des briques, même une seule. Tant qu'elles ne servent qu'un projet ou que toi, laisse-les dans .claude/."
     ],
     "schema": true
    }
@@ -174,46 +174,46 @@
     "cas": [
      {
       "b": "Skills dans .claude-plugin/",
-      "s": "Aucune Skill proposée : seul plugin.json va là. skills/, agents/ et hooks/ vont à la racine.",
+      "s": "Claude Code ne propose aucune Skill. Dans un plugin, ce dossier ne contient que le manifeste, plugin.json. Place skills/, agents/ et hooks/ à la racine du plugin.",
       "oui": [
        0
       ]
      },
      {
       "b": "Le hook n'a rien bloqué",
-      "s": "Script introuvable ou trop lent : l'appel passe par défaut. \"onFailure\": \"block\" le refuse. Seul le code 2 bloque.",
+      "s": "Par défaut, si le script est introuvable, trop lent ou en erreur, l'appel passe. Ajoute \"onFailure\": \"block\" pour le refuser. Quand le script marche, il refuse en finissant avec le code 2.",
       "oui": [
        1
       ]
      },
      {
       "b": "Script qui lit ../partage",
-      "s": "Le plugin installé est copié dans un cache : il n'y trouvera rien.",
+      "s": "Claude Code copie le plugin installé dans un cache, sans le dossier voisin. Le script n'y trouvera rien : mets dans le plugin tout ce qu'il lit.",
       "oui": [
        2
       ]
      },
      {
       "b": "Consignes dans son CLAUDE.md",
-      "s": "Un CLAUDE.md à la racine d'un plugin n'est pas chargé : mets les consignes dans une Skill.",
+      "s": "Claude Code ne charge pas un CLAUDE.md placé à la racine d'un plugin. Mets les consignes dans une Skill.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Seule clé obligatoire du manifeste : name, qui préfixe Skills et agents.",
-     "Hook de contrôle : refuser (code 2) si jq manque, et onFailure block. ${CLAUDE_PLUGIN_ROOT} change à chaque version ; ${CLAUDE_PLUGIN_DATA} persiste.",
-     "claude plugin validate --strict en CI."
+     "Dans plugin.json, la fiche d'identité du plugin, seule la clé name est obligatoire. Elle sert de préfixe aux Skills et aux agents.",
+     "Un hook de contrôle doit refuser l'action quand il tombe en panne. Garde les données durables dans ${CLAUDE_PLUGIN_DATA}, car le dossier ${CLAUDE_PLUGIN_ROOT} change à chaque version.",
+     "Dans la CI du plugin, lance claude plugin validate --strict. La commande contrôle sa forme et échoue au moindre avertissement."
     ]
    }
   },
   "distribuer-par-une-marketplace": {
    "dessin": "guichet",
    "accroche": "Déclarer un plugin ne l'installe pas",
-   "lien": "Le plugin est rangé. Comment arrive-t-il chez les autres ?",
+   "lien": "Le plugin est rangé. Un catalogue de plugins, la marketplace, le fait arriver chez les autres.",
    "voir": {
-    "q": "Où mettre ce catalogue ?",
+    "q": "Comment partager ton workflow dans ce cas ?",
     "signes": [
      [
       "Dépôt",
@@ -231,36 +231,36 @@
     "cas": [
      {
       "b": "Une équipe, un dépôt",
-      "s": "Le dossier .claude/ du dépôt suffit : rien à distribuer.",
+      "s": "Le dossier .claude/ du dépôt suffit : chacun le reçoit en clonant. Tu n'as rien à distribuer.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Plusieurs équipes, interne",
-      "s": "Marketplace privée dans un dépôt git : chaque poste doit déjà avoir un identifiant git enregistré.",
+      "b": "Plusieurs équipes internes",
+      "s": "Crée une marketplace privée dans un dépôt git interne. Chaque poste doit déjà avoir un identifiant git enregistré, car rien n'est demandé à l'écran.",
       "oui": [
        1
       ]
      },
      {
       "b": "CI ou réseau fermé",
-      "s": "Dossier de plugins copié dans l'image (seed), indiqué par CLAUDE_CODE_PLUGIN_SEED_DIR.",
+      "s": "Le poste ne peut rien télécharger. Copie les plugins dans l'image du conteneur (c'est un seed), et indique leur dossier par CLAUDE_CODE_PLUGIN_SEED_DIR.",
       "oui": [
        2
       ]
      },
      {
       "b": "enabledPlugins dans un dépôt",
-      "s": "Cela propose le plugin à l'équipe, sans l'installer d'office. Pour imposer : les managed settings.",
+      "s": "Cette clé propose le plugin à l'équipe, sans l'installer d'office. Pour l'imposer, mets-la dans les managed settings, les réglages que l'organisation impose.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Une marketplace est un catalogue (.claude-plugin/marketplace.json). Identifiant : plugin@marketplace.",
-     "Portées : user (toi), project (toute l'équipe, fichier versionné), local (toi, ce dépôt)."
+     "Une marketplace est un catalogue, écrit dans .claude-plugin/marketplace.json. Chaque plugin s'y désigne par plugin@marketplace.",
+     "Tu installes un plugin pour toi partout (user), pour toute l'équipe par un fichier versionné (project), ou pour toi dans ce seul dépôt (local)."
     ]
    }
   },
@@ -269,7 +269,7 @@
    "accroche": "Le correctif est publié. Personne ne l'a reçu.",
    "lien": "Une fois distribué, il faut maîtriser quelle version chacun exécute.",
    "voir": {
-    "q": "Comment figer ou livrer cette version ?",
+    "q": "Que faire de la version dans ce cas ?",
     "signes": [
      [
       "version",
@@ -283,21 +283,21 @@
     "cas": [
      {
       "b": "Correctif fusionné, sans effet",
-      "s": "La version 1.3.0 n'a pas bougé : la copie en cache reste. Incrémente-la ou retire le champ.",
+      "s": "Le champ version dit toujours 1.3.0, donc Claude Code garde sa copie en cache. Change ce numéro à chaque publication, ou retire le champ pour suivre les commits.",
       "oui": [
        0
       ]
      },
      {
       "b": "Plugin tiers relu",
-      "s": "Épingle par sha : un tag se déplace, un commit non. Une relecture ne vaut que pour un commit.",
+      "s": "Ta relecture ne vaut que pour un commit. Dans ton catalogue, épingle le plugin par le sha de ce commit : l'auteur peut déplacer un tag, pas un commit.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Canary avant tous",
-      "s": "Deux marketplaces, stable et latest, sur deux commits de versions différentes ou sans version.",
+      "b": "Essai sur un groupe pilote",
+      "s": "C'est un canary. Crée deux marketplaces, stable et latest, qui pointent vers deux commits du plugin. Donne-leur des versions différentes, ou aucun champ version.",
       "oui": [
        0,
        1
@@ -305,9 +305,9 @@
      }
     ],
     "retenir": [
-     "Le champ version garde les utilisateurs sur la copie installée. Le sha fige le contenu (sha256 pour une archive).",
-     "Mise à jour automatique coupée par défaut pour un catalogue interne ajouté depuis un dépôt : active autoUpdate.",
-     "Rollback : pointe le catalogue vers le commit précédent, avec une version différente de celle en cache."
+     "Tant que le champ version ne change pas, les utilisateurs gardent la copie installée. Pour figer le contenu, utilise le sha d'un commit, ou sha256 pour une archive.",
+     "Pour un catalogue interne ajouté depuis un dépôt, la mise à jour automatique est coupée par défaut. Active autoUpdate sur ce catalogue.",
+     "Pour un rollback, fais pointer le catalogue vers le commit précédent. Sa version doit différer de celle en cache, sinon Claude Code ne voit pas le changement."
     ],
     "schema": true
    }
@@ -315,9 +315,9 @@
   "separer-l-impose-du-libre": {
    "dessin": "cadenas",
    "accroche": "Un guardrail que chacun peut couper, est-ce un guardrail ?",
-   "lien": "Certaines choses ne se discutent pas : sépare ce que le centre impose du reste.",
+   "lien": "Certaines règles ne se discutent pas : sépare ce que l'organisation impose de ce que l'équipe choisit.",
    "voir": {
-    "q": "Quelle clé ajouter aux managed settings ?",
+    "q": "Quelle clé mettre dans les managed settings (réglages imposés) ?",
     "signes": [
      [
       "Connaître",
@@ -335,30 +335,30 @@
     "cas": [
      {
       "b": "Activer le plugin partout",
-      "s": "enabledPlugins à true installe et active de force, si le catalogue est enregistré et admis.",
+      "s": "Mets le plugin à true dans enabledPlugins. Claude Code l'installe et l'active de force, à condition que son catalogue soit enregistré et admis.",
       "oui": [
        1
       ]
      },
      {
       "b": "Faire connaître le catalogue",
-      "s": "extraKnownMarketplaces enregistre le catalogue sur chaque poste, sans interdire les autres.",
+      "s": "Déclare-le dans extraKnownMarketplaces. Chaque poste connaît alors ton catalogue, mais chacun peut encore en ajouter d'autres.",
       "oui": [
        0
       ]
      },
      {
       "b": "Refuser les autres sources",
-      "s": "strictKnownMarketplaces n'admet que les sources listées, sans rien installer.",
+      "s": "Liste les sources admises dans strictKnownMarketplaces. Claude Code refuse toutes les autres, mais cette clé n'installe rien.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Imposer et fermer : extraKnownMarketplaces, enabledPlugins et strictKnownMarketplaces ensemble. disableSideloadFlags bloque --plugin-dir et consorts.",
-     "allowManagedHooksOnly : seuls les hooks gérés, ceux des plugins imposés et de l'Agent SDK. Les réglages du projet se coupent en local.",
-     "Au centre : sécurité, journalisation, sources admises. À l'équipe : Skills de métier et choix des plugins. Un plugin imposé reste petit."
+     "Imposer un plugin et fermer le reste demande trois clés : extraKnownMarketplaces, enabledPlugins et strictKnownMarketplaces. disableSideloadFlags bloque en plus le chargement direct par --plugin-dir.",
+     "Avec allowManagedHooksOnly, seuls tournent les hooks des managed settings, des plugins imposés et de l'Agent SDK. Un plugin activé par le projet, lui, se coupe en local.",
+     "L'organisation impose la sécurité, la journalisation et les sources admises. L'équipe choisit ses Skills et ses plugins. Un plugin imposé reste petit."
     ],
     "schema": true
    }
@@ -368,14 +368,14 @@
    "accroche": "Installer, c'est accepter d'exécuter",
    "lien": "Imposé ou choisi, un plugin tiers exécute du code avec tes droits.",
    "voir": {
-    "q": "Qu'est-ce qui s'exécute sans que Claude décide ?",
+    "q": "Ce code démarre-t-il sans que Claude décide ?",
     "signes": [
      [
       "Seul",
       "eclair"
      ],
      [
-      "Au chargem.",
+      "Chargement",
       "livre"
      ],
      [
@@ -386,30 +386,30 @@
     "cas": [
      {
       "b": "Hooks, monitors, mods, MCP",
-      "s": "Ils démarrent seuls, hors de la sandbox et sans les règles de permission : à relire en premier.",
+      "s": "Oui, hors de la sandbox et des règles de permission : relis-les en premier. Un monitor est une commande lancée en arrière-plan, un mod du JavaScript exécuté dans Claude Code.",
       "oui": [
        0
       ]
      },
      {
       "b": "Ligne !`commande` d'une Skill",
-      "s": "Elle se lance au chargement, avant que Claude lise. Un hook PreToolUse ne la voit pas.",
+      "s": "Oui. Elle se lance quand la Skill se charge, avant que Claude lise le texte. Les règles de permission s'appliquent, mais un hook PreToolUse ne la voit pas.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Tool call par Claude",
-      "s": "Il reste soumis aux permissions, et à la sandbox pour Bash.",
+      "b": "Tool call décidé par Claude",
+      "s": "Non. L'appel passe par les règles de permission. Une commande Bash passe aussi par la sandbox, si tu l'as activée.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Ordre de relecture : ce qui démarre seul, puis hooks et scripts, .mcp.json, exécutables, puis Skills et agents, enfin l'origine.",
-     "claude plugin validate et les evals ne remplacent pas un audit de sécurité.",
-     "Sans surveillance : conteneur jetable, identité de service, dontAsk, pannes provoquées, et pas de --bare si un hook protège."
+     "Relis d'abord ce qui démarre seul : manifeste, monitors, mods, puis hooks et leurs scripts. Passe ensuite à .mcp.json, aux exécutables, puis aux Skills et aux agents. Finis par l'origine du plugin.",
+     "claude plugin validate contrôle la forme d'un plugin, et les evals son utilité. Aucun des deux ne remplace un audit de sécurité.",
+     "La nuit ou en CI, lance le tout dans un conteneur jetable, avec une identité de service et le mode dontAsk. Provoque chaque panne pour voir. Évite --bare si un hook protège : ce mode ne le lance pas."
     ],
     "schema": true
    }
@@ -419,7 +419,7 @@
    "accroche": "90 avec le plugin, 88 sans lui. Bravo ?",
    "lien": "Un plugin sûr peut encore être inutile : mesure ce qu'il coûte et ce qu'il apporte.",
    "voir": {
-    "q": "Garder ce plugin ?",
+    "q": "Scores d'evals sans et avec le plugin : faut-il le garder ?",
     "jauges": [
      "Sans le plugin",
      "Avec le plugin"
@@ -427,7 +427,7 @@
     "cas": [
      {
       "b": "55 sans lui, 90 avec lui",
-      "s": "Un écart de 35 points : le plugin apporte quelque chose.",
+      "s": "Oui. Avec 35 points d'écart, le plugin apporte vraiment quelque chose.",
       "v": [
        [
         55,
@@ -441,7 +441,7 @@
      },
      {
       "b": "88 sans lui, 90 avec lui",
-      "s": "Les deux suites passent, mais 2 points d'écart coûtent du contexte et de la maintenance.",
+      "s": "Sans doute pas. Il n'apporte que 2 points, alors qu'il occupe du contexte à chaque session et demande de la maintenance.",
       "v": [
        [
         88,
@@ -455,7 +455,7 @@
      },
      {
       "b": "La CI est verte",
-      "s": "Le seuil porte sur le score avec plugin : la CI verte ne dit rien de l'écart, elle doit le lire et décider.",
+      "s": "Tu ne le sais pas encore. Le seuil de la commande d'evals ne regarde que le score avec le plugin. Ta CI doit aussi lire l'écart et décider.",
       "v": [
        [
         88,
@@ -469,11 +469,11 @@
      }
     ],
     "retenir": [
-     "Coût : claude plugin details (et /context pour les outils MCP). Les descriptions pèsent à chaque session, le corps d'une Skill à l'usage.",
-     "Effet : claude plugin eval compare avec et sans le plugin. Ajoute des cas où il ne doit pas se déclencher.",
-     "Au-delà de 1 % de la fenêtre pour la liste des Skills, des descriptions sont retirées et certaines ne se déclenchent plus."
+     "claude plugin details donne le coût en tokens, et /context celui des outils MCP. Les descriptions comptent à chaque session, le corps d'une Skill seulement quand elle se charge.",
+     "Pour mesurer l'effet, claude plugin eval compare les scores avec et sans le plugin. Ajoute des cas où il ne doit pas se déclencher.",
+     "Par défaut, la liste des Skills a droit à 1 % de la context window. Au-delà, Claude Code retire des descriptions, et certaines Skills ne se déclenchent plus."
     ],
-    "note": "Scores d'exemple du module.",
+    "note": "Ces scores sur 100 sont des exemples.",
     "schema": true
    }
   },
@@ -500,21 +500,21 @@
     "cas": [
      {
       "b": "Entrée au catalogue",
-      "s": "Un propriétaire, une relecture de sécurité, des evals avec un écart positif.",
+      "s": "Nomme un propriétaire, fais une relecture de sécurité, et exige des evals où le score est meilleur avec le plugin que sans lui.",
       "oui": [
        0
       ]
      },
      {
       "b": "Changement risqué",
-      "s": "Nouvelle version avec une note, d'abord au groupe pilote.",
+      "s": "Publie une nouvelle version avec une note. Livre-la d'abord au groupe pilote, puis à tous.",
       "oui": [
        1
       ]
      },
      {
       "b": "Retrait",
-      "s": "Annonce la date et le remplaçant. Les copies installées restent, sauf avec forceRemoveDeletedPlugins.",
+      "s": "Annonce la date et le remplaçant, puis retire le plugin du catalogue. Les copies déjà installées restent, sauf si tu actives forceRemoveDeletedPlugins.",
       "oui": [
        2
       ]
@@ -522,7 +522,7 @@
     ],
     "retenir": [
      "Nomme un propriétaire : une Skill que personne ne suit donne des consignes périmées avec la même assurance.",
-     "forceRemoveDeletedPlugins dans marketplace.json désinstalle, sauf les plugins imposés par les managed settings."
+     "Avec forceRemoveDeletedPlugins à true dans marketplace.json, un plugin retiré du catalogue est désinstallé des postes, sauf si les managed settings l'imposent."
     ]
    }
   },
@@ -533,15 +533,12 @@
  },
  "indices": {
   "plugins-01": "choisir-la-bonne-brique",
-  "plugins-02": "separer-l-impose-du-libre",
   "plugins-03": "versionner-epingler-revenir-en-arriere",
   "plugins-04": "securite-des-plugins-tiers",
   "plugins-05": "separer-l-impose-du-libre",
   "plugins-06": "mesurer-le-cout-et-l-effet",
-  "plugins-07": "anatomie-d-un-plugin",
   "plugins-08": "separer-l-impose-du-libre",
   "plugins-09": "securite-des-plugins-tiers",
-  "plugins-10": "choisir-la-bonne-brique",
   "plugins-11": "du-bricolage-local-au-plugin"
  },
  "moqueries": [

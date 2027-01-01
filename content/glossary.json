@@ -12,6 +12,12 @@
   "m": "connexions"
  },
  {
+  "term": "Abstention threshold",
+  "fr": "seuil d'abstention",
+  "def": "Note sous laquelle le système ne répond pas et passe la question à un humain. Il se choisit en comparant le coût des erreurs et celui des escalades.",
+  "m": "ancrage"
+ },
+ {
   "term": "Adaptive thinking",
   "fr": "thinking adaptatif",
   "def": "Claude décide lui-même quand et combien réfléchir avant de répondre. On règle l'ampleur avec l'effort, pas avec un budget fixe.",
@@ -56,13 +62,13 @@
  {
   "term": "Agentic search",
   "fr": "recherche agentique",
-  "def": "Claude cherche par étapes avec des outils (grep, API, SQL) au lieu de recevoir des passages choisis d'avance par un index.",
+  "def": "Claude cherche par étapes avec des outils (grep, API, SQL, ou ton index) et décide lui-même de la recherche suivante.",
   "m": "rag"
  },
  {
   "term": "AGENTS.md",
   "fr": "consignes communes aux agents de code",
-  "def": "Fichier de consignes que plusieurs agents de code savent lire. Claude Code lit `CLAUDE.md`, qui peut l'importer.",
+  "def": "Fichier de consignes que plusieurs agents de code savent lire. Claude Code le lit aussi, si le projet n'a pas de `CLAUDE.md`. Sinon, `CLAUDE.md` peut l'importer.",
   "m": "claude-code-bases"
  },
  {
@@ -90,6 +96,12 @@
   "m": "juge-llm"
  },
  {
+  "term": "Append-only",
+  "fr": "ajout seul",
+  "def": "Historique où l'on ajoute seulement à la fin, sans jamais modifier ni retirer ce qui a déjà été envoyé.",
+  "m": "contexte-memoire"
+ },
+ {
   "term": "Async tools",
   "fr": "outils asynchrones",
   "def": "Outils lents que Claude lance sans attendre leur résultat : la conversation continue, et le résultat arrive plus tard.",
@@ -112,6 +124,12 @@
   "fr": "LLM augmenté",
   "def": "Un appel au modèle enrichi de retrieval, d'outils ou de mémoire. La brique de base de tous les patterns.",
   "m": "patterns"
+ },
+ {
+  "term": "Auto memory",
+  "fr": "mémoire automatique",
+  "def": "Notes que Claude Code prend pour lui-même d'une session à l'autre. Elles restent sur ta machine, hors du dépôt.",
+  "m": "claude-code-bases"
  },
  {
   "term": "Automation bias",
@@ -228,6 +246,12 @@
   "m": "injection-menaces"
  },
  {
+  "term": "canUseTool",
+  "fr": "demande d'accord de l'Agent SDK",
+  "def": "Fonction de ton application que l'Agent SDK appelle pour demander un accord, quand rien d'autre n'a déjà tranché.",
+  "m": "hitl"
+ },
+ {
   "term": "Capability bloat",
   "fr": "excès de capacités",
   "def": "Un agent qui a plus d'outils que son rôle n'en demande : plus de risque, plus de contexte occupé, plus d'erreurs de choix.",
@@ -272,7 +296,7 @@
  {
   "term": "Citations",
   "fr": "citations",
-  "def": "Fonction de l'API qui rattache chaque affirmation au passage source.",
+  "def": "Fonction de l'API qui rattache les phrases tirées de tes documents à l'endroit exact du passage source. Elle prouve que le passage existe, pas que la phrase est juste.",
   "m": "ancrage"
  },
  {
@@ -304,6 +328,12 @@
   "fr": "clés de chiffrement gérées par le client",
   "def": "Chiffrement des données au repos avec une clé que tu contrôles et que tu peux révoquer (*customer-managed encryption keys*).",
   "m": "conformite"
+ },
+ {
+  "term": "Code owner",
+  "fr": "relecteur désigné",
+  "def": "Personne ou équipe que le fichier CODEOWNERS désigne pour relire un dossier du dépôt. GitHub n'exige son accord que si la règle de la branche le demande.",
+  "m": "revue-responsabilite"
  },
  {
   "term": "Cohen's kappa",
@@ -348,6 +378,18 @@
   "m": "juge-llm"
  },
  {
+  "term": "Contamination",
+  "fr": "contamination",
+  "def": "Le modèle a vu la réponse attendue avant le test, par exemple dans un exemple du prompt ou un historique git.",
+  "m": "evals"
+ },
+ {
+  "term": "Content Security Policy (CSP)",
+  "fr": "liste des hôtes permis",
+  "def": "Liste, envoyée par une page web, des hôtes que le navigateur a le droit de joindre. Elle bloque par exemple les images distantes.",
+  "m": "injection-menaces"
+ },
+ {
   "term": "Context editing",
   "fr": "context editing",
   "def": "Effacer du contexte les anciens résultats d'outils ou blocs de thinking, sans résumer.",
@@ -384,10 +426,22 @@
   "m": "rag"
  },
  {
+  "term": "Control pair",
+  "fr": "paire de contrôle",
+  "def": "Deux versions d'un même contenu où un seul facteur change, comme l'ordre ou la longueur. Si le verdict du juge bouge, ce facteur est un biais.",
+  "m": "juge-llm"
+ },
+ {
   "term": "Correlated failure",
   "fr": "pannes liées",
   "def": "Composants qui tombent ensemble parce qu'ils dépendent de la même chose. Leur redondance ne protège alors de rien.",
   "m": "flotte-parallele"
+ },
+ {
+  "term": "Cost per successful task",
+  "fr": "coût par tâche réussie",
+  "def": "Dépense totale, échecs et nouvelles tentatives compris, divisée par le nombre de tâches réussies. Sert à comparer deux configurations.",
+  "m": "cout"
  },
  {
   "term": "Counterfactual test",
@@ -398,7 +452,7 @@
  {
   "term": "Covered Models",
   "fr": "modèles à rétention imposée",
-  "def": "Modèles qu'Anthropic ne sert qu'avec 30 jours de conservation des données. Une organisation sous zero data retention n'y a pas accès sans accord explicite.",
+  "def": "Modèles qui exigent 30 jours de conservation des données, comme Claude Opus 5.6. Sous zero data retention, il faut un workspace réglé sur 30 jours ou un accord d'Anthropic.",
   "m": "modeles"
  },
  {
@@ -412,6 +466,18 @@
   "fr": "résidence des données",
   "def": "Le lieu où les données sont traitées ou stockées. Différent de la rétention, qui parle de durée.",
   "m": "conformite"
+ },
+ {
+  "term": "Data retention",
+  "fr": "durée de conservation",
+  "def": "Durée pendant laquelle le fournisseur garde les données. Différente de la résidence, qui parle de lieu.",
+  "m": "conformite"
+ },
+ {
+  "term": "Dead man's switch",
+  "fr": "alerte sur silence",
+  "def": "Alerte déclenchée par le silence : elle part quand un travail attendu n'a pas donné signe de vie.",
+  "m": "sans-surveillance"
  },
  {
   "term": "Defense in depth",
@@ -428,8 +494,14 @@
  {
   "term": "Denial of wallet",
   "fr": "épuisement du budget",
-  "def": "Abus qui ne coupe pas le service, mais fait exploser la facture ou le quota.",
+  "def": "Abus qui ne coupe pas le service, mais fait exploser la facture.",
   "m": "risques"
+ },
+ {
+  "term": "Discordant pairs",
+  "fr": "paires discordantes",
+  "def": "Cas qu'une version réussit et que l'autre rate. Eux seuls renseignent sur l'écart entre les deux.",
+  "m": "experiences"
  },
  {
   "term": "Distribution drift",
@@ -456,6 +528,12 @@
   "m": "execution-durable"
  },
  {
+  "term": "Durable workflow engine",
+  "fr": "moteur de workflow durable",
+  "def": "Service qui enregistre le résultat de chaque étape d'un programme et relance ce programme après un crash, sans refaire les étapes finies.",
+  "m": "execution-durable"
+ },
+ {
   "term": "Dynamic workflow",
   "fr": "workflow dynamique",
   "def": "Script écrit par Claude qui répartit un grand travail entre de nombreux sous-agents, avec boucles et contrôles.",
@@ -478,6 +556,12 @@
   "fr": "embedding",
   "def": "Vecteur qui représente le sens d'un texte et permet de chercher par proximité.",
   "m": "rag"
+ },
+ {
+  "term": "Enterprise Frontier Safeguards (EFS)",
+  "fr": "variante de la zero data retention",
+  "def": "Variante de la zero data retention, en bêta. Anthropic ne garde pas les échanges : une copie scellée va dans ton propre bucket, et ton équipe examine les cas signalés.",
+  "m": "conformite"
  },
  {
   "term": "Error budget",
@@ -507,6 +591,12 @@
   "term": "Eval",
   "fr": "eval",
   "def": "Test automatique d'un système LLM : une entrée, une exécution, une note.",
+  "m": "evals"
+ },
+ {
+  "term": "Eval saturation",
+  "fr": "eval saturée",
+  "def": "Une eval que toutes les bonnes versions réussissent. Elle signale encore une régression, mais ne montre plus les progrès.",
   "m": "evals"
  },
  {
@@ -540,6 +630,12 @@
   "m": "injection-menaces"
  },
  {
+  "term": "Expand and contract",
+  "fr": "élargir puis réduire",
+  "def": "Changer une interface sans coupure : on ajoute la nouvelle version, on bascule les utilisateurs un par un, puis on retire l'ancienne.",
+  "m": "changements"
+ },
+ {
   "term": "Fail open, fail closed",
   "fr": "échouer ouvert ou fermé",
   "def": "Quand un contrôle tombe en panne : laisser passer (ouvert) ou bloquer (fermé).",
@@ -550,6 +646,12 @@
   "fr": "cohorte d'échecs",
   "def": "Groupe d'échecs qui partagent un trait, comme un tenant, un outil ou une version. Il révèle une cause systémique.",
   "m": "monitoring"
+ },
+ {
+  "term": "Fairness metrics",
+  "fr": "mesures d'équité",
+  "def": "Mesures d'équité entre groupes. La parité démographique compare les taux de sélection, l'égalité des chances compare les taux de vrais positifs, la parité prédictive compare la precision.",
+  "m": "biais"
  },
  {
   "term": "Fallback",
@@ -610,6 +712,12 @@
   "fr": "golden set",
   "def": "Jeu de cas de référence, vérifiés par des humains, représentatif et versionné.",
   "m": "evals"
+ },
+ {
+  "term": "Graceful shutdown",
+  "fr": "arrêt propre",
+  "def": "Arrêt préparé : le programme finit ou annule son geste en cours, note où il en est, puis s'arrête.",
+  "m": "execution-durable"
  },
  {
   "term": "Grader",
@@ -684,6 +792,12 @@
   "m": "plugins-distribution"
  },
  {
+  "term": "HIPAA",
+  "fr": "loi américaine sur les données de santé",
+  "def": "Loi américaine qui protège les données de santé. Un service non couvert ne doit pas traiter ces données pour un client soumis à cette loi.",
+  "m": "conformite"
+ },
+ {
   "term": "Holdout set",
   "fr": "lot réservé",
   "def": "Cas de test qu'on ne regarde pas pendant la mise au point, pour vérifier à la fin que le gain est réel.",
@@ -692,7 +806,7 @@
  {
   "term": "Hook",
   "fr": "hook",
-  "def": "Code exécuté automatiquement à un moment précis du cycle de l'agent. Il impose une règle sans dépendre du modèle.",
+  "def": "Action que tu définis (souvent un script), lancée automatiquement à un moment précis du cycle de l'agent. Le modèle ne décide pas de la lancer.",
   "m": "claude-code-bases"
  },
  {
@@ -740,13 +854,13 @@
  {
   "term": "Jailbreak",
   "fr": "contournement des règles",
-  "def": "Prompt écrit par l'utilisateur pour faire sortir le modèle de ses règles. À distinguer de la prompt injection, qui passe par un contenu tiers.",
+  "def": "Prompt écrit par l'utilisateur pour pousser le modèle à abandonner ses règles. C'est une prompt injection directe. L'indirecte, elle, arrive par un document ou un outil.",
   "m": "injection-menaces"
  },
  {
   "term": "Judge drift",
   "fr": "dérive du juge",
-  "def": "Le juge change de sévérité, souvent après un changement de version. Les scores ne sont plus comparables.",
+  "def": "Le juge ne note plus comme avant, souvent après un changement de modèle ou de rubric. Les scores de deux dates ne sont plus comparables.",
   "m": "juge-llm"
  },
  {
@@ -804,9 +918,15 @@
   "m": "architecture-valeur"
  },
  {
+  "term": "Lookback",
+  "fr": "recherche en arrière",
+  "def": "Recherche que fait l'API en reculant depuis le breakpoint, sur 20 positions au plus, pour trouver un début de prompt déjà en cache.",
+  "m": "prompt-caching"
+ },
+ {
   "term": "Managed settings",
   "fr": "réglages gérés",
-  "def": "Configuration de Claude Code imposée par l'organisation, que l'utilisateur ne peut pas contourner.",
+  "def": "Réglages de Claude Code imposés par l'organisation. Ils passent devant ceux de l'utilisateur, du projet et de la ligne de commande.",
   "m": "config-entreprise"
  },
  {
@@ -824,7 +944,7 @@
  {
   "term": "MCP connector",
   "fr": "connecteur MCP de l'API",
-  "def": "Fonction de l'API Messages qui appelle un serveur MCP public à ta place, sans client à écrire.",
+  "def": "Fonction de l'API Messages qui appelle un serveur MCP distant à ta place, sans client à écrire. Elle ne transporte que les tools.",
   "m": "mcp-bases"
  },
  {
@@ -870,6 +990,12 @@
   "m": "debit-capacite"
  },
  {
+  "term": "Minimal footprint",
+  "fr": "empreinte minimale",
+  "def": "Ne garder que les outils, les droits et le contexte dont la tâche a besoin.",
+  "m": "outils-moindre-privilege"
+ },
+ {
   "term": "Minimum detectable effect",
   "fr": "plus petit effet détectable",
   "def": "Plus petit écart qu'un test peut distinguer du hasard avec le nombre de cas dont tu disposes.",
@@ -880,6 +1006,12 @@
   "fr": "requête MCP en plusieurs allers-retours",
   "def": "Le serveur MCP répond qu'il lui manque une information. Le client la recueille, puis refait l'appel.",
   "m": "mcp-bases"
+ },
+ {
+  "term": "Multiple comparisons",
+  "fr": "comparaisons multiples",
+  "def": "Plus tu testes de variantes, plus l'une d'elles paraît meilleure par hasard. On durcit le seuil et on confirme la gagnante sur un lot neuf.",
+  "m": "experiences"
  },
  {
   "term": "Noisy neighbor",
@@ -918,10 +1050,22 @@
   "m": "telemetrie"
  },
  {
+  "term": "Oracle context",
+  "fr": "contexte fourni à la main",
+  "def": "Test qui donne à Claude le bon passage à la main. Si la réponse devient juste, la panne vient de la recherche, pas du modèle.",
+  "m": "ancrage"
+ },
+ {
   "term": "Orchestrator-workers",
   "fr": "orchestrateur et workers",
   "def": "Un modèle découpe la tâche, délègue, puis fait la synthèse.",
   "m": "multi-agents"
+ },
+ {
+  "term": "Outcome",
+  "fr": "résultat réel",
+  "def": "État final laissé par l'agent, par exemple la ligne en base. Il peut contredire ce que l'agent annonce. Dans Managed Agents, c'est aussi une tâche livrée avec ses critères de réussite.",
+  "m": "evals"
  },
  {
   "term": "Over-redaction",
@@ -952,6 +1096,18 @@
   "fr": "réussite en k essais",
   "def": "pass@k : au moins un succès sur k. pass^k : tous réussissent, ce qui mesure la constance.",
   "m": "evals"
+ },
+ {
+  "term": "Path traversal",
+  "fr": "sortie du dossier permis",
+  "def": "Chemin de fichier qui remonte hors du dossier permis, par exemple avec `../`. Le code doit calculer le chemin réel et refuser tout ce qui sort du dossier.",
+  "m": "contexte-memoire"
+ },
+ {
+  "term": "Peeking",
+  "fr": "coup d'œil en cours de test",
+  "def": "Regarder un test en cours et l'arrêter dès que le résultat paraît bon. Chaque lecture augmente le risque d'un faux gain.",
+  "m": "experiences"
  },
  {
   "term": "Permission mode",
@@ -1056,6 +1212,18 @@
   "m": "evals"
  },
  {
+  "term": "Proxy variable",
+  "fr": "variable indirecte",
+  "def": "Variable neutre en apparence qui révèle le groupe d'une personne, comme le code postal ou l'école.",
+  "m": "biais"
+ },
+ {
+  "term": "Pseudonymisation",
+  "fr": "pseudonymisation",
+  "def": "Remplacer une donnée personnelle par un nom de code stable, comme [CLIENT_1]. Qui garde la table de correspondance peut retrouver la personne : ce n'est pas de l'anonymisation.",
+  "m": "conformite"
+ },
+ {
   "term": "RAG",
   "fr": "RAG",
   "def": "Chercher des passages pertinents et les donner au modèle avant qu'il réponde.",
@@ -1098,6 +1266,12 @@
   "m": "fiabilite"
  },
  {
+  "term": "Reranker",
+  "fr": "modèle de reclassement",
+  "def": "Modèle qui reclasse les passages trouvés par une recherche, du plus au moins utile, avant de les donner à Claude.",
+  "m": "rag"
+ },
+ {
   "term": "Reranking",
   "fr": "reranking",
   "def": "Reclasser les premiers résultats avec un modèle plus précis avant de les donner à Claude.",
@@ -1124,7 +1298,7 @@
  {
   "term": "Rollback",
   "fr": "rollback",
-  "def": "Revenir vite à la dernière version saine d'un prompt, d'un modèle ou d'un outil.",
+  "def": "Revenir vite à la dernière version saine, tout entière : prompt, modèle, outils, réglages et index ensemble.",
   "m": "incidents"
  },
  {
@@ -1183,8 +1357,8 @@
  },
  {
   "term": "Scope",
-  "fr": "portée d'un token",
-  "def": "Actions qu'un token autorise, par exemple lire sans écrire. À demander au plus juste.",
+  "fr": "portée",
+  "def": "Actions qu'un token autorise, par exemple lire sans écrire. À demander au plus juste. Pour un plugin Claude Code, le scope dit où il s'installe : user, project ou local.",
   "m": "identite-secrets"
  },
  {
@@ -1198,6 +1372,12 @@
   "fr": "erreurs semées",
   "def": "Erreurs placées exprès dans un lot à relire, pour mesurer combien les relecteurs en trouvent.",
   "m": "hitl"
+ },
+ {
+  "term": "Self-preference",
+  "fr": "préférence pour soi",
+  "def": "Un juge qui préfère les textes écrits par lui-même ou par sa famille de modèles.",
+  "m": "juge-llm"
  },
  {
   "term": "Semantic conflict",
@@ -1238,7 +1418,7 @@
  {
   "term": "Skill",
   "fr": "Skill",
-  "def": "Dossier avec un fichier `SKILL.md` : sa description est toujours visible, son contenu se charge au besoin.",
+  "def": "Dossier avec un fichier `SKILL.md`. Claude voit en général son nom et sa description, et ne charge le contenu qu'au besoin.",
   "m": "decouverte-progressive"
  },
  {
@@ -1288,6 +1468,12 @@
   "fr": "erreur type",
   "def": "Incertitude d'une moyenne ou d'un taux mesuré. Elle est divisée par deux quand on a quatre fois plus de cas.",
   "m": "experiences"
+ },
+ {
+  "term": "Step-up",
+  "fr": "demande de droit supplémentaire",
+  "def": "Nouvelle demande d'accord quand un droit manque : le client redemande les anciens scopes plus celui qui manque.",
+  "m": "identite-secrets"
  },
  {
   "term": "Stop reason",
@@ -1410,6 +1596,12 @@
   "m": "decouverte-progressive"
  },
  {
+  "term": "Top-k",
+  "fr": "k premiers",
+  "def": "Nombre de passages que l'on demande à la recherche, ou que l'on garde après le reranking.",
+  "m": "rag"
+ },
+ {
   "term": "Trace",
   "fr": "trace",
   "def": "Suite complète des étapes d'une requête, de l'entrée à la réponse.",
@@ -1426,6 +1618,18 @@
   "fr": "trajectoire",
   "def": "Suite complète des étapes d'un agent : ses appels d'outils, leurs résultats et ses décisions, jusqu'à la réponse.",
   "m": "evals"
+ },
+ {
+  "term": "Transcript",
+  "fr": "trace complète",
+  "def": "Trace complète d'une session d'agent ou d'un essai : messages, raisonnement, appels d'outils et résultats.",
+  "m": "evals"
+ },
+ {
+  "term": "TTL (time to live)",
+  "fr": "durée de vie",
+  "def": "Durée de vie d'une entrée de cache : 5 minutes par défaut, ou 1 heure. Chaque lecture la fait repartir de zéro.",
+  "m": "prompt-caching"
  },
  {
   "term": "Underspecified prompt",
@@ -1476,6 +1680,12 @@
   "m": "identite-secrets"
  },
  {
+  "term": "Workspace trust",
+  "fr": "confiance dans un dossier",
+  "def": "Accord que tu donnes à un dossier avant que Claude Code applique ses règles `allow`. `claude -p` ne le demande jamais.",
+  "m": "claude-code-bases"
+ },
+ {
   "term": "Worktree",
   "fr": "worktree",
   "def": "Copie de travail git séparée, qui permet à plusieurs agents de coder sans se gêner.",
@@ -1484,7 +1694,7 @@
  {
   "term": "Zero data retention (ZDR)",
   "fr": "zero data retention",
-  "def": "Accord où Anthropic ne conserve pas les entrées et sorties après la réponse. Ne dit rien du lieu de traitement.",
+  "def": "Accord où Anthropic ne conserve pas les entrées et sorties après la réponse, sauf obligation légale ou abus signalé. Il ne couvre ni toutes les fonctions ni tous les modèles, et ne dit rien du lieu de traitement.",
   "m": "conformite"
  },
  {

@@ -57,6 +57,13 @@
 .cliche{position:relative;border-radius:18px;overflow:hidden;padding:1.6rem .6rem 0;background:linear-gradient(#0c0828,#3a1c58 68%,#a04a70);align-self:start}@media(min-width:861px){.cliche{position:sticky;top:calc(var(--haut) + 1rem)}}.cliche::after{content:"";display:block;height:14px;margin:0 -.6rem;background:#1a0b2e}
 .cliche img{display:block;width:100%;height:auto}.cliche img+img{position:absolute;left:0;right:0;top:0;box-sizing:border-box;padding:1.6rem .6rem 0;opacity:0}.courant.on .cliche img+img{opacity:1;animation:v-allume 1.3s .45s linear both}
 @media(max-width:860px){.courant{grid-template-columns:minmax(0,1fr)}.cliche{max-width:22rem;width:100%;justify-self:center;box-sizing:border-box}}
+/* La même carte à la fin de chaque leçon, avec son bâtiment : plus étroit et plus haut que l'hôtel, il est borné en hauteur. */
+.cliche.bat>div{position:relative}.cliche.bat img{max-height:min(38rem,calc(100dvh - var(--haut) - 7rem));object-fit:contain;object-position:bottom}
+.cliche.bat img+img{inset:0;height:100%;padding:0}.cliche.bat.on img+img{opacity:1;animation:v-allume 1.3s .8s linear both}
+/* Juste avant l'allumage, le bâtiment s'assombrit ; une fois allumé, sa version éteinte s'efface, avec son trait de contour. */
+.cliche.bat img:first-child{filter:brightness(.55)}.cliche.bat.on img:first-child{opacity:0;transition:opacity .4s 2.1s}.courant.on .cliche img:first-child{opacity:0;transition:opacity .4s 1.8s}
+.facade.fini>.fac{display:none!important}.facade>.cliche{position:relative;top:0;animation:bascule .5s ease both}@keyframes bascule{from{opacity:0;transform:scale(1.035)}}
+.fin>.cliche{position:relative;top:0;box-sizing:border-box;width:16rem;max-width:100%;justify-self:center}.fin>.cliche img{max-height:17rem}
 @media(prefers-reduced-motion:reduce){.courant.on .cliche img+img{animation:none}}
 
 /* L'ambiance d'une page : le décor passe derrière le bandeau du titre et la vidéo, d'un bord à l'autre (ambiance() dans app.js).
@@ -71,8 +78,7 @@
 .ambiance{container:ambiance/inline-size}.a-bas{display:none}
 @container ambiance (max-width:1262px){.a-bas{display:flex;justify-content:space-evenly;align-items:flex-end;max-width:760px;margin:1.6rem auto -56px}.a-bas .piece{width:min(22%,132px)}}
 @media(max-width:600px){.ambiance .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}}
-/* Les pièces : corniche et soubassement partout, chacune a son mur (--m), son soubassement (--b), son sol (--s1, --s2) et sa lumière (--f). Rien n'y bouge. */
-.ambiance .piece *{animation:none!important}
+/* Les pièces : corniche et soubassement partout, chacune a son mur (--m), son soubassement (--b), son sol (--s1, --s2) et sa lumière (--f). */
 .ambiance{--or:#c98a26;--b:#3b1c4e;--s1:#6a2740;--s2:#4c1830;--f:255 190 90;--m:repeating-linear-gradient(90deg,#4c1d49 0 38px,#572353 38px 76px);
   background:linear-gradient(var(--or) 0 5px,#1a0b2e 5px 9px,transparent 9px) 0 0/100% 9px no-repeat,radial-gradient(72rem 24rem at 32% 7rem,rgb(12 5 30/.62),rgb(12 5 30/.4) 45%,transparent) 0 0/100% 34rem no-repeat,
   linear-gradient(transparent,rgb(8 3 22/.5)) 0 100%/100% 120px no-repeat,repeating-linear-gradient(90deg,var(--s1) 0 118px,var(--s2) 118px 122px) 0 100%/100% 120px no-repeat,linear-gradient(#1a0b2e 0 5px,var(--or) 5px 11px,#1a0b2e 11px 15px,var(--b) 15px) 0 calc(100% - 120px)/100% 110px no-repeat,

@@ -11,7 +11,7 @@
   },
   "tubes": [["rubric", "juge"], ["juge", "vj"], ["experts", "vh"], ["vh", "vj"], ["experts", "rubric", {"ord": "hv", "tel": "hv"}]],
   "etapes": [
-    { "leg": "Cette réponse de support est-elle claire ? Aucune règle exacte ne tranche. Un <b>LLM-as-judge</b>, un autre appel à Claude, la note d'après une rubric.",
+    { "leg": "Cette réponse de support est-elle claire ? Aucun code ne sait trancher. Un <b>LLM-as-judge</b>, un autre appel à Claude, la note d'après une rubric, sa grille de critères.",
       "flux": [["rubric", "juge", "violet"], ["juge", "vj", "rose"]],
       "on": ["rubric", "juge", "vj"],
       "blocs": {"vj": "tttttttttt", "vh": ".........."},
@@ -42,7 +42,7 @@
       "blocs": {"vj": "..........", "vh": ".........."},
       "txt": {"accord": "?", "kappa": "?"},
       "ecran": "[j]// la nouvelle rubric[/]\nDit-elle quoi faire ensuite ?\n[v]oui[/]      action précise\n[v]non[/]      aucune action\n[v]indecis[/]  demande confuse\n\n\"extrait\": \"Ouvrez Retours\",\n\"verdict\": [v]\"oui\"[/]" },
-    { "leg": "Sur un lot neuf : encore 90 % d'accord, mais <b>40 défauts vus sur 50</b>. Devant un pourcentage d'accord, demande toujours la matrice 2x2.",
+    { "leg": "Sur un lot neuf : encore 90 % d'accord, mais <b>40 défauts vus sur 50</b>. Devant un pourcentage d'accord, demande toujours ce tableau, la matrice 2x2.",
       "flux": [[["juge", "vj", "rose"], ["experts", "vh", "orange"]], ["vh", "vj", "turq"]],
       "on": ["juge", "vj", "experts", "vh"],
       "blocs": {"vh": "tttttxxxxx", "vj": "ttttttxxxx"},

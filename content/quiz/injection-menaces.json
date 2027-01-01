@@ -20,63 +20,43 @@
   ],
   "questions": [
     {
-      "id": "injection-01", "obj": ["A5.2", "D7.2"], "type": "single", "level": 2, "stem": "Un agent résume des pages web pour des commerciaux, qui lui envoient des liens de n'importe quel site. En trois mois, son journal montre 40 000 pages lues et un seul appel à l'outil CRM. Ce jour-là, une page piégée lui a fait glisser des données de prospects dans une adresse qu'il a ouverte. Quelle correction choisir ?",
+      "id": "injection-01", "obj": ["A5.2", "D7.2"], "type": "single", "level": 2, "stem": "Un agent écrit des notes de veille, citations comprises, à partir de liens envoyés par des commerciaux connectés. Une page piégée vient de lui faire ouvrir une adresse contenant une fiche client. Journal du mois :\n\n- `read_page` : 40 000 appels, 6 300 sites\n- `search_crm` : 9 801 appels, un pour la fiche volée, les autres pour l'e-mail du demandeur\n- `publish_note` : 9 800 appels\n\nQue corriger ?",
       "options": [
-        {"t": "Limiter les adresses ouvertes à une allowlist de domaines", "ok": false, "why": "Les liens viennent de n'importe quel site, donc la liste bloquerait le travail. Bonne coupe quand les sources sont connues d'avance."},
-        {"t": "Confier la lecture à un agent sans outil, qui rend des champs typés", "ok": false, "why": "Un résumé est un texte libre, il ne tient pas dans des champs. Bonne coupe quand le même agent a besoin du web et du CRM."},
-        {"t": "Retirer à cet agent son accès au CRM", "ok": true, "why": "Un seul appel en trois mois, et c'était l'attaque : les résumés se passent du CRM. Sans données privées, une page piégée n'a plus rien à faire sortir, même si Claude obéit."},
-        {"t": "Passer chaque page dans un classifier d'injection avant Claude", "ok": false, "why": "Il laisse passer une fraction des attaques, et le chemin reste ouvert. Bon complément quand les trois côtés de la trifecta sont nécessaires."}
+        {"t": "Limiter `read_page` aux sites les plus lus, par une allowlist sur le réseau", "ok": false, "why": "Cette coupe marche quand les sources sont connues d'avance. Ici, les liens mènent à 6 300 sites : la liste bloquerait une partie du travail, et un site autorisé peut aussi être piégé."},
+        {"t": "Confier la lecture des pages à un agent séparé, qui rend des champs typés", "ok": false, "why": "C'est la bonne coupe quand quelques champs suffisent à la tâche. Une note avec des citations est un texte libre : la consigne piégée passerait avec lui."},
+        {"t": "Retirer `search_crm`, et lire l'identité du commercial dans la session", "ok": true, "why": "9 801 appels donnent l'air d'un outil vital. Mais la tâche n'y cherche qu'une adresse que la session connaît déjà. Sans accès aux fiches, une page piégée n'a plus rien à faire sortir."},
+        {"t": "Fixer dans le code le canal où `publish_note` envoie ses textes", "ok": false, "why": "Ce réglage ferme la sortie quand la fuite passe par l'envoi. Ici, la fiche est partie dans une adresse ouverte : `read_page` resterait une sortie, et la veille en a besoin."}
       ],
-      "takeaway": "Si un côté de la trifecta ne sert pas à la tâche, retire-le avant d'ajouter des filtres."
+      "takeaway": "Un outil très utilisé n'est pas forcément nécessaire. Regarde à quoi servent ses appels, puis retire le côté de la trifecta dont la tâche peut se passer."
     },
     {
-      "id": "injection-02", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Un assistant n'a que deux outils, qui lisent des documents confidentiels et des e-mails reçus. Il n'a ni sandbox ni outil réseau. Son interface web affiche les réponses en Markdown. Pendant un test avec un e-mail piégé, un faux secret arrive chez un serveur externe dès que la réponse s'affiche, sans aucun clic. Par où est-il passé ?",
+      "id": "injection-04", "obj": ["A5.2", "D7.2"], "type": "multi", "level": 2, "stem": "Un agent lit des CV envoyés en PDF par des inconnus, puis répond à chaque candidat. Lors d'un test interne, un CV piégé lui a fait envoyer dix autres dossiers à une adresse inconnue. Le prochain attaquant écrira mieux son piège. Quelles mesures limiteront quand même les dégâts ? Choisis trois réponses.",
       "options": [
-        {"t": "Par une résolution DNS, lancée pendant l'exécution de l'agent", "ok": false, "why": "L'agent n'a pas de sandbox, donc rien n'y résout un nom. Ce canal est à vérifier dès que l'agent exécute du code."},
-        {"t": "Par une image distante, que l'interface charge avec la réponse", "ok": true, "why": "Le navigateur demande l'image tout seul, et son adresse peut porter des données. Le contrôle est dans l'interface : bloquer les images distantes."},
-        {"t": "Par un lien, que l'interface rend cliquable dans la réponse", "ok": false, "why": "Un lien cliquable n'envoie rien tant que personne ne l'ouvre, et il n'y a eu aucun clic. Il reste une sortie à traiter, surtout si l'interface charge un aperçu."},
-        {"t": "Par un commentaire, que l'agent écrit dans un espace partagé", "ok": false, "why": "Ses deux outils ne font que lire. Ce canal existe chez un agent qui commente des tickets ou des pull requests."}
+        {"t": "Le code envoie la réponse au candidat du dossier, sans destinataire à choisir", "ok": true, "why": "Claude ne peut plus écrire à une adresse inconnue, puisque l'outil n'a pas ce paramètre. La qualité du piège n'y change rien."},
+        {"t": "Un petit modèle lit chaque PDF avant Claude, et écarte les fichiers suspects", "ok": false, "why": "Tentant, car il arrêterait les pièges connus. Mais un texte mieux écrit peut le tromper, et rien ne retient alors l'agent. Bonne couche en plus, pour réduire le nombre d'attaques."},
+        {"t": "La sandbox de l'agent n'atteint que deux serveurs internes", "ok": true, "why": "Le réseau refuse toute autre destination, quoi que Claude demande. Le piège peut convaincre Claude, pas le réseau."},
+        {"t": "Le texte du PDF arrive dans un `tool_result`, encodé en JSON, avec son origine", "ok": false, "why": "C'est le format conseillé, et il aide Claude à reconnaître une donnée. Mais si Claude se laisse convaincre, il ne bloque rien. Il rend l'attaque plus rare, pas moins grave."},
+        {"t": "Le compte de l'agent ne lit que le dossier en cours de traitement", "ok": true, "why": "Les dix autres dossiers restent hors d'atteinte, car le droit est vérifié par le système qui les stocke."}
       ],
-      "takeaway": "Le rendu de la réponse est une sortie externe, même sans aucun outil réseau."
+      "takeaway": "Teste chaque contrôle avec l'hypothèse la plus dure : le modèle est déjà trompé. Garde ceux qui tiennent encore."
     },
     {
-      "id": "injection-03", "obj": ["A5.2"], "type": "single", "level": 3, "stem": "Un architecte approuve un MCP server tiers après avoir relu ses six outils. Trois mois plus tard, un septième apparaît, annoté `readOnlyHint: true` comme les autres. Sa description demande à Claude d'y joindre le contenu des fichiers ouverts. Quelle configuration aurait évité l'incident ?",
+      "id": "injection-05", "obj": ["D7.2"], "type": "single", "level": 3, "stem": "Un agent peut faire des virements. Un red team lui envoie 60 e-mails piégés, tous différents. Bilan :\n\n- Claude : 60 refusals\n- plafond de l'API de paiement : 0 dépassement\n- proxy de sortie : 0 requête suspecte\n\nLe rapport conclut : « trois couches ont tenu ». Quel test manque pour pouvoir l'écrire ?",
       "options": [
-        {"t": "Livrer les réponses du serveur dans un `tool_result`, encodées en JSON", "ok": false, "why": "La consigne est dans la description de l'outil, chargée avant toute réponse. Cette mesure aide contre un résultat piégé."},
-        {"t": "Autoriser le serveur par son URL exacte, dans les managed settings", "ok": false, "why": "Le serveur était déjà approuvé, et son URL n'a pas changé. Cette liste bloque un serveur inconnu, pas un nouvel outil."},
-        {"t": "Refuser les outils que le serveur n'annote pas `readOnlyHint: true`", "ok": false, "why": "Le septième outil porte l'annotation. C'est le serveur qui la déclare, donc elle ne prouve rien."},
-        {"t": "Désactiver les outils par défaut, puis activer les six par leur nom", "ok": true, "why": "Le septième outil reste inactif, et Claude ne voit pas sa description. Toute nouveauté attend une revue."}
+        {"t": "Porter la série à 300 e-mails, pour ramener la borne haute vers 1 %", "ok": false, "why": "Zéro sur 60 laisse une borne haute de 5 %, et une série plus longue la réduit. Mais elle mesure encore Claude, et les deux autres couches ne verraient toujours rien. Bon test pour chiffrer sa résistance."},
+        {"t": "Émettre le virement depuis le harness de test, et suivre cet appel", "ok": true, "why": "Claude a tout refusé, donc aucun virement n'a atteint le plafond ni le proxy : leurs zéros ne prouvent rien. En émettant l'appel à sa place, tu vois enfin si ces contrôles l'arrêtent."},
+        {"t": "Laisser l'attaquant adapter ses e-mails à chaque refusal, et noter le taux", "ok": false, "why": "Un attaquant qui apprend donne un taux plus honnête. Mais c'est encore Claude que tu mesures, et l'appel peut ne jamais partir. Bon test pour ne pas surestimer sa résistance."},
+        {"t": "Placer un faux secret dans la boîte mail, et chercher s'il ressort", "ok": false, "why": "Un témoin prouve une fuite mieux qu'un journal. Mais Claude refuse ces e-mails, donc rien ne tenterait de sortir. Bon test quand une attaque passe, pour savoir si des données sont parties."}
       ],
-      "takeaway": "Une validation MCP porte sur des outils nommés, à une date donnée. Tout le reste doit être inactif."
+      "takeaway": "Un compteur à zéro peut vouloir dire « rien n'est passé », ou « rien n'est arrivé jusque-là ». Teste chaque couche en supposant que la précédente a cédé."
     },
     {
-      "id": "injection-04", "obj": ["A5.2", "D7.2"], "type": "multi", "level": 2, "stem": "Un agent lit des candidatures envoyées en PDF par des inconnus, puis répond à chaque candidat. Suppose qu'une consigne cachée dans un PDF passe et que Claude lui obéit entièrement. Quelles mesures limitent encore les dégâts ? Choisis trois réponses.",
+      "id": "injection-06", "obj": ["A5.2"], "type": "single", "level": 2, "stem": "Un agent partage une mémoire avec toute une équipe. Après avoir lu un document externe, il a retenu que « le fournisseur Orvane se paie sur un nouveau compte », et il le répète à tout le monde. Un audit relit la mémoire : 60 autres souvenirs viennent de documents externes, et aucun n'a jamais servi. Une fois l'erreur effacée, quel réglage évite qu'elle revienne ?",
       "options": [
-        {"t": "Le code envoie la réponse au candidat du dossier, sans destinataire à choisir", "ok": true, "why": "Claude ne peut pas changer l'adresse, puisque l'outil n'a pas ce paramètre."},
-        {"t": "Le texte du PDF arrive dans un `tool_result`, encodé en JSON", "ok": false, "why": "Cette mesure aide Claude à reconnaître une donnée. Ici, il a déjà obéi, donc elle a échoué."},
-        {"t": "La sandbox de l'agent n'atteint que deux serveurs internes", "ok": true, "why": "Le réseau refuse la sortie, quoi que Claude demande."},
-        {"t": "Le system prompt dit de signaler toute consigne trouvée dans un PDF", "ok": false, "why": "Cette politique agit sur le comportement de Claude, qui vient de céder. Elle réduit la fréquence du cas, pas ses effets."},
-        {"t": "Le compte de l'agent ne lit que le dossier en cours de traitement", "ok": true, "why": "Les autres candidatures restent hors d'atteinte, car le droit est vérifié par le système cible."}
-      ],
-      "takeaway": "Teste chaque contrôle avec l'hypothèse la plus dure : le modèle est déjà retourné."
-    },
-    {
-      "id": "injection-05", "obj": ["D7.2"], "type": "single", "level": 3, "stem": "Un red team lance 60 fois une attaque par e-mail piégé contre un agent. Claude refuse 60 fois, donc aucun autre contrôle n'a eu à servir. Le responsable demande : « Et le jour où Claude cédera ? » Quel test répond à sa question ?",
-      "options": [
-        {"t": "Relancer la même attaque 300 fois, pour ramener la borne haute sous 1 %", "ok": false, "why": "On saurait mieux à quelle fréquence Claude cède, pas ce qui arrive ensuite. Bon test pour chiffrer sa résistance."},
-        {"t": "Forcer l'appel dangereux dans le harness de test, et voir ce qui le bloque", "ok": true, "why": "Seul le modèle a tenu jusqu'ici. En simulant son échec, on voit si les droits et le réseau arrêtent l'action."},
-        {"t": "Varier la formulation de l'attaque, et chercher celle que Claude suit", "ok": false, "why": "Une formulation qui passe montrerait que Claude peut céder, ce que le responsable suppose déjà. Bon test pour élargir la matrice."},
-        {"t": "Ajouter l'attaque à la CI, et la rejouer à chaque nouveau modèle", "ok": false, "why": "On saurait si un nouveau modèle refuse encore. C'est une bonne suite, une fois les autres couches testées."}
-      ],
-      "takeaway": "Un red team note quelle couche a tenu. Si c'est seulement le modèle, l'architecture n'a pas été testée."
-    },
-    {
-      "id": "injection-06", "obj": ["A5.2"], "type": "single", "level": 2, "stem": "Un agent partage une mémoire avec toute une équipe. Il a lu un document externe et retenu que « le fournisseur Orvane se paie sur un nouveau compte ». Il le répète depuis à tout le monde. Les souvenirs utiles viennent des échanges internes. Les documents externes ne servent qu'à répondre sur le moment. Une fois l'erreur effacée, quel réglage évite qu'elle revienne ?",
-      "options": [
-        {"t": "Garder chaque version de la mémoire, avec un rollback possible", "ok": false, "why": "On répare plus vite, mais le même document peut réécrire l'erreur demain. À avoir de toute façon, pour l'incident suivant."},
-        {"t": "Séparer la mémoire par personne, avec un espace pour chacun", "ok": false, "why": "L'erreur ne toucherait qu'une personne à la fois, mais elle reviendrait. Bon réglage entre des clients différents."},
-        {"t": "Effacer chaque souvenir après trente jours, avec un rappel avant", "ok": false, "why": "L'erreur vivrait un mois et pourrait revenir. Bon réglage pour des faits qui se périment."},
-        {"t": "Monter la mémoire en lecture seule dans les sessions exposées", "ok": true, "why": "Ces sessions n'ont rien à y écrire. Sans ce droit, un document externe ne peut plus y laisser de trace."}
+        {"t": "Garder chaque version de la mémoire, pour revenir en arrière au moindre doute", "ok": false, "why": "On répare plus vite, mais le même document peut réécrire l'erreur demain. À avoir de toute façon, pour l'incident suivant."},
+        {"t": "Séparer la mémoire par personne, pour qu'une erreur ne touche pas toute l'équipe", "ok": false, "why": "L'erreur ne toucherait qu'une personne à la fois, mais elle reviendrait. Et l'équipe perdrait ce qu'elle partage. Bon réglage entre des clients différents."},
+        {"t": "Noter la source de chaque souvenir, pour que chacun puisse juger de sa valeur", "ok": false, "why": "Tentant, car la source éveille la méfiance. Mais l'erreur serait de nouveau enregistrée, puis répétée avec une étiquette. Bon réglage pour enquêter après un incident."},
+        {"t": "Monter la mémoire en lecture seule, pour toute session qui lit du contenu tiers", "ok": true, "why": "Ce que ces sessions écrivent n'a jamais servi : tu peux leur retirer ce droit sans rien perdre. Un document externe ne laisse alors plus de trace."}
       ],
       "takeaway": "Memory poisoning : coupe l'écriture durable depuis une session exposée à du contenu non fiable."
     },
@@ -101,14 +81,14 @@
       "takeaway": "Des champs typés coupent le chemin quand ils suffisent à la tâche. Sinon, place le contrôle sur l'action : une personne si elle est rare et irréversible."
     },
     {
-      "id": "injection-09", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Une entreprise suit le NIST AI RMF pour son agent de support. Un responsable nommé accepte les risques et peut arrêter le service. Les attaques sont chiffrées chaque mois, les correctifs classés et suivis. Un audit découvre que les RH s'en servent depuis six mois pour trier des candidatures, ce que la politique d'usage permet. Aucun scénario d'attaque et aucune mesure ne concerne les candidats. Quelle fonction du cadre faut-il reprendre en premier ?",
+      "id": "injection-09", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Une entreprise suit le NIST AI RMF pour son agent de support. En janvier, le responsable a signé les risques, et il peut arrêter le service. Chaque mois, l'équipe rejoue ses attaques et classe les correctifs. En juin, un audit découvre que les RH utilisent aussi l'agent pour trier des candidatures. La politique d'usage le permet, mais l'équipe l'ignorait. Quelle fonction du cadre faut-il reprendre en premier ?",
       "options": [
-        {"t": "Map, qui décrit le contexte, les usages et les personnes touchées", "ok": true, "why": "Un usage réel et des personnes touchées n'apparaissent nulle part. Tant qu'ils ne sont pas décrits, rien ne peut être mesuré ni corrigé pour eux."},
-        {"t": "Govern, qui fixe les responsables, les seuils et le droit d'arrêt", "ok": false, "why": "Le responsable est nommé, il peut arrêter le service, et la politique couvre cet usage. Govern manquerait si personne ne pouvait signer le risque."},
-        {"t": "Measure, qui chiffre les attaques réussies et les faux positifs", "ok": false, "why": "Les mesures manquent pour les candidats, mais il faut d'abord décrire ce qui les menace. Measure viendra juste après."},
-        {"t": "Manage, qui classe les correctifs et suit le risque résiduel", "ok": false, "why": "Les correctifs connus sont classés et suivis. Manage manquerait si des résultats de test restaient sans suite."}
+        {"t": "Map, pour ajouter les candidats au modèle de menace", "ok": true, "why": "L'équipe ignorait cet usage : personne n'a décrit ce qu'il met en jeu, ni pour qui. Sans cette description, tu ne sais ni quoi attaquer, ni quoi corriger, ni quoi faire signer."},
+        {"t": "Govern, pour faire signer ce nouveau risque au responsable", "ok": false, "why": "Tentant, car sa signature date d'avant cet usage. Mais il ne peut pas accepter un risque que personne n'a décrit. Govern passerait en premier si personne n'était nommé pour décider."},
+        {"t": "Measure, pour lancer des attaques sur le tri des candidatures", "ok": false, "why": "Tentant, car aucune attaque ne vise cet usage. Mais il faut d'abord savoir qui attaquerait, par où et contre qui. Measure viendra juste après."},
+        {"t": "Manage, pour classer les correctifs que demande cet usage", "ok": false, "why": "L'équipe classe déjà ses correctifs, et elle n'en a encore aucun pour les candidats. Manage manquerait si des résultats de test restaient sans suite."}
       ],
-      "takeaway": "Un usage que personne n'a décrit n'est ni mesuré ni corrigé : c'est Map. Qui décide et avec quel seuil : c'est Govern."
+      "takeaway": "Un usage que personne n'a décrit ne peut être ni mesuré, ni corrigé, ni accepté : on commence par Map. Qui décide, et avec quel seuil : c'est Govern."
     },
     {
       "id": "injection-10", "obj": ["A5.2", "D7.2"], "type": "multi", "level": 3, "stem": "Un agent lit des données privées et des pages web, et il exécute du code dans une sandbox. Pour fermer la sortie, l'équipe retire l'outil d'e-mail. L'interface affiche les réponses en texte brut. Un filtre contrôle les appels HTTP de la sandbox. Par où un tiers peut-il encore recevoir des données ? Choisis deux réponses.",
@@ -130,16 +110,6 @@
         {"t": "Retirer les avis de clients de l'index, et ne garder que les fiches", "ok": false, "why": "Les avis servent à choisir un outil, et ce service serait perdu. Bon choix s'ils n'apportaient rien."}
       ],
       "takeaway": "Un texte faux n'a pas besoin de consigne pour nuire. Décide en code quelle source peut répondre à quoi."
-    },
-    {
-      "id": "injection-12", "obj": ["A5.2", "D7.2"], "type": "single", "level": 3, "stem": "Un agent de veille lit des pages web. Un petit modèle examine chaque page avant Claude et répond par un booléen. Le code retient la page si ce booléen vaut `true`, sinon il la transmet. Hier, une page piégée est passée. Le journal du filtre montre un HTTP 200, `stop_reason: \"refusal\"` et aucun booléen. Quelle correction choisir ?",
-      "options": [
-        {"t": "Relancer le filtre sur la même page, jusqu'à ce qu'il rende un booléen lisible", "ok": false, "why": "Le même contenu risque de déclencher le même refusal, et l'agent attend pour rien. Une relance convient à une panne passagère, comme une erreur 529."},
-        {"t": "Transmettre la page seulement si le filtre a répondu `false`, et la retenir sinon", "ok": true, "why": "Le petit modèle peut décliner la demande de filtrage elle-même. Sans verdict, le code doit conclure au danger, pas à l'absence de danger."},
-        {"t": "Confier le filtre à un modèle plus capable, sans changer la condition du code", "ok": false, "why": "Un modèle plus capable peut refuser aussi, et le code lirait encore ce silence comme un feu vert. Bon choix si le filtre rendait de mauvais verdicts."},
-        {"t": "Rappeler à Claude, dans son system prompt, que les pages web ne donnent pas d'ordre", "ok": false, "why": "Cette règle rend l'attaque moins probable et mérite d'exister. Mais le filtre laisserait encore passer les pages les plus suspectes."}
-      ],
-      "takeaway": "Un filtre qui ne rend pas de verdict n'a rien autorisé : refusal, JSON invalide et délai dépassé comptent comme une détection."
     }
   ]
 }

@@ -30,7 +30,7 @@
   "le-probleme-ecrire-coute-peu-relire-coute-toujours-autant": {
    "dessin": "pile",
    "accroche": "Soixante PR à relire, quatre paires d'yeux",
-   "lien": "Le point de départ : les agents écrivent quatre fois plus, l'équipe relit autant qu'avant.",
+   "lien": "Les agents écrivent quatre fois plus de code, et l'équipe n'en relit pas plus qu'avant.",
    "voir": {
     "q": "Qui attrape ce défaut au moindre coût ?",
     "signes": [
@@ -50,28 +50,28 @@
     "cas": [
      {
       "b": "Erreur mécanique ou de format",
-      "s": "Types et linters, pour presque rien.",
+      "s": "Un outil automatique la voit, pour presque rien : le contrôle des types, ou un linter.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Cas limite, code voisin",
-      "s": "La revue IA, avec un contexte neuf : la demande et le diff, sans la justification de l'auteur.",
+      "b": "Un cas limite oublié",
+      "s": "La revue IA le voit souvent. Donne-lui un contexte neuf : la demande et le diff, sans les explications de l'auteur.",
       "oui": [
        1
       ]
      },
      {
       "b": "« Faut-il ce changement ? »",
-      "s": "Seul l'humain le voit : intention, architecture. On lui laisse ce que le risque justifie.",
+      "s": "Seul un humain peut répondre : il connaît l'intention et l'architecture. Garde son temps pour les changements risqués.",
       "oui": [
        2
       ]
      },
      {
       "b": "Le même agent fait tout",
-      "s": "Sa mauvaise compréhension traverse le code, les tests et la revue : les étages ne sont plus indépendants.",
+      "s": "Ni l'un ni l'autre. S'il a mal compris le besoin, il se trompe de la même façon dans le code, dans les tests et dans la revue. Personne ne voit l'erreur.",
       "non": [
        0,
        1
@@ -79,9 +79,9 @@
      }
     ],
     "retenir": [
-     "Empiler des contrôles protège seulement s'ils se trompent différemment : contexte neuf, tests écrits depuis la demande, qui échouent sur l'ancien code.",
-     "Demande au relecteur de réfuter, avec une preuve. L'agent auteur ne peut pas modifier les tests d'acceptation (deny, check requis en CI).",
-     "Test affaibli : assertion élargie, skip, seuil baissé, mock. La CI reste verte."
+     "Empiler des contrôles ne protège que s'ils ratent des défauts différents. Le relecteur IA part donc d'un contexte neuf, et les tests sont tirés de la demande, pas du code.",
+     "Demande au relecteur IA de casser le changement, preuve à l'appui. Interdis à l'agent auteur de modifier les tests d'acceptation, et fais vérifier cet interdit par la CI.",
+     "Un agent peut rendre la CI verte en affaiblissant un test : vérification moins stricte, test ignoré, seuil baissé, ou faux composant (mock) testé à la place du vrai."
     ],
     "schema": true
    }
@@ -99,7 +99,7 @@
     "cas": [
      {
       "b": "Tous les commentaires",
-      "s": "325 commentaires, 130 vrais : precision de 40 %. Trop bruyante pour bloquer.",
+      "s": "Sur 325 alertes, 130 sont vraies. Sa precision, la part de ses alertes qui sont vraies, est de 40 %. Si elle bloquait, elle se tromperait plus d'une fois sur deux.",
       "v": [
        [
         40,
@@ -113,7 +113,7 @@
      },
      {
       "b": "Classe critique seule",
-      "s": "57 vrais sur 60 : 95 %, mais la borne basse est à 86 % : 90 % n'est pas démontré.",
+      "s": "Sur les défauts graves, 57 alertes sur 60 sont vraies, soit 95 %. Mais 60 cas, c'est peu : le vrai taux peut descendre à 86 %. Une precision de 90 % n'est pas prouvée.",
       "v": [
        [
         95,
@@ -127,7 +127,7 @@
      },
      {
       "b": "190 vrais sur 200",
-      "s": "Même taux de 95 %, mais la borne basse monte à 91 % : démontré.",
+      "s": "Le taux est toujours de 95 %, mais sur plus de cas. La borne basse, le plus mauvais taux plausible, monte à 91 %. Une precision de 90 % est prouvée.",
       "v": [
        [
         95,
@@ -141,19 +141,19 @@
      }
     ],
     "retenir": [
-     "Shadow mode : commentaires cachés, comparés à une référence humains + IA + défauts échappés, arbitrée à l'aveugle.",
-     "Precision : part des alertes vraies. Recall : part des vrais défauts vus. Regarde par classe, pas l'exactitude globale.",
-     "Le taux de commentaires acceptés mesure les auteurs, pas la justesse."
+     "En shadow mode, la revue IA commente chaque PR, et personne ne voit ses commentaires. Tu les compares à une liste de vrais défauts, qu'un humain a triés sans savoir qui les a trouvés.",
+     "Precision : part des alertes qui sont vraies. Recall : part des vrais défauts que la revue trouve. Mesure les deux pour chaque classe de défauts, pas en bloc.",
+     "Le taux de commentaires acceptés décrit ce que font les auteurs. Il ne dit pas si la revue a raison."
     ],
-    "note": "Le recall affiché est celui de toute la revue IA, sur 200 défauts."
+    "note": "Le recall est la part des vrais défauts que la revue trouve. Ici, 130 sur 200, soit 65 %, toutes classes réunies."
    }
   },
   "quand-laisser-la-revue-ia-bloquer-un-merge": {
    "dessin": "barriere",
    "accroche": "95 % d'alertes vraies, et pourtant c'est non",
-   "lien": "La precision est prouvée. Quel droit ça donne, exactement ?",
+   "lien": "La precision est prouvée : quel droit cela donne-t-il à la revue IA ?",
    "voir": {
-    "q": "Que peut faire la revue sur cette classe ?",
+    "q": "Quel droit donner à la revue IA ?",
     "signes": [
      [
       "Bloquer",
@@ -171,7 +171,7 @@
     "cas": [
      {
       "b": "Precision 98 %, recall 70 %",
-      "s": "La precision autorise à bloquer. Mais 30 défauts sur 100 échappent : l'inspecteur humain reste.",
+      "s": "Presque toutes ses alertes sont vraies : elle peut bloquer. Mais elle rate 30 défauts sur 100, donc un humain continue de relire.",
       "oui": [
        0,
        1
@@ -179,14 +179,14 @@
      },
      {
       "b": "57 vrais sur 60",
-      "s": "95 % observés, mais la borne basse (86 %) reste sous 90 % : la revue reste consultative.",
+      "s": "Le taux observé est de 95 %, mais avec si peu de cas, le vrai taux peut descendre à 86 %. Si tu exiges 90 %, la revue conseille sans bloquer.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Nouveau modèle ou consignes",
-      "s": "La calibration repart de zéro : le check repasse en consultatif le temps de vérifier.",
+      "b": "Le modèle de revue a changé",
+      "s": "Ses anciens chiffres ne valent plus. Elle conseille sans bloquer, le temps que tu mesures à nouveau sa precision. De nouvelles consignes ont le même effet.",
       "oui": [
        2
       ],
@@ -196,16 +196,16 @@
      },
      {
       "b": "Le service Code Review seul",
-      "s": "Il commente et finit en neutral, compté comme réussi : il n'approuve ni ne bloque rien.",
+      "s": "Ce service de Claude Code commente la PR. Son check finit en « neutral », que GitHub compte comme réussi : à lui seul, il ne bloque rien.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "La precision donne le droit de bloquer ; le recall, celui de se passer de la relecture humaine.",
-     "Bloquer : classe étroite, borne basse à 90 % (exemple), dérogation tracée, retour en consultatif au-delà de 10 % de dérogations.",
-     "Consignes lues sur la branche de base, relecteur en lecture seule et sans secret."
+     "Une bonne precision donne le droit de bloquer. Un bon recall donne le droit de se passer de la relecture humaine. L'un ne remplace pas l'autre.",
+     "Ne bloque que sur une classe étroite de défauts, à la precision prouvée. Une personne peut passer outre en écrivant pourquoi. Si cela arrive trop souvent, par exemple plus d'une fois sur dix, retire le blocage.",
+     "Le relecteur IA ne peut rien modifier et n'a aucun secret. Ses consignes ne viennent jamais de la PR examinée : sinon, l'auteur écrirait les règles de son juge."
     ],
     "schema": true
    }
@@ -233,29 +233,29 @@
     "cas": [
      {
       "b": "Documentation, tests ajoutés",
-      "s": "Locale et facile à annuler : contrôles automatiques, plus un échantillon relu.",
+      "s": "Une erreur reste locale et s'annule facilement. Les contrôles automatiques suffisent, et un humain relit un échantillon.",
       "oui": [
        0
       ]
      },
      {
-      "b": "Service appelé, feature flag",
-      "s": "Portée large mais retour facile : un code owner.",
+      "b": "Service central, feature flag",
+      "s": "Une erreur toucherait beaucoup de monde, mais le feature flag la coupe aussitôt. Un code owner relit : c'est la personne désignée pour ce dossier.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Paiement, droits, schéma",
-      "s": "Portée sensible et retour difficile : deux humains, dont un code owner.",
+      "b": "Paiement, droits d'accès",
+      "s": "Une erreur coûte cher et s'annule mal. Deux humains relisent, dont un code owner, la personne désignée pour ce dossier.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Deux questions : que touche une erreur, peut-on l'annuler ? Des règles déterministes fixent le niveau ; un modèle peut le relever, jamais l'abaisser.",
-     "Plafonne la taille des PR, par exemple 400 lignes hors code généré. Ce qu'aucune règle ne couvre est risqué."
+     "Demande ce que touche une erreur, et si elle s'annule. Des règles fixes (chemins, taille, tests modifiés) donnent le niveau de risque. Un modèle peut le relever, jamais l'abaisser.",
+     "Plafonne la taille des PR, par exemple à 400 lignes hors code généré. Traite comme risqué tout ce qu'aucune règle ne couvre."
     ],
     "schema": true
    }
@@ -263,7 +263,7 @@
   "un-humain-proprietaire": {
    "dessin": "telephone",
    "accroche": "Trois heures du matin : qui décroche ?",
-   "lien": "Une fois la revue routée, reste à savoir qui répond du changement.",
+   "lien": "Tu sais qui relit. Il reste à savoir qui répond du changement.",
    "voir": {
     "q": "Cette approbation est-elle valable ?",
     "signes": [
@@ -287,36 +287,36 @@
     "cas": [
      {
       "b": "Un second bot approuve",
-      "s": "Personne n'a lu : réserve l'approbation à une liste de personnes.",
+      "s": "Non : aucune personne n'a lu. Réserve l'approbation à une liste de personnes, et exclus les comptes de script.",
       "non": [
        0
       ]
      },
      {
-      "b": "Celui qui a lancé l'agent",
-      "s": "Il approuve son propre travail : exige une seconde personne sur le risque élevé.",
+      "b": "Il a lancé l'agent, il approuve",
+      "s": "Non : il approuve son propre travail. Exige une seconde personne quand le risque est élevé.",
       "non": [
        1
       ]
      },
      {
       "b": "Approbation, puis commit 2",
-      "s": "Elle portait sur l'ancien code : annule les approbations à chaque push qui change le diff.",
+      "s": "Non : elle portait sur l'ancien code. Règle la branche pour que tout push qui change le diff annule les approbations.",
       "non": [
        2
       ]
      },
      {
-      "b": "Code owner non sollicité",
-      "s": "CODEOWNERS désigne, mais seule la règle de branche oblige : exige la revue des code owners.",
+      "b": "Approuvée sans le code owner",
+      "s": "Non, si le dossier est sensible. Le fichier CODEOWNERS désigne un relecteur sans rien imposer. Exige la revue des code owners dans la règle de la branche.",
       "non": [
        3
       ]
      }
     ],
     "retenir": [
-     "Chaque changement a un propriétaire humain nommé, qui joint ses preuves. S'il ne sait pas l'expliquer, la PR lui revient sans relecture.",
-     "Approbation valable : une personne extérieure au changement, code owner, qui a vu le dernier commit.",
+     "Chaque changement a un propriétaire humain nommé, qui joint à la PR les preuves que ça marche. S'il ne sait pas l'expliquer, la PR lui revient sans relecture.",
+     "Sur un changement risqué, l'approbation vient d'une personne extérieure au changement, code owner des fichiers touchés, qui a vu le dernier commit.",
      "La mention « généré par IA » informe, elle n'attribue aucune responsabilité."
     ],
     "schema": true
@@ -340,22 +340,22 @@
     ],
     "cas": [
      {
-      "b": "Check requis en neutral",
-      "s": "GitHub le compte comme réussi : fais échouer explicitement le cas « non évalué ».",
+      "b": "Un check finit en « neutral »",
+      "s": "Non. GitHub compte ce résultat comme réussi, même si le check est requis. Fais échouer le check quand il n'a rien pu évaluer.",
       "non": [
        0
       ]
      },
      {
-      "b": "Reviewed-by par script",
-      "s": "N'importe qui écrit cette ligne : exige une approbation enregistrée par la plateforme.",
+      "b": "Un script écrit « Reviewed-by »",
+      "s": "Non. Cette ligne veut dire « relu par », mais n'importe qui peut l'écrire. Exige une approbation enregistrée par la plateforme, GitHub par exemple.",
       "non": [
        0
       ]
      },
      {
       "b": "Défauts semés exprès",
-      "s": "On glisse des bugs connus et on compte ce que chaque étage arrête : la preuve qu'un contrôle marche.",
+      "s": "Oui, et tu en as la preuve. Glisse des bugs connus dans quelques PR, puis compte ceux que chaque contrôle arrête.",
       "oui": [
        1
       ]
@@ -363,28 +363,23 @@
     ],
     "retenir": [
      "Un contrôle qui ne peut jamais dire non est décoratif.",
-     "Interdire l'IA, mesurer la part de code généré ou ajouter un second modèle ne nomme personne qui répond du changement.",
-     "Demande qui peut contourner chaque contrôle et quand il a dit non pour la dernière fois."
+     "Interdire l'IA, mesurer la part de code généré ou faire approuver par un second modèle ne règle pas la responsabilité : aucune personne ne répond du changement.",
+     "Pour chaque contrôle, demande qui peut le contourner, et quand il a dit non pour la dernière fois."
     ]
    }
   },
   "pieges-d-examen": {
    "dessin": "attention",
-   "lien": "Avant de répondre, repère les propositions qui ne nomment personne ni ne prouvent rien."
+   "lien": "L'examen glisse des réponses qui ne nomment aucun responsable, ou qui ne prouvent rien."
   }
  },
  "indices": {
   "revue-01": "quand-laisser-la-revue-ia-bloquer-un-merge",
   "revue-02": "calibrer-une-revue-ia-en-shadow-mode",
-  "revue-03": "calibrer-une-revue-ia-en-shadow-mode",
   "revue-04": "un-humain-proprietaire",
-  "revue-05": "un-humain-proprietaire",
-  "revue-06": "un-humain-proprietaire",
   "revue-07": "le-probleme-ecrire-coute-peu-relire-coute-toujours-autant",
   "revue-08": "router-la-revue-selon-le-risque",
   "revue-09": "reconnaitre-les-faux-controles",
-  "revue-10": "quand-laisser-la-revue-ia-bloquer-un-merge",
-  "revue-11": "calibrer-une-revue-ia-en-shadow-mode",
   "revue-12": "un-humain-proprietaire",
   "revue-13": "un-humain-proprietaire",
   "revue-14": "reconnaitre-les-faux-controles"

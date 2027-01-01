@@ -33,7 +33,7 @@ sources:
 
 Le **machine learning** (apprentissage automatique) est une façon de fabriquer ces programmes. Au lieu d'écrire les règles à la main, on montre des milliers d'exemples, et le programme en tire les règles lui-même. Un filtre anti-spam apprend ainsi à partir de mails déjà triés.
 
-Un **LLM** (*Large Language Model*, grand modèle de langage) est un programme de machine learning entraîné sur une énorme quantité de texte. Il reçoit du texte et il en écrit. Claude est un LLM. Dans la suite du cours, « le modèle » désigne toujours un LLM.
+Un **LLM** (*Large Language Model*, grand modèle de langage) est un programme de machine learning entraîné sur une énorme quantité de texte. Il reçoit du texte et il en écrit. Claude est un LLM. Dans la suite du cours, « le modèle » désigne un LLM.
 
 ```flow
 title: Trois mots emboîtés, du plus large au plus précis
@@ -91,7 +91,7 @@ L'**API** (*Application Programming Interface*) est la porte pour les programmes
 
 Le **prompt** est ce que tu demandes. Le **system prompt** contient les consignes de départ, écrites par le développeur : le rôle, les règles, le format attendu. Le **contexte** est l'ensemble de ce que le modèle lit pour répondre : system prompt, conversation, documents joints, résultats d'outils.
 
-La **context window** (fenêtre de contexte) est la taille maximale de ce contexte, comptée en tokens. Elle est grande, mais pas infinie. Et la remplir de choses inutiles rend les réponses moins précises.
+La **context window** (fenêtre de contexte) est la taille maximale de ce contexte, comptée en tokens. La réponse y prend aussi de la place. Cette fenêtre est grande, mais pas infinie, et la remplir de choses inutiles rend les réponses moins précises.
 
 ```stack
 title: La context window contient tout ce que le modèle lit et écrit
@@ -104,7 +104,7 @@ seg "réponse" 15 claude
 seg "libre" 20 plain
 ```
 
-Le modèle n'a **pas de mémoire** d'une requête à l'autre. Dans une conversation, l'application renvoie tout l'historique à chaque message. Quand un outil « se souvient » de toi, c'est qu'il a enregistré des informations et qu'il les remet dans le contexte. Discuter avec Claude ne modifie pas le modèle.
+Le modèle n'a **pas de mémoire** d'une requête à l'autre. En général, l'application renvoie donc toute la conversation à chaque message. Quand un outil « se souvient » de toi, c'est qu'il a enregistré des informations et qu'il les remet dans le contexte. Discuter avec Claude ne modifie pas le modèle.
 
 ```seq
 title: À chaque message, l'application renvoie toute la conversation
@@ -150,7 +150,7 @@ Tu demandes : « Combien de jours de télétravail ai-je le droit de prendre ? �
 
 ## Agir : les outils et les agents
 
-Seul, un modèle ne fait qu'écrire. Le **tool use** (utilisation d'outils) lui permet d'agir : tu lui décris des fonctions, il demande d'en appeler une, ton programme l'exécute et lui renvoie le résultat.
+Seul, un modèle ne fait qu'écrire. Le **tool use** (utilisation d'outils) lui permet d'agir. Tu lui décris des fonctions, et il demande d'en appeler une. En général, c'est ton programme qui l'exécute et qui lui renvoie le résultat.
 
 Un **agent** est un modèle qui enchaîne ces appels en boucle : il regarde où il en est, choisit une action, lit le résultat, et recommence jusqu'à atteindre l'objectif. Un **workflow** suit au contraire un chemin écrit d'avance.
 
@@ -180,7 +180,7 @@ Un système qui marche sur trois essais n'est pas encore un système fiable. Que
 
 - **Eval** : un test rejouable, avec des cas, des résultats attendus et un score. On le rejoue à chaque changement de modèle ou de prompt.
 - **Guardrail** : un garde-fou autour du modèle, qui filtre, bloque ou limite.
-- **Prompt injection** : un texte lu par le modèle (mail, page web) contient des ordres cachés pour le détourner.
+- **Prompt injection** : un texte lu par le modèle (message, mail, page web) contient des ordres, souvent cachés, pour le détourner.
 - **Human-in-the-loop** (HITL) : un humain valide avant une action qu'on ne peut pas annuler.
 - **Trace** : le journal détaillé des appels, des outils et des réponses, qu'on lit quand quelque chose a mal tourné.
 - **Rate limit** : le plafond de requêtes et de tokens par minute. Au-delà, l'API répond par une erreur 429.
@@ -199,7 +199,7 @@ u -> g
 g -> m
 m -> d
 d -> h "irréversible"
-d -> a "sans risque"
+d -> a "réversible"
 h -> a "validé"
 ```
 
@@ -208,29 +208,29 @@ h -> a "validé"
 | Le mot | En clair |
 |---|---|
 | LLM | Modèle qui lit et écrit du texte, un token à la fois |
-| Token | Mot ou bout de mot, l'unité de taille et de prix |
-| Prompt, system prompt | La demande, et les consignes de départ du développeur |
-| Context window | Taille maximale de ce que le modèle lit et écrit |
+| Token | Mot ou bout de mot. Il sert à mesurer la taille d'un texte et son prix |
+| Prompt, system prompt | Le prompt est la demande. Le system prompt donne les consignes de départ du développeur |
+| Context window | Taille maximale de ce que le modèle lit et écrit dans une requête |
 | Hallucination | Réponse fausse mais assurée |
 | Knowledge cutoff | Date à laquelle s'arrêtent les connaissances du modèle |
-| RAG | Chercher les bons passages, puis répondre avec eux |
+| RAG | Chercher les bons passages dans des documents, puis répondre avec eux |
 | Embedding | Liste de nombres qui représente le sens d'un texte |
 | Tool use | Le modèle demande à ton programme d'appeler une fonction |
-| Agent, workflow | Le modèle choisit le chemin, ou le chemin est écrit d'avance |
+| Agent, workflow | Dans un agent, le modèle choisit le chemin. Dans un workflow, le chemin est écrit d'avance |
 | Harness | Le programme qui fait tourner l'agent |
 | MCP | Prise standard vers des outils et des données |
-| Subagent, Skill | Agent délégué, et dossier d'instructions chargé à la demande |
-| Hook | Ton propre script, lancé automatiquement à un moment précis |
+| Subagent, Skill | Un subagent est un agent lancé par un autre agent. Une Skill est un dossier d'instructions chargé à la demande |
+| Hook | Une action que tu définis, souvent un script, lancée automatiquement à un moment précis |
 | Plugin | Un paquet de Skills, de hooks et d'autres réglages à partager |
 | Sandbox | Espace isolé où un agent peut agir sans abîmer le reste |
 | Compaction | Résumer l'historique quand le contexte devient trop long |
 | Streaming | La réponse arrive petit à petit au lieu d'un bloc |
 | Refusal | Le modèle, ou un filtre, refuse de répondre |
-| Eval, grader | Un test rejouable, et ce qui le note |
+| Eval, grader | Une eval est un test rejouable. Le grader est ce qui la note |
 | Golden set | Jeu de cas de référence dont on connaît la bonne réponse |
-| Guardrail, classifier | Un garde-fou, et un filtre qui range un texte dans une catégorie |
-| Gateway | Point de passage unique devant l'API |
-| Workspace, tenant | Espace de travail séparé, et client d'un service partagé |
+| Guardrail, classifier | Un guardrail est un garde-fou. Un classifier est un filtre qui range un texte dans une catégorie |
+| Gateway | Serveur par lequel passent tous tes appels à l'API |
+| Workspace, tenant | Un workspace est un espace séparé dans ton compte. Un tenant est un client d'un service partagé |
 | Canary | Essayer une nouveauté sur une petite part du trafic |
 
 Un autre mot t'échappe pendant une question ? Le [glossaire](#/glossaire) les reprend.

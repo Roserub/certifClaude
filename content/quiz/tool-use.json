@@ -71,71 +71,6 @@
    "takeaway": "Une erreur utile dit comment corriger. Quand rien n'est à corriger, elle dit de ne pas insister."
   },
   {
-   "id": "tools-04",
-   "obj": [
-    "D1.4"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Pendant qu'un outil s'exécute, l'utilisateur peut taper un commentaire. Le harness construit alors un message `user` avec ce commentaire, suivi d'un `tool_result` par appel. Ces requêtes sont rejetées avec une erreur 400. Sans commentaire, tout passe, même avec deux outils demandés à la fois. Claude doit lire le commentaire dès ce tour. Que corriger ?",
-   "options": [
-    {
-     "t": "Le nombre de résultats : chaque `tool_use` doit recevoir le sien",
-     "ok": false,
-     "why": "Il y en a déjà un par appel, et les tours à deux outils passent. Ce serait la cause si l'erreur suivait le nombre d'appels."
-    },
-    {
-     "t": "L'ordre des blocs : les résultats d'abord, le commentaire ensuite",
-     "ok": true,
-     "why": "Dans ce message, les `tool_result` doivent précéder tout texte. Le commentaire placé en tête suffit à faire rejeter la requête."
-    },
-    {
-     "t": "Le moment de l'envoi : le commentaire doit attendre la fin de la tâche",
-     "ok": false,
-     "why": "Il peut partir dès ce tour, après les résultats. Bon choix si un server tool attendait encore son résultat : le message ne doit alors contenir que des `tool_result`."
-    },
-    {
-     "t": "Les identifiants : chaque résultat doit reprendre celui de son appel",
-     "ok": false,
-     "why": "Un mauvais `tool_use_id` ferait échouer aussi les tours sans commentaire."
-    }
-   ],
-   "takeaway": "Un seul message `user`, tous les `tool_result` en tête, le texte après."
-  },
-  {
-   "id": "tools-05",
-   "obj": [
-    "A3.1",
-    "D1.4"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent contrôle les notes de frais de 80 employés. Il appelle `get_expenses` pour chacun, reçoit environ 2 000 tokens à chaque fois, et rend la liste des dépassements du plafond mensuel. La fenêtre se remplit et le coût explose. Quelle évolution retire le plus de tokens du contexte ?",
-   "options": [
-    {
-     "t": "Les appels parallèles : les 80 demandes partent dans une seule réponse",
-     "ok": false,
-     "why": "Le délai baisse, mais les 160 000 tokens de résultats entrent toujours dans le contexte. Bon choix si l'attente était le problème."
-    },
-    {
-     "t": "Le context editing : l'API efface les résultats déjà lus",
-     "ok": false,
-     "why": "Chaque résultat entre d'abord dans le contexte, puis en sort. Bon choix quand Claude doit lire lui-même chaque résultat."
-    },
-    {
-     "t": "Le tool search : seules les définitions utiles sont chargées",
-     "ok": false,
-     "why": "L'agent n'a qu'un outil, et ce sont les résultats qui pèsent. Bon choix pour un catalogue de plusieurs dizaines d'outils."
-    },
-    {
-     "t": "Le programmatic tool calling : un script lit les résultats et rend la liste",
-     "ok": true,
-     "why": "La règle est une simple comparaison. Les résultats bruts vont au script, et Claude ne lit que la synthèse."
-    }
-   ],
-   "takeaway": "Beaucoup d'appels et des résultats jetables : le script lit, Claude reçoit la synthèse."
-  },
-  {
    "id": "tools-07",
    "obj": [
     "D1.4"
@@ -200,68 +135,36 @@
    "takeaway": "Deux outils voisins : écris ce qui les sépare. Si rien ne les sépare, garde-en un seul."
   },
   {
-   "id": "tools-10",
-   "obj": [
-    "D1.4"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un assistant interne expose 180 outils de six équipes, tous appelés chaque semaine. Une demande en utilise quatre au plus. Les sessions durent trois tours et les résultats sont courts. Mais les définitions pèsent 35 000 tokens, et Claude choisit souvent un outil voisin du bon. Quelle évolution vise la cause ?",
-   "options": [
-    {
-     "t": "Retirer les outils les moins appelés",
-     "ok": false,
-     "why": "Tous servent chaque semaine, donc une coupe casserait des demandes. Bon premier geste si certains n'avaient aucun appel."
-    },
-    {
-     "t": "Charger les définitions avec tool search",
-     "ok": true,
-     "why": "Seules les définitions utiles entrent dans le contexte, et Claude choisit entre quelques outils."
-    },
-    {
-     "t": "Déclencher la compaction plus tôt",
-     "ok": false,
-     "why": "La compaction résume l'historique, qui est court ici. Bon choix pour une session longue."
-    },
-    {
-     "t": "Limiter les champs renvoyés par les outils",
-     "ok": false,
-     "why": "Les résultats sont déjà courts. Bon choix si c'étaient eux qui remplissaient la fenêtre."
-    }
-   ],
-   "takeaway": "Trop de définitions : tool search. Trop de résultats : filtrage et context editing. Trop d'historique : compaction."
-  },
-  {
    "id": "tools-11",
    "obj": [
     "A3.1"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Un agent de port annonce une arrivée le 4 mars, alors que le navire arrive le 3 avril. L'outil `get_container`, écrit par ton équipe, avait renvoyé `\"arrivee\": \"03/04/2026\"`. Trois autres agents appellent le même outil. Quelle correction choisir ?",
+   "level": 3,
+   "stem": "Quatre agents d'astreinte utilisent `get_latency`, un outil écrit par ton équipe. Deux réponses de ce matin :\n\n- paiement : `\"latency\": 0.8`. L'agent écrit « 0,8 ms, tout va bien », alors que les clients attendaient près d'une seconde\n- recherche : `\"latency\": 120`. L'agent écrit « 120 ms », à raison\n\nQuelle correction choisir ?",
    "options": [
     {
-     "t": "Écrire dans la consigne de l'agent que les dates sont au format jour/mois",
+     "t": "Préciser dans la description de l'outil que la latence est en secondes",
      "ok": false,
-     "why": "Les trois autres agents garderaient le défaut. Bon choix si la date venait d'un document que tu ne maîtrises pas."
+     "why": "Une seule édition pour quatre agents, c'est tentant. Mais le service de recherche répond en millisecondes : 120 deviendrait deux minutes. Acceptable si tous les services utilisaient la même unité."
     },
     {
-     "t": "Renvoyer les dates en AAAA-MM-JJ, avec l'heure et le fuseau, depuis l'outil",
+     "t": "Convertir la latence en millisecondes, et nommer le champ `latency_ms`",
      "ok": true,
-     "why": "Le défaut est corrigé à la source, une seule fois, pour les quatre agents."
+     "why": "Le même champ mélange secondes et millisecondes : aucune consigne de lecture n'est juste partout. L'outil est à toi, donc ton code convertit à la source, une fois pour les quatre agents."
     },
     {
-     "t": "Activer `strict: true` sur l'outil, pour imposer un format de date",
+     "t": "Ajouter un outil de conversion, que Claude appelle avant de conclure",
      "ok": false,
-     "why": "Ce réglage contraint les arguments que Claude envoie, pas ce que l'outil lui renvoie."
+     "why": "Sortir un calcul du modèle est un bon réflexe. Mais Claude devrait d'abord savoir que `0.8` est en secondes, et rien ne le lui dit. Bon choix si l'unité était connue et le calcul délicat."
     },
     {
-     "t": "Demander à Claude de vérifier chaque date avant de l'annoncer",
+     "t": "Demander à Claude de signaler les valeurs douteuses, pour les faire confirmer",
      "ok": false,
-     "why": "Rien dans le résultat ne permet de trancher entre mars et avril : il ne peut pas vérifier."
+     "why": "Prudent, mais 0,8 ms n'a pas paru douteux à l'agent, et une personne vérifierait ce que ton code sait déjà. Bon choix si la source était extérieure et sans convention connue."
     }
    ],
-   "takeaway": "Si la valeur ambiguë sort de ton outil, corrige l'outil, pas la consigne."
+   "takeaway": "Si la valeur ambiguë sort de ton outil, corrige l'outil : une consigne de lecture laisse le défaut en place, et casse dès que l'unité varie."
   },
   {
    "id": "tools-12",
@@ -270,64 +173,31 @@
     "A3.1"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Pour diagnostiquer un pod, Claude demande dans une même réponse les événements, les logs et les métriques. Ton code exécute les trois lectures, puis renvoie les événements dans un message, et les deux autres résultats dans le message suivant. L'API répond par une erreur 400. Quelle correction choisir ?",
-   "options": [
-    {
-     "t": "Ajouter `disable_parallel_tool_use: true`, pour un seul appel à la fois",
-     "ok": false,
-     "why": "L'erreur cesserait, mais tu perdrais le gain de temps. Utile quand des écritures se suivent."
-    },
-    {
-     "t": "Renvoyer les trois `tool_result` dans un seul message `user`",
-     "ok": true,
-     "why": "Chaque appel d'une réponse attend son résultat dans le message qui suit, avant tout autre texte."
-    },
-    {
-     "t": "Fusionner les trois résultats dans un seul `tool_result`",
-     "ok": false,
-     "why": "Il faut un résultat par `tool_use_id`. Deux appels resteraient sans réponse."
-    },
-    {
-     "t": "Renvoyer d'abord un texte qui annonce que les résultats arrivent",
-     "ok": false,
-     "why": "Du texte placé avant les résultats provoque la même erreur."
-    }
-   ],
-   "takeaway": "Tous les résultats d'un tour partent ensemble, un par appel."
-  },
-  {
-   "id": "tools-13",
-   "obj": [
-    "D1.4",
-    "A3.1"
-   ],
-   "type": "single",
    "level": 3,
-   "stem": "Un agent d'exploitation n'a qu'un outil, Bash, dans une sandbox. Il lit des fichiers, lance des tests, et redémarre parfois un service de production. La sécurité veut approuver chaque redémarrage, sans ralentir le reste. Que changer ?",
+   "stem": "Un agent lit les événements, les logs et les métriques de chaque pod. Depuis une refonte du harness, c'est deux fois plus long, à modèle et prompt égaux. La trace d'une session :\n\n- pod 1 : 3 `tool_use`, lancés ensemble, puis 3 messages `user`\n- pods 2 et 3 : 1 `tool_use`, puis 1 message `user`, trois fois de suite\n\nQue corriger ?",
    "options": [
     {
-     "t": "Créer un outil `restart_service(name)`, soumis à approbation, et retirer ce droit à Bash",
+     "t": "Exécuter les trois lectures en parallèle, et non l'une après l'autre",
+     "ok": false,
+     "why": "C'est la première idée devant un diagnostic lent. Mais au pod 1, les lectures sont déjà lancées ensemble. Bon remède si le code les traitait une par une."
+    },
+    {
+     "t": "Renvoyer les résultats d'un même tour dans un seul message `user`",
      "ok": true,
-     "why": "Une action à approuver a son propre outil, aux arguments clairs. Le reste continue dans la sandbox."
+     "why": "Au pod 1, Claude groupe ses appels et reçoit trois messages séparés. Cet historique lui apprend à ne plus grouper : dès le pod 2, chaque lecture coûte un aller-retour."
     },
     {
-     "t": "Faire approuver chaque commande Bash par une personne de l'équipe",
+     "t": "Demander dans le system prompt de grouper les lectures indépendantes",
      "ok": false,
-     "why": "Les lectures et les tests attendraient aussi, et l'équipe finirait par approuver sans lire."
+     "why": "Claude groupait au pod 1 avec ces mêmes consignes. Ce qui change ensuite, c'est l'historique qu'il relit. Bon remède si Claude n'avait groupé dans aucun tour."
     },
     {
-     "t": "Bloquer les commandes Bash qui contiennent le mot « restart »",
+     "t": "Retirer `disable_parallel_tool_use: true` des réglages de la requête",
      "ok": false,
-     "why": "Un script peut écrire la même commande de bien des façons. Le filtre serait vite contourné, même sans le vouloir."
-    },
-    {
-     "t": "Demander à Claude, dans le prompt, d'annoncer chaque redémarrage",
-     "ok": false,
-     "why": "Une annonce n'est pas une approbation, et une consigne peut être oubliée."
+     "why": "Ce réglage donne bien un seul appel par réponse. Mais au pod 1, Claude en a demandé trois d'un coup : il n'est donc pas actif."
     }
    ],
-   "takeaway": "Une action qu'il faut approuver ou tracer mérite son propre outil."
+   "takeaway": "Tous les résultats d'un tour partent ensemble, un par appel. Répartis sur plusieurs messages, ils poussent Claude à ne plus grouper ses appels."
   }
  ]
 }

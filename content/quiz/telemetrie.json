@@ -10,7 +10,7 @@
     },
     {
       "q": "Que montrent les traces de l'API que le SDK ne voit pas ?",
-      "a": "Chaque passage du modèle dans une requête, les server tools, les outils du connecteur MCP et les tours d'une session Managed Agents."
+      "a": "Chaque passage du modèle dans une requête, les server tools, les outils du MCP connector et les tours d'une session Managed Agents."
     },
     {
       "q": "Que montrent les traces du SDK que l'API ne voit pas ?",
@@ -63,31 +63,31 @@
         "A3.4"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Un orchestrateur confie des tâches à quatre workers par une file de messages. Chaque worker appelle l'API Messages et exporte tous ses spans, mais dans des traces séparées. Quand une réponse est incomplète, l'équipe ne sait pas quel subagent est en cause. Quel changement répond au problème ?",
+      "level": 3,
+      "stem": "Un orchestrateur prépare ses tâches dans des threads, puis les envoie par RabbitMQ à des workers, qui appellent l'API Messages. Une réponse est incomplète, et l'équipe ne sait pas quel worker accuser. Spans relevés :\n\n- orchestrateur, threads 1 et 2 : trace `a1f`\n- worker 1 : trace `7c2`\n- worker 2 : trace `e90`\n\nQue corriges-tu ?",
       "options": [
         {
-          "t": "Copier le contexte OpenTelemetry dans les threads que lance l'orchestrateur",
+          "t": "Copier le contexte OpenTelemetry dans les threads de l'orchestrateur",
           "ok": false,
-          "why": "Les tâches passent par une file, pas par des threads du même processus. Ce serait la correction avec un pool de threads."
+          "why": "Un pool de threads perd souvent le contexte. Mais ici, les threads 1 et 2 portent déjà la même trace `a1f`. Bonne correction si chaque thread avait eu la sienne."
         },
         {
-          "t": "Regrouper les traces par `anthropic.session.id`, dans l'outil de visualisation",
+          "t": "Regrouper les spans par `anthropic.session.id`, dans l'outil de visualisation",
           "ok": false,
-          "why": "Cet attribut existe sur les sessions Managed Agents. Ici, les workers appellent l'API Messages."
+          "why": "Aucun code à changer, c'est séduisant. Mais cet attribut vient des sessions Managed Agents, et ces workers appellent l'API Messages. Bon choix pour une session étalée sur plusieurs traces."
         },
         {
-          "t": "Transporter `traceparent` dans les métadonnées de chaque message de la file",
+          "t": "Écrire `traceparent` dans les métadonnées de chaque message publié",
           "ok": true,
-          "why": "Une file n'a pas d'en-têtes HTTP, donc le contexte s'y perd. Le worker l'extrait, et ses spans rejoignent la trace de la tâche."
+          "why": "La trace `a1f` s'arrête avant les workers : le contexte se perd dans RabbitMQ, où rien ne l'écrit. Le worker le relit à l'arrivée, et ses spans rejoignent la trace de la tâche."
         },
         {
-          "t": "Passer l'échantillonnage des workers à 100 %, et garder les traces plus longtemps",
+          "t": "Enregistrer un propagateur W3C, pour que le SDK envoie `traceparent` à l'API",
           "ok": false,
-          "why": "Chaque worker exporte déjà tous ses spans. Ce réglage aiderait s'il en manquait."
+          "why": "Cela relie les spans de l'API à ceux du worker qui l'appelle. Mais la coupure est avant, entre l'orchestrateur et les workers. Bon choix si les spans de l'API étaient seuls dans leur trace."
         }
       ],
-      "takeaway": "« On ne sait pas quel agent a échoué » se règle par la propagation du contexte à chaque frontière."
+      "takeaway": "Lis les identifiants de trace pour trouver la frontière où le contexte se perd, et répare celle-là."
     },
     {
       "id": "telemetrie-02",
@@ -129,27 +129,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un hôpital utilise Claude sous zero data retention. 3 % des synthèses oublient un traitement. L'équipe veut savoir si le document manquait, si la réponse a été coupée ou si Claude a ignoré une source présente. Selon la règle interne, aucune donnée de santé ne sort du dossier médical. Que tracer pour chaque synthèse ?",
+      "stem": "Un hôpital utilise Claude sous zero data retention. 3 % des synthèses oublient un traitement. Sans trace, l'équipe a changé au hasard la recherche de documents, puis `max_tokens`, puis le prompt. Aucune donnée de santé ne doit sortir du dossier médical. Que tracer pour chaque synthèse ?",
       "options": [
         {
-          "t": "Les prompts masqués, sans nom ni adresse, dans un coffre gardé sept jours",
+          "t": "Les prompts et les réponses, sans nom ni adresse, dans un coffre gardé sept jours",
           "ok": false,
-          "why": "Sans le nom, il reste les traitements et le diagnostic, donc des données de santé. Ce coffre convient quand une conservation courte est admise."
+          "why": "C'est le bon choix de production quand une copie courte est admise. Mais sans le nom, il reste les traitements, donc des données de santé sorties du dossier."
         },
         {
-          "t": "Le nombre de tokens de chaque type, la durée et le modèle qui a répondu",
+          "t": "Le nombre de tokens de chaque type, la durée, le modèle et le `stop_reason`",
           "ok": false,
-          "why": "Ces mesures expliquent un coût ou une lenteur. Elles ne disent pas quel document manquait, ni pourquoi la réponse s'est arrêtée."
+          "why": "Le `stop_reason` montrerait une réponse coupée. Mais rien ne dit si le document du traitement est arrivé jusqu'à Claude. Bon choix pour expliquer un coût ou une lenteur."
         },
         {
           "t": "La version du prompt et des outils, avec la note d'un juge sur la synthèse",
           "ok": false,
-          "why": "On saurait quelles synthèses sont mauvaises, et depuis quel déploiement, pas laquelle des trois causes a joué. Utile pour repérer une régression."
+          "why": "On saurait quelles synthèses sont mauvaises, et depuis quel déploiement, pas pourquoi. Utile pour repérer une régression."
         },
         {
           "t": "Les identifiants opaques des documents fournis, leur taille et le `stop_reason`",
           "ok": true,
-          "why": "Ces métadonnées séparent les trois causes : identifiant absent, réponse coupée, ou source présente et ignorée. Aucune ne contient de donnée de santé."
+          "why": "Ils séparent les trois pistes que l'équipe a essayées : document absent, réponse coupée, ou document présent et ignoré. Aucun ne contient de donnée de santé."
         }
       ],
       "takeaway": "Sous contrainte de confidentialité, on trace ce qui décrit le contenu, pas le contenu. Choisis les métadonnées qui séparent les causes possibles."
@@ -187,38 +187,6 @@
       "takeaway": "La piste d'audit repose sur les actions et les sources observées, avec leur version, pas sur le récit du modèle."
     },
     {
-      "id": "telemetrie-05",
-      "obj": [
-        "D3.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent met en cache 30 000 tokens pour cinq minutes et envoie `diagnostics` à chaque tour.\n\n- tour 4, 10 h 05 : 30 000 tokens lus en cache\n- tour 5, 10 h 40 : zéro lu, `diagnostics` vaut `null`\n\nQuelle est la suite logique ?",
-      "options": [
-        {
-          "t": "Chercher un outil ajouté ou déplacé entre ces deux tours",
-          "ok": false,
-          "why": "Un changement d'outils donnerait `tools_changed`. Ici, la comparaison n'a trouvé aucune divergence."
-        },
-        {
-          "t": "Chercher une date ou un identifiant dans le system prompt",
-          "ok": false,
-          "why": "Un prompt modifié donnerait `system_changed`. Avec `null`, le préfixe est resté identique."
-        },
-        {
-          "t": "Attendre le tour suivant, car la comparaison n'est pas finie",
-          "ok": false,
-          "why": "Une comparaison inachevée donne un objet avec `cache_miss_reason` à `null`, pas `null` seul."
-        },
-        {
-          "t": "Essayer la durée d'une heure, car l'entrée du cache a expiré",
-          "ok": true,
-          "why": "`null` sans aucune lecture, après le premier tour, veut dire que le préfixe est identique mais que l'entrée n'existe plus. Trente-cinq minutes ont passé."
-        }
-      ],
-      "takeaway": "`diagnostics` dit où la requête a divergé, `usage` dit si le cache a servi. Lis les deux ensemble."
-    },
-    {
       "id": "telemetrie-06",
       "obj": [
         "D3.1",
@@ -226,12 +194,12 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Pendant un mois, une réponse sur trente a été coupée ou refusée sans que personne le voie. Toutes les requêtes étaient en HTTP 200, avec une latence normale. Quels champs auraient permis de poser une alerte sur ces cas ? Choisis deux réponses.",
+      "stem": "Pendant un mois, le support a reçu deux sortes de plaintes : « ça s'arrête au milieu d'une phrase » et « il refuse ma question, pourtant banale ». Une réponse sur trente était touchée. Le tableau de bord montrait des HTTP 200 et une latence normale. Quels champs auraient donné l'alerte dans les deux cas ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Le modèle demandé et le modèle servi, sur le span d'appel modèle",
+          "t": "Le nombre de tokens de sortie, comparé à `max_tokens`, sur le span d'appel modèle",
           "ok": false,
-          "why": "Cet écart révèle un fallback. Une réponse coupée ou refusée peut venir du modèle prévu."
+          "why": "Une réponse coupée atteint le plafond, donc ce champ la verrait. Mais un refusal est court, comme une réponse normale. Bon choix pour régler `max_tokens`."
         },
         {
           "t": "Le `stop_reason` de la réponse, sur le span d'appel modèle",
@@ -241,7 +209,7 @@
         {
           "t": "La taille de chaque résultat, sur le span de tool call",
           "ok": false,
-          "why": "Elle révèle un outil qui renvoie du vide ou un texte tronqué. Ici, c'est la réponse de Claude qui est coupée."
+          "why": "Elle révèle un outil qui renvoie du vide ou un texte tronqué. Ici, c'est la réponse de Claude qui s'arrête trop tôt ou qui refuse."
         },
         {
           "t": "L'issue finale, prise dans une liste fermée, sur le span de tâche",
@@ -249,9 +217,9 @@
           "why": "Une valeur comme `truncated` ou `refused` à la racine se compte et déclenche une alerte."
         },
         {
-          "t": "Le nombre de tentatives du SDK, sur le span d'appel modèle",
+          "t": "Le modèle demandé et le modèle servi, sur le span d'appel modèle",
           "ok": false,
-          "why": "Une tentative suit une erreur réseau ou un statut d'erreur, comme 429 ou 5xx. Une réponse en 200 n'en déclenche pas."
+          "why": "Cet écart révèle un fallback, qu'on soupçonne quand la qualité baisse. Mais une réponse coupée ou refusée peut venir du modèle prévu."
         }
       ],
       "takeaway": "Un HTTP 200 dit que l'API a répondu. Seuls `stop_reason` et l'issue de la tâche disent ce que ça valait."
@@ -262,63 +230,31 @@
         "D3.1"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Une agence de publicité veut suivre chaque semaine le coût de Claude par équipe et par client, et retrouver le coût d'une campagne donnée. Elle a 12 équipes et 80 clients. Environ 5 000 campagnes naissent chaque jour. Elle utilise Prometheus et un outil de traces, sans échantillonnage. Où mettre ces trois informations ?",
-      "options": [
-        {
-          "t": "L'équipe, le client et la campagne en labels du compteur de coût",
-          "ok": false,
-          "why": "Chaque campagne créerait des séries, et il en naît 5 000 par jour. Trois labels conviennent quand le produit de leurs valeurs reste borné."
-        },
-        {
-          "t": "L'équipe et la campagne en labels du compteur, le client sur les spans",
-          "ok": false,
-          "why": "Le label qui grossit sans fin est la campagne, pas le client. Ce serait juste avec quelques campagnes par an et des millions de clients."
-        },
-        {
-          "t": "L'équipe et le client en labels du compteur, la campagne sur les spans",
-          "ok": true,
-          "why": "12 équipes et 80 clients font au plus 960 séries. Une campagne précise se retrouve sur les spans, qui acceptent des valeurs uniques."
-        },
-        {
-          "t": "Le client et la campagne en labels du compteur, l'équipe sur les spans",
-          "ok": false,
-          "why": "Avec 5 000 nouvelles campagnes par jour, le nombre de séries n'a pas de borne. Et l'équipe, avec 12 valeurs, est le label le moins cher des trois."
-        }
-      ],
-      "takeaway": "Une valeur qui se renouvelle sans fin va dans les spans ou les événements, jamais dans un label de métrique. Pour les autres, calcule le produit des labels."
-    },
-    {
-      "id": "telemetrie-08",
-      "obj": [
-        "D3.1"
-      ],
-      "type": "single",
       "level": 3,
-      "stem": "Dès l'arrivée d'une demande, une application décide si elle en garde la trace : elle en garde 5 %. Elle appelle l'API Claude avec le SDK d'Anthropic, et une demande dure quelques secondes. L'équipe active les traces de l'API pour étudier tous les échecs. Les spans reçus sont rattachés aux bonnes traces, mais il manque environ dix-neuf échecs sur vingt. Quelle est la cause la plus probable ?",
+      "stem": "Un loueur de voitures suit le coût de Claude dans Prometheus, avec 20 000 séries au plus. Chaque compteur porte déjà le modèle (3 valeurs). Toutes les traces sont gardées. Ses besoins :\n\n- le coût de chaque agence (500)\n- une alerte Prometheus par version de prompt (20, utilisées partout)\n- le coût d'un contrat contesté\n\nOù mettre l'agence, la version et le contrat ?",
       "options": [
         {
-          "t": "Un proxy retire l'en-tête `traceparent`, et l'API ouvre ses propres traces",
+          "t": "Un compteur par agence et par version ; le contrat sur les spans",
           "ok": false,
-          "why": "Les spans arriveraient tous, dans des traces séparées. Ici, ceux qui arrivent sont bien rattachés, et les autres n'existent pas."
+          "why": "Tentant, car les deux listes sont bornées. Mais avec les 3 modèles, 500 × 20 × 3 font 30 000 séries, au-dessus des 20 000 permises. Bon choix avec 10 versions."
         },
         {
-          "t": "Les spans de l'API sont livrés sans garantie, et une partie se perd en route",
+          "t": "Un compteur par agence ; la version et le contrat sur les spans",
           "ok": false,
-          "why": "Des spans peuvent se perdre, mais rien ne ferait tomber cette perte à 95 %, la part que l'application écarte. Elle interdit surtout de facturer à partir des spans."
+          "why": "C'est le plus économe, mais l'alerte Prometheus par version a besoin d'une métrique. Bon choix si la version ne servait qu'aux enquêtes."
         },
         {
-          "t": "Le collecteur tranche après trente secondes, avant la fin des demandes",
-          "ok": false,
-          "why": "Une demande dure quelques secondes, donc sa trace est complète à temps. Cette cause touche les tâches de plusieurs minutes."
-        },
-        {
-          "t": "L'API reçoit la décision de l'application dans `traceparent`, et la suit",
+          "t": "Un compteur par agence, un autre par version ; le contrat sur les spans",
           "ok": true,
-          "why": "L'en-tête porte le drapeau `sampled`, à zéro pour 95 % des demandes, et l'API n'émet alors aucun span. Pour garder tous les échecs, il faut tout émettre et trier dans le collecteur."
+          "why": "Les labels ne se multiplient que dans un même compteur : 500 × 3 et 20 × 3 font 1 560 séries. Personne ne demande le coût par agence et par version à la fois. Le contrat, toujours nouveau, se retrouve sur ses spans."
+        },
+        {
+          "t": "Un compteur par agence, un autre par contrat ; la version sur les spans",
+          "ok": false,
+          "why": "Chaque location crée un contrat, donc de nouvelles séries sans fin, et l'alerte par version n'a plus de métrique. Un compteur par contrat irait pour quelques contrats fixes."
         }
       ],
-      "takeaway": "Un échantillonnage décidé au départ se propage jusqu'à l'API. Pour garder les échecs, décide une fois la trace finie."
+      "takeaway": "Les labels se multiplient à l'intérieur d'un même compteur. Deux besoins séparés se servent avec deux compteurs, et une valeur toujours nouvelle va sur les spans."
     },
     {
       "id": "telemetrie-09",
@@ -327,68 +263,35 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Un service bâti sur l'Agent SDK traite des contrats pour trente tenants. L'équipe veut savoir quel utilisateur a déclenché quel outil, et si l'appel a été accepté. Aucun texte de contrat ne doit sortir du processus. Quels réglages retiens-tu ? Choisis deux réponses.",
+      "stem": "Un service bâti sur l'Agent SDK compare des contrats avec `Bash` et `WebFetch`. Seule `CLAUDE_CODE_ENABLE_TELEMETRY=1` est posée. Un auditeur veut savoir quel utilisateur final a déclenché quel outil, et si l'appel a été accepté. Aucun extrait de contrat ne doit sortir du processus. Que faut-il ajouter ? Choisis deux réponses.",
       "options": [
         {
           "t": "`enduser.id` et `tenant.id` opaques, dans `OTEL_RESOURCE_ATTRIBUTES`",
           "ok": true,
-          "why": "Par défaut, l'identité exportée est celle de la clé du service. Il faut fournir l'utilisateur final à chaque appel."
+          "why": "Par défaut, l'identité exportée est celle de la clé du service, la même pour tout le monde. Tu fournis donc l'utilisateur final à chaque appel."
         },
         {
-          "t": "`OTEL_LOG_TOOL_DETAILS=1`, pour lire les arguments de chaque outil",
+          "t": "`OTEL_LOG_TOOL_DETAILS=1`, et un collecteur qui efface les arguments",
           "ok": false,
-          "why": "Un argument peut contenir un extrait de contrat ou un secret. Ce réglage convient à des données de test."
+          "why": "Tentant pour un audit, mais l'effacement arrive trop tard : une commande `Bash` avec un extrait de contrat a déjà quitté le processus. Bon choix avec des données de test."
         },
         {
-          "t": "`OTEL_LOG_USER_PROMPTS=1`, avec les réponses de Claude désactivées",
+          "t": "`OTEL_LOG_USER_PROMPTS=1`, et `OTEL_LOG_ASSISTANT_RESPONSES=0`",
           "ok": false,
-          "why": "Le texte des prompts partirait quand même, contrats compris. Il convient à un outil interne sans donnée sensible."
+          "why": "Les réponses restent à l'intérieur, mais le texte des prompts part, contrats compris. Et un prompt ne dit pas si l'appel a été accepté. Bon choix pour un outil interne sans donnée sensible."
         },
         {
-          "t": "`OTEL_LOGS_EXPORTER=otlp`, sans aucune variable `OTEL_LOG_*`",
+          "t": "`OTEL_LOGS_EXPORTER=otlp`, pour les événements de décision d'outil",
           "ok": true,
-          "why": "Avec `CLAUDE_CODE_ENABLE_TELEMETRY=1`, les événements de décision et de résultat d'outil partent avec leurs métadonnées. Le contenu reste éteint par défaut."
+          "why": "L'événement `tool_decision` donne l'outil, l'accord ou le refus, et ce qui a tranché. Sans variable `OTEL_LOG_*`, les arguments ne partent pas."
         },
         {
-          "t": "`OTEL_TRACES_EXPORTER=console`, relu dans les logs du conteneur",
+          "t": "`OTEL_METRICS_EXPORTER=otlp`, pour le compteur de décisions d'outil",
           "ok": false,
-          "why": "À travers le SDK, la sortie standard sert de canal de messages, et cet exporteur la perturbe. Il dépanne en ligne de commande."
+          "why": "Ce compteur existe, mais il ne couvre que les outils d'édition, pas `Bash` ni `WebFetch`. Bon choix pour suivre la part des modifications de fichiers acceptées."
         }
       ],
-      "takeaway": "Identité opaque fournie à chaque appel, événements activés, contenu laissé éteint."
-    },
-    {
-      "id": "telemetrie-10",
-      "obj": [
-        "D3.1",
-        "A3.4"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un client conteste une réponse donnée il y a trois semaines : elle lui annonçait 60 jours pour un retour. La trace montre qu'un seul passage, `retours-12`, a été envoyé à Claude, puis cité. Ouvert aujourd'hui, ce passage indique 30 jours. L'équipe conclut à une hallucination. Quelle donnée manque dans la trace pour l'affirmer ?",
-      "options": [
-        {
-          "t": "Les passages écartés par le reranking, avec leur score",
-          "ok": false,
-          "why": "Claude ne les a pas reçus, donc ils n'expliquent pas sa réponse. Cette donnée sert quand le bon passage n'arrive pas jusqu'à lui."
-        },
-        {
-          "t": "Le hash du passage que Claude a reçu",
-          "ok": true,
-          "why": "Le texte a pu annoncer 60 jours à l'époque. Sans hash ni version, on ne sépare pas une source modifiée depuis d'une réponse inventée."
-        },
-        {
-          "t": "Le résumé du thinking de cette réponse",
-          "ok": false,
-          "why": "Il peut reformuler un texte lu ou une erreur, sans trancher. Il aide à choisir une piste, pas à prouver."
-        },
-        {
-          "t": "Le modèle qui a répondu, avec son `stop_reason`",
-          "ok": false,
-          "why": "Un autre modèle ou une réponse coupée n'expliquent pas d'où vient le chiffre de 60. Ces champs servent à repérer un fallback ou une coupure."
-        }
-      ],
-      "takeaway": "Pour prouver un ancrage après coup, trace l'identifiant et la version de chaque source."
+      "takeaway": "Pour un audit sans fuite : une identité opaque fournie à chaque appel, les événements exportés, et le contenu laissé éteint."
     },
     {
       "id": "telemetrie-11",
@@ -421,17 +324,6 @@
         }
       ],
       "takeaway": "Session longue, traces courtes : une trace par demande et un identifiant commun."
-    },
-    {
-      "id": "telemetrie-12", "obj": ["D3.1"], "type": "single", "level": 2,
-      "stem": "Une fonction AWS Lambda appelle Claude et envoie ses spans par lots, avec le SDK OpenTelemetry pour Python. Les traces arrivent souvent en retard, pendant l'appel suivant. Celles du dernier appel avant une période calme n'arrivent jamais. Aucune erreur n'apparaît dans les logs. Que changer dans le code ?",
-      "options": [
-        {"t": "Régler l'envoi des lots à une seconde, au lieu de cinq par défaut", "ok": false, "why": "Entre deux appels, l'environnement est gelé, et cette minuterie avec lui. Ce réglage aide un conteneur qui continue de tourner."},
-        {"t": "À la fin de chaque appel : fermer le span racine, puis `shutdown()`", "ok": false, "why": "Le provider arrêté n'exporte plus rien, alors que l'appel suivant peut réutiliser le même environnement. Bon choix à la fin d'un job court."},
-        {"t": "À la fin de chaque appel : fermer le span racine, puis `force_flush()`", "ok": true, "why": "Le tampon part avant que l'environnement soit gelé, et le provider reste utilisable. La racine est fermée, donc elle part avec ses enfants."},
-        {"t": "À la fin de chaque appel : `force_flush()` pendant que le span racine est encore ouvert", "ok": false, "why": "Seuls les spans terminés sont envoyés. Les enfants arriveraient, mais la racine, encore ouverte, resterait dans le processus."}
-      ],
-      "takeaway": "Un span terminé attend dans un tampon. Ferme la racine, puis vide le tampon avant que le processus s'arrête ou soit gelé."
     }
   ]
 }

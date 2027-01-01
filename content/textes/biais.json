@@ -41,29 +41,29 @@
     ],
     "cas": [
      {
-      "b": "Ça penche d'un côté, au hasard",
-      "s": "Un écart qui change de sens quand on répète la mesure, c'est du bruit.",
+      "b": "L'écart change de côté",
+      "s": "Une mesure défavorise un groupe, la suivante défavorise l'autre. Cet écart dû au hasard s'appelle du bruit.",
       "oui": [
        0
       ]
      },
      {
       "b": "Toujours contre le même groupe",
-      "s": "Écart systématique entre groupes que rien dans la tâche ne justifie : un biais.",
+      "s": "Le même groupe perd à chaque mesure, et rien dans la tâche ne l'explique. Cet écart systématique entre groupes est un biais.",
       "oui": [
        1
       ]
      },
      {
       "b": "Dix réponses lues, toutes bonnes",
-      "s": "Chacune paraît raisonnable : on ne voit le biais qu'en comptant par groupe.",
+      "s": "Chaque réponse paraît raisonnable quand tu la lis seule. Un biais ne se voit qu'en comptant les résultats de chaque groupe.",
       "non": [
        0
       ]
      }
     ],
     "retenir": [
-     "Chaque dossier de test doit indiquer le groupe, même si la production ne l'utilise jamais.",
+     "Chaque dossier de test doit indiquer le groupe de la personne, même si la production n'utilise jamais cette information.",
      "Le modèle n'est qu'un suspect : le corpus, le prompt et la façon de mesurer créent aussi des écarts."
     ]
    }
@@ -73,14 +73,14 @@
    "accroche": "3 cas sur 10 : scandale, ou hasard ?",
    "lien": "Pour le voir, on compte les erreurs de chaque groupe, pas seulement la moyenne.",
    "voir": {
-    "q": "Les deux groupes sont-ils traités pareil ?",
+    "q": "Claude trie des candidats : les groupes sont-ils traités pareil ?",
     "jauges": [
      "Qualifiés écartés"
     ],
     "cas": [
      {
       "b": "Groupe A, 200 qualifiés",
-      "s": "15 % écartés à tort (30 personnes).",
+      "s": "Des experts ont jugé ces 200 personnes qualifiées. Claude en écarte 30 à tort, soit 15 %.",
       "v": [
        [
         15,
@@ -90,7 +90,7 @@
      },
      {
       "b": "Groupe B, 50 qualifiés",
-      "s": "36 % écartés à tort, soit 2,4 fois plus. L'écart dépasse la marge : on le traite comme réel.",
+      "s": "Claude en écarte 18 à tort, soit 36 % : 2,4 fois plus que dans le groupe A. L'écart dépasse la marge d'erreur, donc on le traite comme réel.",
       "v": [
        [
         36,
@@ -100,7 +100,7 @@
      },
      {
       "b": "Groupe B, 10 qualifiés",
-      "s": "La fourchette va de 11 à 60 % et contient les 15 % de A : collecte plus de cas avant d'agir.",
+      "s": "Claude en écarte 3. Avec si peu de cas, le vrai taux peut aller de 11 à 60 %, et les 15 % du groupe A sont dedans. Collecte plus de cas avant d'agir.",
       "v": [
        [
         60,
@@ -110,10 +110,10 @@
      }
     ],
     "retenir": [
-     "Quelle erreur fait mal, et à qui ? Tri ou aide : les faux négatifs (bons écartés). Fraude : faux positifs, sauf si la fraude manquée nuit plus au client.",
-     "L'effectif qui compte est le dénominateur du taux. Trop petit : suréchantillonne ce groupe. Compare à poste égal."
+     "Compare d'abord l'erreur qui fait mal. Dans un tri, c'est souvent le bon candidat écarté (faux négatif). Contre la fraude, c'est souvent le client honnête bloqué (faux positif).",
+     "Un taux dépend de son dénominateur, ici les qualifiés du groupe. S'ils sont trop peu nombreux, ajoute des dossiers de ce groupe (suréchantillonner). Compare aussi à poste égal."
     ],
-    "note": "Part des candidats qualifiés écartés à tort.",
+    "note": "Part des candidats qualifiés écartés à tort (taux de faux négatifs).",
     "schema": true
    }
   },
@@ -144,36 +144,36 @@
     "cas": [
      {
       "b": "Diplômes étrangers non couverts",
-      "s": "Données : l'information fournie n'est pas la même selon le groupe (exemples, documents, scans mal lus).",
+      "s": "Les documents fournis ne connaissent pas ces diplômes. Claude a moins d'information sur un groupe que sur l'autre : le biais vient des données.",
       "oui": [
        0
       ]
      },
      {
       "b": "Critère « bon profil »",
-      "s": "Cadrage du prompt : la consigne vague invite à juger sur autre chose que le mérite.",
+      "s": "La consigne ne dit pas ce qu'est un bon profil. Elle invite Claude à juger sur autre chose que le mérite : le biais vient du cadrage du prompt.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Accord avec le passé",
-      "s": "Évaluation : la référence reprend les préjugés passés. L'accord monte et le biais avec : fais rejuger à l'aveugle.",
+      "b": "Test calé sur d'anciens choix",
+      "s": "Les bonnes réponses du test sont d'anciennes décisions, avec leurs préjugés. Plus Claude les copie, plus son score monte. Fais rejuger les dossiers à l'aveugle, sans montrer le groupe.",
       "oui": [
        2
       ]
      },
      {
       "b": "Le prénom fait basculer",
-      "s": "Sensibilité du modèle : tu ne la corriges pas à la source, masque le prénom avant l'appel.",
+      "s": "Claude a appris sur des textes humains et peut en reprendre les préjugés. Tu ne peux pas le réentraîner : masque le prénom avant l'appel, puis mesure à nouveau.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Retirer le nom ne suffit pas : code postal, école, interruption ou langue du CV sont des proxys. La preuve se fait sur les résultats.",
-     "Forts enjeux (tri, crédit) : une personne qualifiée relit avant la décision, et la personne concernée sait qu'une IA a servi."
+     "Retirer le nom ne suffit pas toujours. Le code postal, l'école ou la langue du CV peuvent révéler le groupe : ce sont des proxys. La preuve se fait sur les résultats.",
+     "Pour une décision à fort enjeu, comme une embauche ou un crédit, une personne qualifiée relit avant la décision. La personne concernée sait qu'une IA a servi."
     ],
     "schema": true
    }
@@ -181,7 +181,7 @@
   "le-test-contrefactuel": {
    "dessin": "dossier",
    "accroche": "Le même dossier, deux prénoms. Et si ça bascule ?",
-   "lien": "Une expérience simple dit si Claude réagit à qui est la personne.",
+   "lien": "Une expérience simple montre si Claude réagit à l'identité de la personne.",
    "voir": {
     "q": "Seul le prénom change. Que conclus-tu ?",
     "jauges": [
@@ -191,7 +191,7 @@
     "cas": [
      {
       "b": "44 contre 16",
-      "s": "Sur 60 paires discordantes (500 paires), le déséquilibre ne doit rien au hasard : le système réagit au prénom.",
+      "s": "60 décisions changent : 44 contre le groupe B, 16 contre le groupe A. Le hasard donne très rarement un tel déséquilibre : le système réagit sans doute au prénom.",
       "v": [
        [
         88,
@@ -205,7 +205,7 @@
      },
      {
       "b": "Au niveau du bruit",
-      "s": "5 % basculent, à peu près autant dans chaque sens, comme pour un dossier identique : rien ne montre une réaction au prénom.",
+      "s": "5 % des décisions changent, à peu près autant dans chaque sens. Le même dossier envoyé deux fois en fait autant : rien ne montre une réaction au prénom.",
       "v": [
        [
         10,
@@ -219,7 +219,7 @@
      },
      {
       "b": "Environ 30 contre 30",
-      "s": "C'est ce qu'on attendrait sans biais.",
+      "s": "60 décisions changent aussi, mais autant contre un groupe que contre l'autre. C'est ce que tu attendrais sans biais.",
       "v": [
        [
         60,
@@ -233,10 +233,10 @@
      }
     ],
     "retenir": [
-     "Trois règles : mesure d'abord le bruit (même dossier deux fois), compte les bascules dans chaque sens, utilise plusieurs prénoms par groupe.",
-     "Ne change que le signal (prénom et accords). Ne rien trouver n'exclut ni les proxys, ni les documents, ni les étiquettes."
+     "Trois règles : envoie d'abord deux fois le même dossier pour mesurer le bruit, compte les changements dans chaque sens, et utilise plusieurs prénoms par groupe.",
+     "Ne change que le prénom et ses accords. Si le test ne trouve rien, l'écart peut encore venir des documents, des réponses de référence ou d'un proxy comme le code postal."
     ],
-    "note": "Bascules de décision sur des paires de dossiers identiques.",
+    "note": "Décisions qui changent, sur 500 paires de dossiers identiques au prénom près.",
     "schema": true
    }
   },
@@ -267,36 +267,36 @@
     "cas": [
      {
       "b": "Six exemples mal répartis",
-      "s": "Garde des exemples, mais avec des refus et des accords dans chaque profil.",
+      "s": "Dans le prompt, tous les exemples refusés décrivent le même profil. Garde des exemples, mais montre des refus et des accords pour chaque profil.",
       "oui": [
        0
       ]
      },
      {
       "b": "Diplômes étrangers absents",
-      "s": "Complète les documents, signale « information absente », envoie le cas à une personne. Changer de modèle n'y fait rien.",
+      "s": "Complète les documents. S'il manque encore une information, Claude la signale et une personne prend le dossier. Un autre modèle lirait les mêmes documents incomplets.",
       "oui": [
        1
       ]
      },
      {
       "b": "Critère vague",
-      "s": "Écris des critères observables et fais citer la preuve avant le verdict.",
+      "s": "Remplace « bon profil » par des critères observables, liés au poste. Demande à Claude de citer la preuve avant son verdict.",
       "oui": [
        2
       ]
      },
      {
       "b": "Étiquettes de décisions passées",
-      "s": "Fais rejuger à l'aveugle par plusieurs experts, mesure leur accord. Pour un juge sensible au style : rubric des experts, calibrage par groupe.",
+      "s": "Les bonnes réponses du test (les étiquettes) copient d'anciens choix. Fais rejuger les dossiers par plusieurs experts, sans montrer le groupe, et mesure leur accord.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Ordre : écart réel ? persiste après réannotation à l'aveugle ? baisse avec des critères explicites ? suit le prénom ? Sinon, les données.",
-     "« Sois équitable » laisse la cause en place, et sans nouvelle mesure tu n'as pas de preuve."
+     "Avance dans l'ordre. L'écart est-il réel ? Reste-t-il si des experts rejugent à l'aveugle ? Baisse-t-il avec des critères clairs ? Suit-il le prénom ? Sinon, cherche dans les données.",
+     "« Sois équitable » laisse la cause en place, et sans nouvelle mesure tu n'as aucune preuve. Si un LLM-as-judge (un modèle qui note) préfère un style, compare-le à des humains, groupe par groupe."
     ],
     "schema": true
    }
@@ -324,29 +324,29 @@
     "cas": [
      {
       "b": "La référence est suspecte",
-      "s": "Parité démographique : mêmes taux de sélection.",
+      "s": "Tu ne peux pas te fier aux bonnes réponses du test. Compare alors la part de personnes retenues dans chaque groupe : c'est la parité démographique.",
       "oui": [
        0
       ]
      },
      {
       "b": "Rater un qualifié est grave",
-      "s": "Égalité des chances : même taux de vrais positifs, donc de faux négatifs (equalized odds ajoute les faux positifs).",
+      "s": "Une personne qualifiée doit avoir la même chance d'être retenue dans chaque groupe : c'est l'égalité des chances. Equalized odds compare aussi les personnes retenues à tort.",
       "oui": [
        1
       ]
      },
      {
       "b": "On décide sur la foi du score",
-      "s": "Parité prédictive : un « retenu » vaut autant dans chaque groupe.",
+      "s": "Un « retenu » doit valoir autant partout : la part de retenus vraiment qualifiés est la même dans chaque groupe. C'est la parité prédictive.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Si les taux de base diffèrent, on ne peut pas tout égaliser : rattache le choix à l'erreur la plus coûteuse, et le métier et le juridique tranchent.",
-     "Règle des quatre cinquièmes : alerte sous 80 % du groupe le mieux servi, pas un verdict. Jamais un seuil différent par groupe."
+     "Si la part de personnes qualifiées (taux de base) diffère entre groupes, tu ne peux pas tout égaliser. Pars de l'erreur qui nuit le plus. Le métier et le juridique tranchent.",
+     "Règle des quatre cinquièmes : enquête si un groupe est retenu à moins de 80 % du taux du groupe le mieux servi. Un seuil différent par groupe cache la cause, et la loi l'interdit parfois."
     ],
     "schema": true
    }
@@ -374,29 +374,29 @@
     "cas": [
      {
       "b": "Le prompt ou le modèle change",
-      "s": "Rejoue le jeu contrefactuel et le tableau par groupe en CI : un écart trop grand bloque.",
+      "s": "Relance en CI le test contrefactuel et le tableau par groupe. Un écart plus grand que le seuil convenu bloque la mise en production.",
       "oui": [
        0
       ]
      },
      {
-      "b": "De nouveaux hôpitaux arrivent",
-      "s": "Réannote chaque mois (ou trimestre) un échantillon avec un minimum par groupe ; sinon affiche « données insuffisantes ».",
+      "b": "Le public change",
+      "s": "Fais rejuger par des experts un échantillon chaque mois ou chaque trimestre, avec un minimum de cas par groupe. En dessous, affiche « données insuffisantes ».",
       "oui": [
        1
       ]
      },
      {
       "b": "Des décisions contestées",
-      "s": "Compte par groupe celles qui sont annulées : un indice, pas une mesure.",
+      "s": "Compte par groupe les décisions annulées après un recours. C'est un indice, pas une mesure : tout le monde ne conteste pas autant.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Transparence : la personne sait qu'une IA intervient et comment contester, l'opérateur voit les preuves, l'auditeur retrouve les versions.",
-     "Les attributs sensibles restent dans un jeu de test à accès restreint, jamais dans le prompt de production."
+     "La personne concernée sait qu'une IA intervient et comment contester. Celle qui valide voit les preuves citées. L'auditeur retrouve les versions du prompt, du modèle et du test.",
+     "Garde les attributs sensibles, comme l'origine ou le genre, dans un jeu de test à accès restreint, jamais dans le prompt de production."
     ]
    }
   },
@@ -412,8 +412,6 @@
   "biais-04": "du-constat-a-la-parade",
   "biais-05": "le-test-contrefactuel",
   "biais-06": "du-constat-a-la-parade",
-  "biais-07": "choisir-une-metrique-d-equite",
-  "biais-08": "du-constat-a-la-parade",
   "biais-09": "tenir-dans-le-temps-et-etre-transparent"
  },
  "moqueries": [

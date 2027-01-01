@@ -10,7 +10,7 @@
   },
   "tubes": [["agent", "dit"], ["agent", "base"], ["dit", "grader"], ["base", "grader"], ["grader", "cas"], ["cas", "prod"]],
   "etapes": [
-    { "leg": "Une <b>eval</b> est un test : une tâche, un essai, une note. Ici, le grader ne lit que le transcript. Tout passe, la version part en production.",
+    { "leg": "Un agent rembourse des clients, une <b>eval</b> le teste. Le grader, qui donne la note, ne lit que le transcript, la trace de l'essai. Tout passe : la version est livrée.",
       "flux": [["agent", "dit", "rose"], ["dit", "grader", "violet"], ["grader", "cas", "turq"], ["cas", "prod", "turq"]],
       "on": ["agent", "dit", "grader", "cas", "prod"],
       "blocs": {"cas": "tttt"},
