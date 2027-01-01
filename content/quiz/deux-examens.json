@@ -1,424 +1,65 @@
 {
  "questions": [
   {
-   "id": "deux-examens-01",
+   "id": "deux-examens-13",
    "obj": [],
    "type": "single",
    "level": 1,
-   "stem": "Une ingénieure fait déjà tourner un agent en production. Elle veut être certifiée sur la reprise après une coupure, l'observabilité et les incidents. Quel examen met ces sujets au premier plan ?",
+   "stem": "Albert veut un diplôme. Son plaisir : écrire le code qui appelle Claude, puis le réparer quand il casse à vingt-trois heures. Quel examen est fait pour lui ?",
    "options": [
     {
      "t": "Developer Professional",
      "ok": true,
-     "why": "Durable execution, observabilité et incidents sont des domaines de cet examen."
+     "why": "Faire tourner un système et le réparer, c'est la question de l'examen Developer."
     },
     {
      "t": "Architect Professional",
      "ok": false,
-     "why": "L'Architect demande surtout quoi construire et avec quels compromis."
+     "why": "L'Architect décide quoi construire et avec quels compromis. Albert, lui, met les mains dans le code."
     },
     {
-     "t": "Foundations, qui suffit pour ces sujets",
+     "t": "Raclette Professional",
      "ok": false,
-     "why": "Foundations est le niveau recommandé avant les deux, pas l'examen qui les approfondit."
+     "why": "Appétissant, mais ce diplôme n'existe pas encore."
     },
     {
-     "t": "Aucun des deux examens visés",
+     "t": "Maître fromager, avant tout le reste",
      "ok": false,
-     "why": "Ces sujets sont au cœur du programme du Developer Professional."
+     "why": "Aucun prérequis n'est obligatoire pour ces deux examens, même au fromage."
     }
    ],
-   "takeaway": "Developer : comment faire tourner le système. Architect : quoi construire."
+   "takeaway": "Architect : quoi construire. Developer : comment le faire tourner."
   },
   {
-   "id": "deux-examens-02",
+   "id": "deux-examens-14",
    "obj": [],
    "type": "single",
    "level": 1,
-   "stem": "Un consultant doit choisir sur quelle plateforme déployer Claude pour un client, puis écrire l'ADR qui justifie ce choix. Quel examen porte le plus sur ce travail ?",
+   "stem": "Hier, Albert s'est trompé sur l'heure de fin de la raclette à volonté. Il veut revoir la question avant de l'oublier. Où va-t-il ?",
    "options": [
     {
-     "t": "Architect Professional",
+     "t": "Dans Ma séance",
      "ok": true,
-     "why": "Le choix de la surface et l'ADR sont des objectifs de l'Architect."
+     "why": "Ma séance remet d'abord les erreurs devant toi."
     },
     {
-     "t": "Developer Professional, côté code",
+     "t": "Sur la lune, en haut de l'écran",
      "ok": false,
-     "why": "Le Developer s'intéresse surtout au fonctionnement en production."
+     "why": "La lune sert seulement à garder la nuit sur la ville."
     },
     {
-     "t": "Un examen de Claude Code à part",
+     "t": "À la cave, près des meules",
      "ok": false,
-     "why": "Le programme visé ici compte deux examens, Architect et Developer."
+     "why": "On y est au frais, mais sa liste d'erreurs n'y est pas."
     },
     {
-     "t": "Aucun, c'est un travail commercial",
+     "t": "Chez Virginie, qui a gardé sa copie",
      "ok": false,
-     "why": "Choisir une surface sous contraintes et l'écrire est un travail d'architecture."
+     "why": "Personne n'a sa copie : la progression reste dans son navigateur."
     }
    ],
-   "takeaway": "Choisir la surface et tracer la décision : c'est l'Architect."
-  },
-  {
-   "id": "deux-examens-03",
-   "obj": [],
-   "type": "single",
-   "level": 1,
-   "stem": "Pendant l'examen, une question te paraît bizarre et tu te demandes si elle fait partie des dix questions non notées. Que fais-tu ?",
-   "options": [
-    {
-     "t": "La traiter comme les autres",
-     "ok": true,
-     "why": "Rien ne signale les questions non notées : la deviner est impossible."
-    },
-    {
-     "t": "La sauter, puisqu'elle ne compte sans doute pas",
-     "ok": false,
-     "why": "Si elle est notée, tu perds le point à coup sûr."
-    },
-    {
-     "t": "La signaler au surveillant pour la faire retirer",
-     "ok": false,
-     "why": "Le surveillant ne retire pas de questions pour ça."
-    },
-    {
-     "t": "Y répondre au hasard pour gagner du temps",
-     "ok": false,
-     "why": "Un hasard sur une question peut-être notée te coûte cher pour rien."
-    }
-   ],
-   "takeaway": "10 questions sur 70 ne comptent pas, mais tu ne sais pas lesquelles."
-  },
-  {
-   "id": "deux-examens-04",
-   "obj": [],
-   "type": "single",
-   "level": 1,
-   "stem": "Au bout de deux minutes sur une question, tu hésites encore entre deux réponses. Tu as 70 questions pour 120 minutes. Quelle est la méthode conseillée ?",
-   "options": [
-    {
-     "t": "Choisir, marquer la question et avancer",
-     "ok": true,
-     "why": "Il reste un deuxième passage pour les questions marquées."
-    },
-    {
-     "t": "Rester dessus jusqu'à en être certain",
-     "ok": false,
-     "why": "À ce rythme, des questions faciles de la fin restent sans réponse."
-    },
-    {
-     "t": "La laisser vide et passer à la suite",
-     "ok": false,
-     "why": "Une réponse, même hésitante, vaut mieux qu'un vide : réponds à tout."
-    },
-    {
-     "t": "Recommencer la lecture de toutes les questions",
-     "ok": false,
-     "why": "Cela consomme le temps qui manque déjà."
-    }
-   ],
-   "takeaway": "Premier passage : tout répondre. Deuxième : les questions marquées."
-  },
-  {
-   "id": "deux-examens-05",
-   "obj": [],
-   "type": "single",
-   "level": 2,
-   "stem": "Un collègue dit : « Le seuil est de 720 sur 1 000, il me suffit donc d'avoir 72 % de bonnes réponses. » Qu'est-ce qui cloche ?",
-   "options": [
-    {
-     "t": "L'échelle est calibrée, pas un pourcentage",
-     "ok": true,
-     "why": "720 est un score mis à l'échelle : on ne sait pas à combien de bonnes réponses il correspond."
-    },
-    {
-     "t": "Le seuil officiel est en réalité de 800 sur 1 000",
-     "ok": false,
-     "why": "Le seuil publié est bien 720."
-    },
-    {
-     "t": "Seules les questions à une réponse comptent",
-     "ok": false,
-     "why": "Les questions à plusieurs réponses font partie de l'examen."
-    },
-    {
-     "t": "Le seuil change selon le pays du candidat",
-     "ok": false,
-     "why": "Les guides donnent un seuil unique."
-    }
-   ],
-   "takeaway": "720 sur 1 000 ne veut pas dire 72 % de bonnes réponses : garde de la marge."
-  },
-  {
-   "id": "deux-examens-06",
-   "obj": [],
-   "type": "single",
-   "level": 1,
-   "stem": "Pour l'Architect, deux domaines sont aussi faibles chez toi : Intégration (21 %) et Parties prenantes (7 %). Tu n'as qu'une soirée. Lequel travailler d'abord ?",
-   "options": [
-    {
-     "t": "Intégration",
-     "ok": true,
-     "why": "Il pèse trois fois plus dans la note : le même progrès rapporte davantage."
-    },
-    {
-     "t": "Parties prenantes, plus court à lire",
-     "ok": false,
-     "why": "Sa petite taille ne change pas le fait qu'il pèse 7 %."
-    },
-    {
-     "t": "Les deux à parts égales",
-     "ok": false,
-     "why": "Les domaines ne pèsent pas pareil dans la note."
-    },
-    {
-     "t": "Aucun, le poids ne sert pas à noter",
-     "ok": false,
-     "why": "Le poids dit quelle part des questions notées vient du domaine."
-    }
-   ],
-   "takeaway": "À faiblesse égale, commence par le domaine le plus lourd."
-  },
-  {
-   "id": "deux-examens-07",
-   "obj": [],
-   "type": "multi",
-   "level": 2,
-   "stem": "Tu prépares le Developer Professional. Parmi ces sujets, lesquels sont des domaines de cet examen ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Observabilité et supervision",
-     "ok": true,
-     "why": "C'est un domaine du Developer, à 12 %."
-    },
-    {
-     "t": "Diagnostic et incidents",
-     "ok": true,
-     "why": "C'est un domaine du Developer, à 10 %."
-    },
-    {
-     "t": "Parties prenantes et cycle de vie",
-     "ok": false,
-     "why": "C'est un domaine de l'Architect."
-    },
-    {
-     "t": "Conception et architecture",
-     "ok": false,
-     "why": "C'est un domaine de l'Architect."
-    },
-    {
-     "t": "Productivité des développeurs",
-     "ok": false,
-     "why": "Malgré son nom, c'est un domaine de l'Architect."
-    }
-   ],
-   "takeaway": "« Productivité des développeurs » est un domaine Architect, pas Developer."
-  },
-  {
-   "id": "deux-examens-08",
-   "obj": [],
-   "type": "single",
-   "level": 2,
-   "stem": "Un agent a encore supprimé un fichier qu'il ne devait pas toucher, alors que l'équipe a déjà ajouté une mise en garde dans le system prompt. Quelle réponse traite le plus directement la cause ?",
-   "options": [
-    {
-     "t": "Retirer le droit de suppression inutile au rôle",
-     "ok": true,
-     "why": "Une limite hors du modèle tient même quand le modèle se trompe."
-    },
-    {
-     "t": "Réécrire la mise en garde en majuscules dans le prompt",
-     "ok": false,
-     "why": "Une consigne, même plus forte, n'est pas une garantie : « already » le dit."
-    },
-    {
-     "t": "Journaliser chaque suppression pour la relire ensuite",
-     "ok": false,
-     "why": "La trace constate les dégâts après coup, elle ne les empêche pas."
-    },
-    {
-     "t": "Passer à un modèle d'un tier supérieur",
-     "ok": false,
-     "why": "Un modèle plus fort garde le même droit de supprimer."
-    }
-   ],
-   "takeaway": "Ce qui est « already » là ne suffit pas : cherche la limite hors du modèle."
-  },
-  {
-   "id": "deux-examens-09",
-   "obj": [],
-   "type": "multi",
-   "level": 2,
-   "stem": "Un énoncé demande : « Which change should the team make FIRST to reduce cost while preserving answer quality? » Que t'apprennent les mots FIRST et while preserving ? Choisis deux réponses.",
-   "options": [
-    {
-     "t": "Une seule action passe avant les autres",
-     "ok": true,
-     "why": "FIRST : plusieurs idées peuvent être bonnes, une vient d'abord."
-    },
-    {
-     "t": "Une économie qui dégrade la qualité est fausse",
-     "ok": true,
-     "why": "while preserving : la qualité est une contrainte à tenir."
-    },
-    {
-     "t": "La bonne réponse est la plus longue à mettre en place",
-     "ok": false,
-     "why": "Rien dans ces mots ne parle de durée."
-    },
-    {
-     "t": "La qualité peut baisser si le gain est grand",
-     "ok": false,
-     "why": "C'est l'inverse : elle doit être préservée."
-    },
-    {
-     "t": "Il faut changer de modèle avant de mesurer",
-     "ok": false,
-     "why": "Mesurer où part la dépense vient avant de changer quoi que ce soit."
-    }
-   ],
-   "takeaway": "FIRST ordonne les actions, while preserving interdit de casser le reste."
-  },
-  {
-   "id": "deux-examens-10",
-   "obj": [],
-   "type": "single",
-   "level": 1,
-   "stem": "Dans une leçon, tu rates une question, puis tu trouves la bonne réponse au deuxième essai. Que devient sa fenêtre ?",
-   "options": [
-    {
-     "t": "Elle reste éteinte et la question revient",
-     "ok": true,
-     "why": "Seule une réponse juste du premier coup allume la fenêtre."
-    },
-    {
-     "t": "Elle s'allume, puisque tu as fini par trouver",
-     "ok": false,
-     "why": "Trouver après une erreur ne suffit pas."
-    },
-    {
-     "t": "Elle s'allume à moitié pour le demi-succès",
-     "ok": false,
-     "why": "Une fenêtre est allumée ou éteinte."
-    },
-    {
-     "t": "Elle disparaît du bâtiment de la leçon",
-     "ok": false,
-     "why": "La question reste : elle reviendra quelques cartes plus loin."
-    }
-   ],
-   "takeaway": "Une fenêtre s'allume sur une réponse juste du premier coup."
-  },
-  {
-   "id": "deux-examens-11",
-   "obj": [],
-   "type": "single",
-   "level": 1,
-   "stem": "Tu ouvres « Ma séance ». Tu as trois questions ratées, des réussites anciennes et plusieurs leçons commencées. Qu'est-ce que la séance met devant toi en premier ?",
-   "options": [
-    {
-     "t": "Tes erreurs, avant le reste",
-     "ok": true,
-     "why": "Les erreurs passent d'abord, puis ce qui risque de s'oublier, puis le neuf."
-    },
-    {
-     "t": "Uniquement des questions neuves",
-     "ok": false,
-     "why": "Le neuf vient en dernier."
-    },
-    {
-     "t": "Tes dernières réussites, pour te rassurer",
-     "ok": false,
-     "why": "Les réussites reviennent quand elles risquent de s'oublier."
-    },
-    {
-     "t": "Un examen blanc de 70 questions",
-     "ok": false,
-     "why": "Les examens blancs ont leur propre page."
-    }
-   ],
-   "takeaway": "Ma séance : les erreurs, puis l'oubli qui menace, puis un peu de neuf."
-  },
-  {
-   "id": "deux-examens-12",
-   "obj": [],
-   "type": "single",
-   "level": 2,
-   "stem": "Un examen blanc te donne 84 % au total, mais 55 % dans le domaine Sécurité et gouvernance. Selon le repère du site, où en es-tu ?",
-   "options": [
-    {
-     "t": "Pas encore : un domaine est sous 65 %",
-     "ok": true,
-     "why": "Le site conseille au moins 80 % au total et aucun domaine sous 65 %."
-    },
-    {
-     "t": "Prêt, puisque le total dépasse les 80 %",
-     "ok": false,
-     "why": "Le total ne suffit pas quand un domaine reste faible."
-    },
-    {
-     "t": "Prêt, un seul domaine faible ne compte pas",
-     "ok": false,
-     "why": "Un domaine faible peut peser à l'examen réel."
-    },
-    {
-     "t": "Recalé d'office à l'examen réel",
-     "ok": false,
-     "why": "Le repère est un conseil de marge, pas la règle de notation."
-    }
-   ],
-   "takeaway": "Vise au moins 80 % et aucun domaine sous 65 %."
+   "takeaway": "Une erreur ? Ma séance la remet devant toi en premier."
   }
  ],
- "cards": [
-  {
-   "q": "CCAR-P et CCDV-P : quelle question pose chacun ?",
-   "a": "L'Architect : quoi construire. Le Developer : comment le faire tourner à grande échelle."
-  },
-  {
-   "q": "Combien de questions, et combien de notées ?",
-   "a": "70 questions, dont 60 notées. Rien ne signale les 10 autres."
-  },
-  {
-   "q": "Durée et seuil de réussite ?",
-   "a": "120 minutes et 720 sur une échelle de 100 à 1 000."
-  },
-  {
-   "q": "Prix et durée de validité ?",
-   "a": "175 dollars par passage, valable 12 mois."
-  },
-  {
-   "q": "Après un échec, combien de temps attendre ?",
-   "a": "14 jours, puis 30, puis 90. Quatre passages au plus sur 12 mois."
-  },
-  {
-   "q": "Quel domaine pèse le plus à l'Architect ?",
-   "a": "Integration, 21 %."
-  },
-  {
-   "q": "Quel domaine pèse le plus au Developer ?",
-   "a": "Production Integration, Reliability and Knowledge Grounding, 20 %."
-  },
-  {
-   "q": "Face à un scénario, que chercher avant de lire les options ?",
-   "a": "La contrainte, puis la cause."
-  },
-  {
-   "q": "Que veut dire « already » dans un énoncé ?",
-   "a": "Le contrôle existe déjà et ne suffit pas : la réponse est ailleurs."
-  },
-  {
-   "q": "Qu'est-ce qui allume une fenêtre ?",
-   "a": "Une réponse juste du premier coup."
-  },
-  {
-   "q": "Dans quel ordre Ma séance choisit-elle les questions ?",
-   "a": "Les erreurs, puis ce qui risque de s'oublier, puis un peu de neuf."
-  },
-  {
-   "q": "Quel repère viser aux examens blancs ?",
-   "a": "Au moins 80 % et aucun domaine sous 65 %."
-  }
- ]
+ "cards": []
 }

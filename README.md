@@ -1,6 +1,6 @@
 # TokenMAXING
 
-Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une leçon sur les deux examens (hors examen), 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et quatre examens blancs en anglais.
+Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une vidéo sur les deux examens (hors examen), 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et quatre examens blancs en anglais.
 
 La page est `index.html` (1 Mo) ; ce qui est lourd (leçons, examens, cartes, glossaire, sons) est dans `donnees/` et n'arrive qu'au moment d'en avoir besoin. Aucune dépendance à l'exécution. GitHub Pages sert le tout depuis la racine de `main`.
 
@@ -22,7 +22,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 
 | Dossier | Contenu |
 |---|---|
-| `content/modules/` | Un fichier Markdown par module |
+| `content/modules/` | Un fichier Markdown par module ; `videoSeule: true` (hors examen) : une vidéo et des questions, sans cours, schéma ni flashcards |
 | `content/quiz/` | QCM et flashcards de chaque module |
 | `content/scenes/` | Schéma animé de chaque module : enseignes, tubes, lumières et écran |
 | `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module ; `lien` et `voir` (objet à toucher de chaque partie) |

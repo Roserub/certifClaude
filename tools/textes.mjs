@@ -11,13 +11,15 @@ const SANS_PORTE = ['en-une-minute', 'pieges-d-examen', 'fiche-de-revision'];
 async function verifie(id) {
   const E = [], bad = (m) => E.push(m), f = `content/textes/${id}.json`;
   if (!fs.existsSync(f)) return [`fichier absent : ${f}`];
-  const d = json(f), { body } = parseModule(fs.readFileSync(`content/modules/${id}.md`, 'utf8')), { html } = await renderBody(body, null, `${id}--`);
+  const d = json(f), { meta, body } = parseModule(fs.readFileSync(`content/modules/${id}.md`, 'utf8')), { html } = await renderBody(body, null, `${id}--`);
   const sections = [...html.matchAll(/<h2 id="[^"]*--([^"]+)"/g)].map((m) => m[1]);
   const puces = (html.split(/(?=<h2 )/).find((s) => s.includes('--en-une-minute"')) || '').match(/<li>/g)?.length || 0;
   const dessin = (x, w) => { if (!NEON.G[x]) bad(`${w} : enseigne inconnue "${x}"`); };
   const court = (t, n, w) => { if (typeof t !== 'string' || !t.trim()) bad(`${w} : texte manquant`); else if (t.length > n) bad(`${w} : ${t.length} caractères, maximum ${n} : « ${t} »`); };
   const liste = (a, lo, hi, w, n) => { if ((a || []).length < lo || (a || []).length > hi) bad(`${w} : il en faut ${lo} à ${hi}`); if (new Set(a).size !== (a || []).length) bad(`${w} : doublon`); (a || []).forEach((t, i) => court(t, n, `${w} ${i + 1}`)); };
   dessin(d.embleme, 'embleme');
+  /* Une leçon en vidéo seule n'a ni cartes, ni portes, ni indices. */
+  if (meta.videoSeule) { liste(d.moqueries, 5, 7, 'moqueries', 90); liste(d.bravos, 2, 4, 'bravos', 70); return E; }
   if (d.minute.length !== puces) bad(`minute : ${d.minute.length} cartes, le module a ${puces} puces`);
   d.minute.forEach((c, i) => { dessin(c.dessin, `minute ${i + 1}`); court(c.devant, 62, `minute ${i + 1}`); });
   for (const s of sections) if (!SANS_PORTE.includes(s)) { const p = d.portes[s]; if (!p) bad(`porte absente : ${s}`); else { dessin(p.dessin, `porte ${s}`); court(p.accroche, 58, `porte ${s}`); } }

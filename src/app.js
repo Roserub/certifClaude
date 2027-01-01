@@ -369,11 +369,11 @@ function moduleView(id, anchor) {
     <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${m.o.length ? chips(m.o) : '<span class="chip">Pas à l’examen</span>'}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
     ${D.videos?.[id] ? '<section class="video" id="video"></section>' : ''}
     ${scene ? `<section class="animee"><p class="intro">${e(m.i)}</p><h2 class="sc-t">${e(scene.titre)}</h2><div id="film"></div></section>` : ''}
-    <section class="retourne"><h2>Retourne les cartes</h2><div id="flips"></div></section>
-    <section class="cours"><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
+    <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
+    <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
     <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${FACADE(false, etat, enseigne(id, { off: !etat.some(Boolean) }))}${FACADE(true, etat)}</div><div id="deck"></div></section>
-    <div class="page" style="margin-top:0"><p class="row"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>
+    <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <p class="row au-menu">${AU_MENU}</p>${FOOT}</div></div>`));
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
@@ -429,7 +429,7 @@ function moduleView(id, anchor) {
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
   const V = D.videos?.[id]; if (DECORS[id]) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
-    suites: [['Explications', () => glisse($('.video', main).nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]] }) : null, coupe = () => film.pause();
+    suites: [['Explications', () => glisse($('.video', main).nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]].filter((x) => !m.v || x[0] === 'Questions') }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
@@ -707,7 +707,8 @@ function proposee() {
 const immeuble = (m, rangs) => `<span class="lot" style="--rangs:${rangs}"><span class="corps t${ORDER.indexOf(m) % 4}" aria-hidden="true">${allCards(m).map((c, k) => (sue(c) ? `<i class="on" style="--d:${k}"></i>` : '<i></i>')).join('')}</span></span>`;
 const hauteur = (ms) => Math.max(...ms.map((m) => Math.ceil(allCards(m).length / 3)));
 function paquets() {
-  const s = proposee(), c = s.list[0], ms = ORDER.filter(inFilter), rangs = hauteur(ms), tout = allCards();
+  /* Une leçon en vidéo seule n'a pas de flashcards : pas de bâtiment pour elle ici. */
+  const s = proposee(), c = s.list[0], ms = ORDER.filter((k) => inFilter(k) && D.cards[k]?.length), rangs = hauteur(ms), tout = allCards();
   page(`<h1>Flashcards</h1><p class="lead">Réponds de tête, retourne la carte, puis juge-toi honnêtement.</p>
     <section class="jour" aria-label="Série proposée">
       <a class="paquet" href="#/flashcards/serie" data-p="${D.mods[c.m].p}" tabindex="-1" aria-hidden="true"><i></i><i></i><span><small>Première carte, ${e(D.mods[c.m].t)}</small><span>${c.q}</span></span></a>
@@ -721,8 +722,9 @@ function paquets() {
   $('.vers', main).onclick = () => glisse($('.les-bats', main)); reveal();
 }
 function flash(m) {
+  if (m && D.mods[m]?.v) return location.replace('#/m/' + m);
   const now = Date.now(); const list = m ? allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]) : proposee().list; let i = 0, back = false, known = 0; const res = [];
-  const ms = ORDER.filter(inFilter), rang = ms.indexOf(m), nx = rang >= 0 && ms[rang + 1];
+  const ms = ORDER.filter((k) => inFilter(k) && D.cards[k]?.length), rang = ms.indexOf(m), nx = rang >= 0 && ms[rang + 1];
   const p = page(`<div class="fc-tete"><a class="retour" href="#/flashcards">Toutes les séries</a><h1>${m ? e(D.mods[m].t) : 'Ta série du jour'}</h1></div><div class="fc-suite" aria-hidden="true">${'<i></i>'.repeat(list.length)}</div><div id="f"></div>
     ${m ? `<section class="cartes"><h2>Les ${allCards(m).length} cartes de ce bâtiment</h2><p class="crumb">Touche une question pour voir sa réponse.</p>${allCards(m).map((c) => `<details data-c="${c.id}"><summary><i aria-hidden="true"></i><span>${c.q}</span></summary><p>${c.a}</p></details>`).join('')}</section>` : ''}`);
   const z = $('#f', p), marque = () => { [...$('.fc-suite', p).children].forEach((x, k) => { x.classList.toggle('on', res[k] === true); x.classList.toggle('ko', res[k] === false); x.classList.toggle('ici', k === i); }); $$('[data-c]', p).forEach((d) => $('i', d).classList.toggle('on', S.cards[d.dataset.c]?.b > 0)); };

@@ -1,0 +1,95 @@
+{
+  "question": "C'est quoi, ces deux examens, et je m'y prépare comment ?",
+  "retenir": "L'Architect décide quoi construire, le Developer le fait tourner.",
+  "metaphore": "La cuisine de l'hôtel : l'un dessine le plan, l'autre la monte, l'allume et la répare.",
+  "notions": { "expliquees": ["les deux examens", "le format", "le programme officiel", "les outils du site"], "renvoyees": {}, "fiche": [] },
+  "termes": ["Architect Professional", "Developer Professional"],
+  "plans": [
+    { "titre": "Le cadre vide", "mot": "Le problème",
+      "dit": ["Au Raclette Palace, Virginie Fumée a acheté un cadre doré.", "Albert, dit-elle à son développeur, tu passes la certification Claude, et j'accroche ton diplôme à la réception.", "D'accord, répond Albert.", "Laquelle ?", "Comment ça, laquelle ?"],
+      "blocs": [
+        { "t": "gros", "a": "", "fin": "tu passes", "txt": "Un cadre doré. Rien dedans.", "c": "jaune" },
+        { "t": "fil", "a": "tu passes", "items": [
+          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Tu passes la certification Claude.", "a": "tu passes" },
+          { "qui": "Albert", "cote": "g", "c": "turq", "txt": "D'accord. Laquelle ?", "a": "Laquelle" },
+          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Comment ça, laquelle ?", "a": "Comment ça" }
+        ] }
+      ] },
+    { "titre": "Il y en a deux", "mot": "Deux examens",
+      "dit": ["Il y en a deux.", "Virginie a la solution : prends le plus dur, ça fera plus joli.", "Sauf qu'ils ne demandent pas la même chose.", "Pense à la cuisine de l'hôtel.", "L'un dessine le plan : où va le four, qui a la clé, que faire si ça brûle.", "L'autre monte la cuisine, l'allume, et répare quand elle fume.", "Le premier, c'est Architect Professional : quoi construire.", "Le second, Developer Professional : comment le faire tourner."],
+      "blocs": [
+        { "t": "gros", "a": "", "fin": "Virginie a", "txt": "Deux examens", "c": "jaune" },
+        { "t": "fil", "a": "Virginie a", "fin": "Pense à", "items": [
+          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Prends le plus dur, ça fera plus joli.", "a": "Virginie a" }
+        ] },
+        { "t": "gros", "a": "Pense à", "fin": "L'un dessine", "txt": "La cuisine de l'hôtel", "c": "orange" },
+        { "t": "cartes", "a": "L'un dessine", "fin": "Le premier c'est", "items": [
+          { "g": "boussole", "c": "violet", "titre": "Le plan", "txt": "Où va le four, qui a la clé, que faire si ça brûle", "a": "L'un dessine" },
+          { "g": "outils", "c": "turq", "titre": "La cuisine", "txt": "La monter, l'allumer, la réparer", "a": "monte la cuisine" }
+        ] },
+        { "t": "cartes", "a": "Le premier c'est", "items": [
+          { "g": "boussole", "c": "violet", "titre": "Architect Professional", "txt": "CCAR-P : quoi construire", "a": "Le premier c'est" },
+          { "g": "outils", "c": "turq", "titre": "Developer Professional", "txt": "CCDV-P : comment le faire tourner", "a": "Le second" }
+        ] }
+      ] },
+    { "titre": "Le même format", "mot": "Le format",
+      "dit": ["Pour le reste, ils se ressemblent.", "Soixante-dix questions, deux heures, et il faut sept cent vingt points sur mille.", "Chacun a son programme officiel : une liste de domaines.", "Et certains pèsent bien plus lourd que d'autres dans la note.", "Avant de réviser, regarde lesquels."],
+      "blocs": [
+        { "t": "gros", "a": "", "fin": "Soixante dix", "txt": "Pour le reste, pareil", "c": "turq" },
+        { "t": "pastilles", "a": "Soixante dix", "fin": "Chacun a", "items": [
+          { "txt": "70 questions", "c": "turq", "a": "Soixante dix" },
+          { "txt": "120 minutes", "c": "violet", "a": "deux heures" },
+          { "txt": "720 sur 1 000", "c": "jaune", "a": "sept cent vingt" }
+        ] },
+        { "t": "terme", "a": "Chacun a", "txt": "Programme officiel", "sous": "des domaines, chacun avec son poids", "c": "jaune" }
+      ] },
+    { "titre": "La ville", "mot": "Réviser",
+      "dit": ["Et je révise où ? demande Albert.", "Ici même, dans cette ville.", "Chaque bâtiment t'apprend un sujet, et chaque bonne réponse y allume une fenêtre.", "Ma séance remet tes erreurs devant toi, avant que tu les oublies.", "Les flashcards, c'est pour le métro.", "Les fiches de révision, pour la veille."],
+      "blocs": [
+        { "t": "gros", "a": "", "fin": "Chaque bâtiment", "txt": "« Et je révise où ? »", "c": "turq" },
+        { "t": "cartes", "a": "Chaque bâtiment", "items": [
+          { "g": "batiment", "c": "jaune", "titre": "La ville", "txt": "Une bonne réponse, une fenêtre allumée", "a": "Chaque bâtiment" },
+          { "g": "reprise", "c": "orange", "titre": "Ma séance", "txt": "Tes erreurs reviennent d'abord", "a": "Ma séance" },
+          { "g": "carte", "c": "turq", "titre": "Flashcards", "txt": "Pour le métro", "a": "Les flashcards" },
+          { "g": "feuille", "c": "violet", "titre": "Fiches", "txt": "Pour la veille", "a": "Les fiches" }
+        ] }
+      ] },
+    { "titre": "La répétition", "mot": "Examens blancs",
+      "dit": ["Albert veut réserver tout de suite.", "Virginie l'arrête : d'abord, un examen blanc.", "Le site en a deux par certification, au même format, avec des questions en anglais.", "Albert voit ses domaines faibles, et retourne dans les bons bâtiments."],
+      "blocs": [
+        { "t": "fil", "a": "", "fin": "Le site en a", "items": [
+          { "qui": "Albert", "cote": "g", "c": "turq", "txt": "Je réserve !", "a": "" },
+          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "D'abord, un examen blanc.", "a": "d'abord un" }
+        ] },
+        { "t": "terme", "a": "Le site en a", "txt": "Examen blanc", "sous": "70 questions, 120 minutes, en anglais", "c": "turq", "fin": "Albert voit" },
+        { "t": "chaine", "a": "Albert voit", "items": [
+          { "g": "graphe", "c": "rose", "nom": "Les domaines faibles", "a": "Albert voit" },
+          { "g": "batiment", "c": "jaune", "nom": "Leurs bâtiments", "a": "retourne dans" }
+        ] }
+      ] },
+    { "titre": "À toi", "mot": "Défi",
+      "dit": ["À toi, maintenant.", "Léon, le responsable de la sécurité, veut un diplôme, lui aussi.", "Son métier : décider qui peut ouvrir le coffre à recettes, et ce qu'on fait si le robot se trompe.", "Le code, il n'y touche pas.", "Quel examen ?", "Un : Developer Professional.", "Deux : Architect Professional.", "C'est la deux.", "Developer est tentant, parce qu'il y a un robot, mais Léon décide, il ne programme pas."],
+      "silences": { "Quel examen ?": 0.8, "Deux : Architect Professional.": 3.5 },
+      "blocs": [
+        { "t": "question", "a": "", "txt": "Léon décide qui ouvre le coffre et ce qu'on fait si le robot se trompe. Il ne code pas. Quel examen ?", "options": [
+          { "txt": "1. Developer Professional", "a": "Un Developer", "mal": "Developer est tentant" },
+          { "txt": "2. Architect Professional", "a": "Deux Architect", "on": "C'est la deux" }
+        ] }
+      ] },
+    { "titre": "À retenir", "mot": "Retenir",
+      "dit": ["Virginie est repartie acheter un deuxième cadre.", "Et sous les deux, elle a écrit la différence.", "L'Architect décide quoi construire, le Developer le fait tourner."],
+      "blocs": [
+        { "t": "gros", "a": "", "fin": "L'Architect décide", "txt": "Deux cadres, deux métiers", "c": "rose" },
+        { "t": "gros", "cls": "titre", "a": "L'Architect décide", "txt": "L'Architect décide quoi construire, le Developer le fait tourner", "c": "jaune" }
+      ] },
+    { "titre": "Pour aller plus loin", "mot": "Ensuite",
+      "dit": ["Le diplôme attendra un peu.", "Ton premier bâtiment à allumer, c'est la flotte des modèles, du petit vélo au gros convoi."],
+      "blocs": [
+        { "t": "gros", "txt": "Pour aller plus loin", "c": "jaune", "a": "" },
+        { "t": "plusloin", "a": "", "items": [
+          { "g": "camion", "c": "turq", "vers": "modeles", "titre": "La famille de modèles Claude", "quoi": "Du vélo au convoi", "a": "Ton premier" }
+        ] }
+      ] },
+    { "titre": "La suite", "dit": [], "blocs": [{ "t": "rideau", "a": "", "txt": "Deviens maître racleur" }] }
+  ]
+}
