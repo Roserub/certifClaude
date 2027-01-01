@@ -91,10 +91,6 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord .grow{flex:1}
 
 .bord button{order:3}.bord{z-index:2}
-/* Le sous-titre, dans le ciel sous le nom : il laisse passer le doigt, la ville se fait glisser au travers. */
-.sous{position:absolute;left:var(--g);right:var(--g);top:calc(var(--haut) + env(safe-area-inset-top,0px) + .15rem);z-index:1;margin:0;pointer-events:none;line-height:1.3;text-shadow:0 0 4px #0a0616,0 0 14px #0a0616}.sous b{display:block;font-weight:640;font-size:1rem;color:var(--lampe);text-wrap:balance}.sous span{display:block;font-size:.82rem;color:var(--ink-2)}
-@media(max-width:560px){.sous{left:12px;right:12px}.sous b{font-size:.94rem}}
-@media(min-width:1001px){.sous b{font-size:1.12rem}.sous span{font-size:.9rem}}
 
 /* Accueil, sous la ville */
 .page.home{max-width:none}#bas>*{max-width:77.5rem;margin-left:auto;margin-right:auto}.home h2{margin-top:clamp(3rem,6vw,5rem)}
