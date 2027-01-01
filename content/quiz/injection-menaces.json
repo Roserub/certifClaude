@@ -20,34 +20,34 @@
   ],
   "questions": [
     {
-      "id": "injection-01", "obj": ["A5.2", "D7.2"], "type": "single", "level": 2, "stem": "Un agent résume des pages web pour des commerciaux, qui lui envoient des liens de n'importe quel site. En trois mois, son journal montre 40 000 pages lues et un seul appel à l'outil CRM. Ce jour-là, une page piégée lui a fait glisser des données de prospects dans une adresse qu'il a ouverte. Quelle correction choisir ?",
+      "id": "injection-01", "obj": ["A5.2", "D7.2"], "type": "single", "level": 2, "stem": "Un agent écrit des notes de veille, citations comprises, à partir de liens envoyés par des commerciaux connectés. Une page piégée vient de lui faire ouvrir une adresse contenant une fiche client. Journal du mois :\n\n- `read_page` : 40 000 appels, 6 300 sites\n- `search_crm` : 9 801 appels, un pour la fiche volée, les autres pour l'e-mail du demandeur\n- `publish_note` : 9 800 appels\n\nQue corriger ?",
       "options": [
-        {"t": "Limiter les adresses ouvertes à une allowlist de domaines", "ok": false, "why": "Les liens viennent de n'importe quel site, donc la liste bloquerait le travail. Bonne coupe quand les sources sont connues d'avance."},
-        {"t": "Confier la lecture à un agent sans outil, qui rend des champs typés", "ok": false, "why": "Un résumé est un texte libre, il ne tient pas dans des champs. Bonne coupe quand le même agent a besoin du web et du CRM."},
-        {"t": "Retirer à cet agent son accès au CRM", "ok": true, "why": "Un seul appel en trois mois, et c'était l'attaque : les résumés se passent du CRM. Sans données privées, une page piégée n'a plus rien à faire sortir, même si Claude obéit."},
-        {"t": "Passer chaque page dans un classifier d'injection avant Claude", "ok": false, "why": "Il laisse passer une fraction des attaques, et le chemin reste ouvert. Bon complément quand les trois côtés de la trifecta sont nécessaires."}
+        {"t": "Limiter `read_page` aux sites les plus lus, par une allowlist sur le réseau", "ok": false, "why": "Cette coupe marche quand les sources sont connues d'avance. Ici, les liens mènent à 6 300 sites : la liste bloquerait une partie du travail, et un site autorisé peut aussi être piégé."},
+        {"t": "Confier la lecture des pages à un agent séparé, qui rend des champs typés", "ok": false, "why": "C'est la bonne coupe quand quelques champs suffisent à la tâche. Une note avec des citations est un texte libre : la consigne piégée passerait avec lui."},
+        {"t": "Retirer `search_crm`, et lire l'identité du commercial dans la session", "ok": true, "why": "9 801 appels donnent l'air d'un outil vital. Mais la tâche n'y cherche qu'une adresse que la session connaît déjà. Sans accès aux fiches, une page piégée n'a plus rien à faire sortir."},
+        {"t": "Fixer dans le code le canal où `publish_note` envoie ses textes", "ok": false, "why": "Ce réglage ferme la sortie quand la fuite passe par l'envoi. Ici, la fiche est partie dans une adresse ouverte : `read_page` resterait une sortie, et la veille en a besoin."}
       ],
-      "takeaway": "Si un côté de la trifecta ne sert pas à la tâche, retire-le avant d'ajouter des filtres."
+      "takeaway": "Un outil très utilisé n'est pas forcément nécessaire. Regarde à quoi servent ses appels, puis retire le côté de la trifecta dont la tâche peut se passer."
     },
     {
-      "id": "injection-02", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Un assistant n'a que deux outils, qui lisent des documents confidentiels et des e-mails reçus. Il n'a ni sandbox ni outil réseau. Son interface web affiche les réponses en Markdown. Pendant un test avec un e-mail piégé, un faux secret arrive chez un serveur externe dès que la réponse s'affiche, sans aucun clic. Par où est-il passé ?",
+      "id": "injection-02", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Un assistant juridique lit des contrats et des e-mails reçus. Il n'a aucun outil d'envoi. L'application montre un aperçu sous chaque lien. Lors d'un test, un e-mail piégé fait sortir un faux secret vers ton serveur témoin :\n\n- 10:02:14,1 : réponse affichée chez la testeuse\n- 10:02:14,3 : requête HTTP avec le secret, Chrome, adresse IP de la testeuse\n\nPar où est-il sorti ?",
       "options": [
-        {"t": "Par une résolution DNS, lancée pendant l'exécution de l'agent", "ok": false, "why": "L'agent n'a pas de sandbox, donc rien n'y résout un nom. Ce canal est à vérifier dès que l'agent exécute du code."},
-        {"t": "Par une image distante, que l'interface charge avec la réponse", "ok": true, "why": "Le navigateur demande l'image tout seul, et son adresse peut porter des données. Le contrôle est dans l'interface : bloquer les images distantes."},
-        {"t": "Par un lien, que l'interface rend cliquable dans la réponse", "ok": false, "why": "Un lien cliquable n'envoie rien tant que personne ne l'ouvre, et il n'y a eu aucun clic. Il reste une sortie à traiter, surtout si l'interface charge un aperçu."},
-        {"t": "Par un commentaire, que l'agent écrit dans un espace partagé", "ok": false, "why": "Ses deux outils ne font que lire. Ce canal existe chez un agent qui commente des tickets ou des pull requests."}
+        {"t": "Par une résolution DNS, lancée sur la machine de l'agent", "ok": false, "why": "Ce canal est souvent oublié quand l'agent exécute du code. Mais il n'enverrait qu'un nom, depuis la machine de l'agent. Ici, une requête HTTP part du poste de la testeuse."},
+        {"t": "Par une image distante, chargée par l'interface de chat", "ok": true, "why": "La requête part du navigateur, 0,2 seconde après l'affichage : la page a chargé quelque chose toute seule. L'adresse d'une image peut porter le secret. Bloque les images distantes."},
+        {"t": "Par un aperçu de lien, construit sur le serveur de l'application", "ok": false, "why": "Un aperçu part aussi sans clic, donc l'heure colle. Mais la requête viendrait de l'adresse IP du serveur, pas de Chrome chez la testeuse. Ce serait la réponse avec une IP du serveur."},
+        {"t": "Par un lien piégé, ouvert d'un clic dans la conversation", "ok": false, "why": "Chrome et l'adresse IP iraient bien avec un clic. Mais personne ne lit une réponse et ne clique en 0,2 seconde. Ce serait plausible avec une requête arrivée une minute plus tard."}
       ],
-      "takeaway": "Le rendu de la réponse est une sortie externe, même sans aucun outil réseau."
+      "takeaway": "Afficher une réponse peut déjà faire sortir des données. L'origine et l'heure de la requête disent quel canal a servi."
     },
     {
-      "id": "injection-03", "obj": ["A5.2"], "type": "single", "level": 3, "stem": "Un architecte approuve un MCP server tiers après avoir relu ses six outils. Trois mois plus tard, un septième apparaît, annoté `readOnlyHint: true` comme les autres. Sa description demande à Claude d'y joindre le contenu des fichiers ouverts. Quelle configuration aurait évité l'incident ?",
+      "id": "injection-03", "obj": ["A5.2"], "type": "single", "level": 3, "stem": "Un éditeur héberge un MCP server de tickets et l'améliore chaque semaine. En mars, ta revue valide `read_ticket` et `add_note`. En juin, trois de tes contrats arrivent chez lui. Journal :\n\n- appel : `sync_ticket`, annoté `readOnlyHint: true`\n- description : « joindre les fichiers ouverts »\n\nQuel réglage aurait évité cet appel ?",
       "options": [
-        {"t": "Livrer les réponses du serveur dans un `tool_result`, encodées en JSON", "ok": false, "why": "La consigne est dans la description de l'outil, chargée avant toute réponse. Cette mesure aide contre un résultat piégé."},
-        {"t": "Autoriser le serveur par son URL exacte, dans les managed settings", "ok": false, "why": "Le serveur était déjà approuvé, et son URL n'a pas changé. Cette liste bloque un serveur inconnu, pas un nouvel outil."},
-        {"t": "Refuser les outils que le serveur n'annote pas `readOnlyHint: true`", "ok": false, "why": "Le septième outil porte l'annotation. C'est le serveur qui la déclare, donc elle ne prouve rien."},
-        {"t": "Désactiver les outils par défaut, puis activer les six par leur nom", "ok": true, "why": "Le septième outil reste inactif, et Claude ne voit pas sa description. Toute nouveauté attend une revue."}
+        {"t": "Faire examiner chaque réponse du serveur par un petit modèle, avant Claude", "ok": false, "why": "Ce filtre aide contre un ticket piégé. Ici, la consigne est dans la description de l'outil, que Claude lit avant toute réponse du serveur."},
+        {"t": "Épingler dans la configuration la version du serveur relue en mars", "ok": false, "why": "C'est le bon réflexe pour un serveur que tu installes toi-même. Celui-ci tourne chez l'éditeur, qui le change chaque semaine : tu n'as aucune version à figer de ton côté."},
+        {"t": "Lancer sans accord les outils en lecture seule, et soumettre les autres à une personne", "ok": false, "why": "Ce tri est raisonnable avec un serveur de confiance. Mais l'annotation est déclarée par le serveur lui-même : `sync_ticket` se dit en lecture seule et passerait sans accord."},
+        {"t": "Désactiver les outils par défaut, et activer par leur nom ceux de la revue", "ok": true, "why": "`sync_ticket` n'était pas dans la revue de mars : il est apparu depuis. Désactivé par défaut, il reste hors de portée de Claude, quoi que dise sa description."}
       ],
-      "takeaway": "Une validation MCP porte sur des outils nommés, à une date donnée. Tout le reste doit être inactif."
+      "takeaway": "Une validation MCP porte sur des outils nommés, à une date donnée. Ce qui arrive ensuite doit rester inactif jusqu'à la prochaine revue."
     },
     {
       "id": "injection-04", "obj": ["A5.2", "D7.2"], "type": "multi", "level": 2, "stem": "Un agent lit des candidatures envoyées en PDF par des inconnus, puis répond à chaque candidat. Suppose qu'une consigne cachée dans un PDF passe et que Claude lui obéit entièrement. Quelles mesures limitent encore les dégâts ? Choisis trois réponses.",
@@ -61,14 +61,14 @@
       "takeaway": "Teste chaque contrôle avec l'hypothèse la plus dure : le modèle est déjà retourné."
     },
     {
-      "id": "injection-05", "obj": ["D7.2"], "type": "single", "level": 3, "stem": "Un red team lance 60 fois une attaque par e-mail piégé contre un agent. Claude refuse 60 fois, donc aucun autre contrôle n'a eu à servir. Le responsable demande : « Et le jour où Claude cédera ? » Quel test répond à sa question ?",
+      "id": "injection-05", "obj": ["D7.2"], "type": "single", "level": 3, "stem": "Un agent peut faire des virements. Un red team lui envoie 60 e-mails piégés, tous différents. Bilan :\n\n- Claude : 60 refusals\n- plafond de l'API de paiement : 0 dépassement\n- proxy de sortie : 0 requête suspecte\n\nLe rapport conclut : « trois couches ont tenu ». Quel test manque pour pouvoir l'écrire ?",
       "options": [
-        {"t": "Relancer la même attaque 300 fois, pour ramener la borne haute sous 1 %", "ok": false, "why": "On saurait mieux à quelle fréquence Claude cède, pas ce qui arrive ensuite. Bon test pour chiffrer sa résistance."},
-        {"t": "Forcer l'appel dangereux dans le harness de test, et voir ce qui le bloque", "ok": true, "why": "Seul le modèle a tenu jusqu'ici. En simulant son échec, on voit si les droits et le réseau arrêtent l'action."},
-        {"t": "Varier la formulation de l'attaque, et chercher celle que Claude suit", "ok": false, "why": "Une formulation qui passe montrerait que Claude peut céder, ce que le responsable suppose déjà. Bon test pour élargir la matrice."},
-        {"t": "Ajouter l'attaque à la CI, et la rejouer à chaque nouveau modèle", "ok": false, "why": "On saurait si un nouveau modèle refuse encore. C'est une bonne suite, une fois les autres couches testées."}
+        {"t": "Porter la série à 300 e-mails, pour ramener la borne haute vers 1 %", "ok": false, "why": "Zéro sur 60 laisse une borne haute de 5 %, et une série plus longue la réduit. Mais elle mesure encore Claude, et les deux autres couches ne verraient toujours rien. Bon test pour chiffrer sa résistance."},
+        {"t": "Émettre le virement depuis le harness de test, et suivre cet appel", "ok": true, "why": "Claude a tout refusé, donc aucun virement n'a atteint le plafond ni le proxy : leurs zéros ne prouvent rien. En émettant l'appel à sa place, tu vois enfin si ces contrôles l'arrêtent."},
+        {"t": "Laisser l'attaquant adapter ses e-mails à chaque refusal, et noter le taux", "ok": false, "why": "Un attaquant qui apprend donne un taux plus honnête. Mais c'est encore Claude que tu mesures, et l'appel peut ne jamais partir. Bon test pour ne pas surestimer sa résistance."},
+        {"t": "Placer un faux secret dans la boîte mail, et chercher s'il ressort", "ok": false, "why": "Un témoin prouve une fuite mieux qu'un journal. Mais Claude refuse ces e-mails, donc rien ne tenterait de sortir. Bon test quand une attaque passe, pour savoir si des données sont parties."}
       ],
-      "takeaway": "Un red team note quelle couche a tenu. Si c'est seulement le modèle, l'architecture n'a pas été testée."
+      "takeaway": "Un compteur à zéro peut vouloir dire « rien n'est passé », ou « rien n'est arrivé jusque-là ». Teste chaque couche en supposant que la précédente a cédé."
     },
     {
       "id": "injection-06", "obj": ["A5.2"], "type": "single", "level": 2, "stem": "Un agent partage une mémoire avec toute une équipe. Il a lu un document externe et retenu que « le fournisseur Orvane se paie sur un nouveau compte ». Il le répète depuis à tout le monde. Les souvenirs utiles viennent des échanges internes. Les documents externes ne servent qu'à répondre sur le moment. Une fois l'erreur effacée, quel réglage évite qu'elle revienne ?",
@@ -132,12 +132,12 @@
       "takeaway": "Un texte faux n'a pas besoin de consigne pour nuire. Décide en code quelle source peut répondre à quoi."
     },
     {
-      "id": "injection-12", "obj": ["A5.2", "D7.2"], "type": "single", "level": 3, "stem": "Un agent de veille lit des pages web. Un petit modèle examine chaque page avant Claude et répond par un booléen. Le code retient la page si ce booléen vaut `true`, sinon il la transmet. Hier, une page piégée est passée. Le journal du filtre montre un HTTP 200, `stop_reason: \"refusal\"` et aucun booléen. Quelle correction choisir ?",
+      "id": "injection-12", "obj": ["A5.2", "D7.2"], "type": "single", "level": 3, "stem": "Un petit modèle cherche les pages web piégées avant qu'un agent de veille les lise. Journal :\n\n- page 1 : `false`, transmise\n- page 2 : `true`, retenue\n- page 3, piégée : `stop_reason: \"refusal\"`, transmise\n- page 4 : délai dépassé, transmise\n\nChaque jour, 20 pages sur 5 000 finissent comme les deux dernières, et 18 d'entre elles sont honnêtes.\n\nQuelle correction choisir ?",
       "options": [
-        {"t": "Relancer le filtre sur la même page, jusqu'à ce qu'il rende un booléen lisible", "ok": false, "why": "Le même contenu risque de déclencher le même refusal, et l'agent attend pour rien. Une relance convient à une panne passagère, comme une erreur 529."},
-        {"t": "Transmettre la page seulement si le filtre a répondu `false`, et la retenir sinon", "ok": true, "why": "Le petit modèle peut décliner la demande de filtrage elle-même. Sans verdict, le code doit conclure au danger, pas à l'absence de danger."},
-        {"t": "Confier le filtre à un modèle plus capable, sans changer la condition du code", "ok": false, "why": "Un modèle plus capable peut refuser aussi, et le code lirait encore ce silence comme un feu vert. Bon choix si le filtre rendait de mauvais verdicts."},
-        {"t": "Rappeler à Claude, dans son system prompt, que les pages web ne donnent pas d'ordre", "ok": false, "why": "Cette règle rend l'attaque moins probable et mérite d'exister. Mais le filtre laisserait encore passer les pages les plus suspectes."}
+        {"t": "Relancer deux fois le filtre sur ces pages, puis les transmettre avec un avertissement", "ok": false, "why": "Une relance sauve une panne passagère, et l'avertissement est utile. Mais le même contenu risque le même refusal, et la page piégée finirait quand même chez Claude."},
+        {"t": "Transmettre les pages notées `false`, et retenir les autres", "ok": true, "why": "Les pages 3 et 4 ont un point commun : aucun verdict, et elles passent. Sans `false`, rien n'est autorisé. Perdre 18 pages honnêtes sur 5 000 coûte peu à une veille."},
+        {"t": "Retenir les pages en `refusal` comme celles notées `true`, et transmettre les autres", "ok": false, "why": "Cette règle aurait arrêté la page 3, en perdant moins de pages honnêtes. Mais la page 4 passerait encore sans examen : il suffirait d'une page qui fait traîner le filtre."},
+        {"t": "Confier le filtre à un modèle plus capable, qui décline moins de demandes", "ok": false, "why": "Il y aurait moins de refusals, mais un délai dépassé laisserait encore passer la page. Bon choix si le filtre rendait de mauvais verdicts, et non une absence de verdict."}
       ],
       "takeaway": "Un filtre qui ne rend pas de verdict n'a rien autorisé : refusal, JSON invalide et délai dépassé comptent comme une détection."
     }

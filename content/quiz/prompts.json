@@ -18,36 +18,36 @@
   "questions": [
     {
       "id": "prompts-01", "obj": ["A2.2"], "type": "single", "level": 1,
-      "stem": "Un assistant RH a pour system prompt « Tu es un assistant RH utile et précis ». À la même question sur les congés, il donne tantôt deux lignes, tantôt une page avec des titres. Le contenu est toujours juste. Que préciser en premier dans le prompt ?",
+      "stem": "Un bot a pour system prompt « Tu es un assistant RH utile et précis ». À « Combien de jours pour mon mariage ? », il répond tour à tour :\n\n- « Quatre jours, dans le mois. »\n- un tableau de neuf congés, dont « mariage : 4 jours, dans le mois »\n- une page de procédure, même règle à la fin\n\nQue préciser en premier dans le prompt ?",
       "options": [
-        {"t": "Les questions qu'il traite, et le service vers lequel envoyer les autres", "ok": false, "why": "C'est le trou de périmètre. Il se voit quand l'assistant répond hors sujet ou refuse des demandes normales."},
-        {"t": "La conduite à tenir quand une information manque ou se contredit", "ok": false, "why": "C'est le trou des cas limites. Il se voit quand une réponse devient fausse dès qu'une donnée manque, or le contenu est juste."},
-        {"t": "Le lecteur de la réponse, et la forme attendue selon le type de question", "ok": true, "why": "Deux formes incompatibles respectent le prompt actuel : c'est un trou de format. Le lecteur et la forme le comblent."},
-        {"t": "Les cas où il répond seul, et ceux où il demande d'abord une précision", "ok": false, "why": "C'est le trou de comportement. Il se voit quand l'assistant agit alors qu'il devrait demander, ou l'inverse."}
+        {"t": "Les sujets qu'il traite, et le service qui répond aux autres questions", "ok": false, "why": "Le tableau déborde de la question, donc on pense au périmètre. Mais tout reste un sujet RH, et rien n'est refusé à tort. Bon choix s'il répondait à des questions sans rapport avec son rôle."},
+        {"t": "La conduite à tenir quand une règle manque ou que deux textes divergent", "ok": false, "why": "Bon réflexe sur un sujet réglementaire. Mais la règle est trouvée, et identique les trois fois. Bon choix si un chiffre devenait faux dès qu'une donnée manque."},
+        {"t": "La personne qui lit la réponse, et la forme qui convient à sa question", "ok": true, "why": "La règle est la même à chaque fois, et seule la présentation change. Le prompt accepte les trois réponses, car il ne dit ni pour qui ni sous quelle forme écrire : c'est un trou de format."},
+        {"t": "Les cas où il répond aussitôt, et ceux où il demande d'abord une précision", "ok": false, "why": "On peut croire qu'il n'a pas compris la demande. Mais la question est précise, et il y répond trois fois. Bon choix s'il tranchait un cas ambigu sans rien demander."}
       ],
-      "takeaway": "Contenu juste et forme variable : le prompt ne dit pas pour qui ni sous quelle forme."
+      "takeaway": "Contenu juste et forme variable : le prompt ne dit pas pour qui ni sous quelle forme. Nomme le trou avant de réécrire."
     },
     {
       "id": "prompts-02", "obj": ["A2.2"], "type": "single", "level": 2,
-      "stem": "Un bot avait promis un remboursement hors politique. L'équipe a ajouté « Ne parle jamais de remboursement ». Depuis, il refuse de dire où en est un remboursement déjà accordé, alors qu'un outil lui donne ce statut. L'équipe retours examine chaque produit avant de rembourser, même pour de petites sommes. Quelle consigne écrire à la place ?",
+      "stem": "Un assistant d'université avait accordé un report de deux semaines, que le jury a annulé. L'équipe a ajouté au prompt : « Ne parle jamais de report. » Depuis :\n\n- « Mon report est-il accepté ? » L'outil renvoie `accepté`, l'assistant dit qu'il ne peut pas en parler\n- le jury accorde 95 % des reports d'un jour, après lecture du justificatif\n\nQuelle consigne écrire à la place ?",
       "options": [
-        {"t": "« Explique la politique. Pour un statut ou une décision, renvoie à l'équipe retours. »", "ok": false, "why": "Le bot connaît le statut grâce à son outil, et les clients se plaignent justement de ne pas l'obtenir. Bonne consigne sans cet outil."},
-        {"t": "« Donne le statut. Accorde jusqu'à 50 €, et renvoie le reste à l'équipe retours. »", "ok": false, "why": "L'équipe examine chaque produit, même pour une petite somme. Bonne consigne si elle avait délégué les petits montants."},
-        {"t": "« Demande le numéro de commande avant toute réponse sur un remboursement. »", "ok": false, "why": "La décision reste ouverte, donc une promesse reste possible. Et expliquer la politique ne demande aucun numéro."},
-        {"t": "« Explique la politique et donne le statut. L'équipe retours décide d'accorder. »", "ok": true, "why": "La frontière passe là où est le risque, l'accord du remboursement. Tout ce qui est légitime redevient possible."}
+        {"t": "« Explique les règles de report. Pour une demande précise, renvoie au secrétariat. »", "ok": false, "why": "C'est prudent, et le risque disparaît. Mais l'étudiant n'aurait toujours pas la réponse que l'outil vient de donner. Bonne consigne si l'assistant n'avait pas accès au statut."},
+        {"t": "« Donne le statut. Accorde un jour si on le demande, et transmets le reste au jury. »", "ok": false, "why": "Avec 95 % d'accords, déléguer est tentant. Mais le jury lit d'abord le justificatif, et l'assistant accorderait sans lire. Bonne consigne si le jury avait délégué les reports d'un jour."},
+        {"t": "« Demande le numéro d'étudiant avant de répondre à toute question sur un report. »", "ok": false, "why": "Utile pour ouvrir un dossier, inutile pour expliquer les règles. Surtout, rien n'empêche l'assistant de promettre encore un report. Bon ajout quand la réponse dépend d'un dossier."},
+        {"t": "« Explique les règles et donne le statut. La décision d'accorder revient au jury. »", "ok": true, "why": "Le danger était d'accorder, pas d'en parler. La limite passe à cet endroit : les règles et le statut redeviennent permis, et la décision reste au jury."}
       ],
       "takeaway": "Interdis la décision risquée, pas le sujet dont elle parle."
     },
     {
       "id": "prompts-03", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un service extrait des champs de factures avec Claude Sonnet 5.6. Les valeurs sont exactes, mais 2 % des réponses ont une phrase avant le JSON ou une virgule en trop, et le parseur échoue. À 50 000 factures par jour, personne ne peut reprendre ces cas à la main. Quelle technique traite ce motif d'échec ?",
+      "stem": "Chaque nuit, Claude Sonnet 5.6 extrait les champs de 5 000 factures. Les valeurs sont justes, mais une seule réponse illisible bloque tout le lot. Deux exemples ajoutés au prompt ont ramené ces échecs de 2 % à 0,3 %. Ceux qui restent :\n\n- `Expecting value: line 1 column 1`\n- `Expecting ',' delimiter`, sur `\"Tube 3/4\" cuivre\"`\n\nQue faire ensuite ?",
       "options": [
-        {"t": "Un JSON Schema passé dans `output_config.format`", "ok": true, "why": "Le fond est bon, seule la forme casse. Le schéma contraint la génération elle-même, sur chaque facture."},
-        {"t": "Trois à cinq exemples variés de factures avec leur JSON", "ok": false, "why": "Des exemples réduiraient le taux sans l'annuler, et 1 % ferait encore 500 factures par jour. Bonne technique pour une convention difficile à décrire."},
-        {"t": "Un dernier message `assistant` prérempli avec une accolade", "ok": false, "why": "Sur Sonnet 5.6, ce prefill renvoie une erreur 400. C'était l'usage avec les modèles plus anciens que la génération 4.6."},
-        {"t": "Un effort plus élevé, mesuré sur les mêmes factures", "ok": false, "why": "L'extraction est déjà juste, et plus de raisonnement ne garantit pas la syntaxe. Bonne technique pour un calcul ou une logique faux."}
+        {"t": "Passer un JSON Schema des champs attendus dans `output_config.format`", "ok": true, "why": "Un seul échec bloque le lot : réduire le taux ne suffit pas, il faut imposer la forme. Le schéma contraint la génération, donc ni phrase avant le JSON, ni guillemet mal échappé."},
+        {"t": "Ajouter des exemples tirés des factures qui échouent encore aujourd'hui", "ok": false, "why": "Ils ont bien aidé, d'où l'envie de continuer. Mais 0,3 % de 5 000, c'est 15 échecs par nuit, et un seul suffit à tout bloquer. Bon choix pour une convention difficile à décrire."},
+        {"t": "Préremplir la réponse avec `{`, pour écarter toute phrase d'introduction", "ok": false, "why": "Sur Sonnet 5.6, ce prefill renvoie une erreur 400. Et il ne viserait que la première erreur, pas le guillemet. C'était l'usage avant la génération 4.6."},
+        {"t": "Monter l'effort, pour que Claude relise la syntaxe avant de répondre", "ok": false, "why": "Les valeurs sont justes : le raisonnement n'est pas en cause, et réfléchir plus ne garantit pas la syntaxe. Bon choix pour un calcul faux ou une condition oubliée."}
       ],
-      "takeaway": "Forme cassée et fond juste : impose la forme avec un schéma."
+      "takeaway": "Forme cassée et fond juste : impose la forme avec un schéma. Des exemples réduisent un taux d'échec, ils ne le ramènent pas à zéro."
     },
     {
       "id": "prompts-04", "obj": ["A2.3"], "type": "single", "level": 2,
@@ -73,15 +73,15 @@
     },
     {
       "id": "prompts-06", "obj": ["A2.2"], "type": "multi", "level": 3,
-      "stem": "Une équipe migre un agent d'analyse vers un modèle récent. Son prompt n'a pas bougé depuis deux ans. L'agent appelle maintenant des outils inutiles et déroule des plans interminables. Les lecteurs jugent ses conclusions aussi bonnes qu'avant. Quelles modifications visent les deux défauts ? Choisis trois réponses.",
+      "stem": "Un agent instruit des prêts. Sur un modèle récent, il passe de 14 à 31 tours, pour des avis notés pareil. Arrêté au tour 20, il rend un avis sur cinq sans conclusion. Son prompt dit :\n\n- « Consulte TOUJOURS le registre »\n- « Analyse en 12 étapes »\n- « Refus en 3 étapes, dans l'ordre légal »\n- « Relis tout deux fois »\n\nQue changer ? Choisis trois réponses.",
       "options": [
-        {"t": "Remplacer « utilise TOUJOURS la recherche » par la condition qui la rend utile", "ok": true, "why": "Le modèle récent applique la consigne à la lettre. Une condition rend l'appel utile au lieu de systématique."},
-        {"t": "Remplacer les règles métier par trois exemples de conclusions réussies", "ok": false, "why": "Les conclusions restent bonnes, donc ces règles sont suivies, et elles n'appellent aucun outil. Bonne modification quand une convention se montre mieux qu'elle ne se dit."},
-        {"t": "Remplacer le script en douze étapes par l'objectif et les contraintes", "ok": true, "why": "Sur une tâche de jugement, le script écrit pour un ancien modèle bride le nouveau et allonge le travail."},
-        {"t": "Remplacer la description des lecteurs par un rôle d'une seule phrase", "ok": false, "why": "Les lecteurs restent satisfaits grâce à ce contexte, que l'équipe est seule à connaître. Bonne modification d'une description vague."},
-        {"t": "Remplacer « vérifie tout deux fois » par un contrôle précis à exécuter", "ok": true, "why": "Un rituel sans contrôle nommé ajoute des tours sans gain. Un contrôle exécutable apporte une preuve."}
+        {"t": "Dire pour quels dossiers le registre est utile", "ok": true, "why": "Un modèle récent applique « TOUJOURS » à la lettre, même quand le registre n'apprend rien. Une condition d'appel supprime ces tours sans interdire l'outil."},
+        {"t": "Donner le but d'un refus à la place des 3 étapes", "ok": false, "why": "Tentant, car c'est aussi un script. Mais la loi impose cet ordre, donc un seul déroulé est acceptable. Bon changement si les étapes n'étaient qu'une habitude de l'équipe."},
+        {"t": "Donner le but de l'analyse à la place des 12 étapes", "ok": true, "why": "Évaluer un dossier demande du jugement. Le script écrit pour l'ancien modèle fait dérouler douze étapes, même sur un dossier simple. Le but et les contraintes suffisent."},
+        {"t": "Fixer la limite à 14 tours, comme sur l'ancien modèle", "ok": false, "why": "Tentant, car le nombre de tours baisse aussitôt. Mais une limite à 20 coupe déjà un avis sur cinq avant la fin. Bonne protection contre une boucle, une fois le prompt corrigé."},
+        {"t": "Nommer le contrôle à faire à la place de la relecture", "ok": true, "why": "« Relis tout deux fois » ajoute des tours sans dire quoi chercher ni quand s'arrêter. Un contrôle précis, comme refaire le calcul du taux d'endettement, apporte une preuve."}
       ],
-      "takeaway": "À la migration, retire la pression et les scripts d'hier. Garde le contexte que toi seul connais."
+      "takeaway": "À la migration, retire la pression, les scripts de jugement et les rituels. Garde l'ordre exact là où un seul déroulé est acceptable."
     },
     {
       "id": "prompts-07", "obj": ["A2.2"], "type": "single", "level": 3,
@@ -96,25 +96,25 @@
     },
     {
       "id": "prompts-08", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un seul appel lit un appel d'offres, en extrait les exigences, puis rédige la réponse. Aucune exigence ne manque, et la forme est bonne. Mais dans un dossier sur dix, la réponse obéit à une phrase du document destinée aux services de l'acheteur, comme « joindre l'avis du service juridique ». À l'effort `xhigh`, le défaut reste aussi fréquent. Que faire ?",
+      "stem": "Un prompt dit « résume ce courrier en cinq points pour notre client », puis colle la lettre d'un notaire. Neuf sorties sur dix sont bonnes. Un échec typique :\n\n- fin de la lettre : « Merci de rédiger votre accord en deux exemplaires. »\n- sortie : cinq points nets, qui forment l'accord du client, en double\n\nÀ l'effort `xhigh`, les échecs restent aussi fréquents. Quelle correction vise la cause ?",
       "options": [
-        {"t": "Faire un appel par étape, avec un contrôle en code après l'extraction", "ok": false, "why": "L'extraction est complète, donc ce contrôle ne trouverait rien. Bon choix quand une étape est sautée ou fausse la suite."},
-        {"t": "Mettre chaque partie dans une balise XML, et la nommer dans la consigne", "ok": true, "why": "Claude prend un passage du document pour un ordre. Avec un début, une fin et un nom, le document redevient une source à lire."},
-        {"t": "Donner trois à cinq réponses en exemple, dont un cas limite", "ok": false, "why": "Des exemples montrent un style ou une frontière difficile à décrire. Ici, la forme est déjà bonne."},
-        {"t": "Imposer un schéma de sortie, avec un champ pour chaque exigence", "ok": false, "why": "Le schéma impose la forme et laisserait passer la phrase en trop. Bon choix quand un programme lit une sortie mal formée."}
+        {"t": "Découper en deux appels, avec un contrôle des cinq points entre les deux", "ok": false, "why": "Tentant, car un contrôle arrête une erreur avant la suite. Mais la sortie a bien ses cinq points, et le premier appel lirait la lettre de la même façon. Bon choix quand une étape est sautée."},
+        {"t": "Entourer la lettre d'une balise, et citer cette balise dans la consigne", "ok": true, "why": "Claude a obéi à la dernière phrase du notaire, prise pour un ordre. Avec un début, une fin et un nom, la lettre redevient un texte à résumer."},
+        {"t": "Ajouter trois à cinq résumés en exemple, tirés de lettres de notaires", "ok": false, "why": "Tentant, car des exemples fixent bien une sortie irrégulière. Mais la forme est déjà suivie, même dans l'échec. Bon choix si le ton ou le style changeait d'un résumé à l'autre."},
+        {"t": "Imposer un schéma de sortie, avec un champ pour chacun des cinq points", "ok": false, "why": "Tentant, car une sortie sur dix n'est pas un résumé. Mais un schéma impose la forme, et l'accord tiendrait dans les cinq champs. Bon choix si un programme recevait un JSON cassé."}
       ],
-      "takeaway": "Pars de l'échec observé. Un ordre confondu avec une donnée appelle des balises, une étape sautée un découpage."
+      "takeaway": "Pars de l'échec observé. Une donnée prise pour un ordre appelle des balises, même quand la sortie semble avoir un problème de forme."
     },
     {
       "id": "prompts-09", "obj": ["A2.3"], "type": "single", "level": 3,
-      "stem": "Un schéma JSON impose un champ `date_echeance`, une chaîne obligatoire. Sur les contrats à durée indéterminée, Claude renvoie une date plausible qui n'existe nulle part dans le dossier, pourtant complet. Sur les autres contrats, les dates sont justes. Quelle est la correction de fond ?",
+      "stem": "Claude lit des contrats de maintenance et remplit `end_date`, champ obligatoire au format `date`, qu'un programme utilise pour les relances. Sur 500 contrats :\n\n- 460 dates justes\n- 40 fausses : la signature plus un an, à chaque essai\n- ces 40 contrats courent « jusqu'à ce qu'une partie y mette fin, avec trois mois de préavis »\n\nQuelle est la correction de fond ?",
       "options": [
-        {"t": "Joindre les avenants au contrat, et demander la date la plus récente", "ok": false, "why": "Le dossier est complet, et ces contrats n'ont pas d'échéance. Bonne correction quand la date se trouve dans un document non fourni."},
-        {"t": "Imposer le format `date` dans le schéma, et vérifier la date en code", "ok": false, "why": "Une date inventée est bien formée et peut sembler plausible. Bonne correction quand la chaîne contient autre chose qu'une date."},
-        {"t": "Décrire la notation des dates, et l'illustrer par deux vrais contrats", "ok": false, "why": "Les dates présentes sont bien lues. Bonne correction quand « 03/04/2026 » est lu tantôt en avril, tantôt en mars."},
-        {"t": "Accepter `null` dans le schéma, et dire dans la consigne quand l'utiliser", "ok": true, "why": "Le champ obligatoire ne laissait aucune façon correcte de répondre « pas d'échéance ». On rend cette réponse possible, puis on dit quand la donner."}
+        {"t": "Demander dans la consigne de signaler une date introuvable, sans la supposer", "ok": false, "why": "Bon réflexe contre une donnée inventée. Mais le champ est obligatoire, au format `date` : Claude n'a aucun endroit où signaler quoi que ce soit. Suffisant si la sortie était du texte libre."},
+        {"t": "Extraire la signature et la durée, puis calculer la date de fin dans le code", "ok": false, "why": "Un calcul exact va bien dans le code. Mais ces 40 contrats n'ont pas de durée : Claude inventerait « un an », comme aujourd'hui. Bon choix si les durées étaient écrites et les additions fausses."},
+        {"t": "Écrire dans la consigne la règle de calcul du préavis, avec trois exemples", "ok": false, "why": "Les trois mois donnent envie de calculer. Mais le préavis part du jour où une partie rompt, et personne ne l'a fait. Bon choix si une convention permettait de trouver la date."},
+        {"t": "Autoriser `null` pour ce champ, et décrire les contrats où Claude le renvoie", "ok": true, "why": "Un contrat qui court jusqu'à sa rupture n'a pas de date de fin. Le schéma en exigeait une, donc Claude en fabriquait une plausible. `null` rend la bonne réponse possible, et la consigne dit quand la donner."}
       ],
-      "takeaway": "Un schéma doit avoir une place pour « la donnée n'existe pas », sinon il fabrique des inventions bien formées."
+      "takeaway": "Une invention bien formée et stable accuse souvent le schéma : donne une place à « cette donnée n'existe pas », puis dis quand s'en servir."
     },
     {
       "id": "prompts-10", "obj": ["A2.2", "A2.3"], "type": "multi", "level": 2,
@@ -130,14 +130,14 @@
     },
     {
       "id": "prompts-11", "obj": ["A2.2"], "type": "single", "level": 2,
-      "stem": "Le system prompt d'un assistant d'assurance compte 52 règles, une par incident passé. Depuis un mois, chaque règle ajoutée corrige son cas et en dérègle un autre. Les demandes qu'aucune règle ne prévoit reçoivent des réponses incohérentes. Deux mentions légales doivent figurer mot pour mot. Comment réviser ce prompt ?",
+      "stem": "Le prompt d'un assureur compte 52 règles, une par incident. Extrait :\n\n- règle 12 : demande une photo de chaque dégât\n- règle 31 : ne réclame rien à un client en détresse\n- règle 47 : recopie la mention légale au mot près\n\nDeux plaintes reviennent : une photo exigée d'une famille après un incendie, et trois réponses différentes sur un dégât de drone. Que changer ?",
       "options": [
-        {"t": "Garder les 52 règles, et fixer un ordre de priorité entre celles qui se contredisent", "ok": false, "why": "Les conflits diminueraient, mais les demandes imprévues resteraient sans réponse. Bon choix pour quelques règles toutes indispensables."},
-        {"t": "Garder les deux mentions, et réduire le reste à des principes motivés et des exemples", "ok": true, "why": "Un principe avec sa raison couvre aussi les cas que personne n'a écrits. Les mentions légales restent des règles exactes, car un seul texte est acceptable."},
-        {"t": "Retirer toutes les règles, et compter sur un modèle récent qui devine mieux l'intention", "ok": false, "why": "Aucun modèle ne devine une mention légale ni une règle métier. On retire ce qui ne corrige plus rien, et on garde ce contexte."},
-        {"t": "Imposer un gabarit de réponse unique, que l'assistant remplit pour chaque demande reçue", "ok": false, "why": "Un même gabarit ne convient pas à des demandes différentes. Bon choix quand un programme lit toujours la même forme."}
+        {"t": "Garder les 52 règles, et dire laquelle l'emporte quand deux se heurtent", "ok": false, "why": "Tentant, car les règles 12 et 31 se contredisent pour la famille. Mais aucune règle ne prévoit le drone, donc ses réponses varieraient encore. Bon choix pour quelques règles qui couvrent tout."},
+        {"t": "Garder la règle 47, et réduire le reste à des principes et à des exemples", "ok": true, "why": "Un principe avec sa raison vaut pour la famille comme pour le drone, que personne n'avait prévu. La mention légale garde sa règle, car un seul texte est acceptable."},
+        {"t": "Garder les 52 règles, et ajouter une conduite par défaut pour le reste", "ok": false, "why": "Tentant, car le drone aurait enfin une réponse stable. Mais les règles 12 et 31 s'appliquent toujours ensemble à la famille. Bon choix si les règles ne se contredisaient pas."},
+        {"t": "Garder les règles utiles ce trimestre, et retirer les autres après un test", "ok": false, "why": "Bon réflexe pour alléger une vieille liste. Mais les plaintes viennent de règles actives qui se heurtent et d'un cas absent, pas de règles mortes. Bon choix si le prompt était seulement trop long."}
       ],
-      "takeaway": "Une règle par incident ne rattrape jamais le cas suivant. Écris le principe, et garde la règle exacte là où un seul comportement est acceptable."
+      "takeaway": "Une règle par incident ne rattrape pas le cas suivant. Écris le principe, et garde la règle exacte là où un seul comportement est acceptable."
     },
     {
       "id": "prompts-12", "obj": ["A2.3"], "type": "single", "level": 3,

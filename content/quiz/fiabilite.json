@@ -64,31 +64,31 @@
     "A3.8"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe son contrat de mutuelle, puis commande son véhicule, puis paie une formation. Dans 3 % des cas, un des trois fournisseurs refuse, et le dossier reste à moitié fait. Une commande ferme ne s'annule chez aucun des trois. Tous acceptent aussi une demande provisoire, gratuite et valable 48 heures. Quelle conception choisis-tu ?",
+   "level": 3,
+   "stem": "Un agent organise des séminaires : salle, traiteur, conférencier. Un dossier sur trente reste incomplet, car l'un des trois refuse, le plus souvent le conférencier. Leurs API indiquent :\n\n- salle : `hold` gratuit de 24 h, annulation facturée 40 %\n- traiteur : `hold` gratuit de 24 h, annulation facturée 25 %\n- conférencier : réponse immédiate, commande ferme, ni `hold` ni annulation\n\nQuel enchaînement ton code doit-il suivre ?",
    "options": [
     {
-     "t": "Poser une option chez les trois, puis les confirmer ensemble si tout est accordé",
+     "t": "Poser un `hold` sur la salle et le traiteur, commander le conférencier, puis confirmer les `hold`",
      "ok": true,
-     "why": "Un refus arrive avant tout engagement : ton code libère alors les autres options, et rien n'est payé. C'est la voie à prendre dès que chaque service sait réserver sans engager."
+     "why": "Une fois les deux `hold` accordés, seul le conférencier peut encore refuser, et tu libères alors les options sans frais. L'étape qui ne se défait pas passe après tout ce qui peut échouer."
     },
     {
-     "t": "Passer la commande la plus définitive en dernier, et annuler les autres après un refus",
+     "t": "Commander le conférencier, poser un `hold` sur la salle et le traiteur, puis confirmer ces deux-là",
      "ok": false,
-     "why": "Aucune des trois commandes ne s'annule, donc un refus ne pourrait pas être compensé. Cette suite, appelée saga, convient quand toutes les étapes sauf une peuvent se défaire."
+     "why": "Commencer par celui qui refuse le plus paraît logique. Mais si la salle refuse ensuite, le conférencier reste dû, sans annulation. Bon ordre si sa commande s'annulait sans frais."
     },
     {
-     "t": "Envoyer une idempotency key à chaque fournisseur, puis relancer les demandes en échec",
+     "t": "Commander la salle et le traiteur, puis le conférencier, et annuler les deux autres s'il refuse",
      "ok": false,
-     "why": "La clé évite deux véhicules pour la même personne après un timeout. Un refus du fournisseur ne cède pas à une relance."
+     "why": "C'est une saga, avec l'irréversible en dernier. Mais chaque refus du conférencier coûterait 40 % de la salle et 25 % du traiteur. Bon choix si aucun service n'offrait de `hold`."
     },
     {
-     "t": "Enregistrer chaque étape dans un journal, puis reprendre le dossier à l'étape refusée",
+     "t": "Lire les disponibilités des trois fournisseurs, puis envoyer les trois commandes si tout est libre",
      "ok": false,
-     "why": "La reprise repart au bon endroit après un crash. Ici, elle retrouverait le même refus, avec un contrat déjà signé."
+     "why": "Lire une disponibilité ne réserve rien. Si la salle est prise entre la lecture et la commande, le conférencier est déjà engagé. Ce contrôle suffit quand tout s'annule sans frais."
     }
    ],
-   "takeaway": "Plusieurs services sans transaction commune : des options confirmées ensemble si elles existent. Sinon, l'irréversible en dernier et une compensation par étape."
+   "takeaway": "Réserve sans engager partout où c'est possible, garde l'étape irréversible pour le moment où plus rien d'autre ne peut refuser, puis confirme."
   },
   {
    "id": "fiabilite-02",
@@ -97,30 +97,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Depuis 25 minutes, ton service reçoit des erreurs 529 sur Opus. Haiku, qui passe tes evals sur cette tâche, répond normalement. Tes en-têtes `anthropic-ratelimit-*` montrent 70 % de quota restant. Le SDK épuise ses tentatives sur chaque requête. Quelle action a le plus de chances de rétablir le service ?",
+   "stem": "Ton service envoie à Opus 400 requêtes par minute, de 5 000 tokens d'entrée chacune, sans cache. Depuis 25 minutes, la plupart échouent en `overloaded_error` après trois essais. L'eval exige 90 %.\n\n- Opus : 96 %, limite de 4 M de tokens d'entrée par minute\n- Sonnet : 95 %, limite de 1,5 M\n- Haiku : 92 %, limite de 3 M\n\nQue faire maintenant ?",
    "options": [
     {
-     "t": "Demander un usage tier supérieur, avec un quota plus large",
+     "t": "Basculer tout le trafic vers Sonnet, et suivre son score sur l'eval",
      "ok": false,
-     "why": "Un quota plus large répond à un 429, quand ton organisation atteint sa limite. Il reste 70 % de la tienne."
+     "why": "Son score est le plus proche d'Opus. Mais 400 × 5 000 font 2 M de tokens par minute, pour une limite de 1,5 M : la panne deviendrait une série de 429. Bon choix avec une limite de 3 M."
     },
     {
-     "t": "Lisser les envois avec une file, sous un débit plafonné",
+     "t": "Étaler les envois vers Opus avec une file, sous 300 requêtes par minute",
      "ok": false,
-     "why": "C'est le remède aux 429 en grappes. Ici, ton trafic est sous ta limite : la surcharge vient du service, sur ce modèle."
+     "why": "C'est le remède à un 429, quand ton débit dépasse ta limite. Ici, tu envoies 2 M de tokens pour 4 M permis : la surcharge vient du service, et 300 requêtes échoueraient aussi."
     },
     {
-     "t": "Porter le nombre de tentatives du SDK de deux à six",
+     "t": "Porter les essais vers Opus de trois à six, avec un backoff plus long",
      "ok": false,
-     "why": "Quelques secondes de plus couvrent une surcharge brève. Celle-ci dure depuis 25 minutes, donc on ajoute surtout du trafic perdu."
+     "why": "Quelques essais espacés couvrent une surcharge d'une minute. Celle-ci dure depuis 25 minutes : chaque demande attendrait plus longtemps, souvent pour échouer encore."
     },
     {
-     "t": "Envoyer les requêtes à Haiku tant que la panne dure",
+     "t": "Basculer tout le trafic vers Haiku, et suivre son score sur l'eval",
      "ok": true,
-     "why": "Un 529 vient de la capacité du service, ici sur un modèle précis. Un autre modèle répond et ses evals sont bonnes : c'est le moment de basculer."
+     "why": "Un `overloaded_error` qui dure demande de changer de cible. Haiku passe le seuil de 90 %, et sa limite de 3 M couvre les 2 M à déplacer. Sonnet est meilleur, mais ne tient pas le débit."
     }
    ],
-   "takeaway": "429 : agis sur ton débit. 529 qui dure : change de cible."
+   "takeaway": "529 qui dure : change de cible. Le bon secours passe l'eval et peut recevoir tout ton trafic."
   },
   {
    "id": "fiabilite-03",
@@ -162,35 +162,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "Tu relis le journal d'un client de l'API Claude pendant une matinée chargée. Tu cherches les cas où renvoyer la même requête, telle quelle et après une attente, a une vraie chance de réussir. Lesquels retiens-tu ? Choisis deux réponses.",
+   "stem": "Un client de l'API Claude suit une règle de relance simple : renvoyer la même requête, sans rien y changer, après moins d'une minute d'attente. Tu relis ses échecs d'hier. Pour lesquels cette règle a-t-elle une vraie chance de réussir ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Un 429 avec le code `enforced_spend_limit_reached`",
+     "t": "Un 429 sans `retry-after`, le 24 du mois, à 30 % du quota de tokens par minute",
      "ok": false,
-     "why": "C'est le plafond de dépense mensuel. Attendre quelques secondes ne change rien : il faut demander un plafond plus haut ou attendre le mois suivant."
+     "why": "On pense à une rafale. Mais un 429 de débit donne un délai. Sans `retry-after`, loin du quota et en fin de mois, c'est le plafond de dépense : il faut le relever, ou attendre le mois suivant."
     },
     {
-     "t": "Un 429 avec l'en-tête `retry-after: 12`",
+     "t": "Un 429 avec `retry-after: 9`, au départ d'un job, à 15 % du quota de tokens par minute",
      "ok": true,
-     "why": "Le quota par minute se reconstitue, et le serveur indique le délai. On attend au moins cette durée, puis on renvoie."
+     "why": "La montée a été trop brutale, d'où un refus loin du quota. Cette limite se relâche avec le temps, et le serveur donne le délai : attends 9 secondes et un court hasard, puis renvoie."
     },
     {
-     "t": "Un 200 avec `stop_reason: \"max_tokens\"`",
+     "t": "Un timeout de ton client à 60 s, sur un rapport qui s'écrit en 75 à 90 s",
      "ok": false,
-     "why": "La même limite coupera la même réponse. On relance avec une limite plus haute, ou on fait continuer."
+     "why": "Un timeout réseau isolé se relance. Mais ici, la même requête demande encore 75 secondes et sera coupée au même endroit. Il faut le streaming, ou un timeout plus long."
     },
     {
-     "t": "Un 200 avec `stop_reason: \"refusal\"`",
+     "t": "Un 200 avec `stop_reason: \"refusal\"`, au milieu d'une réponse déjà bien engagée",
      "ok": false,
-     "why": "Le même modèle décline presque toujours la même requête. On change de modèle ou de prompt."
+     "why": "La coupure en plein texte ressemble à un incident. C'est pourtant un filtre de sûreté, et le même modèle refusera le plus souvent encore. Essaie une fois un autre modèle."
     },
     {
-     "t": "Un 529 `overloaded_error`",
+     "t": "Un 200, puis un événement `overloaded_error`, au milieu d'une réponse en streaming",
      "ok": true,
-     "why": "La surcharge est passagère et rien n'a été produit. Un petit nombre de tentatives, de plus en plus espacées, convient."
+     "why": "Le code 200 part avant le premier token, et la surcharge est arrivée ensuite. Elle est passagère : jette le texte partiel et renvoie. Le SDK ne relance pas ce cas, c'est à ton code de le faire."
     }
    ],
-   "takeaway": "On renvoie à l'identique seulement ce que le temps peut réparer."
+   "takeaway": "Avant de relancer, demande ce que l'attente change. Une surcharge ou une montée trop rapide passe avec le temps, pas un plafond mensuel, un refusal ou un timeout trop court."
   },
   {
    "id": "fiabilite-05",
@@ -231,30 +231,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Une banque utilise Claude sur un cloud, dans la seule région de son pays. Son contrat interdit d'envoyer les données ailleurs. Son contrôle interne a validé deux modèles pour cette tâche, un principal et un second. Le client attend la réponse au guichet. Comment le système doit-il réagir si le modèle principal tombe en panne ?",
+   "stem": "Un assureur répond aux sinistres avec Claude, sur un cloud à Paris.\n\n- Contrat : traitement en France ; le cloud propose aussi Francfort\n- Modèles admis dès 90 % à l'eval : le principal (97 %) et un second (91 %)\n- Réponse due en 30 minutes ; les pannes passées ont duré 10 à 95 minutes\n- Un gestionnaire met 12 minutes par cas\n\nQuels secours prévoir si le principal tombe ?",
    "options": [
     {
-     "t": "Essayer le même modèle dans une autre région, sinon mettre la demande en file",
+     "t": "Le même modèle à Francfort, puis une file jusqu'au retour du service",
      "ok": false,
-     "why": "Une autre région sort du pays, ce que le contrat interdit, et le client attend au guichet. Ce serait juste pour un dossier à rendre le soir, avec deux régions permises."
+     "why": "Garder le modèle à 97 % est tentant. Mais Francfort sort de France, et une file peut attendre 95 minutes pour une réponse due en 30. Bon choix sans clause de lieu et avec un délai d'un jour."
     },
     {
-     "t": "Essayer le même modèle dans une autre région, sinon passer la main à un conseiller",
+     "t": "Le même modèle à Francfort, puis le passage à un gestionnaire",
      "ok": false,
-     "why": "Le conseiller est une bonne fin, mais une autre région sort du pays. Ce cran convient quand le contrat permet plusieurs régions."
+     "why": "Le gestionnaire tient le délai, et la qualité reste à 97 %. Mais le contrat impose la France. Ce serait juste si le contrat disait « Union européenne »."
     },
     {
-     "t": "Essayer le second modèle dans la même région, sinon mettre la demande en file",
+     "t": "Le second modèle à Paris, puis une file jusqu'au retour du service",
      "ok": false,
-     "why": "Le second modèle est permis, mais une file ne répond pas à un client qui attend. Elle convient quand la réponse peut arriver dans la journée."
+     "why": "Le second modèle est admis et reste en France. Mais s'il tombe aussi, la file dépasse les 30 minutes dès que la panne dure. Bon choix pour une réponse due le lendemain."
     },
     {
-     "t": "Essayer le second modèle dans la même région, sinon passer la main à un conseiller",
+     "t": "Le second modèle à Paris, puis le passage à un gestionnaire",
      "ok": true,
-     "why": "Les données restent dans le pays, et le second modèle est validé pour la tâche. S'il tombe aussi, le client ne peut pas attendre : une personne prend le relais."
+     "why": "À 91 %, le second modèle passe le seuil, et les données restent en France. S'il tombe aussi, une panne peut durer 95 minutes, alors qu'un gestionnaire répond en 12."
     }
    ],
-   "takeaway": "Les contraintes désignent les crans permis : le lieu, les modèles validés, le délai. Saute ceux qu'une contrainte interdit."
+   "takeaway": "Les contraintes désignent les secours permis : le lieu, les modèles validés, le délai. Compare la durée d'une panne au délai promis avant de choisir une file."
   },
   {
    "id": "fiabilite-07",
@@ -295,30 +295,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Des analystes attendent à l'écran un rapport de plusieurs pages. Depuis que les rapports se sont allongés, aucun n'aboutit. Les trois tentatives de chaque demande s'arrêtent à 60,0 secondes, et les tokens de sortie s'envolent. Les demandes courtes passent bien sur le même modèle. Quel changement corrige le problème ?",
+   "stem": "Des analystes attendent à l'écran des rapports, qui s'affichent d'un bloc. Beaucoup les jugent trop longs, mais la loi en fixe le contenu. Journal d'hier, même modèle :\n\n- une région : 2 200 tokens, réussi en 44 s\n- deux régions : 2 900 tokens, réussi en 58 s\n- pays entier : 5 000 tokens prévus, échec en 181 s après trois essais\n\nQuel changement corrige l'échec ?",
    "options": [
     {
-     "t": "Basculer vers le modèle de secours après deux échecs de suite",
+     "t": "Confier les rapports du pays à Message Batches, et les afficher à leur arrivée",
      "ok": false,
-     "why": "Le modèle répond bien aux demandes courtes, donc il n'est pas en panne. Le fallback convient à une série de 529."
+     "why": "Un batch supporte les longues générations. Mais il ne garantit aucun délai court, et les analystes attendent à l'écran. Bon choix pour des rapports préparés la nuit."
     },
     {
-     "t": "Ajouter du jitter, pour que les tentatives ne partent pas ensemble",
+     "t": "Porter les essais de trois à cinq, avec un backoff plus long et du jitter",
      "ok": false,
-     "why": "Une demande seule échoue aussi, toujours à la même durée. Le jitter sert quand beaucoup de clients reviennent en même temps."
+     "why": "Trois échecs font penser à une panne passagère. Mais 181 s pour trois essais, c'est 60 s chacun : le quatrième serait coupé au même point. Bon remède pour des 529 isolés."
     },
     {
-     "t": "Baisser `max_tokens`, pour que la réponse finisse avant la coupure",
+     "t": "Fixer `max_tokens` à 2 900, la plus longue sortie qui réussit aujourd'hui",
      "ok": false,
-     "why": "Le rapport serait tronqué, alors que les analystes l'attendent complet. À faire si un texte plus court suffisait."
+     "why": "L'appel finirait à temps, et les analystes trouvent ces rapports trop longs. Mais il couperait un contenu fixé par la loi. À faire si un texte plus court suffisait."
     },
     {
-     "t": "Passer en streaming, et surveiller le silence entre deux événements",
+     "t": "Recevoir la réponse en streaming, et surveiller le silence entre événements",
      "ok": true,
-     "why": "Un arrêt à 60,0 secondes pile trahit un timeout réglé de ton côté. Le streaming garde la connexion active et distingue une longue génération d'une panne."
+     "why": "À 50 tokens par seconde, 5 000 tokens demandent 100 s, et chaque essai s'arrête vers 60 s. Un timeout coupe donc la réponse. Un flux qui avance n'a pas besoin d'une limite sur la durée totale."
     }
    ],
-   "takeaway": "Un timeout plus court que la génération transforme le retry en gaspillage garanti."
+   "takeaway": "Compare la durée d'un essai à celle de la génération. Si le timeout est plus court, chaque relance repart de zéro et échoue au même point."
   },
   {
    "id": "fiabilite-09",
@@ -365,30 +365,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un extracteur lit des formulaires avec un schéma qui rend tous les champs obligatoires. Sur les formulaires d'entreprise, la case « date de naissance » est toujours vide. La plupart reviennent pourtant avec une date. Les autres finissent en `stop_reason: \"schema_enforcement_failed\"`, et une seconde tentative n'y change rien. Quelle correction convient ?",
+   "stem": "Un service lit des formulaires d'adhésion avec un schéma de 42 champs obligatoires, dont `birth_date`, au format `date`. Bilan de la semaine :\n\n- particuliers, 12 pages : 400 fiches justes\n- sociétés, 30 pages : 88 fiches avec `\"birth_date\": \"1980-01-01\"`, le reste juste, et 12 en `schema_enforcement_failed`, même au second essai\n\nQuelle correction convient ?",
    "options": [
     {
-     "t": "Autoriser `null` pour la date de naissance dans le schéma",
+     "t": "Permettre `null` dans le champ `birth_date`, et laisser les 42 champs obligatoires",
      "ok": true,
-     "why": "Le schéma exige une valeur que ces formulaires n'ont pas. Le modèle l'invente ou échoue. Avec `null`, il peut dire qu'elle manque."
+     "why": "Une société n'a pas de date de naissance, et le schéma en exige une. Claude invente donc la même date, ou échoue. Avec `null`, il peut dire que la valeur manque, et ton code le voit."
     },
     {
-     "t": "Relancer une troisième fois, avec un effort plus élevé",
+     "t": "Extraire les fiches de société en deux appels, avec un schéma de 21 champs chacun",
      "ok": false,
-     "why": "Réfléchir davantage ne fera pas apparaître la date. Une nouvelle tentative, une seule, convient à un échec isolé."
+     "why": "Trente pages et 42 champs donnent envie de découper. Mais les autres champs sont justes, et l'un des deux schémas exigerait encore la date. Bon choix si les erreurs touchaient des champs variés."
     },
     {
-     "t": "Relever `max_tokens`, pour que l'objet JSON soit complet",
+     "t": "Demander dans le prompt de laisser `birth_date` vide pour une société, et relancer",
      "ok": false,
-     "why": "Le `stop_reason` serait `max_tokens` si la sortie avait été coupée. Ici, l'échec vient du schéma."
+     "why": "C'est le premier réflexe, et la consigne est juste. Mais le schéma exige une date : une valeur vide n'y entre pas. Cette consigne aide une fois que le schéma accepte l'absence."
     },
     {
-     "t": "Extraire les champs en deux appels, avec deux schémas courts",
+     "t": "Relever `max_tokens` et l'effort pour les formulaires de 30 pages, et relancer",
      "ok": false,
-     "why": "Le second schéma exigerait encore la date. Le découpage aide quand l'entrée ou l'objet est trop gros."
+     "why": "La longueur semble coupable, car les échecs touchent les formulaires de 30 pages. Mais le reste de la fiche est juste, et une coupure donnerait `max_tokens` comme `stop_reason`."
     }
    ],
-   "takeaway": "Quand l'échec de schéma se répète, cherche une contradiction entre l'entrée et le schéma."
+   "takeaway": "Une même valeur inventée ou un échec qui se répète : cherche ce que le schéma exige et que le document n'a pas."
   },
   {
    "id": "fiabilite-11",
@@ -429,31 +429,31 @@
     "D2.1"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Un agent de voyage appelle Claude et quatre outils externes. L'API d'un loueur de voitures est en panne depuis une heure, et chaque appel y attend son timeout de 20 secondes. Un seul circuit breaker compte ensemble les échecs de Claude et des outils. Il vient de s'ouvrir, et plus aucun client n'obtient de réponse, même pour un vol. Quelle correction convient ?",
+   "level": 3,
+   "stem": "Un agent d'urbanisme appelle Claude et quatre outils, et doit répondre en 15 s. Vendredi, le seuil de son circuit breaker est passé de 50 % à 30 % d'échecs. Ce matin, il répond « service indisponible » à toutes les demandes. Dernière minute avant la coupure :\n\n- Claude : 300 appels, 0 échec\n- cadastre : 200 appels, 200 échecs, de 20 s chacun\n- autres outils : 100 appels, 2 échecs\n\nQue changer ?",
    "options": [
     {
-     "t": "Relever le seuil du circuit, pour que le loueur ne suffise plus à l'ouvrir",
+     "t": "Revenir au seuil de 50 %, avec un minimum de 100 appels avant l'ouverture",
      "ok": false,
-     "why": "L'agent répondrait de nouveau, mais chaque demande de voiture attendrait encore 20 secondes. Ce réglage aide quand le circuit s'ouvre sur quelques échecs isolés."
+     "why": "Avec 202 échecs sur 600, soit 34 %, le circuit resterait fermé. Mais chaque demande au cadastre attendrait 20 s, pour 15 permises. Bon réglage contre une coupure due à des échecs isolés."
     },
     {
-     "t": "Donner un circuit à chaque outil, et un autre à chaque modèle de Claude",
+     "t": "Tenir un compteur d'échecs par outil et par modèle, au seuil de 30 %",
      "ok": true,
-     "why": "Le circuit du loueur s'ouvre seul. Claude apprend aussitôt que cet outil est indisponible, et continue avec les vols et les hôtels."
+     "why": "Le cadastre échoue à 100 %, mais le circuit mélange ses échecs avec les appels de Claude. Avec un compteur par cible, lui seul est coupé, tout de suite, et l'agent répond avec le reste."
     },
     {
-     "t": "Retirer le circuit, et réessayer trois fois l'appel au loueur avec un backoff",
+     "t": "Réduire à 5 s le timeout du cadastre, et garder le seuil de 30 %",
      "ok": false,
-     "why": "Trois timeouts font une minute d'attente par demande, pour une API en panne depuis une heure. Le retry convient à un échec de quelques secondes."
+     "why": "L'attente passerait sous les 15 s. Mais ses 200 appels échoueraient encore, soit un tiers du total : le circuit couperait de nouveau tout l'agent. Bon complément, une fois les compteurs séparés."
     },
     {
-     "t": "Basculer l'agent vers un autre modèle dès que le circuit s'ouvre",
+     "t": "Basculer vers un second modèle à l'ouverture, et sonder le premier ensuite",
      "ok": false,
-     "why": "Claude répond normalement, et le nouveau modèle appellerait le même loueur. Ce choix convient quand les échecs viennent du modèle, comme une série de 529."
+     "why": "C'est l'usage classique d'un circuit ouvert. Mais Claude n'a aucun échec sur 300 appels, et le second modèle appellerait le même cadastre. Bon choix après une série de 529."
     }
    ],
-   "takeaway": "Un circuit par cible qui peut tomber seule : un outil en panne coupe cet outil, pas l'agent."
+   "takeaway": "Un circuit par cible qui peut tomber seule. Un taux d'échec global mélange un outil en panne et un modèle en bonne santé."
   },
   {
    "id": "garde-fous-10",
@@ -462,31 +462,31 @@
     "D7.1"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Un service explique des failles de sécurité à des développeurs. Sur une question légitime, Claude renvoie un HTTP 200 au contenu vide, avec `stop_reason: \"refusal\"` et la catégorie `cyber`. Le code relance cinq fois la même requête, puis affiche une erreur. Quel traitement convient ?",
+   "level": 3,
+   "stem": "Un cours de sécurité répond à ses élèves avec Claude. Son system prompt, unique, demande de « détailler chaque étape du raisonnement ». Hier :\n\n- mots de passe, droits : 2 000 réponses complètes\n- injections : 300 questions, dont 21 réponses vides, `stop_reason: \"refusal\"`, malgré cinq relances\n\nQue faire pour ces questions ?",
    "options": [
     {
-     "t": "Augmenter `max_tokens`, puis relancer la requête une seule fois",
+     "t": "Ouvrir un circuit breaker sur ce modèle après cinq refusals de suite",
      "ok": false,
-     "why": "Ce serait la correction si `stop_reason` valait `max_tokens`. Un refusal ne vient pas d'un manque de place."
+     "why": "Couper un modèle qui échoue semble prudent. Mais il a bien répondu à 2 279 questions : un refusal dépend de la demande, pas de la santé du service. Ce geste vise une série de 529."
     },
     {
-     "t": "Espacer les relances avec un backoff exponentiel et du jitter",
+     "t": "Réduire les relances à deux, avec un backoff exponentiel et du jitter",
      "ok": false,
-     "why": "Le backoff convient à une surcharge ou à un rate limit, que le temps résout. Ici, le contenu ne change pas d'un essai à l'autre."
+     "why": "Deux relances coûtent moins que cinq. Mais l'attente ne change rien à la demande, et le même modèle refusera encore. Le backoff convient à une surcharge, que le temps résout."
     },
     {
-     "t": "Essayer un modèle de secours, et compter les refusals à part",
+     "t": "Essayer une fois un modèle de secours, et compter ces réponses à part",
      "ok": true,
-     "why": "Le même modèle refusera le plus souvent encore. Un autre peut traiter un faux positif, et le compteur révèle une dérive."
+     "why": "Avec le même prompt, les autres sujets passent : c'est le thème qui déclenche le filtre. Un autre modèle a ses propres protections et peut répondre. Le compteur montrera une hausse."
     },
     {
-     "t": "Retirer du prompt la demande de détailler le raisonnement, puis relancer",
+     "t": "Retirer du system prompt la demande de détailler, puis relancer une fois",
      "ok": false,
-     "why": "C'est le remède à la catégorie `reasoning_extraction`. La catégorie observée est `cyber`."
+     "why": "Un prompt qui réclame le raisonnement peut causer un refusal `reasoning_extraction`. Mais 2 000 réponses passent avec ce même prompt. Bon choix si les refusals touchaient les autres sujets."
     }
    ],
-   "takeaway": "Un refusal est un résultat à traiter, pas une erreur à relancer."
+   "takeaway": "Un refusal est un résultat à traiter, pas une erreur à relancer. Cherche ce que les demandes refusées ont en commun avant de toucher au prompt."
   }
  ]
 }

@@ -63,31 +63,31 @@
         "A3.4"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Un orchestrateur confie des tâches à quatre workers par une file de messages. Chaque worker appelle l'API Messages et exporte tous ses spans, mais dans des traces séparées. Quand une réponse est incomplète, l'équipe ne sait pas quel subagent est en cause. Quel changement répond au problème ?",
+      "level": 3,
+      "stem": "Un orchestrateur prépare ses tâches dans des threads, puis les envoie par RabbitMQ à des workers, qui appellent l'API Messages. Une réponse est incomplète, et l'équipe ne sait pas quel worker accuser. Spans relevés :\n\n- orchestrateur, threads 1 et 2 : trace `a1f`\n- worker 1 : trace `7c2`\n- worker 2 : trace `e90`\n\nQue corriges-tu ?",
       "options": [
         {
-          "t": "Copier le contexte OpenTelemetry dans les threads que lance l'orchestrateur",
+          "t": "Copier le contexte OpenTelemetry dans les threads de l'orchestrateur",
           "ok": false,
-          "why": "Les tâches passent par une file, pas par des threads du même processus. Ce serait la correction avec un pool de threads."
+          "why": "Un pool de threads perd souvent le contexte. Mais ici, les threads 1 et 2 portent déjà la même trace `a1f`. Bonne correction si chaque thread avait eu la sienne."
         },
         {
-          "t": "Regrouper les traces par `anthropic.session.id`, dans l'outil de visualisation",
+          "t": "Regrouper les spans par `anthropic.session.id`, dans l'outil de visualisation",
           "ok": false,
-          "why": "Cet attribut existe sur les sessions Managed Agents. Ici, les workers appellent l'API Messages."
+          "why": "Aucun code à changer, c'est séduisant. Mais cet attribut vient des sessions Managed Agents, et ces workers appellent l'API Messages. Bon choix pour une session étalée sur plusieurs traces."
         },
         {
-          "t": "Transporter `traceparent` dans les métadonnées de chaque message de la file",
+          "t": "Écrire `traceparent` dans les métadonnées de chaque message publié",
           "ok": true,
-          "why": "Une file n'a pas d'en-têtes HTTP, donc le contexte s'y perd. Le worker l'extrait, et ses spans rejoignent la trace de la tâche."
+          "why": "La trace `a1f` s'arrête avant les workers : le contexte se perd dans RabbitMQ, où rien ne l'écrit. Le worker le relit à l'arrivée, et ses spans rejoignent la trace de la tâche."
         },
         {
-          "t": "Passer l'échantillonnage des workers à 100 %, et garder les traces plus longtemps",
+          "t": "Enregistrer un propagateur W3C, pour que le SDK envoie `traceparent` à l'API",
           "ok": false,
-          "why": "Chaque worker exporte déjà tous ses spans. Ce réglage aiderait s'il en manquait."
+          "why": "Cela relie les spans de l'API à ceux du worker qui l'appelle. Mais la coupure est avant, entre l'orchestrateur et les workers. Bon choix si les spans de l'API étaient seuls dans leur trace."
         }
       ],
-      "takeaway": "« On ne sait pas quel agent a échoué » se règle par la propagation du contexte à chaque frontière."
+      "takeaway": "Lis les identifiants de trace pour trouver la frontière où le contexte se perd, et répare celle-là."
     },
     {
       "id": "telemetrie-02",
@@ -262,31 +262,31 @@
         "D3.1"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Une agence de publicité veut suivre chaque semaine le coût de Claude par équipe et par client, et retrouver le coût d'une campagne donnée. Elle a 12 équipes et 80 clients. Environ 5 000 campagnes naissent chaque jour. Elle utilise Prometheus et un outil de traces, sans échantillonnage. Où mettre ces trois informations ?",
+      "level": 3,
+      "stem": "Un loueur de voitures suit le coût de Claude dans Prometheus, avec 20 000 séries au plus. Chaque compteur porte déjà le modèle (3 valeurs). Toutes les traces sont gardées. Ses besoins :\n\n- le coût de chaque agence (500)\n- une alerte Prometheus par version de prompt (20, utilisées partout)\n- le coût d'un contrat contesté\n\nOù mettre l'agence, la version et le contrat ?",
       "options": [
         {
-          "t": "L'équipe, le client et la campagne en labels du compteur de coût",
+          "t": "Un compteur par agence et par version ; le contrat sur les spans",
           "ok": false,
-          "why": "Chaque campagne créerait des séries, et il en naît 5 000 par jour. Trois labels conviennent quand le produit de leurs valeurs reste borné."
+          "why": "Tentant, car les deux listes sont bornées. Mais avec les 3 modèles, 500 × 20 × 3 font 30 000 séries, au-dessus des 20 000 permises. Bon choix avec 10 versions."
         },
         {
-          "t": "L'équipe et la campagne en labels du compteur, le client sur les spans",
+          "t": "Un compteur par agence ; la version et le contrat sur les spans",
           "ok": false,
-          "why": "Le label qui grossit sans fin est la campagne, pas le client. Ce serait juste avec quelques campagnes par an et des millions de clients."
+          "why": "C'est le plus économe, mais l'alerte Prometheus par version a besoin d'une métrique. Bon choix si la version ne servait qu'aux enquêtes."
         },
         {
-          "t": "L'équipe et le client en labels du compteur, la campagne sur les spans",
+          "t": "Un compteur par agence, un autre par version ; le contrat sur les spans",
           "ok": true,
-          "why": "12 équipes et 80 clients font au plus 960 séries. Une campagne précise se retrouve sur les spans, qui acceptent des valeurs uniques."
+          "why": "Les labels ne se multiplient que dans un même compteur : 500 × 3 et 20 × 3 font 1 560 séries. Personne ne demande le coût par agence et par version à la fois. Le contrat, toujours nouveau, se retrouve sur ses spans."
         },
         {
-          "t": "Le client et la campagne en labels du compteur, l'équipe sur les spans",
+          "t": "Un compteur par agence, un autre par contrat ; la version sur les spans",
           "ok": false,
-          "why": "Avec 5 000 nouvelles campagnes par jour, le nombre de séries n'a pas de borne. Et l'équipe, avec 12 valeurs, est le label le moins cher des trois."
+          "why": "Chaque location crée un contrat, donc de nouvelles séries sans fin, et l'alerte par version n'a plus de métrique. Un compteur par contrat irait pour quelques contrats fixes."
         }
       ],
-      "takeaway": "Une valeur qui se renouvelle sans fin va dans les spans ou les événements, jamais dans un label de métrique. Pour les autres, calcule le produit des labels."
+      "takeaway": "Les labels se multiplient à l'intérieur d'un même compteur. Deux besoins séparés se servent avec deux compteurs, et une valeur toujours nouvelle va sur les spans."
     },
     {
       "id": "telemetrie-08",
@@ -295,30 +295,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Dès l'arrivée d'une demande, une application décide si elle en garde la trace : elle en garde 5 %. Elle appelle l'API Claude avec le SDK d'Anthropic, et une demande dure quelques secondes. L'équipe active les traces de l'API pour étudier tous les échecs. Les spans reçus sont rattachés aux bonnes traces, mais il manque environ dix-neuf échecs sur vingt. Quelle est la cause la plus probable ?",
+      "stem": "Un collecteur reçoit les spans d'une application et ceux de l'API Claude. Il attend 30 secondes, puis garde chaque trace en erreur. L'équipe compare avec le journal des demandes :\n\n- moins de 30 secondes : 900 échecs, 92 traces\n- plus de 30 secondes : 300 échecs, 4 traces\n\nDans les 92 traces, aucun span ne manque, ni de l'application ni de l'API. Quelle correction fera apparaître le plus d'échecs ?",
       "options": [
         {
-          "t": "Un proxy retire l'en-tête `traceparent`, et l'API ouvre ses propres traces",
+          "t": "Faire passer `traceparent` par le proxy, pour rattacher les spans de l'API",
           "ok": false,
-          "why": "Les spans arriveraient tous, dans des traces séparées. Ici, ceux qui arrivent sont bien rattachés, et les autres n'existent pas."
+          "why": "Sans cet en-tête, l'API ouvrirait ses propres traces, et celles de l'application n'auraient pas ses spans. Or les 92 traces sont entières. Bonne correction quand des spans de l'API arrivent orphelins."
         },
         {
-          "t": "Les spans de l'API sont livrés sans garantie, et une partie se perd en route",
+          "t": "Renvoyer les lots de spans perdus entre l'application et le collecteur",
           "ok": false,
-          "why": "Des spans peuvent se perdre, mais rien ne ferait tomber cette perte à 95 %, la part que l'application écarte. Elle interdit surtout de facturer à partir des spans."
+          "why": "Des lots perdus laisseraient des trous dans les traces, et il n'y en a aucun. Bonne correction quand des spans manquent çà et là."
         },
         {
-          "t": "Le collecteur tranche après trente secondes, avant la fin des demandes",
+          "t": "Allonger l'attente du collecteur au-delà de la demande la plus longue",
           "ok": false,
-          "why": "Une demande dure quelques secondes, donc sa trace est complète à temps. Cette cause touche les tâches de plusieurs minutes."
+          "why": "C'est un vrai défaut : 4 traces sur 300. Mais les demandes courtes, finies à temps, manquent aussi à 90 %. Attendre plus ferait gagner moins de trente traces. Bon choix si seules les longues manquaient."
         },
         {
-          "t": "L'API reçoit la décision de l'application dans `traceparent`, et la suit",
+          "t": "Faire émettre toutes les traces à l'application, sans tirage au départ",
           "ok": true,
-          "why": "L'en-tête porte le drapeau `sampled`, à zéro pour 95 % des demandes, et l'API n'émet alors aucun span. Pour garder tous les échecs, il faut tout émettre et trier dans le collecteur."
+          "why": "Une demande courte sur dix arrive, et entière : le tri a donc lieu avant le collecteur. L'API suit ce tirage, que `traceparent` lui transmet avec le drapeau `sampled`. Gain : environ 800 échecs courts."
         }
       ],
-      "takeaway": "Un échantillonnage décidé au départ se propage jusqu'à l'API. Pour garder les échecs, décide une fois la trace finie."
+      "takeaway": "Un échantillonnage décidé au départ se propage jusqu'à l'API. Pour garder les échecs, émets tout et trie dans le collecteur, une fois la trace finie."
     },
     {
       "id": "telemetrie-09",
@@ -327,35 +327,35 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Un service bâti sur l'Agent SDK traite des contrats pour trente tenants. L'équipe veut savoir quel utilisateur a déclenché quel outil, et si l'appel a été accepté. Aucun texte de contrat ne doit sortir du processus. Quels réglages retiens-tu ? Choisis deux réponses.",
+      "stem": "Un service bâti sur l'Agent SDK compare des contrats avec `Bash` et `WebFetch`. Seule `CLAUDE_CODE_ENABLE_TELEMETRY=1` est posée. Un auditeur veut savoir quel utilisateur final a déclenché quel outil, et si l'appel a été accepté. Aucun extrait de contrat ne doit sortir du processus. Que faut-il ajouter ? Choisis deux réponses.",
       "options": [
         {
           "t": "`enduser.id` et `tenant.id` opaques, dans `OTEL_RESOURCE_ATTRIBUTES`",
           "ok": true,
-          "why": "Par défaut, l'identité exportée est celle de la clé du service. Il faut fournir l'utilisateur final à chaque appel."
+          "why": "Par défaut, l'identité exportée est celle de la clé du service, la même pour tout le monde. Tu fournis donc l'utilisateur final à chaque appel."
         },
         {
-          "t": "`OTEL_LOG_TOOL_DETAILS=1`, pour lire les arguments de chaque outil",
+          "t": "`OTEL_LOG_TOOL_DETAILS=1`, et un collecteur qui efface les arguments",
           "ok": false,
-          "why": "Un argument peut contenir un extrait de contrat ou un secret. Ce réglage convient à des données de test."
+          "why": "Tentant pour un audit, mais l'effacement arrive trop tard : une commande `Bash` avec un extrait de contrat a déjà quitté le processus. Bon choix avec des données de test."
         },
         {
-          "t": "`OTEL_LOG_USER_PROMPTS=1`, avec les réponses de Claude désactivées",
+          "t": "`OTEL_LOG_USER_PROMPTS=1`, et `OTEL_LOG_ASSISTANT_RESPONSES=0`",
           "ok": false,
-          "why": "Le texte des prompts partirait quand même, contrats compris. Il convient à un outil interne sans donnée sensible."
+          "why": "Les réponses restent à l'intérieur, mais le texte des prompts part, contrats compris. Et un prompt ne dit pas si l'appel a été accepté. Bon choix pour un outil interne sans donnée sensible."
         },
         {
-          "t": "`OTEL_LOGS_EXPORTER=otlp`, sans aucune variable `OTEL_LOG_*`",
+          "t": "`OTEL_LOGS_EXPORTER=otlp`, pour les événements de décision d'outil",
           "ok": true,
-          "why": "Avec `CLAUDE_CODE_ENABLE_TELEMETRY=1`, les événements de décision et de résultat d'outil partent avec leurs métadonnées. Le contenu reste éteint par défaut."
+          "why": "L'événement `tool_decision` donne l'outil, l'accord ou le refus, et ce qui a tranché. Sans variable `OTEL_LOG_*`, les arguments ne partent pas."
         },
         {
-          "t": "`OTEL_TRACES_EXPORTER=console`, relu dans les logs du conteneur",
+          "t": "`OTEL_METRICS_EXPORTER=otlp`, pour le compteur de décisions d'outil",
           "ok": false,
-          "why": "À travers le SDK, la sortie standard sert de canal de messages, et cet exporteur la perturbe. Il dépanne en ligne de commande."
+          "why": "Ce compteur existe, mais il ne couvre que les outils d'édition, pas `Bash` ni `WebFetch`. Bon choix pour suivre la part des modifications de fichiers acceptées."
         }
       ],
-      "takeaway": "Identité opaque fournie à chaque appel, événements activés, contenu laissé éteint."
+      "takeaway": "Pour un audit sans fuite : une identité opaque fournie à chaque appel, les événements exportés, et le contenu laissé éteint."
     },
     {
       "id": "telemetrie-10",

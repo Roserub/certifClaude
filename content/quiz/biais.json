@@ -314,36 +314,36 @@
         "A5.6"
       ],
       "type": "multi",
-      "level": 2,
-      "stem": "Un assistant oriente des patients vers un service. Sa mesure d'équité est satisfaisante au lancement. Dans l'année, le prompt changera plusieurs fois et de nouveaux hôpitaux le rejoindront. Quelles pratiques révéleront un écart qui apparaît ensuite ? Choisis deux réponses.",
+      "level": 3,
+      "stem": "Un assistant trie des demandes de bourse. Au lancement, il écarte à tort 8 % des bons dossiers dans chaque langue. Depuis :\n\n- 10 000 dossiers par mois, 2 % en portugais\n- un refus sur vingt contesté, un sur cent en portugais\n- nouvelles écoles, prompt souvent revu\n\nComment voir un écart apparu ensuite ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Suivre chaque semaine l'exactitude globale, avec une alerte",
+          "t": "Relire 2 000 dossiers par mois, avec une alerte si l'exactitude baisse d'un point",
           "ok": false,
-          "why": "Elle voit une panne générale. Un écart qui touche un petit groupe se dilue dans la moyenne."
+          "why": "L'échantillon est gros, donc il rassure. Mais le portugais pèse 2 % : même si ses erreurs triplent, l'exactitude globale bouge de moins d'un demi-point. Bon contrôle pour une panne générale."
         },
         {
-          "t": "Rejouer la mesure par groupe à chaque version du prompt",
+          "t": "Rejouer la mesure du lancement à chaque nouvelle version du prompt",
           "ok": true,
-          "why": "Un nouveau prompt peut recréer un écart. Le test en CI le voit avant les patients."
+          "why": "Cette mesure donne déjà un taux par langue. Rejouée en CI, elle montre l'écart créé par un nouveau prompt avant qu'un candidat le subisse."
         },
         {
-          "t": "Relire cent réponses au hasard chaque mois, une par une",
+          "t": "Réannoter 300 dossiers par mois, tirés au hasard, et afficher le taux de chaque langue",
           "ok": false,
-          "why": "Chaque réponse paraît raisonnable, et l'écart ne se voit qu'en agrégeant. Cette lecture aide à repérer des erreurs de fond."
+          "why": "Le taux par langue est la bonne idée. Mais 2 % de 300, cela fait six dossiers en portugais : aucun taux n'est lisible. Ce tirage convient pour suivre la qualité moyenne."
         },
         {
-          "t": "Réannoter un échantillon par trimestre, avec un minimum par groupe",
+          "t": "Réannoter 300 dossiers par trimestre, dont 150 en portugais, et comparer les langues",
           "ok": true,
-          "why": "Les nouveaux hôpitaux changent le public. Le minimum évite de publier un taux calculé sur trois cas."
+          "why": "Les nouvelles écoles changent le public, et le jeu de test du lancement ne le voit pas. Avec 150 dossiers en portugais, un gros écart devient lisible, même à un rythme plus lent."
         },
         {
-          "t": "Doubler le jeu de test avant le lancement, groupe par groupe",
+          "t": "Compter chaque mois les refus annulés après recours, langue par langue",
           "ok": false,
-          "why": "On connaîtrait mieux l'équité du premier jour. Un écart qui naît dans six mois n'y figurerait pas."
+          "why": "C'est un indice, pas une mesure : en portugais, on conteste cinq fois moins. Sur 200 dossiers par mois, il reste deux recours au plus. Utile quand tous les groupes contestent autant."
         }
       ],
-      "takeaway": "L'équité se surveille comme un SLI : par version, par période, avec un volume minimal."
+      "takeaway": "L'équité se surveille comme un SLI : à chaque version, puis à intervalle régulier, avec assez de cas dans le plus petit groupe."
     }
   ]
 }

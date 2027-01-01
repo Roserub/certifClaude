@@ -16,14 +16,14 @@
   "questions": [
     {
       "id": "mcpb-01", "obj": ["A3.6"], "type": "single", "level": 1,
-      "stem": "Un MCP server expose une base clients. Dans les traces, Claude appelle un outil pour lire le schéma des tables au début de presque chaque conversation. Ce schéma change deux fois par an. L'équipe veut que l'application le fournisse d'office. Sous quelle forme l'exposer ?",
+      "stem": "Dans un chat que tu développes, des techniciens interrogent un parc de machines en texte libre. Un MCP server lance les requêtes. Son tool `parc_tables` donne les noms des tables, modifiés deux fois par an. Sur 1 000 conversations, 120 ne l'ont pas appelé et ont visé une table inexistante. Sous quelle forme exposer ces noms ?",
       "options": [
-        {"t": "Un tool `crm_lire_schema`", "ok": false, "why": "C'est le montage actuel : Claude décide de l'appel, et chaque conversation paie un aller-retour. Bon choix pour une donnée utile de temps en temps."},
-        {"t": "Une resource `crm://schema/clients`", "ok": true, "why": "L'application lit une resource et l'ajoute au contexte quand elle le décide. Une donnée stable, utile à chaque fois, s'y prête bien."},
-        {"t": "Un prompt « charger le schéma »", "ok": false, "why": "L'utilisateur devrait le choisir dans un menu à chaque conversation. Bon choix pour une méthode de travail validée par l'équipe."},
-        {"t": "Une elicitation « quel schéma utiliser ? »", "ok": false, "why": "L'elicitation demande une information à l'utilisateur, et il ne connaît pas le schéma. Bon choix pour lui faire préciser une valeur."}
+        {"t": "Le même tool, dont la description dira de l'appeler en premier", "ok": false, "why": "Tentant, car la description guide le choix de Claude. Mais l'appel resterait sa décision, alors que chaque requête a besoin de ces noms. Bon choix pour une donnée utile de temps en temps."},
+        {"t": "Une resource `parc://tables`, que l'application joindra au contexte", "ok": true, "why": "Chaque requête a besoin de ces noms, et ils bougent peu. Avec une resource, l'application les lit et les fournit : plus rien ne dépend d'un appel que Claude peut oublier."},
+        {"t": "Un prompt `/parc`, qui insérera les noms devant la question posée", "ok": false, "why": "Les noms seraient bien là, mais seulement si le technicien choisit la commande. Ici, il écrit en texte libre. Bon choix pour une façon de faire que l'équipe lance elle-même."},
+        {"t": "Une elicitation, qui fera choisir la table dans un formulaire", "ok": false, "why": "Le technicien parle de machines, pas de tables : il ne saurait pas quoi choisir. Bon choix pour une valeur que lui seul connaît, comme un site ou une date."}
       ],
-      "takeaway": "Demande-toi qui déclenche : le modèle (tool), l'application (resource) ou l'utilisateur (prompt)."
+      "takeaway": "Demande-toi qui déclenche : le modèle (tool), l'application (resource) ou l'utilisateur (prompt). Une donnée nécessaire à chaque fois ne doit pas dépendre d'un choix de Claude."
     },
     {
       "id": "mcpb-02", "obj": ["D2.3"], "type": "single", "level": 2,
@@ -49,14 +49,14 @@
     },
     {
       "id": "mcpb-04", "obj": ["A3.6"], "type": "single", "level": 2,
-      "stem": "Une équipe appelle Claude par la Messages API, avec le MCP connector. Son MCP server tourne dans un VPC et répond bien à Claude Code depuis les postes reliés au VPN. Avec le connector, l'appel échoue, et le journal du serveur ne montre aucune requête. Que faut-il ajouter ?",
+      "stem": "Une application appelle Claude par la Messages API, avec le MCP connector. Elle partage un cluster avec le MCP server, encore en HTTP+SSE. Ce matin :\n\n- Claude Code, sur les postes : 212 appels réussis\n- l'application, même token : 9 échecs de connexion\n- journal du serveur : 212 requêtes, toutes en `10.x`\n\nQue mettre en place ?",
       "options": [
-        {"t": "Un `authorization_token` valide, passé et renouvelé par ton code", "ok": false, "why": "Un token refusé laisserait un 401 dans le journal du serveur, qui est vide. Bon choix si la requête arrivait et était rejetée."},
-        {"t": "Un `mcp_toolset` qui active les outils de ce serveur", "ok": false, "why": "Il règle les outils que Claude voit, pas le trajet réseau. Bon choix si la connexion passait et que l'outil restait invisible."},
-        {"t": "Un transport HTTP streamable, à la place de l'ancien HTTP+SSE", "ok": false, "why": "Aucune requête n'atteint le serveur, donc le transport n'est pas encore en jeu. Bon choix pour moderniser un vieux serveur."},
-        {"t": "Un tunnel entre l'infrastructure d'Anthropic et le VPC", "ok": true, "why": "Avec le connector, le client MCP tourne chez Anthropic, hors de ton VPN. Le journal vide montre que la connexion n'arrive jamais."}
+        {"t": "Un token propre à l'application, renouvelé par son code avant chaque appel", "ok": false, "why": "Un échec d'accès fait penser au token. Mais un token refusé laisserait un 401 dans le journal, et les 9 appels n'y sont pas. Bon choix si ces requêtes arrivaient et étaient rejetées."},
+        {"t": "Une NetworkPolicy, qui ouvre le MCP server aux pods de l'application", "ok": false, "why": "C'est le réflexe, puisque les deux sont voisins. Mais l'application n'ouvre aucune connexion vers le serveur : elle passe par l'API. Bon choix si ton code était lui-même le client MCP."},
+        {"t": "Un endpoint HTTP streamable, à la place des deux endpoints de HTTP+SSE", "ok": false, "why": "L'ancien transport attire le soupçon. Mais le connector l'accepte encore, et les 9 appels n'arrivent même pas au serveur. Bonne modernisation, à faire une fois le chemin ouvert."},
+        {"t": "Un tunnel MCP, qui relie le réseau du serveur à celui d'Anthropic", "ok": true, "why": "Avec le connector, le client MCP tourne chez Anthropic, pas dans ton cluster. Le serveur n'a reçu que des requêtes internes : il manque un chemin depuis l'extérieur."}
       ],
-      "takeaway": "Avant tout diagnostic MCP, demande qui joue le client : c'est de là que part la connexion."
+      "takeaway": "Avant tout diagnostic MCP, demande qui joue le client : la connexion part de là, et pas forcément de ton application."
     },
     {
       "id": "mcpb-05", "obj": ["D2.3"], "type": "single", "level": 2,
@@ -83,12 +83,12 @@
     },
     {
       "id": "mcpb-07", "obj": ["D2.3"], "type": "single", "level": 3,
-      "stem": "Un MCP server demande un accord avant chaque remboursement. Le `requestState` contient la commande et le montant. Il est signé et expire après cinq minutes. Un testeur lance une demande avec son compte, copie l'état reçu et le renvoie aussitôt depuis le compte d'une collègue. Le remboursement est accepté au nom de la collègue. Que faut-il ajouter à l'état ?",
+      "stem": "Un MCP server fait confirmer chaque remboursement. Le `requestState` contient la commande et le montant. Il est signé et expire après cinq minutes. Karim dit n'avoir rien reçu :\n\n- 10:02:10, `sub: karim`, commande 812, 90 € : `input_required`\n- 10:02:50, `sub: lea`, même appel, même état : 90 € versés à lea\n- 10:03:05, `sub: karim`, même appel, même état : « déjà remboursée »\n\nQue faut-il ajouter à l'état ?",
       "options": [
-        {"t": "Un chiffrement, pour que le client ne lise ni la commande ni le montant", "ok": false, "why": "Le testeur n'a eu besoin de rien lire : il a renvoyé l'état tel quel. Bon choix si le contenu devait rester secret."},
-        {"t": "Une expiration plus courte, d'une minute au lieu de cinq", "ok": false, "why": "L'état a été renvoyé aussitôt. Bon choix contre un état rejoué longtemps après."},
-        {"t": "L'identité du demandeur, comparée à celle de la requête reçue", "ok": true, "why": "La signature prouve que l'état n'a pas changé, pas qu'il appartient à celui qui le renvoie. Il faut le lier à l'utilisateur."},
-        {"t": "Une référence vers une base, pour que chaque réplica retrouve la demande", "ok": false, "why": "L'état a bien été relu, puisque le remboursement est passé. Bon choix si des demandes se perdaient d'un réplica à l'autre."}
+        {"t": "Un numéro à usage unique, rayé de la base au premier retour accepté", "ok": false, "why": "L'état revient deux fois, donc l'idée vient vite. Mais le premier retour est celui de Léa : le numéro l'aurait laissée passer et aurait bloqué Karim. Bon choix si une demande était payée deux fois."},
+        {"t": "Une expiration plus serrée, ramenée de cinq minutes à une seule", "ok": false, "why": "Une fenêtre courte réduit le risque, mais Léa a renvoyé l'état au bout de 40 secondes. Bon choix contre un état retrouvé plus tard, dans un log par exemple."},
+        {"t": "Le compte qui a ouvert la demande, comparé à celui du token reçu", "ok": true, "why": "L'état est authentique et à l'heure, mais il ne dit pas à qui il appartient. Léa renvoie celui de Karim, et le serveur l'accepte. Avec le compte inscrit dedans, son appel est refusé."},
+        {"t": "Une empreinte de l'appel d'origine, comparée à celle de l'appel reçu", "ok": false, "why": "Bonne protection quand quelqu'un change la commande ou le montant en route. Ici, l'appel de Léa est identique à celui de Karim : l'empreinte serait la même."}
       ],
       "takeaway": "Un état confié au client, et qui décide d'une action, doit être signé, borné dans le temps et lié à son propriétaire."
     },
@@ -116,14 +116,14 @@
     },
     {
       "id": "mcpb-10", "obj": ["A3.6", "D2.3"], "type": "single", "level": 3,
-      "stem": "Un MCP server d'achats range les paniers dans une base commune. Il les désigne par un `panier_id` tiré au hasard, et vérifie l'access token à chaque appel. Un acheteur colle sa conversation avec Claude dans un ticket. Une minute plus tard, une collègue connectée avec son propre compte fait reprendre ce ticket par Claude, qui modifie le panier de l'acheteur. Que faut-il ajouter ?",
+      "stem": "Un MCP server d'achats garde les paniers en base, sous un UUID. Journal d'un même panier :\n\n- lundi 9:00 : Inès le crée\n- mardi 8:30 : Inès y ajoute une ligne, depuis une nouvelle conversation\n- mardi 8:41 : Paul le vide\n\nChaque appel portait l'access token de son auteur. Paul, acheteur lui aussi, avait demandé à Claude de traiter le ticket d'Inès, où elle avait collé son échange. Que faut-il ajouter au serveur ?",
       "options": [
-        {"t": "Une signature sur l'identifiant, pour refuser ceux que le serveur n'a pas créés", "ok": false, "why": "Cet identifiant a bien été créé par le serveur, donc sa signature serait valable. Utile contre un identifiant fabriqué, ce que le tirage au hasard évite déjà."},
-        {"t": "Un scope `paniers:write`, exigé dans le token pour toute modification", "ok": false, "why": "Un scope dit quel genre d'action est permis, pas sur quel panier. La collègue achète aussi, elle l'aurait donc. Bon choix pour bloquer un compte en lecture seule."},
-        {"t": "Le propriétaire du panier, comparé à l'utilisateur du token à chaque appel", "ok": true, "why": "Les deux comptes sont valides, mais un seul possède ce panier. L'identifiant dit de quel panier on parle, et le token dit qui parle : il faut rapprocher les deux."},
-        {"t": "Une expiration du panier après une heure, annoncée dans la description de l'outil", "ok": false, "why": "L'identifiant a servi au bout d'une minute. Bon complément contre un identifiant retrouvé des mois plus tard dans un log."}
+        {"t": "Un argument `acheteur` dans chaque outil, comparé au propriétaire du panier", "ok": false, "why": "Le contrôle a l'air complet, mais c'est Claude qui remplit l'argument. Il vient de lire le ticket d'Inès et peut écrire « Inès ». Bon champ pour un affichage, pas pour un droit d'accès."},
+        {"t": "Un scope `paniers:write`, exigé dans le token avant toute modification", "ok": false, "why": "Un scope dit quel genre d'action est permis, pas sur quel panier. Paul achète aussi, donc il l'aurait. Bon choix pour bloquer un compte en lecture seule."},
+        {"t": "L'utilisateur du token, enregistré avec le panier et comparé à chaque appel", "ok": true, "why": "Les deux comptes sont valides, mais un seul possède ce panier. L'UUID dit de quel panier on parle, le token dit qui parle : le serveur doit rapprocher les deux."},
+        {"t": "Le numéro de la conversation, enregistré avec le panier et exigé ensuite", "ok": false, "why": "Il aurait arrêté Paul, mais aussi Inès, qui a repris son panier mardi dans une nouvelle conversation. Bon choix pour un brouillon qui doit disparaître avec l'échange."}
       ],
-      "takeaway": "Une référence d'état désigne, elle n'autorise pas : le serveur vérifie son propriétaire à chaque appel."
+      "takeaway": "Une référence d'état désigne, elle n'autorise pas. À chaque appel, le serveur compare le propriétaire à l'utilisateur du token, et non à un nom fourni par Claude."
     }
   ]
 }

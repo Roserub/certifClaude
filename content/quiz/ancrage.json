@@ -58,30 +58,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Depuis lundi, un assistant documentaire se trompe plus. La recherche rend 100 candidats, le reranker en envoie 10 à Claude. Sur le même golden set :\n\n- recall@100 : de 0,92 à 0,91\n- recall@10 : de 0,88 à 0,87\n- groundedness : de 0,95 à 0,78\n\nOù chercher en premier ?",
+      "stem": "Lundi, une livraison a touché chaque étape d'un assistant. Depuis, il se trompe plus. Même golden set de 300 questions :\n\n- recall@100 : de 0,92 à 0,91\n- recall@10, après le reranker : de 0,88 à 0,82\n- groundedness : de 0,95 à 0,78\n- groundedness de 190 questions aux passages inchangés : de 0,95 à 0,79\n\nOù chercher en premier ?",
       "options": [
         {
-          "t": "Dans l'ingestion : le texte extrait et les pages ajoutées à l'index depuis lundi",
+          "t": "Dans l'ingestion : le texte extrait et les pages ajoutées à l'index lundi",
           "ok": false,
-          "why": "Un texte mal extrait ferait chuter le recall@100, qui n'a presque pas bougé. Bonne piste si c'était lui qui baissait."
+          "why": "Un texte mal extrait ferait chuter le recall@100, qui tient. Et 190 questions reçoivent les mêmes passages qu'avant, avec des réponses moins fidèles. Bonne piste si le recall@100 baissait."
         },
         {
           "t": "Dans la recherche : les filtres de droits et la part donnée aux mots-clés",
           "ok": false,
-          "why": "Les bons passages arrivent toujours parmi les 100 candidats. Bonne piste si le recall@100 chutait pour un seul groupe d'utilisateurs."
+          "why": "Les bons passages sont toujours parmi les 100 candidats. Bonne piste si le recall@100 chutait, par exemple pour un seul groupe d'utilisateurs."
         },
         {
-          "t": "Dans la génération : la consigne d'ancrage, l'effort et la version du modèle",
+          "t": "Dans la génération : la consigne, l'effort et la version du modèle",
           "ok": true,
-          "why": "Claude reçoit les mêmes bons passages qu'avant, mais ses phrases les suivent moins. La perte a lieu après le reranker."
+          "why": "Avec les mêmes passages, la groundedness perd 16 points, presque autant que sur l'ensemble. L'entrée n'a pas changé et la sortie est moins bonne : la perte naît dans la génération."
         },
         {
           "t": "Dans le reranker : sa version et le nombre de passages qu'il laisse passer",
           "ok": false,
-          "why": "Le recall@10 se mesure à sa sortie, et il tient. Bonne piste si le recall@10 chutait pendant que le recall@100 restait haut."
+          "why": "Il a baissé aussi : 6 points de recall@10, à traiter ensuite. Mais la groundedness chute autant quand ses passages sont inchangés. Première piste si elle tenait sur ces 190 questions."
         }
       ],
-      "takeaway": "La métrique qui ne bouge pas met son étape hors de cause. Celle qui chute désigne l'étape à examiner."
+      "takeaway": "Quand deux métriques baissent, compare les cas où l'entrée de l'étape n'a pas changé. Si la sortie chute quand même, l'étape est en cause."
     },
     {
       "id": "ancrage-02",
@@ -352,35 +352,35 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Au deuxième tour d'une conversation, Claude affirme qu'une commande a été livrée. Dans la trace, il a appelé `get_order` avec le bon numéro. La base n'a pas répondu à temps, et l'outil a renvoyé `{\"status\": \"unknown\"}` avec un code de succès. Quelles corrections visent les causes ? Choisis deux réponses.",
+      "stem": "Claude annonce à tort à un client que sa commande est livrée. Le system prompt demande pourtant de signaler toute donnée manquante, avec deux exemples. Trace :\n\n- appel : `get_order(\"A-1182\")`, le bon numéro\n- journal de l'outil : `ERROR db stopped, retry 3/3`\n- reçu par Claude : `{\"status\": \"unknown\"}`\n\nQuelles corrections empêchent le mieux une nouvelle fausse annonce ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Mieux décrire les arguments de l'outil, avec un exemple de numéro valide",
+          "t": "Répéter la consigne en fin de prompt, dans des termes plus fermes",
           "ok": false,
-          "why": "Le numéro transmis était le bon. Bonne correction quand la trace montre des arguments faux."
+          "why": "C'est le premier réflexe, et il ne coûte rien. Mais la consigne et ses exemples existent déjà et n'ont pas suffi, face à un résultat qui cache la panne. Bon choix si le prompt ne disait rien des données manquantes."
         },
         {
-          "t": "Faire renvoyer une erreur explicite par l'outil quand la base ne répond pas",
+          "t": "Renvoyer `is_error: true` avec la cause, à la place de ce statut",
           "ok": true,
-          "why": "Un timeout présenté comme un succès prive Claude de l'information utile. `is_error` et un message clair permettent un retry ou une escalade."
+          "why": "L'outil savait que la base était arrêtée, et Claude n'a reçu qu'un statut ambigu, sans signe d'erreur. Une erreur claire lui permet d'annoncer la panne ou de passer la main."
         },
         {
-          "t": "Retirer du contexte les vieux résultats d'outils, qui brouillent la lecture",
+          "t": "Porter l'outil de trois à six essais, avec un délai croissant entre eux",
           "ok": false,
-          "why": "La conversation n'a que deux tours. Bonne correction quand des centaines de résultats s'accumulent."
+          "why": "Tentant : plus d'essais, moins d'échecs. Mais la base est arrêtée, et Claude recevrait le même statut, plus tard. Bon choix pour une base qui répond une fois sur deux."
         },
         {
-          "t": "Ajouter les fiches de suivi des transporteurs à la recherche documentaire",
+          "t": "Imposer un schéma strict au numéro de commande, avec un exemple",
           "ok": false,
-          "why": "La donnée vient d'un tool call, pas d'un document. Bonne correction quand le bon passage manque dans l'index."
+          "why": "L'appel portait déjà le bon numéro : l'erreur naît après lui. Bon choix quand la trace montre des arguments mal formés."
         },
         {
-          "t": "Contrôler que chaque affirmation est soutenue, y compris par un résultat d'outil",
+          "t": "Comparer chaque affirmation aux résultats reçus, avant l'envoi",
           "ok": true,
-          "why": "Rien de ce que Claude a reçu ne dit « livrée ». L'ancrage concerne toutes les entrées, pas seulement les documents."
+          "why": "Rien de ce que Claude a reçu ne dit que la commande est livrée. Ce contrôle arrête l'invention, que la source soit un document ou un résultat d'outil."
         }
       ],
-      "takeaway": "Une hallucination a souvent une cause en amont. Ici, un outil qui déguise sa panne en succès."
+      "takeaway": "Une hallucination a souvent une cause en amont. Rends la panne visible à la source, et contrôle chaque affirmation avant l'envoi."
     },
     {
       "id": "ancrage-11",
@@ -389,30 +389,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Mardi, une équipe a mis en production un nouveau prompt et une nouvelle version du modèle. Depuis, 9 % des réponses donnent un tarif sans sa devise. Dans les traces de ces réponses, les passages reçus par Claude contiennent bien la devise. Le service peut attendre une journée. Quel essai désigne la cause ?",
+      "stem": "Depuis mardi, 9 % des réponses d'un assistant donnent un tarif sans devise. Ce jour-là, l'équipe a livré :\n\n- un nouvel index et un nouveau reranker\n- un prompt réécrit, avec une mention légale désormais obligatoire\n- un nouveau modèle\n\nDans les 40 cas en échec, Claude reçoit les mêmes passages qu'avant, devise comprise. Quel essai désigne la cause ?",
       "options": [
         {
-          "t": "Donner à Claude le bon passage seul, à la main, puis rejouer les cas en échec",
+          "t": "Envoyer à Claude le bon passage seul, et rejouer les 40 cas",
           "ok": false,
-          "why": "Claude avait déjà le bon passage. Bon test quand on hésite entre la recherche et la génération."
+          "why": "C'est souvent le test le plus rentable. Mais Claude avait déjà la devise, dans les mêmes passages qu'avant. Bon test quand on hésite entre la recherche et la génération."
         },
         {
-          "t": "Croiser les deux index et les deux rerankers, puis rejouer les cas en échec",
+          "t": "Croiser les deux index et les deux rerankers, et rejouer les 40 cas",
           "ok": false,
-          "why": "La recherche n'a pas changé mardi, et elle fournit la devise. Bon essai après une refonte de l'index."
+          "why": "Ils ont changé le même jour, donc ils sont suspects. Mais les passages des 40 cas sont les mêmes qu'avant : la recherche est hors de cause. Bon essai si la devise manquait dans ces passages."
         },
         {
-          "t": "Croiser les deux prompts et les deux modèles, puis rejouer les cas en échec",
+          "t": "Croiser les deux prompts et les deux modèles, et rejouer les 40 cas",
           "ok": true,
-          "why": "Ce sont les deux seuls changements. Chaque combinaison n'en modifie qu'un, donc celle qui reproduit le défaut désigne le coupable."
+          "why": "Les passages n'ont pas changé, donc il reste le prompt et le modèle. Les quatre combinaisons, sur les mêmes cas, disent si l'un, l'autre ou leur mélange crée le défaut."
         },
         {
-          "t": "Garder la configuration actuelle, puis rejouer dix fois chaque cas en échec",
+          "t": "Remettre l'ancien prompt en production, et suivre le taux une journée",
           "ok": false,
-          "why": "On saurait si le défaut est stable, pas d'où il vient. Bon essai quand un échec paraît dû au hasard."
+          "why": "Rapide, et le prompt est un bon suspect. Mais l'ancien n'a pas la mention obligatoire, donc il ne peut plus servir des clients. Bon choix si le prompt était le seul changement et restait conforme."
         }
       ],
-      "takeaway": "Deux changements dans un même déploiement : sépare-les, sur les mêmes entrées, avant d'accuser l'un des deux."
+      "takeaway": "Plusieurs changements le même jour : écarte ceux dont la sortie n'a pas bougé, puis croise les autres sur les mêmes entrées, hors production."
     }
   ]
 }
