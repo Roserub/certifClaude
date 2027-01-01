@@ -101,30 +101,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un job nocturne met à jour des dépendances avec `claude -p`, et un token qui peut pousser des branches. Ses demandes d'autorisation partent vers un outil d'approbation interne, où une personne répond en journée. Une nuit sur trois, il reste bloqué sur une demande, et aucune PR ne sort. Ces demandes portent sur des commandes annexes, dont la mise à jour pouvait se passer. L'équipe relit les PR à 8 h. Que changer ?",
+      "stem": "Chaque nuit, `claude -p` lit des changelogs, met à jour les dépendances et pousse une branche avec un token. Ses demandes d'autorisation vont à un outil interne, où une personne répond dès 9 h. Sur 30 nuits :\n\n- 20 sans demande, avec une PR prête à 4 h\n- 10 figées à 2 h, chacune sur une commande différente (`npm fund`, `npm doctor`...)\n\nUne fois débloqué, l'agent a encore deux heures de travail. L'équipe relit les PR à 10 h. Que changer ?",
       "options": [
         {
-          "t": "Envoyer chaque demande à l'astreinte, avec un délai pour répondre",
+          "t": "Ouvrir le shell sans restriction, dans un conteneur jeté chaque matin",
           "ok": false,
-          "why": "On réveillerait quelqu'un pour une commande annexe, alors que rien n'est urgent. Bon circuit pour une décision qui ne peut pas attendre."
+          "why": "Le conteneur protège la machine, et plus rien ne bloque. Mais l'agent lit des changelogs écrits par des inconnus, avec un token qui pousse. Bon choix dans un conteneur sans secret."
         },
         {
-          "t": "Suspendre la session à chaque demande, et la reprendre au matin",
+          "t": "Suspendre la session à la première demande, et la reprendre à 9 h",
           "ok": false,
-          "why": "La PR sortirait après la relecture de 8 h, pour une commande dont l'agent pouvait se passer. Bon choix quand une personne doit vraiment trancher."
+          "why": "Rien ne serait perdu, mais 9 h plus deux heures font 11 h : la PR manquerait la relecture. Bon choix quand la commande demande vraiment l'avis d'une personne."
         },
         {
-          "t": "Autoriser toutes les commandes, dans un conteneur jetable",
+          "t": "Ajouter ces dix commandes à la liste de ce que l'agent lance seul",
           "ok": false,
-          "why": "L'agent lit des changelogs écrits par des inconnus, avec un token qui peut pousser. Ce choix demande un conteneur sans secret."
+          "why": "Autoriser d'avance est une bonne habitude. Mais chaque blocage vient d'une commande nouvelle : la onzième figerait la nuit suivante. Bon choix si les mêmes commandes revenaient."
         },
         {
-          "t": "Refuser d'office chaque demande, et laisser l'agent continuer",
+          "t": "Refuser aussitôt ce qui demande un accord, et laisser l'agent finir",
           "ok": true,
-          "why": "Avec `dontAsk` ou `--permission-prompts none`, une demande devient un refus immédiat. Ces commandes sont annexes, donc la PR sort quand même."
+          "why": "Vingt nuits montrent que la PR sort sans ces commandes, qui ne font qu'informer. `--permission-prompts none` change l'attente en refus, et l'agent continue."
         }
       ],
-      "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refus immédiat."
+      "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refus immédiat. Une liste de permissions ne prévoit pas la prochaine commande."
     },
     {
       "id": "unattended-03",
@@ -197,30 +197,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un premier intervenant CI écrit à l'astreinte à chaque étape : démarrage, hypothèse, relance, résultat. La plupart des pannes se réparent seules. L'astreinte a coupé les notifications, et une release de 7 h a été bloquée sans que personne le sache. Quelle politique de notification convient ?",
+      "stem": "Un agent enquête sur les pannes de CI. Il appelle l'astreinte quand il en juge une grave. Bilan du mois :\n\n- 24 appels, pour 22 pannes vraiment graves\n- 19 fois sur 24, une relance avait réparé la CI avant l'appel\n- une panne mineure, bien classée, a bloqué la release de 7 h\n\nL'astreinte ne décroche plus. Quand faut-il l'appeler ?",
       "options": [
         {
-          "t": "Réveiller à la fin de chaque diagnostic, avec la cause, la preuve et un lien",
+          "t": "Quand le diagnostic est fini, avec la cause, la preuve et les pistes écartées",
           "ok": false,
-          "why": "La plupart des pannes se réparent seules, donc la plupart des réveils seraient inutiles. Ce contenu est bon pour un message dans le canal."
+          "why": "Ce contenu est celui d'une bonne escalade. Mais on appellerait encore pour les 19 pannes déjà réparées. À envoyer dans le canal, et au téléphone quand il y a un choix à faire."
         },
         {
-          "t": "Regrouper toutes les pannes de la nuit dans un résumé, envoyé à 9 h",
+          "t": "Quand la nuit est finie, avec un seul message pour les pannes, lu à 8 h",
           "ok": false,
-          "why": "La release de 7 h serait encore bloquée sans que personne le sache. Le résumé convient à ce qui peut attendre."
+          "why": "L'astreinte dormirait mieux. Mais la release de 7 h serait encore bloquée sans que personne le sache. Le résumé du matin convient à ce qui peut attendre."
         },
         {
-          "t": "Réveiller quand l'agent juge la panne grave, avec sa confiance déclarée",
+          "t": "Quand un second modèle, sans voir l'avis du premier, juge aussi la panne grave",
           "ok": false,
-          "why": "La décision changerait d'une nuit à l'autre, sans règle vérifiable. L'agent fournit les faits, le code applique la politique."
+          "why": "On pense à des classements peu fiables. Or ils sont justes 22 fois sur 24. C'est le critère qui trompe : une panne grave peut être réparée. Bon choix si la gravité était mal jugée."
         },
         {
-          "t": "Réveiller quand une décision urgente attend, et tenir un message par incident",
+          "t": "Quand une panne encore ouverte attend une décision, avec une échéance proche",
           "ok": true,
-          "why": "L'interruption redevient un signal fiable, et une release menacée en fait partie. Le reste se lit au même endroit, sans réveiller."
+          "why": "Une panne grave mais réparée n'attend personne. Une panne mineure qui bloque la release attend une décision. Le reste tient dans un fil par panne, sans appel."
         }
       ],
-      "takeaway": "On interrompt quelqu'un pour une décision, pas pour une information."
+      "takeaway": "On interrompt quelqu'un pour une décision urgente, pas pour une gravité. Une panne grave déjà réparée peut attendre le matin."
     },
     {
       "id": "unattended-06",
@@ -303,30 +303,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Chaque nuit, un agent doit ouvrir des PR de maintenance. Le tableau de bord montre neuf exécutions réussies en neuf nuits, pour 0,40 $ chacune. Le dixième jour, un audit trouve les mêmes dépendances périmées qu'au départ. Dans chaque transcription, l'agent constate qu'un hôte est bloqué par la politique réseau, puis s'arrête. Quelle alerte aurait détecté le problème ?",
+      "stem": "Un agent doit tenir à jour les dépendances npm d'un dépôt. Chaque nuit depuis neuf nuits :\n\n- `is_error: false`, pour 0,38 à 0,42 $\n- une PR ouverte, CI verte, fusionnée le matin\n\nLe dixième jour, un audit trouve les versions du départ. Chaque transcription dit : « Registre injoignable. Je note les versions à reprendre dans `deps.md`. » Quelle alerte, posée au lancement, aurait signalé le problème ?",
       "options": [
         {
           "t": "Une alerte quand une exécution se termine avec `is_error` à `true`",
           "ok": false,
-          "why": "Les neuf sessions se terminent normalement, sans erreur déclarée. Cette alerte sert aux pannes de l'API."
+          "why": "C'est le premier champ à tester. Mais il vaut `false` neuf fois : la session s'est bien terminée, sans faire le travail. Bonne alerte pour une panne de l'API."
         },
         {
-          "t": "Une alerte quand aucune exécution n'a démarré depuis vingt-quatre heures",
+          "t": "Une alerte quand l'agent n'a pas ouvert de PR depuis trois jours",
           "ok": false,
-          "why": "L'agent démarre bien chaque nuit. Cette alerte d'absence sert quand la planification s'est arrêtée."
+          "why": "Surveiller la production est le bon réflexe. Mais une PR sort chaque nuit, et elle ne change que `deps.md`. Bonne alerte si l'agent s'arrêtait sans rien ouvrir."
         },
         {
-          "t": "Une alerte quand la dépense d'une exécution dépasse le double de l'habitude",
+          "t": "Une alerte quand une exécution coûte moins de la moitié du prix habituel",
           "ok": false,
-          "why": "L'agent dépense peu, puisqu'il s'arrête tôt. Cette alerte révèle une boucle qui s'emballe."
+          "why": "Une nuit trop courte coûte moins. Mais le registre manque depuis la première nuit : 0,40 $ est déjà le prix habituel. Bonne alerte si la panne arrivait en cours de route."
         },
         {
-          "t": "Une alerte quand aucune PR de l'agent n'est apparue depuis trois jours",
+          "t": "Une alerte quand le lockfile n'a pas changé depuis trois jours",
           "ok": true,
-          "why": "L'état de la session et l'état du travail sont deux choses. L'effet attendu, lui, manque dès la première nuit."
+          "why": "Le travail demandé, ce sont des versions qui avancent. C'est le seul signal qui lit cet effet : il manque dès la première nuit, malgré des PR vertes."
         }
       ],
-      "takeaway": "Surveille le résultat produit, pas la fin de la session."
+      "takeaway": "Surveille l'effet demandé, pas la fin de la session ni l'activité de l'agent. Une PR par nuit peut ne rien faire avancer."
     },
     {
       "id": "unattended-09",
@@ -335,30 +335,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À 3 h, la CI de `main` casse. L'agent identifie une dépendance externe avec une confiance haute, prépare une PR qui fige l'ancienne version, et la CI de cette PR est verte. La production va bien. Une release attendue par un client part de `main` à 7 h, sauf si la CI est rouge. Relire une telle PR prend 10 minutes, et la CI de `main` 15. Toute fusion sur `main` demande une relecture humaine. Que doit faire le code ensuite ?",
+      "stem": "À 1 h, le pipeline des prix casse. L'agent trouve la cause, une dépendance externe, et ouvre une PR à la CI verte.\n\n- 300 magasins chargent les prix du jour à 6 h\n- pipeline après la fusion : 50 minutes\n- relecture par une personne, obligatoire : 20 minutes\n- astreinte : au clavier en 15 minutes au plus\n- équipe de San Francisco : suit le canal jusqu'à 3 h, et peut relire\n\nLes caisses marchent. Que doit faire le code ensuite ?",
       "options": [
         {
-          "t": "Fusionner la PR, puis prévenir l'équipe dans le canal avec le lien du diff",
+          "t": "Fusionner la PR, puis prévenir dans le canal avec le lien du diff",
           "ok": false,
-          "why": "La relecture est sautée, et une erreur de diagnostic partirait en production à 7 h. Une fusion automatique demande une politique écrite et un effet réversible."
+          "why": "La cause est claire et la CI est verte. Mais la relecture est obligatoire, et une erreur partirait dans 300 magasins. Une fusion automatique demande une politique écrite et un effet réversible."
         },
         {
-          "t": "Réveiller l'astreinte à 3 h 30, avec la cause, la preuve et la PR",
+          "t": "Prévenir dans le canal, et appeler l'astreinte tout de suite",
           "ok": false,
-          "why": "Rien n'oblige à décider à 3 h, puisque la production va bien. Ce serait le bon choix si elle était touchée."
+          "why": "C'est le choix le plus sûr pour l'échéance. Mais les caisses marchent, et San Francisco peut relire jusqu'à 3 h sans réveiller personne. Bon choix si la production était touchée."
         },
         {
-          "t": "Prévenir dans le canal, puis réveiller l'astreinte à 6 h si rien n'a bougé",
+          "t": "Prévenir dans le canal, et appeler l'astreinte à 4 h si la PR attend",
           "ok": true,
-          "why": "La fusion garde un humain, et une heure suffit pour relire et relancer la CI. L'interruption n'a lieu que si l'échéance approche sans décision."
+          "why": "15 + 20 + 50 minutes font 1 h 25 : en appelant à 4 h, les prix sont prêts à 5 h 25. Avant cela, San Francisco a deux heures pour relire sans réveiller personne."
         },
         {
-          "t": "Laisser la PR en brouillon, et la signaler dans le résumé envoyé à 9 h",
+          "t": "Prévenir dans le canal, et appeler l'astreinte à 5 h si la PR attend",
           "ok": false,
-          "why": "La CI de `main` resterait rouge à 7 h, et la release ne partirait pas. Le résumé convient à une panne sans échéance."
+          "why": "Une heure semble couvrir les 50 minutes du pipeline. Avec le réveil et la relecture, il faut 1 h 25 : les prix arriveraient à 6 h 25. Bon choix pour une échéance à 7 h."
         }
       ],
-      "takeaway": "L'agent prépare, l'humain fusionne, et l'échéance décide du moment où l'on réveille."
+      "takeaway": "L'agent prépare, l'humain fusionne. L'heure du réveil se calcule à rebours depuis l'échéance, avec le temps de répondre et de relire."
     },
     {
       "id": "unattended-10",
@@ -436,27 +436,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent a un bail de 20 minutes sur une panne. Il vérifie son bail, puis son nœud se fige juste avant d'écrire. Le bail expire, un second agent reprend et publie le bon état. Une minute plus tard, le premier nœud repart et termine son écriture : le message d'incident revient à un état périmé. Quelle protection empêche cette écriture ?",
+      "stem": "Chaque panne se réserve par un bail de 20 minutes. Journal complet :\n\n- 02:00:00 agent 1 : bail pris\n- 02:03:10 agent 1 : bail relu, valide\n- 02:20:01 agent 2 : bail pris\n- 02:24:10 agent 2 : message envoyé, « réparé »\n- 02:41:03 agent 1 : message envoyé, « en cours »\n\nÀ 3 h, l'incident affiche encore « en cours ». Quelle protection l'aurait évité ?",
       "options": [
         {
-          "t": "Un renouvellement du bail chaque minute, pendant toute l'étape",
+          "t": "Un renouvellement du bail chaque minute, tant que l'agent travaille",
           "ok": false,
-          "why": "Un agent figé cesse de renouveler, perd son bail, puis se réveille quand même. Ce signal aide à détecter vite une mort."
+          "why": "Le bail a expiré en route, donc on veut le prolonger. Mais l'agent 1 est muet de 02:03 à 02:41 : figé, il n'aurait rien renouvelé. Bon choix pour une étape longue sur un nœud sain."
         },
         {
-          "t": "Un verrou sur le message d'incident, pris pour chaque écriture",
+          "t": "Un verrou sur le message d'incident, pris le temps de chaque envoi",
           "ok": false,
-          "why": "Le second agent a fini et rendu le verrou, donc le premier le prend à son réveil. Bon choix contre deux écritures simultanées."
+          "why": "Il sépare deux envois simultanés. Ici, l'agent 2 a fini à 02:24:10 et rendu le verrou : l'agent 1 l'obtient à 02:41:03. Bon choix quand deux écritures se croisent."
         },
         {
-          "t": "Un numéro croissant par bail, contrôlé à chaque écriture",
+          "t": "Un numéro croissant par bail, comparé par le service qui reçoit le message",
           "ok": true,
-          "why": "Le code qui reçoit l'écriture connaît déjà le numéro 2, donc il refuse le numéro 1, quel que soit le moment du réveil."
+          "why": "Le service a déjà reçu le numéro 2 à 02:24:10. Il refuse le numéro 1 à 02:41:03, même si l'agent 1 se croit encore titulaire."
         },
         {
-          "t": "Une relecture du bail par l'agent, juste avant chaque écriture",
+          "t": "Une relecture du bail par l'agent, placée juste avant chaque envoi",
           "ok": false,
-          "why": "Le nœud s'est figé après ce contrôle, et cela peut se reproduire. La relecture évite seulement de commencer une étape sans bail."
+          "why": "C'est ce que l'agent 1 a fait à 02:03:10, avec un bail valide. Il s'est figé entre ce contrôle et l'écriture. La relecture évite de commencer une étape sans bail."
         }
       ],
       "takeaway": "Un bail expiré n'arrête pas son ancien détenteur : c'est le destinataire de l'écriture qui doit le refuser."
@@ -467,31 +467,31 @@
         "D8.3"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "À 2 h, la base du service de commandes ralentit. En trois minutes, la supervision émet 60 alertes de types différents : latence, erreurs, files pleines, sondes. Chaque alerte lance un agent, avec une idempotency key tirée du service et de l'identifiant de l'alerte. Résultat : 60 enquêtes sur la même cause, et neuf PR concurrentes. Quel changement corrige le problème ?",
+      "level": 3,
+      "stem": "À 2 h, 48 alertes partent en deux minutes, sur huit services. Chacune lance un agent. Sa clé réunit le service, la base et l'identifiant unique de l'alerte.\n\n- les 48 rapports citent `pg-main`, qui refuse les connexions\n- neuf PR se contredisent\n- une clé déjà vue est ignorée pendant 30 jours\n- `pg-main` est tombée deux autres fois ce mois-ci, pour d'autres causes\n\nQuel changement fais-tu dans le filtre ?",
       "options": [
         {
-          "t": "Réserver chaque clé de façon atomique, avec une contrainte d'unicité en base",
+          "t": "Plafonner à cinq agents à la fois, et mettre les autres alertes en file",
           "ok": false,
-          "why": "Les 60 clés sont vraiment différentes, donc les 60 réservations réussissent. Cette réservation protège contre deux livraisons de la même alerte."
+          "why": "Le rate limit serait protégé. Mais les 48 enquêtes auraient lieu quand même, par paquets de cinq, sur une seule cause. Ce plafond complète un regroupement."
         },
         {
-          "t": "Limiter à cinq agents simultanés, et mettre les autres alertes en file",
+          "t": "Attendre trois minutes, puis lancer un agent par service touché",
           "ok": false,
-          "why": "Les 60 enquêtes ont quand même lieu, par paquets de cinq. Ce plafond complète un regroupement, il ne le remplace pas."
+          "why": "C'est la parade habituelle, quand un seul service crie. Ici, huit services souffrent de la même base : on aurait encore huit enquêtes sur une cause."
         },
         {
-          "t": "Regrouper les alertes du service pendant trois minutes, puis lancer un agent",
+          "t": "Attendre trois minutes, puis lancer un agent par base touchée",
           "ok": true,
-          "why": "Les 60 alertes deviennent un seul travail, avec toutes les preuves réunies. L'enquête part trois minutes plus tard."
+          "why": "Les 48 rapports citent `pg-main` : c'est le point commun des huit services. Une seule enquête part, trois minutes plus tard, avec toutes les preuves."
         },
         {
-          "t": "Réduire la clé au nom du service, sans l'identifiant de l'alerte",
+          "t": "Réduire la clé au nom de la base, et garder le reste du filtre",
           "ok": false,
-          "why": "La panne du mois prochain porterait la même clé, et serait ignorée comme un doublon. Une clé trop large cache les vraies nouvelles pannes."
+          "why": "Une seule enquête partirait cette nuit. Mais cette clé serait ignorée 30 jours, et les autres pannes du mois sur `pg-main` passeraient pour des doublons. Bon choix si une clé expirait en quelques minutes."
         }
       ],
-      "takeaway": "Une clé dédoublonne la même alerte. Contre une tempête, on regroupe par service et par fenêtre de temps."
+      "takeaway": "Contre une tempête d'alertes, regroupe sur ce que les alertes ont en commun, pendant une courte fenêtre. Une clé trop large cache les vraies nouvelles pannes."
     },
     {
       "id": "unattended-14",
@@ -500,30 +500,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Chaque heure, un déploiement planifié des Managed Agents trie des tickets. À 10 h 05, sa responsable voit que l'agent ferme des tickets à tort. Elle met aussitôt le déploiement en pause. À 10 h 20, des tickets se ferment encore, et l'historique ne montre aucun nouveau départ. Quelle est la cause la plus probable ?",
+      "stem": "Chaque heure, un déploiement planifié des Managed Agents trie des tickets. L'agent en ferme à tort. Journal :\n\n- 9 h : `s1` part sur l'horaire\n- 9 h 35 : `s1` se termine\n- 10 h : `s2` part sur l'horaire\n- 10 h 05 : déploiement mis en pause\n- 10 h 10 : un collègue lance `s3` à la main\n- 11 h : rien\n\nÀ 11 h 05, des tickets se ferment encore. Que faire ?",
       "options": [
         {
-          "t": "La pause est comptée en UTC, et ne prendra effet qu'à l'heure suivante",
+          "t": "Interrompre `s2`, et garder la pause, qui a neutralisé `s3`",
           "ok": false,
-          "why": "Une pause bloque les départs dès qu'elle est posée. Le fuseau compte pour l'expression cron, pas pour la pause."
+          "why": "`s2` tourne bien encore. Mais une pause ne retient que les départs de l'horaire : `s3`, lancée à la main, est partie et n'a pas de fin au journal. Bon geste sans ce départ manuel."
         },
         {
-          "t": "La session partie à 10 h continue, car la pause ne bloque que les départs",
+          "t": "Interrompre `s2` et `s3`, et garder la pause, qui retient l'horaire",
           "ok": true,
-          "why": "La pause agit sur le déclencheur. Il faut aussi interrompre la session en cours, avec un `user.interrupt`."
+          "why": "La pause a bloqué le départ de 11 h, rien de plus. `s2` était déjà partie et `s3` est un départ manuel : chacune doit recevoir un `user.interrupt`."
         },
         {
-          "t": "Les exécutions manquées pendant la pause sont rejouées l'une après l'autre",
+          "t": "Interrompre `s3`, et garder la pause, qui a déjà arrêté `s2`",
           "ok": false,
-          "why": "Les départs manqués ne sont pas rejoués. Et une exécution rejouée apparaîtrait comme un nouveau départ dans l'historique."
+          "why": "`s3` est la seule partie après la pause, donc on la soupçonne. Mais une pause n'arrête pas une session en cours, et le journal ne note aucune fin pour `s2`."
         },
         {
-          "t": "Le webhook de départ a été livré deux fois, donc deux agents se suivent",
+          "t": "Retirer l'horaire du déploiement, que la pause ne fait que suspendre",
           "ok": false,
-          "why": "Ici, une horloge lance l'agent, pas un webhook. Un second agent aurait aussi laissé un départ dans l'historique."
+          "why": "Ce geste paraît plus ferme que la pause. Mais aucun départ n'a eu lieu à 11 h : l'horaire est déjà coupé. Les fermetures viennent de sessions déjà lancées."
         }
       ],
-      "takeaway": "Un arrêt immédiat a deux moitiés : couper le déclencheur, puis arrêter les sessions en cours."
+      "takeaway": "Un arrêt immédiat a deux moitiés : couper le déclencheur, puis interrompre chaque session en cours, quelle que soit la façon dont elle est partie."
     }
   ]
 }

@@ -19,14 +19,14 @@
   "questions": [
     {
       "id": "plugins-01", "obj": ["A7.1"], "type": "single", "level": 2,
-      "stem": "Une équipe rédige ses notes de version avec une procédure de 400 lignes, une fois par semaine. Elle l'a mise dans le `CLAUDE.md` de son dépôt, donc Claude la charge à chaque session. Trois autres équipes, dans d'autres dépôts, veulent la même procédure à jour. Quel emballage convient ?",
+      "stem": "Quatre dépôts, créés depuis le même template, ont une procédure de release de 400 lignes dans leur `CLAUDE.md`. Elle sert le jeudi.\n\n- `/context` : 6 000 tokens pris à chaque session\n- un seul dépôt a l'étape de signature, ajoutée en juin\n- le développeur corrige chaque note avec Claude, en direct\n\nQuel emballage convient ?",
       "options": [
-        {"t": "Une Skill, dans le dossier `.claude/skills/` du dépôt de l'équipe", "ok": false, "why": "Le chargement à la demande serait réglé, mais les trois autres dépôts devraient copier le dossier. Bon choix pour une équipe seule."},
-        {"t": "Un hook, dans un plugin imposé par les managed settings", "ok": false, "why": "Un hook sert à ce qui doit se produire à chaque fois. Ici, le besoin est hebdomadaire et chaque équipe est volontaire."},
-        {"t": "Une Skill, dans un plugin publié sur la marketplace interne", "ok": true, "why": "Seule la description est présente en permanence, le corps se charge à l'usage. Le plugin apporte la version et la distribution."},
-        {"t": "Un MCP server, déclaré dans le `.mcp.json` d'un plugin", "ok": false, "why": "Ce serait un service à héberger pour livrer du texte. Bon choix pour lire ou écrire dans un système externe."}
+        {"t": "Une Skill, dans le dossier `.claude/skills/` du template", "ok": false, "why": "Le corps ne se chargerait plus qu'à l'usage. Mais un template ne met pas à jour les dépôts déjà créés : la signature manque dans trois d'entre eux. Bon choix pour un seul dépôt."},
+        {"t": "Un subagent, dans un plugin de la marketplace interne", "ok": false, "why": "Il sortirait les 6 000 tokens de la conversation. Mais il travaille à part et ne rend qu'un résumé, alors que le développeur corrige chaque note en direct. Bon choix pour une longue lecture sans échange."},
+        {"t": "Une Skill, dans un plugin de la marketplace interne", "ok": true, "why": "Une Skill ne charge son corps qu'à l'usage et reste dans la conversation. Le plugin porte une version : une correction se publie une fois pour les quatre dépôts."},
+        {"t": "Un subagent, dans le dossier `.claude/agents/` du template", "ok": false, "why": "Il allégerait le contexte, mais couperait l'échange avec le développeur, et chaque dépôt garderait sa copie. Bon choix pour un travail isolé, propre à un seul dépôt."}
       ],
-      "takeaway": "Une procédure longue et occasionnelle est une Skill. Le plugin la rend partageable et versionnée."
+      "takeaway": "Une procédure longue, occasionnelle et suivie avec la personne est une Skill. Le plugin la rend partageable et versionnée."
     },
     {
       "id": "plugins-02", "obj": ["A7.1", "D8.4"], "type": "single", "level": 2,
@@ -40,15 +40,15 @@
       "takeaway": "Un contrôle obligatoire se déclare au niveau géré, pas dans un fichier que chacun peut surcharger."
     },
     {
-      "id": "plugins-03", "obj": ["A7.1"], "type": "single", "level": 2,
-      "stem": "Tu corriges un script dans un plugin interne et tu fusionnes. Trois jours plus tard, les utilisateurs ont toujours l'ancien comportement. La marketplace suit cette branche, et les postes l'ont actualisée d'eux-mêmes ce matin. Dans `claude plugin list`, le plugin affiche `2.0.0`, comme avant ta correction. Quelle cause corriger ?",
+      "id": "plugins-03", "obj": ["A7.1"], "type": "single", "level": 3,
+      "stem": "Tu corriges `scripts/check.sh` dans le plugin interne `audit-sql`, et tu fusionnes. Une semaine et plusieurs redémarrages plus tard, l'ancien script tourne encore. Sur un poste, `claude plugin update audit-sql` répond :\n\n`audit-sql is already at the latest version (2.0.0).`\n\nLe catalogue, dans le même dépôt, désigne le plugin par `./plugins/audit-sql`. Que faire en premier ?",
       "options": [
-        {"t": "`autoUpdate` est coupé pour ce catalogue : l'activer", "ok": false, "why": "Les postes ont actualisé le catalogue tout seuls ce matin, donc elle est active. Bonne piste pour un catalogue interne tout juste ajouté depuis un dépôt, où elle est coupée par défaut."},
-        {"t": "La `version` déclarée n'a pas bougé : l'incrémenter", "ok": true, "why": "La liste montre le même `2.0.0` : pour Claude Code, rien n'a changé, donc il garde la copie en cache. Incrémente ce champ, ou retire-le pour suivre les commits."},
-        {"t": "Le `sha` du catalogue date du lancement : l'avancer", "ok": false, "why": "Le catalogue suit une branche, pas un commit figé. Bonne piste avec un catalogue `stable` épinglé."},
-        {"t": "Le script sort du dossier du plugin : le rapatrier", "ok": false, "why": "Un script cassé donnerait une erreur, pas l'ancien comportement. Bonne piste quand il lit `../partage` et ne trouve rien."}
+        {"t": "Activer `autoUpdate` sur ce catalogue, pour que les postes suivent les fusions", "ok": false, "why": "Tentant : la mise à jour automatique est coupée par défaut sur un catalogue interne. Mais une mise à jour lancée à la main ne trouve rien non plus. À activer ensuite, pour que personne n'ait à taper la commande."},
+        {"t": "Incrémenter le champ `version` du manifeste, puis fusionner de nouveau", "ok": true, "why": "Claude Code compare des numéros, pas des fichiers. Tu n'as fusionné que le script : le manifeste annonce encore `2.0.0`, donc la copie en cache reste. Change ce champ, ou retire-le pour suivre les commits."},
+        {"t": "Avancer le `sha` du plugin dans le catalogue, jusqu'au commit du correctif", "ok": false, "why": "Un commit figé donnerait le même message. Mais ce plugin est désigné par un chemin du dépôt, sans `sha` à avancer. Bonne piste pour un plugin pris dans un autre dépôt et épinglé."},
+        {"t": "Lancer `/reload-plugins` sur les postes, pour charger la copie à jour", "ok": false, "why": "Une nouvelle version attend bien un redémarrage ou cette commande. Mais les postes ont redémarré, et aucune copie plus récente n'a été installée. Bon geste juste après une mise à jour réussie."}
       ],
-      "takeaway": "Un champ `version` fige les utilisateurs. À chaque publication, change-le ou n'en mets pas."
+      "takeaway": "Correctif fusionné, mais jamais reçu : lance la mise à jour à la main. Si elle ne trouve rien, regarde `version`. Si elle marche, regarde `autoUpdate`."
     },
     {
       "id": "plugins-04", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
@@ -97,36 +97,36 @@
     },
     {
       "id": "plugins-08", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
-      "stem": "Un plugin interne réunit un hook qui journalise les commandes pour l'audit, une Skill de style de code et un subagent de tests. L'audit est obligatoire partout, avec le même format. Trois équipes refusent la Skill, qui contredit les conventions de leur langage. Quelle organisation convient ?",
+      "stem": "Le plugin `core-kit` est proposé dans 30 dépôts. Il réunit un hook qui cherche les secrets à chaque commit, une Skill de style Java et un subagent de tests.\n\n- 4 équipes Go l'ont coupé dans leurs réglages locaux\n- 2 clés ont fuité, depuis ces dépôts\n- versions du trimestre : 11 pour la Skill, 1 pour le hook\n\nComment le réorganiser ?",
       "options": [
-        {"t": "Un seul plugin proposé dans chaque dépôt, avec un contrôle trimestriel du hook", "ok": false, "why": "L'audit deviendrait facultatif entre deux contrôles. Bonne organisation quand rien dans le plugin n'est obligatoire."},
-        {"t": "Un seul plugin imposé à tous, avec une Skill de style négociée entre équipes", "ok": false, "why": "Un style commun ne peut pas suivre des langages différents. Bonne organisation quand tout le contenu relève de la conformité."},
-        {"t": "Un plugin d'audit imposé à tous, et un plugin de pratiques laissé au choix", "ok": true, "why": "Ce qui relève de la conformité devient inévitable et petit. Le reste évolue au rythme des équipes."},
-        {"t": "Un plugin par équipe, chacun avec sa copie du hook et son propre style", "ok": false, "why": "Les copies du hook divergeraient, alors que l'audit exige un format unique. Bonne organisation pour des plugins sans partie commune."}
+        {"t": "Proposer le plugin partout, et bloquer en CI les dépôts qui l'ont coupé", "ok": false, "why": "Un blocage en CI rassure. Mais un réglage local n'est pas dans le dépôt, donc la CI ne le voit pas, et les équipes Go garderaient un style Java. Bon choix pour vérifier un fichier versionné."},
+        {"t": "Imposer le plugin partout, avec une Skill qui suit le style de chaque dépôt", "ok": false, "why": "Un seul paquet, et plus de Java chez les équipes Go : c'est tentant. Mais la Skill change 11 fois par trimestre, et chaque version serait imposée à tous. Bon choix si tout le contenu était stable et commun."},
+        {"t": "Imposer un plugin pour le hook, et en proposer un autre pour le reste", "ok": true, "why": "Le hook protège tout le monde et ne bouge presque pas : il devient petit, stable et impossible à couper. La Skill et le subagent suivent le rythme et les goûts des équipes."},
+        {"t": "Proposer un plugin par langage, avec le même hook et un style adapté", "ok": false, "why": "Le motif du rejet disparaît, puisque chaque équipe retrouve son style. Mais un plugin proposé se coupe toujours, et le hook existerait en plusieurs copies. Bon choix si rien n'était obligatoire."}
       ],
-      "takeaway": "Quand un plugin mélange obligatoire et préférence, coupe-le selon cette ligne."
+      "takeaway": "Quand un plugin mélange un guardrail et des préférences, coupe-le selon cette ligne. Impose la petite partie stable, propose le reste."
     },
     {
-      "id": "plugins-09", "obj": ["A7.1", "D8.4"], "type": "single", "level": 2,
-      "stem": "Un plugin tiers contient trois Skills, deux hooks et un `README.md` très complet. Avant de l'ajouter au catalogue interne, tu dois écarter le risque le plus direct pour les postes des développeurs. Tu as dix minutes. Que lis-tu en premier ?",
+      "id": "plugins-09", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
+      "stem": "Tu as dix minutes pour relire un plugin tiers. Sur les postes, la sandbox est obligatoire et une règle `ask` couvre `Bash`.\n\n- `SKILL.md` : 600 lignes, `allowed-tools: Bash(*)`\n- `bin/scan` : binaire opaque, lancé par la Skill\n- `hooks/hooks.json` : 9 lignes, un appel à `init.sh`\n- dépôt : 2 000 étoiles\n\nPar quoi commences-tu ?",
       "options": [
-        {"t": "Le `README.md` et la licence, puis l'historique de l'auteur", "ok": false, "why": "Le `README.md` dit ce que l'auteur veut bien dire. L'origine compte, mais elle se vérifie après le code."},
-        {"t": "Le manifeste et les hooks, puis les scripts qu'ils lancent", "ok": true, "why": "Ce code démarre tout seul, avec les droits de la personne et hors de la sandbox. C'est le chemin le plus court vers un dégât."},
-        {"t": "Les trois `SKILL.md`, puis les outils qu'ils demandent", "ok": false, "why": "Une Skill peut cacher une consigne ou une commande, donc elle se lit aussi. Mais elle agit quand elle se charge, pas dès le départ."},
-        {"t": "Le rapport de `claude plugin validate`, puis ses evals", "ok": false, "why": "La commande vérifie la forme, et les evals l'utilité. Aucune des deux ne dit ce que fait un script."}
+        {"t": "Par l'historique du dépôt, puis le profil de son auteur", "ok": false, "why": "L'origine compte, et elle se vérifie vite. Mais un dépôt populaire peut livrer un script dangereux, et l'historique ne dit pas ce qui s'exécute. À faire après la lecture du code."},
+        {"t": "Par `hooks.json`, puis le script `init.sh` qu'il lance", "ok": true, "why": "Neuf lignes paraissent anodines. Mais un hook démarre seul, hors de la sandbox et sans passer par la règle `ask`. C'est le seul élément que tes contrôles n'arrêtent pas."},
+        {"t": "Par `SKILL.md`, puis les commandes qu'il contient", "ok": false, "why": "`Bash(*)` a de quoi alarmer. Mais la règle `ask` l'emporte sur `allowed-tools`, et la sandbox limite la commande. À lire en premier si tes postes n'avaient ni l'une ni l'autre."},
+        {"t": "Par `bin/scan`, à exécuter dans une VM jetable", "ok": false, "why": "Un binaire opaque inquiète, à raison. Mais il passe par `Bash` : une personne doit l'approuver, et la sandbox le limite. À lire en premier s'il était lancé par un hook."}
       ],
-      "takeaway": "Relis d'abord ce qui s'exécute sans décision de Claude : manifeste et hooks, puis MCP servers, puis exécutables."
+      "takeaway": "Relis d'abord ce qui s'exécute sans décision de Claude : manifeste et hooks, puis MCP servers, puis exécutables et Skills."
     },
     {
       "id": "plugins-10", "obj": ["A7.1"], "type": "single", "level": 2,
-      "stem": "Une équipe demande à Claude d'analyser de gros journaux de build, qu'il lit depuis le poste. Les premiers diagnostics sont bons. Après quelques analyses, les journaux remplissent la conversation et la qualité baisse. La cause d'un échec se cache souvent dans des lignes ordinaires, donc chaque journal doit être lu en entier. Quelle brique mettre dans son plugin ?",
+      "stem": "Des développeurs font lire à Claude des rapports de tests de charge, à la suite dans la même session. Ils recollent chaque fois la même méthode d'analyse.\n\n- contexte après chaque rapport : 45 000, 92 000, 138 000, 181 000 tokens\n- diagnostics justes : 9 sur 10 au premier, 4 sur 10 au quatrième\n- dans 11 rapports sur 20, la cause est une ligne d'apparence normale\n\nQuelle brique de plugin corrige cette baisse ?",
       "options": [
-        {"t": "Une Skill, qui donne les motifs à chercher avec `grep`", "ok": false, "why": "La cause est souvent dans des lignes ordinaires, qu'aucun motif ne désigne. Bonne brique quand la méthode manque, or les premiers diagnostics sont bons."},
-        {"t": "Un hook, qui ne laisse passer que les lignes d'erreur", "ok": false, "why": "Il retirerait les lignes ordinaires, où la cause se cache souvent. Bonne brique pour un tri qui doit se faire à chaque fois et ne perd rien."},
-        {"t": "Un subagent, qui lit le journal et rend un diagnostic", "ok": true, "why": "Chaque journal est lu en entier dans son contexte à lui. La conversation principale ne reçoit que la conclusion."},
-        {"t": "Un MCP server, qui renvoie le journal page par page", "ok": false, "why": "Toutes les pages finiraient dans la conversation, puisque tout doit être lu. Bonne brique quand l'accès au système manque."}
+        {"t": "Une Skill, qui décrit la méthode et les causes déjà vues", "ok": false, "why": "Une méthode recollée à la main mérite une Skill. Mais avec cette méthode, le premier diagnostic est juste 9 fois sur 10 : elle n'explique pas la baisse. Bon choix si le premier était déjà mauvais."},
+        {"t": "Un hook, qui réduit chaque rapport aux lignes anormales", "ok": false, "why": "Le contexte grossirait moins vite. Mais dans 11 cas sur 20, la cause est une ligne d'apparence normale : le hook la retirerait. Bon choix pour un tri sûr, à faire à chaque fois."},
+        {"t": "Un subagent, qui lit un rapport et rend son diagnostic", "ok": true, "why": "La qualité baisse quand les rapports s'accumulent. Chacun est lu en entier dans un contexte neuf, et la session ne garde que la conclusion."},
+        {"t": "Un MCP server, qui indexe les rapports et répond aux recherches", "ok": false, "why": "Chercher au lieu de tout lire allégerait la session. Mais on ne sait pas quoi chercher quand la cause a l'air normale. Bon choix si les rapports étaient dans un système externe."}
       ],
-      "takeaway": "Travail verbeux et conclusion courte : subagent."
+      "takeaway": "Lecture volumineuse et conclusion courte : subagent. Compare le premier essai au dernier pour distinguer un contexte plein d'une méthode faible."
     },
     {
       "id": "plugins-11", "obj": ["A7.1"], "type": "single", "level": 2,

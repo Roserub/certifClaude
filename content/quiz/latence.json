@@ -98,30 +98,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Les utilisateurs d'un chat interne disent que l'écran reste vide « une dizaine de secondes », puis que toute la réponse surgit d'un coup. La trace d'une réponse type donne 500 tokens, sans thinking, un time to first token de 0,8 seconde et une durée totale de 9 secondes. Quel changement répond le mieux à la plainte ?",
+      "stem": "Des vendeurs interrogent un assistant devant le client, et ferment la fenêtre après 3 secondes d'attente. Une réponse type :\n\n- 500 tokens, sans thinking\n- premier token à 0,8 s, dernier à 9 s\n- un filtre contrôle chaque phrase, en 0,1 s\n- la réponse apparaît à 9,1 s\n\nQuel changement évite ces abandons ?",
       "options": [
         {
-          "t": "Mettre le préfixe en cache",
+          "t": "Mettre les consignes en cache, pour lire le prompt plus vite",
           "ok": false,
-          "why": "Il réduirait une partie des 0,8 seconde de départ. L'écran resterait figé pendant toute la génération."
+          "why": "Tentant, car le cache raccourcit l'attente du premier token. Mais elle ne dure que 0,8 s sur 9. Bon choix si ce premier token tardait."
         },
         {
-          "t": "Baisser l'effort du modèle",
+          "t": "Demander des réponses deux fois plus courtes, pour écrire moins",
           "ok": false,
-          "why": "Le modèle ne réfléchit pas, et le texte commence déjà à 0,8 seconde. Ce levier vise un long silence avant le premier texte."
+          "why": "Tentant, car l'écriture prend 8,2 s. Mais il en resterait 4,1, et la réponse apparaîtrait vers 5 s. Bon choix si un programme attendait le texte entier en 6 s."
         },
         {
-          "t": "Passer en fast mode",
+          "t": "Passer en fast mode, pour écrire jusqu'à 2,5 fois plus vite",
           "ok": false,
-          "why": "La génération finirait plus tôt, pour le double du prix, et l'écran resterait vide jusque-là. À garder pour une réponse attendue en entier."
+          "why": "Tentant, car c'est le plus gros gain sur la durée. Mais 0,8 + 8,2 ÷ 2,5 donne encore 4,1 s, pour le double du prix. Bon choix si la réponse devait arriver d'un bloc."
         },
         {
-          "t": "Afficher la réponse en streaming",
+          "t": "Passer en streaming, pour montrer chaque phrase une fois contrôlée",
           "ok": true,
-          "why": "Le texte existe dès 0,8 seconde, mais personne ne le voit avant 9. L'afficher à mesure qu'il arrive supprime presque toute l'attente ressentie."
+          "why": "Le vendeur n'attend que la première phrase : écrite et contrôlée, elle peut s'afficher vers 1,3 s. Le filtre travaille phrase par phrase, donc il ne bloque pas l'affichage."
         }
       ],
-      "takeaway": "Quand le premier texte arrive vite et l'écran reste vide, le problème est l'affichage."
+      "takeaway": "Quand une personne lit, compte le délai avant le premier texte visible, pas la durée totale. Un contrôle phrase par phrase reste compatible avec le streaming."
     },
     {
       "id": "latence-03",
@@ -131,30 +131,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un programme attend de Claude un JSON complet en 6 s. Il en faut presque toujours 7 à 8 : 0,6 s avant le premier token, puis la génération. Le schéma demande :\n\n- 12 valeurs courtes, envoyées à la facturation\n- 18 résumés et citations, pour une page du site fermée depuis\n\nQue changes-tu ?",
+      "stem": "Un programme doit recevoir un objet JSON entier en 6 s. Il l'attend 8 s, dont 0,6 s avant le premier token. L'objet contient :\n\n- 12 valeurs, 60 tokens, lues par la facturation à chaque dossier\n- 18 résumés, 440 tokens, ouverts par un juriste 3 fois en mai, sur 40 000 dossiers\n\nQuel changement tient les 6 s ?",
       "options": [
         {
-          "t": "Streamer l'objet vers le programme",
+          "t": "Streamer l'objet vers le programme, champ après champ",
           "ok": false,
-          "why": "Le programme a besoin de l'objet entier, donc de la fin. Le streaming aide une personne qui lit le texte à mesure."
+          "why": "Tentant, car les premiers champs partent dès 0,6 s. Mais le programme a besoin de l'objet entier, donc de la fin. Bon choix pour une personne qui lit le texte à mesure."
         },
         {
-          "t": "Doubler les requêtes qui dépassent 5 secondes",
+          "t": "Demander valeurs et résumés par deux appels parallèles, puis assembler l'objet",
           "ok": false,
-          "why": "Toutes les requêtes sont lentes, parce qu'elles écrivent trop. La seconde le serait autant. Ce levier vise une durée qui varie au hasard."
+          "why": "Tentant, car le travail est partagé. Mais les résumés font 88 % de l'écriture : 6,5 s, plus 0,6 s de départ, soit 7,1 s. Bon choix si les deux parties avaient la même taille."
         },
         {
-          "t": "Retirer du schéma les résumés et les citations",
+          "t": "Sortir les résumés du schéma, et les produire à la demande",
           "ok": true,
-          "why": "La génération prend presque tout le temps, et ces longs textes ne servent plus à rien. On enlève du travail sans toucher au modèle."
+          "why": "L'écriture prend 7,4 s, et 440 tokens sur 500 ne servent presque jamais. Sans eux, l'objet arrive en 1,5 s environ, et le juriste garde ce dont il a besoin."
         },
         {
-          "t": "Mettre en cache le schéma et les consignes",
+          "t": "Mettre en cache le schéma et les consignes, en tête du prompt",
           "ok": false,
-          "why": "Ce levier agit sur les 0,6 seconde de départ, et il en manque deux. Bon choix quand la lecture du prompt domine."
+          "why": "Tentant, car ce texte est le même à chaque dossier. Mais ce levier n'agit que sur les 0,6 s de départ, et il faut gagner 2 s. Bon choix quand la lecture du prompt domine."
         }
       ],
-      "takeaway": "Avant d'accélérer la sortie, retire ce que personne ne lit."
+      "takeaway": "Avant d'accélérer une sortie, regarde qui lit chaque champ. Ce qui sert rarement se produit à la demande."
     },
     {
       "id": "latence-04",
@@ -195,35 +195,35 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "À chaque question, Claude demande dans une même réponse trois lectures : le stock, le prix et le délai. Elles durent 1,2, 1,5 et 1,8 seconde, et tes traces montrent 4,5 secondes d'attente. Tu réécris la partie du harness qui traite ces appels. Quels choix gardent l'attente à 1,8 seconde, maintenant et aux tours suivants ? Choisis deux réponses.",
+      "stem": "Une réponse de Claude contient trois `tool_use` : stock, prix, livraison. Journal de ton harness :\n\n- stock de 0 à 1,2 s, prix de 1,2 à 2,7 s, livraison de 2,7 à 4,5 s\n- une fois sur vingt, le prix échoue ; les deux autres résultats partent, et l'API répond 400\n\nQue changer pour finir les lectures en moins de 2 s, sans aucune erreur 400 ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Demander dans le system prompt de grouper les lectures",
+          "t": "Demander dans le system prompt de grouper les lectures indépendantes",
           "ok": false,
-          "why": "Claude les groupe déjà. Cette consigne aide quand les appels arrivent un par un, sur trois tours."
+          "why": "Tentant, car les lectures se suivent. Mais Claude les a déjà demandées ensemble : c'est ton code qui les met en file. Bon choix si chaque appel arrivait dans une réponse à part."
         },
         {
-          "t": "Lancer les trois lectures en même temps dans ton code",
+          "t": "Exécuter les trois lectures en même temps, avec `asyncio.gather`",
           "ok": true,
-          "why": "4,5 secondes, c'est la somme des trois durées. Lancées ensemble, elles durent autant que la plus lente."
+          "why": "Le journal montre des lectures en file : 4,5 s, c'est leur somme. Lancées ensemble, elles durent autant que la plus lente, 1,8 s."
         },
         {
-          "t": "Fixer `disable_parallel_tool_use` à `true` pour garder l'ordre",
+          "t": "Fixer `disable_parallel_tool_use` à `true`, pour traiter un appel à la fois",
           "ok": false,
-          "why": "Claude ne demanderait plus qu'un outil par réponse. Ce réglage sert quand les actions ont un ordre ou un effet."
+          "why": "Tentant, car un appel seul semble plus simple à suivre. Mais les durées s'additionnent toujours, avec deux passages de Claude en plus. Bon choix pour des actions qui ont un ordre."
         },
         {
-          "t": "Rendre les trois résultats dans un seul message utilisateur",
+          "t": "Rendre un `tool_result` pour chaque appel, avec `is_error` en cas d'échec",
           "ok": true,
-          "why": "C'est le format attendu après des appels groupés. Claude continue ainsi à les demander ensemble."
+          "why": "Trois appels, deux résultats : l'API refuse la requête. Un échec est aussi un résultat, et Claude peut alors répondre sans le prix."
         },
         {
-          "t": "Poser un timeout de 2 secondes sur chacune des lectures",
+          "t": "Relancer la lecture du prix quand elle échoue, avant de répondre à Claude",
           "ok": false,
-          "why": "Aucune lecture ne dépasse 1,8 seconde, donc rien ne changerait. Un timeout protège contre un outil qui se bloque."
+          "why": "Tentant, car l'échec est rare. Mais une seconde lecture de 1,5 s dépasse les 2 s, et un second échec ramène le 400. Bon complément quand le délai laisse de la place."
         }
       ],
-      "takeaway": "Claude propose le parallélisme, ton code le réalise."
+      "takeaway": "Claude propose le parallélisme, ton code le réalise. Chaque appel reçoit un résultat, même quand il échoue."
     },
     {
       "id": "latence-06",
@@ -233,30 +233,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond en 7 s au p50 et 48 s au p99. Les requêtes lentes :\n\n- autant d'appels et de tokens que les autres\n- rapides quand on les rejoue\n- un seul tool call, la lecture d'un contrat, dure 30 à 40 s au lieu d'une\n\nQue mets-tu en place ?",
+      "stem": "Un agent répond en 7 s au p50 et en 48 s au p99. Deux traces types, avec les mêmes étapes :\n\n- médiane : modèle 5,2 s, `lire_client` 1 s, `lire_contrat` 0,8 s\n- lente : modèle 8,9 s, `lire_client` 1,1 s, `lire_contrat` 38 s\n- la lente, rejouée une heure après : 7 s\n\nQuel remède baisse le plus le p99 ?",
       "options": [
         {
           "t": "Un plafond de tours, avec une demande de conclure au dernier",
           "ok": false,
-          "why": "Les requêtes lentes ne font pas plus de tours que les autres. Ce plafond vise un agent qui s'enlise sur les cas difficiles."
+          "why": "Tentant, car une queue vient souvent d'un agent qui s'enlise. Mais les deux traces ont les mêmes étapes. Bon choix si les requêtes lentes faisaient plus de tours."
         },
         {
-          "t": "Une seconde requête au modèle, lancée après un délai",
+          "t": "Une seconde requête au modèle, lancée quand la première tarde",
           "ok": false,
-          "why": "L'attente n'est pas dans le modèle. Doubler l'appel aide quand la durée de génération varie au hasard, à travail égal."
+          "why": "Tentant, car le modèle aussi passe de 5,2 à 8,9 s. Mais on gagnerait 4 s au mieux sur 48. Bon choix si l'écart venait surtout de la génération."
         },
         {
-          "t": "Un timeout court sur les outils de lecture, puis un nouvel essai",
+          "t": "Un timeout court sur les lectures, suivi d'un nouvel essai",
           "ok": true,
-          "why": "L'attente est dans cet outil et ne se répète pas. Une lecture n'a pas d'effet de bord, donc on peut la relancer."
+          "why": "38 des 48 s sont dans une lecture qui prend d'habitude 0,8 s, et qui ne bloque plus quand on la rejoue. Elle n'écrit rien, donc on peut la couper tôt et la relancer."
         },
         {
-          "t": "Des lectures de contrats lancées en parallèle, avec `asyncio.gather`",
+          "t": "Les deux lectures lancées ensemble, avec `asyncio.gather`",
           "ok": false,
-          "why": "Une seule lecture prend tout ce temps, donc il n'y a rien à lancer en même temps qu'elle. Ce levier vise plusieurs lectures qui s'additionnent."
+          "why": "Tentant, car elles sont indépendantes. Mais l'attente devient celle de la plus lente, 38 s : on gagne 1 s. Bon choix quand plusieurs lectures moyennes s'additionnent."
         }
       ],
-      "takeaway": "Même travail et attente localisée : c'est un blocage, donc un timeout."
+      "takeaway": "Compare une requête lente à une requête médiane, étape par étape. L'écart le plus gros désigne le remède."
     },
     {
       "id": "latence-07",
@@ -265,30 +265,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un service de guichet ouvre de 9 h à 18 h :\n\n- prompt commun de 60 000 tokens, cache aux réglages par défaut\n- les clients arrivent par groupes, toutes les 20 à 40 minutes\n- le premier de chaque groupe attend 4 s avant la réponse, les suivants moins d'1 s\n\nQuel remède vise la cause ?",
+      "stem": "Un guichet ouvre à 9 h. Ses demandes partagent 60 000 tokens de règles, avec `\"cache_control\": {\"type\": \"ephemeral\"}`. Tokens lus dans le cache, puis attente :\n\n- 9 h 02 : 0 lu, 4,8 s\n- 9 h 04 : 60 000 lus, 0,9 s\n- 9 h 31 : 0 lu, 4 s\n- 9 h 33 : 60 000 lus, 0,8 s\n- 10 h 09 : 0 lu, 4,1 s\n\nQuel remède vise la cause ?",
       "options": [
         {
-          "t": "Écrire le cache par une requête à `max_tokens=0`, juste avant 9 h",
+          "t": "Écrire le cache juste avant 9 h, par une requête à `max_tokens=0`",
           "ok": false,
-          "why": "Seul le premier groupe en profiterait, car le cache expirerait avant le suivant. Bon remède quand le trafic est continu après l'ouverture."
+          "why": "Tentant, car la première demande du jour est la plus lente. Mais celles de 9 h 31 et de 10 h 09 resteraient froides. Bon choix si le trafic était continu après l'ouverture."
         },
         {
-          "t": "Envoyer la première requête seule, puis les autres après son premier token",
+          "t": "Retirer du début du prompt ce qui change d'une demande à l'autre",
           "ok": false,
-          "why": "Le premier client attendrait toujours 4 secondes. Cet ordre sert pour un lot de requêtes lancées ensemble."
+          "why": "Tentant devant des lectures à 0. Mais à 9 h 04 et 9 h 33, les 60 000 tokens sont relus : le début est donc stable. Bon choix si chaque demande affichait 0."
         },
         {
-          "t": "Réduire le prompt commun, pour que la lecture à froid soit plus courte",
+          "t": "Réduire les règles de moitié, pour une lecture à froid plus courte",
           "ok": false,
-          "why": "Il faudrait en retirer les trois quarts pour passer de 4 secondes à une. Utile si le cache était froid à chaque requête."
+          "why": "Tentant, car la lecture à froid fait toute l'attente. Mais on perd des règles, et il resterait environ 2 s. Bon choix si le cache ne pouvait pas durer d'une demande à l'autre."
         },
         {
-          "t": "Choisir pour ce cache la durée d'une heure, au lieu de cinq minutes",
+          "t": "Passer ce cache à une heure, malgré une écriture plus chère",
           "ok": true,
-          "why": "Entre deux groupes, le cache de cinq minutes a expiré. Celui d'une heure tient jusqu'au groupe suivant, et chaque lecture le prolonge."
+          "why": "Après 2 minutes, le cache est relu. Après 27 ou 36 minutes, il a expiré, car sa durée par défaut est de 5 minutes. Une heure couvre ces deux creux."
         }
       ],
-      "takeaway": "Lent après un creux, rapide ensuite : pense au cache froid. Compare la durée du creux à celle du cache."
+      "takeaway": "Une lecture de cache à 0 a plusieurs causes. Regarde le temps écoulé depuis la demande précédente, et compare-le à la durée du cache."
     },
     {
       "id": "latence-08",
@@ -434,30 +434,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de réservation répond en 9 secondes : 1 seconde de Claude, 6 secondes pour l'unique outil, qui lit un tarif chez un partenaire, puis 2 secondes de Claude pour rédiger. Le partenaire n'ira pas plus vite. Trois demandes sur quatre portent sur un trajet et une date déjà vus depuis moins de cinq minutes, et un tarif de cinq minutes est accepté. Quel changement gagne le plus ?",
+      "stem": "Un assistant de réservation répond en 9 s : Claude 1 s, l'outil `tarif` 6 s chez un partenaire, puis Claude 2 s pour rédiger. Par contrat, un tarif lu reste vendable dix minutes. Cinq demandes typiques :\n\n- 10 h 00 : Lyon-Nice, 3 mai\n- 10 h 01 : Paris-Brest, 4 mai\n- 10 h 03 : Lyon-Nice, 3 mai\n- 10 h 04 : Lyon-Nice, 3 mai\n- 10 h 06 : Paris-Brest, 4 mai\n\nQuel changement gagne le plus, en moyenne ?",
       "options": [
         {
-          "t": "Garder chaque tarif cinq minutes dans l'application, par trajet et date",
+          "t": "Garder les tarifs lus dans l'application, par trajet et date",
           "ok": true,
-          "why": "Trois demandes sur quatre ne paient plus les 6 secondes, soit 4,5 secondes gagnées en moyenne. La clé contient tout ce qui change le tarif, et le retard est accepté."
+          "why": "Trois demandes sur cinq répètent un trajet et une date vus depuis moins de dix minutes. Elles évitent les 6 s, soit 3,6 s gagnées en moyenne, plus que tout le temps de Claude."
         },
         {
           "t": "Baisser l'effort du modèle, pour raccourcir ses deux passages",
           "ok": false,
-          "why": "Claude ne pèse que 3 secondes en tout, donc le gain reste plus petit. Bon levier quand la génération domine."
+          "why": "Tentant, car ce gain toucherait chaque demande. Mais Claude ne pèse que 3 s en tout, donc on gagne moins de 3 s. Bon choix quand la génération domine."
         },
         {
-          "t": "Lancer l'outil en parallèle avec `asyncio.gather`, dans ton code",
+          "t": "Lire le tarif dans ton code, avant le premier passage de Claude",
           "ok": false,
-          "why": "Il n'y a qu'un outil, donc rien à lancer en même temps que lui. Bon levier quand plusieurs lectures indépendantes s'additionnent."
+          "why": "Tentant, car on supprime un aller-retour. Mais les 6 s du partenaire restent, et on gagne 1 s au plus. Bon choix quand beaucoup d'appels courts se suivent."
         },
         {
-          "t": "Rendre l'outil asynchrone, pour que Claude avance sur autre chose",
+          "t": "Rendre l'outil asynchrone, pour que Claude avance pendant l'appel",
           "ok": false,
-          "why": "Toute la réponse dépend du tarif : Claude n'a rien d'autre à faire, et livrer le résultat plus tard demande un tour de plus. Bon levier pour un outil de plusieurs minutes."
+          "why": "Tentant, car l'outil est le plus long. Mais Claude n'a rien à rédiger sans le tarif, et le tour de plus coûte du temps. Bon choix pour un outil de plusieurs minutes, avec un autre travail à faire."
         }
       ],
-      "takeaway": "Un seul outil lent : garde son résultat si la demande revient, ou rends-le asynchrone si Claude peut avancer sans lui."
+      "takeaway": "Devant un seul outil lent, regarde si les mêmes demandes reviennent et combien de temps la réponse reste valable. Puis calcule le gain moyen."
     }
   ]
 }

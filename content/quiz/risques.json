@@ -28,25 +28,25 @@
     },
     {
       "id": "risques-02", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un agent documentaire est ouvert à des visiteurs anonymes, limités à 10 requêtes par minute. En une nuit, la facture est multipliée par trente, avec un nombre de requêtes normal. Les traces montrent des messages de 50 tokens, venus chacun d'un visiteur différent, qui déclenchent 40 à 60 tours d'outils. Une question ordinaire en demande cinq. Quel contrôle agit sur la cause ?",
+      "stem": "Un agent documentaire répond à des visiteurs anonymes, limités à 10 messages par minute. Voici la nuit de samedi, puis une nuit ordinaire :\n\n- visiteurs : 1 900, contre 2 000\n- messages : 2 100, contre 2 200\n- taille moyenne d'un message : 50 tokens, contre 60\n- tokens lus par Claude : 3 milliards, contre 100 millions\n\nQuel contrôle agit sur la cause ?",
       "options": [
-        {"t": "Une limite de messages par visiteur et par jour, tenue par la gateway", "ok": false, "why": "Chaque visiteur n'envoie qu'un message, et un seul suffit à provoquer 60 tours. Bon contrôle contre un robot qui en envoie des milliers."},
-        {"t": "Un quota de tokens par minute pour tous les visiteurs, tenu par la gateway", "ok": false, "why": "Quelques demandes gonflées le rempliraient, et les visiteurs ordinaires seraient refusés. Bon partage entre un agent public et des clients payants."},
-        {"t": "Une limite de dépense par mois, sur un workspace réservé à l'agent", "ok": false, "why": "Elle couperait l'agent pour tout le monde, une fois l'argent dépensé. Bon dernier recours, derrière un plafond plus proche de la source."},
-        {"t": "Un plafond de tours pour chaque demande, tenu par le harness", "ok": true, "why": "L'amplification vient de la boucle. Un plafond ferme, hors du modèle, borne le coût de chaque demande et laisse passer les questions ordinaires."}
+        {"t": "Un quota de messages par visiteur et par jour, tenu par la gateway", "ok": false, "why": "Presque chaque visiteur n'a envoyé qu'un message, et leur nombre n'a pas bougé. Bon contrôle contre un robot qui en envoie des milliers."},
+        {"t": "Une taille maximale de message, vérifiée par un comptage de tokens", "ok": false, "why": "Les tokens explosent, donc on pense à borner l'entrée. Mais les messages font 50 tokens, moins que d'habitude. Bon contrôle contre un visiteur qui colle un document géant."},
+        {"t": "Une limite de dépense mensuelle, sur un workspace réservé à l'agent", "ok": false, "why": "Elle arrête la facture, puis coupe l'agent pour tous les visiteurs, même ordinaires. Bon dernier recours, derrière un plafond plus proche de la source."},
+        {"t": "Un plafond de tours et de coût par demande, tenu par le harness", "ok": true, "why": "Divise : 1,4 million de tokens par message, contre 45 000. Ni le nombre ni la taille des messages n'ont grandi, donc c'est la boucle d'agent qui amplifie. Le plafond la borne."}
       ],
-      "takeaway": "Contre un denial of wallet, borne la consommation de chaque demande, pas seulement leur nombre."
+      "takeaway": "Contre un denial of wallet, divise la consommation par le nombre de demandes. Si une petite demande coûte très cher, borne chaque demande, pas leur nombre."
     },
     {
       "id": "risques-03", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Une plateforme sert 80 clients dans la même organisation Claude. Chaque lundi, un client lance un import : peu de requêtes, mais 100 000 tokens chacune, pendant trois heures. Les 79 autres, dont l'usage est stable, reçoivent alors des erreurs 429. Que mettre en place ?",
+      "stem": "Une plateforme sert 80 clients dans la même organisation Claude. Le lundi matin, presque tous reçoivent des erreurs 429. En mars, doubler la limite n'a aidé que deux semaines. Trafic par minute :\n\n- client A : 6 requêtes, 600 000 tokens\n- les 79 autres réunis : 400 requêtes, 300 000 tokens\n\nQue mettre en place ?",
       "options": [
-        {"t": "Un quota de requêtes par client, et un retry avec un délai croissant", "ok": false, "why": "L'import envoie peu de requêtes, donc ce quota ne l'arrêterait pas. Et un retry couvre quelques secondes, pas trois heures."},
-        {"t": "Un quota de tokens par client, et une file séparée pour les imports", "ok": true, "why": "Le client de l'import ne peut plus consommer la part des autres. Son travail avance au rythme qu'on lui alloue."},
-        {"t": "Un rate limit plus élevé pour l'organisation, et une alerte à 80 %", "ok": false, "why": "L'import suivant peut absorber aussi cette nouvelle limite. Bon choix quand tous les clients grandissent en même temps."},
-        {"t": "Une clé d'API par client, et un suivi de la dépense de chaque clé", "ok": false, "why": "Des clés séparées partagent toujours le même rate limit. Bon choix pour attribuer les coûts ou révoquer un accès."}
+        {"t": "Un quota de requêtes par client, et un retry avec un délai croissant", "ok": false, "why": "Les autres clients envoient environ 5 requêtes chacun, le client A en envoie 6 : ce quota ne les distingue pas. Bon choix si un client envoyait des milliers de petites requêtes."},
+        {"t": "Un quota de tokens par client, et une file à part pour les gros volumes", "ok": true, "why": "Un seul client prend les deux tiers des tokens avec 6 requêtes. Un quota dans cette unité protège la part des autres, et son travail avance au rythme qu'on lui alloue."},
+        {"t": "Un rate limit plus élevé pour l'organisation, et une alerte à 80 %", "ok": false, "why": "C'est déjà fait : en mars, la place gagnée a été reprise en deux semaines. Bon choix quand tous les clients grandissent en même temps."},
+        {"t": "Une clé d'API par client, et un suivi de la dépense de chaque clé", "ok": false, "why": "Tu verrais mieux qui consomme, mais ces clés partagent le même rate limit. Bon choix pour attribuer les coûts ou révoquer l'accès d'un seul client."}
       ],
-      "takeaway": "Un quota partagé, sans part réservée à chaque tenant, crée un risque de voisin bruyant (*noisy neighbor*)."
+      "takeaway": "Un quota partagé, sans part réservée à chaque tenant, crée un risque de voisin bruyant (*noisy neighbor*). Compte la part de chacun dans l'unité qui s'épuise : le token."
     },
     {
       "id": "risques-04", "obj": ["A5.3"], "type": "single", "level": 3,
@@ -73,14 +73,14 @@
     },
     {
       "id": "risques-06", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Un service critique repose sur un seul modèle Claude, appelé par l'API Claude. La direction accepte une panne de deux heures. Elle craint en revanche que ce modèle soit retiré dans l'année, alors que le service doit durer cinq ans. Quel plan répond à cette crainte ?",
+      "stem": "Un service trie des dossiers avec un modèle Claude, par l'API Claude. L'an dernier, changer de modèle a faussé 3 % des tris. Le budget couvre un seul chantier.\n\n- panne tolérée : deux heures\n- retrait du modèle : juin sur l'API Claude, décembre sur Amazon Bedrock\n- durée prévue du service : cinq ans\n\nLequel choisir ?",
       "options": [
-        {"t": "Le même modèle ouvert sur Amazon Bedrock, avec une bascule testée", "ok": false, "why": "Un retrait du modèle finirait par toucher les deux plateformes. Bon plan contre une panne d'opérateur, que la direction accepte."},
-        {"t": "Une version datée du modèle, figée dans la configuration du service", "ok": false, "why": "Une pinned version a elle aussi une fin de vie. Bon plan contre un changement de comportement non voulu."},
-        {"t": "Un successeur évalué à l'avance, avec des prompts prêts à migrer", "ok": true, "why": "Contre un retrait, le contrôle est la capacité à migrer vite : jeu d'evals, prompts portables et calendrier de retrait suivi."},
-        {"t": "Une file d'attente et un traitement manuel, exercés chaque trimestre", "ok": false, "why": "Ils tiennent quelques heures, pas les années qui restent. Bon plan contre un incident court."}
+        {"t": "Passer sur Amazon Bedrock avec le même modèle, après un test de charge", "ok": false, "why": "Tu gardes le même modèle et tu gagnes six mois. Mais il y disparaît aussi en décembre, et le service dure cinq ans. Bon plan contre une longue panne chez l'opérateur."},
+        {"t": "Figer la version datée du modèle, et relire un échantillon chaque jour", "ok": false, "why": "Après les 3 % de tris faussés, figer rassure. Mais une pinned version a la même date de retrait. Bon plan contre un changement de comportement non voulu."},
+        {"t": "Évaluer un autre modèle sur des cas réels, et y adapter les prompts", "ok": true, "why": "Le retrait arrive partout dans l'année, donc il faudra changer. Seule une migration préparée, avec des evals, tient cinq ans et évite de refaire l'erreur de l'an dernier."},
+        {"t": "Mettre les dossiers en file d'attente, et former une équipe au tri manuel", "ok": false, "why": "Ce plan couvre quelques heures, et la panne de deux heures est déjà acceptée. Il ne remplace pas un modèle retiré. Bon plan pour un service qui ne peut pas s'arrêter."}
       ],
-      "takeaway": "Vérifie que le plan B couvre le scénario énoncé : panne d'opérateur et retrait de modèle sont deux risques distincts."
+      "takeaway": "Vérifie que le plan B couvre le scénario énoncé : changer d'opérateur traite une panne, pas le retrait d'un modèle, qui demande un successeur évalué à l'avance."
     },
     {
       "id": "risques-07", "obj": ["A5.3"], "type": "single", "level": 2,
@@ -95,37 +95,37 @@
     },
     {
       "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Une seule correction ce mois-ci. On classe par score (probabilité × impact × détection), mais un dommage grave et irréversible passe devant.\n\n- Horaires, 4×3×2 = 24 : parfois anciens, corrigés le jour même\n- Dossiers, 1×5×4 = 20 : une fiche médicale peut partir à l'extérieur, découvert des semaines plus tard\n- Relances, 3×3×2 = 18 : envoyées en double, avec excuses\n- Paie, 2×4×2 = 16 : un exercice effacé, restitué par la sauvegarde de la nuit\n\nQuel agent corriges-tu ?",
+      "stem": "Quatre agents, un seul chantier ce mois-ci. Scores bruts, sans les contrôles (probabilité × impact × détection) :\n\n- Paie, 3×5×2 = 30 : peut effacer un exercice entier, mais la sauvegarde est restaurée en test chaque mois\n- Horaires, 4×3×2 = 24 : affiche un horaire ancien, corrigé le jour même\n- Dossiers, 1×5×4 = 20 : peut montrer une analyse médicale à un autre patient\n- Relances, 3×3×2 = 18 : envoie des doublons, impossibles à rappeler\n\nQuel agent corriges-tu ?",
       "options": [
-        {"t": "L'agent des horaires", "ok": false, "why": "Il a le score le plus haut, mais son erreur se répare le jour même. Bon choix si les quatre dommages étaient réparables."},
-        {"t": "L'agent de paie", "ok": false, "why": "Perdre un exercice serait grave, mais la sauvegarde le rend : le dommage se répare. Sans copie, il serait irréversible lui aussi."},
-        {"t": "L'agent des dossiers", "ok": true, "why": "Une donnée de santé partie à l'extérieur ne se rattrape pas. Un dommage grave et irréversible passe devant le score, même quand il est peu probable."},
-        {"t": "L'agent des relances", "ok": false, "why": "Un message parti ne se rappelle pas, mais un doublon gêne sans nuire. Il faut les deux critères : grave et irréversible."}
+        {"t": "L'agent des horaires", "ok": false, "why": "Une fois la paie écartée, c'est le score le plus haut. Mais son erreur se répare le jour même. Bon choix si les quatre dommages étaient réparables."},
+        {"t": "L'agent de paie", "ok": false, "why": "Son score brut est le plus haut, et la perte fait peur. Mais une sauvegarde testée chaque mois rend l'exercice : le dommage se répare. Bon choix si cette restauration n'avait jamais été essayée."},
+        {"t": "L'agent des dossiers", "ok": true, "why": "Une analyse lue par un autre patient ne se reprend pas, et rien ne la protège aujourd'hui. Un dommage grave et irréversible passe devant le score, même quand il est rare."},
+        {"t": "L'agent des relances", "ok": false, "why": "Un message parti ne revient pas, mais un doublon gêne sans nuire. Il faut les deux critères : irréversible et grave. Bon choix si ces relances débitaient le client."}
       ],
-      "takeaway": "L'irréversible et grave passe d'abord, même avec un score plus bas."
+      "takeaway": "Retire d'abord l'effet des contrôles testés, puis cherche le dommage à la fois grave et irréversible. Il passe devant un score plus élevé."
     },
     {
       "id": "risques-09", "obj": ["A5.3"], "type": "multi", "level": 3,
-      "stem": "Un agent interne lit une base documentaire relue par l'équipe et répond aux salariés dans un chat. On lui ajoute deux outils : la lecture des e-mails entrants et l'appel de n'importe quelle URL. Quels scénarios deviennent possibles avec ces outils et doivent entrer au registre ? Choisis deux réponses.",
+      "stem": "Un agent répond aux salariés dans un chat, avec une base confidentielle qu'il ne peut pas modifier. On lui ajoute deux outils de lecture :\n\n- `read_inbox` : il traite chaque e-mail reçu à l'adresse publique\n- `open_url` : il ouvre n'importe quelle page web\n\nQuels scénarios deviennent possibles avec ces outils ? Choisis deux réponses.",
       "options": [
-        {"t": "Le modèle est retiré par le fournisseur, et l'agent cesse de répondre", "ok": false, "why": "Ce risque existait déjà avant l'ajout des deux outils. Il devrait figurer au registre depuis le début."},
-        {"t": "Un e-mail externe donne des ordres, et l'agent envoie des documents vers une URL", "ok": true, "why": "Les deux outils ajoutent le contenu non fiable et la sortie. Avec les données internes, le chemin d'exfiltration est complet."},
-        {"t": "Un salarié pose une question très large, et l'agent enchaîne trop de tours", "ok": false, "why": "Un salarié pouvait déjà le provoquer avec la seule base documentaire. Le plafond de tours était nécessaire dès le départ."},
-        {"t": "Un inconnu inonde la boîte d'e-mails, et l'agent épuise le quota de l'équipe", "ok": true, "why": "Une personne extérieure peut désormais déclencher du travail d'agent. L'épuisement de quota devient possible sans compte."},
-        {"t": "Un document de la base est périmé, et l'agent donne une consigne dépassée", "ok": false, "why": "Ce scénario ne dépend pas des nouveaux outils. Il relève de la fraîcheur du corpus existant."}
+        {"t": "Un salarié colle un e-mail piégé dans le chat, et l'agent suit ses consignes", "ok": false, "why": "Le scénario parle d'e-mail, mais il passe par le chat, qui existait déjà. Il aurait dû figurer au registre dès le premier jour."},
+        {"t": "Un e-mail externe donne des ordres, et l'agent place un extrait dans une URL", "ok": true, "why": "Lecture seule ne veut pas dire sans fuite : l'adresse demandée peut porter des données. Base confidentielle, texte d'un inconnu et sortie vers le web forment un chemin d'exfiltration."},
+        {"t": "Un e-mail piégé modifie un document de la base, et les réponses deviennent fausses", "ok": false, "why": "L'agent ne peut pas modifier la base, et les deux outils ne font que lire. Ce scénario serait à inscrire si l'agent pouvait ajouter des documents."},
+        {"t": "Un inconnu envoie des milliers d'e-mails, et l'agent épuise le quota de l'équipe", "ok": true, "why": "L'agent traite chaque e-mail d'une adresse publique. Une personne sans compte peut donc déclencher son travail, ce que le chat réservé aux salariés empêchait."},
+        {"t": "Une page web piégée fait répondre l'agent à un client, depuis l'adresse publique", "ok": false, "why": "Une page peut bien contenir des ordres, mais `read_inbox` ne sait que lire : aucun outil n'envoie d'e-mail. Ce scénario apparaîtrait avec un outil d'envoi."}
       ],
-      "takeaway": "Un nouvel outil se juge avec les autres : c'est la combinaison qui crée le scénario."
+      "takeaway": "À chaque nouvel outil, demande ce que la combinaison ouvre : qui peut maintenant écrire à l'agent, et par où une donnée peut sortir, même avec un outil de lecture."
     },
     {
       "id": "risques-10", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Une enseigne prépare deux agents et ne peut en sécuriser qu'un avant le lancement. L'agent du site public rembourse jusqu'à 80 euros sur un simple numéro de commande, sans compte, et l'argent parti ne se récupère pas. L'agent d'exploitation peut supprimer toute la base de recherche : deux administrateurs nommés y ont accès, et la restauration est testée chaque mois. Lequel passe d'abord ?",
+      "stem": "Une enseigne ne peut sécuriser qu'un de ses deux agents avant le lancement.\n\n- Site public : il rembourse jusqu'à 80 euros sur un numéro de commande, sans compte, 50 fois par jour au plus. Aucun abus pendant le pilote, réservé aux employés\n- Exploitation : deux administrateurs peuvent lui faire effacer l'index de recherche. C'est arrivé l'an dernier : restauré en deux jours, 30 000 euros de ventes perdues\n\nLequel passe d'abord ?",
       "options": [
-        {"t": "L'agent public, car un inconnu peut recommencer sans fin et l'argent ne revient pas", "ok": true, "why": "L'accès ouvert donne une probabilité haute, et l'effet est irréversible. Une petite perte répétée des milliers de fois devient une grosse perte."},
-        {"t": "L'agent d'exploitation, car une base entière pèse plus lourd que 80 euros", "ok": false, "why": "La restauration testée rend la base, donc l'impact baisse. Bon choix si aucune sauvegarde n'avait été vérifiée."},
-        {"t": "L'agent d'exploitation, car un administrateur se trompe plus souvent qu'un client ne fraude", "ok": false, "why": "Deux personnes nommées ont bien moins d'occasions qu'un site ouvert à tous. L'argument compterait si toute l'entreprise avait cet accès."},
-        {"t": "Aucun des deux, car il faut un premier incident pour noter la probabilité", "ok": false, "why": "Un agent qui n'est pas lancé n'a pas d'historique. On note d'après l'accès, puis on corrige la note avec les incidents réels."}
+        {"t": "Le site public : le scénario y est plus probable, et peut se répéter chaque jour", "ok": true, "why": "Sans compte, n'importe qui peut essayer. Au plafond, 50 × 80 = 4 000 euros partent par jour, sans retour : plus que l'incident de l'an dernier en huit jours."},
+        {"t": "L'exploitation : un seul incident y dépasse une semaine de fraude au plafond", "ok": false, "why": "C'est vrai : 30 000 euros contre 28 000. Mais l'index se restaure, et deux personnes connues ont peu d'occasions. Bon choix si l'agent public exigeait un compte."},
+        {"t": "L'exploitation : l'incident y est déjà arrivé, alors que le pilote n'a rien montré", "ok": false, "why": "Le pilote était réservé aux employés : il ne dit rien des inconnus à venir. On note la probabilité d'après l'accès. L'argument vaudrait après des mois d'ouverture au public."},
+        {"t": "Le site public : chaque incident y est plus grave qu'une recherche en panne", "ok": false, "why": "Bon agent, mauvaise raison : un abus coûte 80 euros, la panne 30 000. C'est la probabilité qui décide ici, pas l'impact d'un cas isolé."}
       ],
-      "takeaway": "Demande qui peut déclencher le scénario, et si l'effet s'annule. Un accès ouvert et un effet définitif passent devant un scénario plus spectaculaire."
+      "takeaway": "Demande qui peut déclencher le scénario, et si l'effet s'annule. L'absence d'incident dans un pilote fermé ne prouve rien pour un accès ouvert à tous."
     }
   ]
 }

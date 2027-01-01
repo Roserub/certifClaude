@@ -101,30 +101,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Le p95 d'un agent passe de 6 à 35 s, à trafic habituel (100 demandes par minute), sans 429. Dans une trace :\n\n- 4 appels à Claude, aussi rapides qu'hier\n- 1 appel à l'API de facturation : 9 s au lieu de 1\n\nCette API accepte 10 connexions. Que fais-tu en premier ?",
+   "stem": "Le p95 d'un agent passe de 6 à 35 s. Le trafic reste à 100 demandes par minute, sans 429. Mesures d'hier, puis d'aujourd'hui :\n\n- quatre appels à Claude : 4 s, puis 5 s\n- un appel à la facturation : 1 s, puis 9 s\n- ses connexions : 2 sur 10, puis 10 sur 10\n- processeur de sa base : 30 %, puis 98 %\n\nQue fais-tu en premier ?",
    "options": [
     {
-     "t": "Demander un rate limit plus élevé, pour absorber la pointe",
+     "t": "Ouvrir vingt connexions à la facturation, pour vider sa file d'attente",
      "ok": false,
-     "why": "Sans erreur 429, le quota ne freine rien. Ce serait utile si les appels à Claude étaient rejetés ou mis en attente."
+     "why": "Tentant : sur le papier, vingt connexions suffiraient. Mais la base est à 98 % de processeur, et plus d'appels à la fois la ralentiraient encore. Bon choix si elle avait de la marge."
     },
     {
-     "t": "Traiter la lenteur de la facturation, pour libérer ses connexions",
+     "t": "Ramener l'appel de facturation à une seconde, pour libérer ses connexions",
      "ok": true,
-     "why": "À 9 secondes par appel, 10 connexions ne servent plus que 67 demandes par minute, contre 600 hier. La file se forme là."
+     "why": "À 9 s par appel, dix connexions servent 67 demandes par minute, pour 100 reçues : la file se forme là. À 1 s, elles en serviraient 600. C'est la durée de l'appel qui a changé."
     },
     {
-     "t": "Prendre un modèle plus rapide, pour raccourcir les quatre appels",
+     "t": "Prendre un modèle plus rapide, pour raccourcir les quatre appels à Claude",
      "ok": false,
-     "why": "Les appels à Claude durent autant qu'hier, et la file se trouve ailleurs. Bonne piste si la génération dominait la durée."
+     "why": "Claude n'explique qu'une seconde sur les 29 perdues. Le reste vient de la facturation et de sa file. Bon choix si la génération dominait la durée."
     },
     {
-     "t": "Compacter l'historique plus tôt, pour alléger les longues sessions",
+     "t": "Ajouter des instances de l'agent, pour absorber les demandes en attente",
      "ok": false,
-     "why": "Un contexte trop long ralentirait les appels à Claude, or leur durée n'a pas bougé. À faire si seules les longues sessions souffraient."
+     "why": "Réflexe courant devant une file. Mais les nouvelles instances attendraient les mêmes dix connexions. Bon choix si les serveurs de l'agent étaient saturés."
     }
    ],
-   "takeaway": "Un outil lent réduit la capacité comme un quota : connexions occupées = appels par seconde × durée d'un appel."
+   "takeaway": "Un outil lent réduit la capacité comme un quota : connexions occupées = appels par seconde × durée d'un appel. Avant d'ouvrir plus de connexions, vérifie que l'outil peut les servir."
   },
   {
    "id": "archi-03",
@@ -133,30 +133,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un assistant RH filtre sa recherche avec l'identité vérifiée du salarié, et l'API de paie reçoit ses droits. Un stagiaire demande « quel est mon plafond de frais ? » et reçoit celui d'un directeur. La trace de sa demande dure 40 millisecondes en tout, et aucun token ne lui est facturé. Où est le défaut ?",
+   "stem": "Un stagiaire demande à l'assistant RH « quel est mon plafond de frais ? » et reçoit celui d'un directeur. Traces :\n\n- 9 h 02, directeur, même question : session, recherche, paie, Claude (3,8 s)\n- 9 h 05, stagiaire : session, réponse (40 ms)\n- 9 h 11, stagiaire, « et pour l'hôtel ? » : les quatre étapes (3,5 s), montant juste\n\nOù est le défaut ?",
    "options": [
     {
-     "t": "Dans la recherche, qui lit l'index avec un compte trop large",
+     "t": "Dans la session, qui garde l'identité de la personne précédente",
      "ok": false,
-     "why": "C'est le défaut classique, mais ici la recherche est filtrée. Et Claude aurait dû lire les passages trouvés, donc consommer des tokens."
+     "why": "Avec une identité mélangée, la recherche, la paie et Claude auraient quand même tourné. Aucun n'apparaît à 9 h 05. Bonne piste si la trace montrait toutes les étapes et le mauvais montant."
     },
     {
-     "t": "Dans le prompt caching, qui partage le préfixe entre salariés",
+     "t": "Dans le prompt caching, qui partage un préfixe entre salariés",
      "ok": false,
-     "why": "Le prompt caching évite de relire un préfixe, il ne sert jamais une réponse toute faite. Et une lecture du cache se facture, même peu."
+     "why": "La même question, trois minutes plus tard, y fait penser. Mais le prompt caching évite seulement de relire un préfixe : Claude rédige quand même. Or il est absent de cette trace."
     },
     {
-     "t": "Dans l'appel à la paie, qui part avec les droits d'un compte de service",
+     "t": "Dans le cache de la paie, qui range un montant sans le salarié",
      "ok": false,
-     "why": "La paie reçoit les droits du salarié, et Claude aurait encore dû rédiger la réponse. Ce serait la cause avec un compte administrateur et des tokens facturés."
+     "why": "Cette faute donnerait la même fuite. Mais Claude aurait dû rédiger la phrase, et 40 ms n'y suffisent pas. Ce serait la cause si la trace montrait Claude, sans appel à la paie."
     },
     {
-     "t": "Dans le cache de réponses, qui a la question pour seule clé",
+     "t": "Dans le cache de réponses, qui range un texte sous la question",
      "ok": true,
-     "why": "Une réponse en 40 millisecondes, sans aucun token, sort toute faite d'un cache de ton application. Le directeur avait posé la même question, donc la clé doit porter aussi l'identité."
+     "why": "Ni recherche, ni paie, ni Claude, en 40 ms : le texte est sorti tout fait. Il venait du directeur, qui avait posé la même question. La clé doit aussi porter l'identité."
     }
    ],
-   "takeaway": "Le contrôle d'accès vaut pour tous les chemins de lecture, cache de réponses compris."
+   "takeaway": "Le contrôle d'accès vaut pour tous les chemins de lecture, cache de réponses compris. Dans une trace, les étapes absentes parlent autant que les étapes lentes."
   },
   {
    "id": "archi-04",
@@ -266,30 +266,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un dossier défend un assistant de rédaction, qui s'appuie sur des modèles de courriers modifiés chaque mois. La première année, il annonce 300 000 € de gain, avec 60 % d'adoption moyenne et la moitié du temps gagné. Il annonce 210 000 € de coût : 180 000 € de construction et 30 000 € d'appels à l'API. Quelle remarque menace le plus sa conclusion ?",
+   "stem": "Dossier d'un assistant de rédaction, première année :\n\n- gain : 300 000 €, avec 60 % d'adoption et 50 % du temps gagné réutilisé\n- coût : 180 000 € de construction, 30 000 € d'appels à l'API\n- annexe : 48 % d'adoption au pilote. Une juriste et un développeur tiendront les modèles de courriers, à mi-temps chacun (95 000 € par poste)\n\nQuelle correction suffit, seule, à mettre le projet en perte ?",
    "options": [
     {
-     "t": "L'adoption : une moyenne de 50 % serait plus prudente que 60 %",
+     "t": "L'adoption : compter les 48 % du pilote, au lieu de 60 %",
      "ok": false,
-     "why": "Le gain tomberait à 250 000 €, encore au-dessus du coût. Ce serait la première critique si le dossier supposait 100 % d'adoption."
+     "why": "Le chiffre mesuré inquiète, et il faut corriger le dossier. Mais le gain tombe à 240 000 €, encore 30 000 € au-dessus du coût. Ce serait décisif sous 42 % d'adoption."
     },
     {
-     "t": "Le temps gagné : en compter 45 % serait plus prudent que la moitié",
+     "t": "Le temps réutilisé : compter 40 %, au lieu de 50 %",
      "ok": false,
-     "why": "Le gain tomberait à 270 000 €, encore au-dessus du coût. La remarque pèserait lourd si le dossier comptait chaque minute."
+     "why": "Hypothèse souvent trop optimiste, donc bonne à tester. Mais le gain tombe à 240 000 €, pour 210 000 € de coût. Ce serait décisif sous 35 % de temps réutilisé."
     },
     {
-     "t": "La maintenance : le suivi des courriers et les evals ne sont pas chiffrés",
+     "t": "Le suivi : compter les deux personnes de l'annexe",
      "ok": true,
-     "why": "Aucune ligne ne la compte. Avec des courriers modifiés chaque mois, elle pèse vite plusieurs dizaines de milliers d'euros par an, et peut absorber presque toute la marge de 90 000 €."
+     "why": "Deux mi-temps font un poste, soit 95 000 € absents du coût. Il passe à 305 000 €, au-dessus du gain de 300 000 €. La ligne oubliée pèse plus que les hypothèses affichées."
     },
     {
-     "t": "Le prix de l'API : des courriers plus longs doubleraient la facture",
+     "t": "Les appels : compter une facture d'API deux fois plus haute",
      "ok": false,
-     "why": "Doublée, cette facture ajouterait 30 000 €, soit un tiers de la marge. À regarder d'abord si les appels dominaient le coût."
+     "why": "Cela ajoute 30 000 €, soit un tiers de la marge de 90 000 €. À regarder d'abord si les appels dominaient le coût."
     }
    ],
-   "takeaway": "Dans un ROI, vérifie trois lignes : adoption, temps réutilisé, maintenance."
+   "takeaway": "Dans un ROI, cherche d'abord la ligne qui manque, souvent la maintenance. Refais ensuite le calcul : c'est la marge qui dit quelle correction renverse la décision."
   },
   {
    "id": "archi-08",
@@ -363,35 +363,35 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "Dans un service d'assurance, 8 % des demandes partent chez un conseiller, et la file grossit chaque jour. La moitié de ces cas arrive avec le motif « pièce jointe illisible ». Un conseiller passe trois de ses cinq minutes à rassembler les pièces. Les cas graves attendent leur tour comme les autres. Quelles actions améliorent le service sans relâcher le contrôle ? Choisis trois réponses.",
+   "stem": "Un assistant d'assurance passe ses cas douteux aux conseillers, et la file grossit chaque jour. Relevé :\n\n- 800 cas, servis par ordre d'arrivée : 410 pièces illisibles, 340 montants contestés, 50 blessés\n- par cas : 3 min pour réunir les documents, 2 min pour décider\n- montants contestés : le conseiller corrige Claude une fois sur trois\n- plaintes : surtout des blessés rappelés le lendemain\n\nQuelles actions retenir ? Choisis trois réponses.",
    "options": [
     {
-     "t": "Relever le seuil de doute, pour n'escalader que 4 % des demandes",
+     "t": "Relever le seuil de doute, pour escalader moitié moins de montants",
      "ok": false,
-     "why": "On vide la file en laissant passer des cas douteux. Ce serait défendable si un audit montrait que ces escalades étaient inutiles."
+     "why": "Tentant : deux montants sur trois sont confirmés. Mais le troisième est corrigé, et il partirait faux. Bon levier si un audit montrait que ces doutes ne changent presque aucune décision."
     },
     {
-     "t": "Redemander au client une pièce lisible avant d'escalader",
+     "t": "Demander au client une pièce lisible, avant d'escalader son cas",
      "ok": true,
-     "why": "La moitié des escalades n'attend aucun jugement humain. Les retirer double presque ce que l'équipe peut absorber."
+     "why": "Plus de la moitié de la file attend une pièce, pas un jugement. Le client peut la renvoyer sans conseiller, et 410 cas sur 800 quittent la file."
     },
     {
-     "t": "Joindre à chaque cas un dossier avec les pièces et le point de doute",
+     "t": "Joindre à chaque cas les documents réunis et le point de doute",
      "ok": true,
-     "why": "Le conseiller récupère trois minutes sur cinq. Il décide toujours lui-même, mais plus vite."
+     "why": "Trois minutes sur cinq servent à réunir des documents. Avec un dossier prêt, le conseiller décide encore lui-même, et il traite plus de cas."
     },
     {
-     "t": "Limiter chaque cas à deux minutes, pour que la file avance plus vite",
+     "t": "Répondre aux montants contestés, puis en relire un sur dix",
      "ok": false,
-     "why": "Rassembler les pièces en prend déjà trois, donc la décision serait bâclée. Une limite se défend quand le conseiller reçoit un dossier complet."
+     "why": "Un échantillon surveille bien un flux où les erreurs sont rares. Ici, une décision sur trois est à corriger : la plupart des erreurs arriveraient chez le client."
     },
     {
-     "t": "Traiter les cas graves en premier, avec un délai garanti",
+     "t": "Servir les blessés en premier, avec un délai de rappel garanti",
      "ok": true,
-     "why": "L'ordre d'arrivée retarde les cas qui comptent le plus. Une priorité protège les personnes concernées pendant que la file se vide."
+     "why": "Les plaintes viennent d'eux, et ils attendent parmi 750 autres cas. Une priorité ne vide pas la file, mais elle protège ceux à qui l'attente coûte le plus."
     }
    ],
-   "takeaway": "Un goulot humain se lève par moins de cas inutiles, des cas plus courts et un ordre de priorité."
+   "takeaway": "Un goulot humain se lève par moins de cas inutiles, des cas plus courts et un ordre de priorité. Avant de relever un seuil, regarde combien de décisions la revue change."
   },
   {
    "id": "archi-11",
@@ -432,30 +432,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un assistant documentaire sert une seule entreprise. Il lit tout son index avec un compte de service. Ses outils sont en lecture seule, et ses réponses s'affichent en texte brut. La direction veut l'ouvrir à 40 entreprises, avec un index commun. Le trafic attendu reste sous celui des tests de charge. Que corriges-tu avant l'ouverture ?",
+   "stem": "Un assistant documentaire passe d'une entreprise cliente à 40. Un essai avec deux d'entre elles donne 300 réponses, sans fuite. Les traces montrent :\n\n- cache de réponses : clé « e-mail du salarié + question »\n- recherche : compte `svc-docs`, 20 passages étiquetés par entreprise\n- création de ticket : token du salarié\n- affichage : texte brut\n\nQue corriges-tu avant l'ouverture ?",
    "options": [
     {
-     "t": "Le prompt, avec la consigne de ne citer que l'entreprise du demandeur",
+     "t": "Le ticket : demander l'accord du salarié avant la création",
      "ok": false,
-     "why": "Les documents des autres entreprises seraient déjà dans le contexte, et une consigne peut être contournée. Elle peut compléter un filtre, pas le remplacer."
+     "why": "Un outil qui écrit attire l'attention. Mais il part avec le token du salarié, donc il ne peut rien de plus que lui. Bon réflexe si l'assistant écrivait avec un compte étendu."
     },
     {
-     "t": "La recherche, avec un filtre sur l'entreprise vérifiée par ton code",
+     "t": "La recherche : filtrer sur l'entreprise lue dans la session",
      "ok": true,
-     "why": "L'index commun est le composant dont les droits dépassent ceux de la personne servie : 39 documents sur 40 en moyenne sont à quelqu'un d'autre. Le filtre agit avant le contexte."
+     "why": "Elle seule tourne avec un compte qui voit les 40 entreprises. L'étiquette informe, elle ne filtre pas. Zéro fuite sur 300 essais montre que Claude a bien trié, pas que l'accès est fermé."
     },
     {
-     "t": "Les outils, avec un accord humain demandé avant chacun des appels",
+     "t": "Le cache : ajouter l'entreprise à la clé de chaque réponse",
      "ok": false,
-     "why": "Ils ne font que lire, donc il n'y a pas d'effet à valider. Ce serait la priorité si l'agent pouvait envoyer ou supprimer, et s'il lisait des contenus externes."
+     "why": "L'entreprise manque dans la clé, et cela saute aux yeux. Mais l'e-mail désigne déjà une seule personne, qui ne relit que ses réponses. Indispensable si la clé était la question seule."
     },
     {
-     "t": "L'affichage, avec un encodage de tout le HTML produit par Claude",
+     "t": "L'affichage : encoder le HTML avant de montrer chaque réponse",
      "ok": false,
-     "why": "La réponse s'affiche en texte brut, donc rien ne s'exécute. Ce serait la priorité si une page web l'insérait telle quelle."
+     "why": "Encoder protège une page qui exécuterait la réponse. Ici, elle s'affiche en texte brut. Bon choix le jour où elle entre dans une page web."
     }
    ],
-   "takeaway": "Quand la confiance change, cherche le composant qui a plus de droits que la personne servie."
+   "takeaway": "Quand la confiance change, cherche le composant qui a plus de droits que la personne servie. Un essai sans fuite ne prouve pas que l'accès est fermé."
   },
   {
    "id": "archi-13",
@@ -528,30 +528,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Le lundi de 9 h à 10 h, un service reçoit 60 demandes. Claude répond en 25 secondes, loin de ses limites. 19 devis par heure doivent être relus, et la seule personne présente en relit 10. Les clients attendent. Quelle décision raccourcit l'attente ?",
+   "stem": "Un voyagiste reçoit 60 demandes le lundi de 9 h à 10 h. Un devis sur trois dépasse 3 000 €. L'assurance ne le couvre que si une personne l'a relu. En voici un :\n\n- 9 h 48 : e-mail reçu\n- 9 h 50 : devis rédigé par Claude\n- 10 h 36 : Léa, seule de permanence, commence à le relire\n- 10 h 42 : envoi\n\nComment réduire l'attente ?",
    "options": [
     {
-     "t": "Prendre un modèle plus rapide, pour gagner 10 secondes par devis",
+     "t": "Confier la rédaction à un modèle plus rapide, pour relire plus tôt",
      "ok": false,
-     "why": "Claude n'est pas le composant qui bloque. Les devis attendraient seulement un peu plus tôt dans la même file."
+     "why": "La rédaction prend 2 min, l'attente avant relecture 46. Le devis entrerait un peu plus tôt dans la même file. Bon choix si la rédaction occupait l'essentiel du délai."
     },
     {
-     "t": "Ajouter une seconde personne à la relecture, le lundi matin",
+     "t": "Placer une deuxième personne à la relecture, le lundi matin",
      "ok": true,
-     "why": "La relecture est le goulot : 19 devis arrivent, 10 en sortent. C'est là qu'il faut de la place."
+     "why": "Vingt devis à relire, à 6 min chacun : deux heures de travail arrivent en une heure. Il faut deux personnes, et seulement à ce moment-là."
     },
     {
-     "t": "Demander une augmentation du rate limit de l'API",
+     "t": "Relever le seuil de relecture à 8 000 €, avec l'accord de la direction",
      "ok": false,
-     "why": "Aucune erreur 429 n'apparaît, et Claude est loin de ses limites."
+     "why": "C'est la solution la moins chère, et souvent la bonne. Mais la règle vient de l'assurance : au-dessus de 3 000 €, un devis non relu n'est plus couvert. Bon choix si la direction fixait seule le seuil."
     },
     {
-     "t": "Envoyer tous les devis sans relecture entre 9 h et 10 h",
+     "t": "Classer la file par montant, pour relire les plus gros devis d'abord",
      "ok": false,
-     "why": "La file disparaît, avec la protection sur les gros montants. Relever le seuil serait possible, si la direction l'accepte par écrit."
+     "why": "Changer l'ordre déplace l'attente d'un client à l'autre : il reste deux heures de relecture pour Léa. Utile si quelques devis étaient bien plus urgents."
     }
    ],
-   "takeaway": "Le débit d'une chaîne est celui de son maillon le plus lent, même quand c'est une personne."
+   "takeaway": "Le débit d'une chaîne est celui de son maillon le plus lent, même quand c'est une personne. Calcule le travail qui arrive, puis compare-le aux heures disponibles."
   },
   {
    "id": "archi-16",
@@ -560,30 +560,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un assistant de devis fait lire l'e-mail à Claude, puis lui fait calculer le prix à partir d'une grille recopiée dans le prompt. Au changement de saison, des devis partent avec les anciens tarifs, sans aucune erreur. Quelle correction règle aussi les saisons suivantes ?",
+   "stem": "Claude rédige les devis d'un hôtel. Le 17 avril à 14 h, il facture la chambre 90 € au lieu de 110 €. Son system prompt contient « Tarifs au 1er avril : chambre 90 € ». La base des tarifs indique :\n\n- 1er avril : 90 €\n- 17 avril, 11 h : 110 €, pour un salon\n- 21 avril, 15 h : 90 €\n\nQue changer pour les prochains devis ?",
    "options": [
     {
-     "t": "Faire lire les tarifs par le code, dans la base que tient le service commercial",
+     "t": "Faire lire le prix dans la base par le code, à chaque devis",
      "ok": true,
-     "why": "Le prix vient toujours de la source à jour, et une règle de calcul n'a pas besoin d'un modèle."
+     "why": "Les prix changent en pleine journée, à des dates imprévues. Une lecture au moment du calcul suit la base. Et un calcul qui a une seule bonne réponse revient au code."
     },
     {
-     "t": "Mettre à jour la grille du prompt, et noter la date de la prochaine saison",
+     "t": "Faire recopier la base dans le prompt par un job, chaque nuit",
      "ok": false,
-     "why": "Cela répare cette fois. Tout repose ensuite sur quelqu'un qui n'oublie pas."
+     "why": "Tentant : plus aucune copie à la main. Mais le prix a changé à 11 h et le devis est parti à 14 h, avant le passage du job. Bon choix si les tarifs ne bougeaient que la nuit."
     },
     {
-     "t": "Demander à Claude de signaler les tarifs qui lui semblent anciens",
+     "t": "Faire expirer la grille à la fin de la saison, et bloquer les devis",
      "ok": false,
-     "why": "Rien dans la grille ne lui dit qu'elle est périmée."
+     "why": "Une date de fin protège d'une saison oubliée. Mais la hausse du 17 avril est tombée en pleine saison. Bon garde-fou si les dates de changement étaient connues."
     },
     {
-     "t": "Passer à un modèle plus récent, dont les connaissances sont à jour",
+     "t": "Faire tourner des evals de prix à chaque version du prompt",
      "ok": false,
-     "why": "Aucun modèle ne connaît les tarifs de cet hôtel."
+     "why": "Ces evals partent quand le prompt change. Ici, c'est la base qui a changé, et le prompt est resté le même. Bon choix contre une régression due au prompt."
     }
    ],
-   "takeaway": "Une donnée qui change se lit à sa source, elle ne se recopie pas dans un prompt."
+   "takeaway": "Une donnée qui change se lit à sa source, au moment où l'on s'en sert. Automatiser la copie réduit le retard, sans le supprimer."
   },
   {
    "id": "archi-17",

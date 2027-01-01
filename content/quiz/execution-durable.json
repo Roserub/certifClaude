@@ -403,30 +403,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de migration reçoit `maxBudgetUsd: 5` à chaque appel au SDK. Un superviseur reprend la même session après chaque arrêt. Une tâche estimée à 4 $ en a coûté 38. Les journaux montrent neuf reprises : deux après la perte d'un nœud, sept après l'arrêt de l'agent sur son plafond. Quelle correction traite la cause ?",
+      "stem": "Un agent migre des dépôts sur des nœuds spot, avec 5 $ au plus par tâche. Ton code passe `maxBudgetUsd: 5`, et un superviseur reprend la session après chaque arrêt. Une tâche a coûté 38 $ :\n\n- lancement : 5,10 $, `error_max_budget_usd`\n- reprise 1 : 0,90 $, nœud perdu\n- reprise 2 : 5,20 $, `error_max_budget_usd`\n- reprises 3 à 9 : 26,80 $\n\nQue corriger ?",
       "options": [
         {
-          "t": "Quitter les nœuds spot, pour que l'agent ne soit plus interrompu",
+          "t": "Placer ces agents sur des nœuds à la demande, et garder le superviseur tel quel",
           "ok": false,
-          "why": "Sept reprises sur neuf suivent le plafond, pas la perte d'un nœud. Ce changement aiderait si les nœuds causaient les arrêts."
+          "why": "La perte du nœud se voit dans le journal, mais elle n'a coûté que 0,90 $. L'argent part dans les appels arrêtés à 5 $, puis repris. Bon choix si les pertes de nœud dominaient."
         },
         {
-          "t": "Ajouter `maxTurns: 40` à chaque appel, pour borner aussi la durée",
+          "t": "Ajouter `maxTurns: 40` à chaque appel, et alerter quand un agent l'atteint",
           "ok": false,
-          "why": "Cette limite repart à zéro à chaque reprise, comme le plafond. Elle borne bien une exécution qui n'est pas relancée."
+          "why": "Une seconde limite rassure. Mais elle vaut pour un appel, comme la première : la reprise suivante repart à zéro. Elle borne bien une exécution que rien ne relance."
         },
         {
-          "t": "Cumuler la dépense dans une base, que le superviseur lit avant de reprendre",
+          "t": "Cumuler la dépense dans une base, et passer à chaque appel le budget qui reste",
           "ok": true,
-          "why": "Le plafond appartient à la tâche, pas à l'appel. Le superviseur voit 5 $ dépensés, suspend et alerte."
+          "why": "Le journal montre 5 $ dépensés, puis 5 $ encore : le plafond vaut pour un appel, pas pour la tâche. Un cumul gardé hors du pod survit aux reprises. Quand il ne reste rien, on alerte."
         },
         {
-          "t": "Découper la migration en sessions plus courtes, avec un plafond de 1 $ chacune",
+          "t": "Limiter le superviseur à trois reprises, et alerter un humain à la quatrième",
           "ok": false,
-          "why": "Le superviseur relancerait aussi ces sessions sur leur plafond. Le découpage limite le travail perdu après un crash."
+          "why": "Borner les reprises semble viser juste. Mais un lancement et trois reprises à 5 $ laissent passer 20 $, et un nœud perdu userait un essai. Bon filet contre un crash qui se répète."
         }
       ],
-      "takeaway": "Un compteur en mémoire renaît à zéro. Budget et tentatives sont de l'état durable, comme l'avancement."
+      "takeaway": "Un plafond posé par appel renaît à chaque reprise. Le budget d'une tâche se range hors du processus, comme son avancement."
     },
     {
       "id": "exd-12",
@@ -435,30 +435,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant suit des analystes pendant des mois. Il doit reprendre une analyse interrompue la veille avec tous ses échanges et ses résultats d'outils, savoir quels rapports sont déjà partis chez les clients, et retrouver les habitudes de rédaction de chacun. Où ranger ces trois informations, dans l'ordre où elles sont citées ?",
+      "stem": "Un assistant rédige des rapports avec 300 analystes. Il faut conserver :\n\n- les goûts de chacun, devinés d'après ses corrections, pour chaque nouvelle analyse\n- les rapports déjà partis : l'agent les note lui-même, et deux clients ont reçu un doublon\n- les échanges et les résultats d'outils d'une analyse interrompue hier\n\nOù ranger ces trois informations, dans cet ordre ?",
       "options": [
         {
-          "t": "La session enregistrée, une base écrite par le code, la mémoire de l'agent",
-          "ok": true,
-          "why": "Chaque information a la durée qu'il lui faut : la conversation enregistrée, un registre exact des envois, et des notes relues au démarrage de chaque session."
-        },
-        {
           "t": "La mémoire de l'agent, une base écrite par le code, la session enregistrée",
-          "ok": false,
-          "why": "La mémoire garde des notes choisies par le modèle, pas tous les échanges. Et les habitudes, rangées dans la session, seraient à répéter à chaque nouvelle analyse."
+          "ok": true,
+          "why": "Les goûts servent d'une analyse à l'autre et supportent un oubli. Un envoi n'en supporte pas : le code qui envoie doit l'écrire. Et seule la session garde les échanges complets."
         },
         {
-          "t": "La session enregistrée, la mémoire de l'agent, une base écrite par le code",
+          "t": "La mémoire de l'agent, la session enregistrée, une base écrite par le code",
           "ok": false,
-          "why": "Le modèle écrit la mémoire, donc un envoi peut y manquer. Un registre d'envois doit être exact, alors qu'une habitude supporte un oubli."
+          "why": "L'envoi passe par un outil, donc il figure dans la session. Mais l'analyse suivante ouvre une autre session, et la compaction peut effacer ce détail. Le doublon reviendrait."
         },
         {
-          "t": "Une base écrite par le code, la session enregistrée, la mémoire de l'agent",
+          "t": "Une base écrite par le code, la mémoire de l'agent, la session enregistrée",
           "ok": false,
-          "why": "La liste des envois resterait dans une conversation que la compaction résume, et que la prochaine analyse n'ouvrira pas."
+          "why": "Pour 300 analystes, une base paraît sérieuse. Mais les envois resteraient notés par le modèle, et c'est ce qui a produit les doublons. Une note suffit pour ce qui supporte un oubli."
+        },
+        {
+          "t": "La session enregistrée, une base écrite par le code, la mémoire de l'agent",
+          "ok": false,
+          "why": "Les envois sont bien placés. Mais les goûts resteraient dans une seule analyse, alors que chaque nouvelle en a besoin. Et la mémoire garde des notes choisies, pas tous les résultats d'outils."
         }
       ],
-      "takeaway": "Session pour la conversation, base pour les faits qui engagent, mémoire pour les habitudes."
+      "takeaway": "Session pour la conversation, base écrite par le code pour les faits qui engagent, mémoire pour les habitudes. Demande-toi ce que coûte une ligne oubliée."
     },
     {
       "id": "exd-13",
@@ -466,31 +466,31 @@
         "D1.2"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Un agent construit un outil interne de 40 écrans, en plusieurs sessions qui se suivent la nuit. Chaque session repart du dépôt et d'un résumé de la précédente. Au matin, l'agent annonce que le projet est terminé. Or 12 écrans n'ont jamais été commencés, et deux écrans livrés plus tôt ne s'affichent plus depuis trois sessions. Quelle organisation corrige les deux défauts ?",
+      "level": 3,
+      "stem": "Un agent construit la nuit un outil interne de 40 écrans, une session après l'autre. Chacune lit le dépôt, les commits et un fichier de progression. Extraits de ce fichier :\n\n- session 6 : « écran Congés livré et testé »\n- session 9 : « composant Tableau remanié, écran Paie livré et testé »\n- session 14 : « application complète, 31 écrans en place »\n\nAu matin, l'écran Congés est blanc. Quelle organisation évite ces défauts ?",
       "options": [
         {
-          "t": "Un résumé plus riche entre les sessions, avec les écrans faits et les décisions prises",
+          "t": "Un fichier de progression qui liste aussi les écrans restants, mis à jour à chaque session",
           "ok": false,
-          "why": "Il décrit le passé, pas les écrans qui manquent, et personne ne teste les anciens. Ce résumé aide à garder le fil d'un raisonnement."
+          "why": "Il aurait montré les 9 écrans manquants. Mais personne n'aurait rouvert Congés après le remaniement de la session 9. Suffisant si les écrans ne partageaient aucun code."
         },
         {
-          "t": "Un modèle à plus grande fenêtre, pour faire tenir les 40 écrans dans une seule session",
+          "t": "Un commit par écran, précédé du test de cet écran et suivi d'un résumé des décisions",
           "ok": false,
-          "why": "Rien ne dirait mieux ce qui manque, et un crash coûterait tout le travail non enregistré. Une grande fenêtre aide à lire beaucoup de code à la fois."
+          "why": "Chaque session testait déjà son propre écran, et Congés a cassé quand même. Ces traces disent ce qui est fait, pas ce qui manque. Elles servent à revenir à un état sain."
         },
         {
-          "t": "Une liste des 40 écrans à cocher après test, et un contrôle de l'existant à chaque départ",
+          "t": "Une liste des 40 écrans, cochés après test, et un essai de l'application à chaque départ",
           "ok": true,
-          "why": "La liste montre les 12 écrans encore à `false`. Le contrôle au départ révèle un écran cassé dès la session suivante, avant de bâtir dessus."
+          "why": "Deux défauts : 9 écrans oubliés, et Congés cassé, sans doute par le nouveau Tableau. La liste montre les écrans non cochés. L'essai au départ révèle la casse dès la session 10."
         },
         {
-          "t": "Un commit par écran avec un message clair, et un fichier de progression à chaque arrêt",
+          "t": "Une session finale de contrôle, qui ouvre les écrans du dépôt et répare ceux qui sont cassés",
           "ok": false,
-          "why": "Ces traces disent ce qui a été fait, pas ce qui reste ni ce qui est cassé. Elles complètent la liste et le contrôle, sans les remplacer."
+          "why": "Elle réparerait Congés. Mais elle part du dépôt, où les 9 écrans manquants ne se voient pas, et cinq sessions ont déjà bâti sur le défaut. Utile en plus, avant une livraison."
         }
       ],
-      "takeaway": "La liste dit ce qui manque, le test de départ dit ce qui est cassé."
+      "takeaway": "Sur un long travail, il faut deux contrôles : une liste de ce qui doit exister, et un essai de l'existant avant de continuer."
     }
   ]
 }

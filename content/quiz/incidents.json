@@ -145,27 +145,27 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "À 10 h, la part d'erreurs 529 passe à 60 % et ne redescend pas. La page d'état du fournisseur reste verte. Ton dernier déploiement date de trois jours. L'agent résume des contrats, que les juristes lisent le lendemain. Un accès à une autre plateforme est ouvert, mais personne ne l'a encore essayé. Que fait le responsable d'incident ?",
+   "stem": "Un agent résume des contrats pour des juristes.\n\n- 10 h : 60 % d'erreurs 529, sans baisse à 10 h 25\n- page d'état du fournisseur : verte\n- dernier déploiement : il y a trois jours\n- autre plateforme : validée en mars, avec le prompt de mars\n- lot du jour : deux heures de calcul, lecture demain à 9 h\n\nQue décide le responsable d'incident ?",
    "options": [
     {
-     "t": "Il bascule le trafic par paliers vers l'autre plateforme",
+     "t": "Basculer 5 % du trafic vers l'autre plateforme, puis le reste par paliers",
      "ok": false,
-     "why": "Cet accès n'a jamais été essayé, et rien ne presse avant demain. Le meilleur geste quand des utilisateurs attendent et que la cible est testée."
+     "why": "Tentant, car les paliers sont prudents. Mais la validation date d'un ancien prompt, et rien ne presse avant demain : pourquoi ajouter un risque ? Le meilleur geste si des clients attendaient, avec une cible testée."
     },
     {
-     "t": "Il met les demandes en file d'attente jusqu'au retour du service",
+     "t": "Mettre les contrats en file d'attente, et reprendre quand les 529 retombent",
      "ok": true,
-     "why": "Tes mesures montrent la panne, même si la page reste verte. Les résumés sont lus demain, donc la file absorbe le retard sans rien perdre."
+     "why": "Tes mesures montrent la panne, même avec une page verte. Le lot demande deux heures et n'est lu que demain : la file absorbe le retard, sans rien perdre ni rien risquer."
     },
     {
-     "t": "Il revient à la version précédente de l'agent, outils compris",
+     "t": "Revenir à la version d'avant, et rejouer trente contrats avant de rouvrir",
      "ok": false,
-     "why": "Le problème a commencé à 10 h, sans déploiement. Bon geste si l'erreur était apparue avec la nouvelle version."
+     "why": "Le déploiement a tourné trois jours sans erreur, et un 529 vient du fournisseur. Bon geste si les erreurs avaient commencé avec la nouvelle version."
     },
     {
-     "t": "Il envoie les `request-id` au support, et suit la page d'état",
+     "t": "Laisser les retries continuer, et basculer si la page d'état passe au rouge",
      "ok": false,
-     "why": "La page peut rester verte longtemps, et les demandes échouent en attendant. Bon complément, une fois les demandes à l'abri."
+     "why": "Tentant, car la page ferait foi. Mais elle peut rester verte pendant ta panne, et 25 minutes de retries n'ont rien changé. Bon geste pour quelques 529 isolés."
     }
    ],
    "takeaway": "Tes propres signaux déclenchent l'action, la page d'état la confirme. Si personne n'attend le résultat, une file d'attente suffit."
@@ -209,35 +209,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "Un nouveau prompt, déployé à tous les clients sans essai, a fait accorder des remises trop fortes pendant trois heures. L'équipe choisit les actions du postmortem. Lesquelles protégeront les clients même si le prochain prompt est aussi mauvais ? Choisis deux réponses.",
+   "stem": "Postmortem d'un agent de vente :\n\n- prompt relu par deux collègues, mis en ligne à 9 h\n- remises de 40 % au lieu de 10 %, jusqu'à midi\n- 7 000 des 9 000 remises accordées avant 9 h 10\n- aucune remise ne peut être reprise\n\nQuelles actions réduiraient le plus le dommage d'un prochain prompt aussi mauvais ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Rappeler à l'équipe de relire chaque prompt avant la mise en ligne",
+     "t": "Faire relire chaque prompt par deux personnes avant la mise en ligne",
      "ok": false,
-     "why": "Un rappel s'oublie un jour de fatigue. Une étape obligatoire bloque la version, que quelqu'un y pense ou non."
+     "why": "Tentant, car c'est une étape obligatoire. Mais deux collègues avaient déjà relu ce prompt sans voir le défaut. Bonne action si personne ne l'avait relu."
     },
     {
-     "t": "Soumettre tout changement de prompt aux evals, puis à un canary",
+     "t": "Soumettre chaque prompt aux evals, puis à 5 % du trafic",
      "ok": true,
-     "why": "Les evals peuvent bloquer la version fautive, et le canary réduit le nombre de clients touchés."
+     "why": "Les evals peuvent bloquer la version fautive. Si elle passe, le canary expose un client sur vingt : environ 350 remises dans les dix premières minutes, au lieu de 7 000."
     },
     {
-     "t": "Ajouter au prompt la consigne de rester raisonnable sur les remises",
+     "t": "Ranger les prompts dans une configuration, pour un rollback en une minute",
      "ok": false,
-     "why": "Le prochain prompt peut l'effacer ou la contredire. Une consigne oriente le modèle, elle ne borne rien."
+     "why": "Tentant, car l'incident a duré trois heures. Mais un rollback attend que quelqu'un voie le problème, et presque tout s'est joué en dix minutes. Bonne action quand le dommage s'étale."
     },
     {
      "t": "Plafonner dans l'outil la remise que l'agent accorde seul",
      "ok": true,
-     "why": "Le dommage maximal est borné par le code, même avec un mauvais prompt."
+     "why": "Le code borne chaque remise dès la première minute, même si le prompt est mauvais et que personne ne regarde."
     },
     {
-     "t": "Alerter sur les erreurs et la latence de l'agent, toutes les cinq minutes",
+     "t": "Alerter sur la remise moyenne, calculée sur les quinze dernières minutes",
      "ok": false,
-     "why": "L'agent répondait vite et sans erreur. Bonne action après une panne technique. Ici, il fallait compter les remises."
+     "why": "Tentant, car c'est le bon signal métier. Mais il sonne quand 7 000 remises sont déjà accordées, sans retour possible. Bonne action en complément, ou contre un dommage lent."
     }
    ],
-   "takeaway": "Une bonne action modifie le système. Elle fonctionne même les jours où personne ne fait attention."
+   "takeaway": "Quand le dommage est rapide et sans retour, détecter vite ne suffit pas. Il faut empêcher la mauvaise version de passer, et borner ce qu'elle peut faire."
   },
   {
    "id": "incidents-06",
@@ -310,30 +310,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Depuis ce matin, un assistant documentaire cite une procédure de sécurité fausse. Le dernier déploiement date de deux semaines. L'index est reconstruit chaque nuit à partir d'un wiki ouvert à tous les employés. L'équipe n'a pas encore trouvé la page fautive. Quelle première mitigation choisir ?",
+   "stem": "Depuis ce matin, un assistant d'usine cite une fausse consigne de sécurité.\n\n- agent : inchangé depuis deux semaines\n- index : reconstruit chaque nuit depuis le wiki des employés\n- wiki : 214 pages modifiées hier, 9 relues, dont une suspecte\n- index de la veille : sans les 12 fiches produit d'hier\n\nQuelle première mitigation choisir ?",
    "options": [
     {
-     "t": "Revenir à la version précédente de l'agent, prompt et outils compris",
+     "t": "Retirer la page suspecte de l'index, et geler les modifications du wiki",
      "ok": false,
-     "why": "L'agent n'a pas changé depuis deux semaines. Bon geste si l'erreur suivait un déploiement."
+     "why": "Tentant, car c'est le plus petit geste. Mais 205 pages n'ont pas été relues : si une autre est fautive, la consigne reste en ligne. Bon geste une fois la page prouvée."
     },
     {
-     "t": "Revenir à l'index de la veille et suspendre la reconstruction nocturne",
+     "t": "Remettre l'index de la veille, et suspendre la reconstruction de la nuit",
      "ok": true,
-     "why": "Seules les données ont changé cette nuit. On restaure le dernier état sain, et la page ne reviendra pas demain."
+     "why": "L'agent n'a pas changé, les données si. On revient au dernier état sain sans attendre la cause, et la page fautive ne reviendra pas cette nuit. Douze fiches absentes coûtent moins qu'une fausse consigne."
     },
     {
-     "t": "Corriger la page du wiki et relancer la reconstruction de l'index",
+     "t": "Corriger la page suspecte du wiki, et reconstruire l'index tout de suite",
      "ok": false,
-     "why": "La page fautive n'est pas encore trouvée, et l'erreur reste en ligne pendant la recherche. Bonne étape suivante."
+     "why": "Tentant, car les 12 fiches restent en ligne. Mais la page n'est que suspecte, et les 205 pages non relues reviendraient avec elle. Bonne étape suivante, une fois la cause prouvée."
     },
     {
-     "t": "Basculer vers un autre modèle, le temps de trouver la cause",
+     "t": "Remettre l'index de la veille, et garder la reconstruction de la nuit",
      "ok": false,
-     "why": "Il lirait les mêmes passages faux. Bon geste pendant une panne du fournisseur."
+     "why": "Tentant, car les 12 fiches reviendraient demain. Mais la page fautive reviendrait avec elles, puisque le wiki n'est pas corrigé. Bon choix si le wiki était déjà sain."
     }
    ],
-   "takeaway": "Pas de déploiement ne veut pas dire pas de changement. Les données aussi ont des versions."
+   "takeaway": "Pas de déploiement ne veut pas dire pas de changement : les données ont aussi des versions. Reviens au dernier état sain, et coupe ce qui ramènerait l'erreur."
   },
   {
    "id": "incidents-09",
@@ -379,30 +379,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un assistant de réservation a confirmé des vols à de mauvaises dates pendant 50 minutes. L'outil est coupé. L'équipe soupçonne le dernier prompt, sans preuve. Certains clients voyagent demain. Que contient le premier message aux clients touchés ?",
+   "stem": "Un assistant a vendu des billets de train à de mauvaises dates.\n\n- 9 h 08 : nouveau prompt en ligne\n- 9 h 10 à 10 h : 340 billets faux, puis outil coupé\n- 11 h 30 : premiers départs\n- midi : liste exacte des billets, et résultat du rejeu\n\nBeaucoup de clients demandent la cause. Que leur dit le premier message, à 10 h 15 ?",
    "options": [
     {
-     "t": "La plage horaire, la cause soupçonnée et la date du correctif",
+     "t": "L'erreur vient sans doute du nouveau prompt, et chacun vérifie la date de son billet",
      "ok": false,
-     "why": "La cause n'est pas prouvée, et aucune date n'est sûre. Bon contenu pour le bilan, une fois la cause établie."
+     "why": "Tentant, car l'heure du prompt colle et les clients le demandent. Mais le rejeu n'a rien prouvé encore, et le client ne sait pas si son achat est concerné. Bon contenu pour le bilan, une fois la cause établie."
     },
     {
-     "t": "Des excuses, un geste commercial et le lien de la page d'état",
+     "t": "L'erreur vient sans doute du nouveau prompt, et la liste des billets faux suit à midi",
      "ok": false,
-     "why": "Le client ne sait pas quoi faire de son billet pour demain. Bon complément, une fois son problème réglé."
+     "why": "La cause n'est pas prouvée avant midi, et les premiers clients partent à 11 h 30 sans consigne. Ces deux informations vont dans un message suivant, quand elles sont sûres."
     },
     {
-     "t": "La plage horaire, la vérification à faire et l'heure du prochain point",
+     "t": "L'erreur touche les achats de 9 h 10 à 10 h, et chacun vérifie la date de son billet",
      "ok": true,
-     "why": "Le client sait s'il est concerné et comment limiter le dommage. Rien n'y dépend de la cause."
+     "why": "Le client sait s'il est concerné, et quoi faire avant les départs de 11 h 30. Rien dans ce message ne dépend de la cause ni de la liste."
     },
     {
-     "t": "Le nombre de dossiers touchés, les mesures prises et le responsable",
+     "t": "L'erreur touche les achats de 9 h 10 à 10 h, et la liste des billets faux suit à midi",
      "ok": false,
-     "why": "Ces éléments servent à la direction et au postmortem. Un client a besoin de savoir quoi faire."
+     "why": "Tentant, car une liste exacte évite d'inquiéter pour rien. Mais des clients partent à 11 h 30, avant de la recevoir. Bon message si les départs étaient le lendemain."
     }
    ],
-   "takeaway": "Un message d'incident donne l'effet, la consigne et le prochain rendez-vous. La cause attend d'être prouvée."
+   "takeaway": "Le premier message donne l'effet vécu et ce qu'il faut faire maintenant. La cause attend d'être prouvée, la consigne n'attend pas la liste parfaite."
   },
   {
    "id": "incidents-11",
@@ -411,30 +411,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Pendant trois heures, une version fautive d'un agent a écrit de mauvais délais dans 12 000 commandes. Des vendeurs ont aussi saisi des délais négociés dans la même table. Le rollback est fait. La table garde l'auteur et l'heure de chaque écriture, mais personne n'a noté la version de l'agent. Quelle suite donner ?",
+   "stem": "La version 8 d'un agent oubliait les jours fériés dans les délais. Elle a tourné trois heures, jusqu'au rollback de 16 h. Aucune trace ne note la version. Dans la table :\n\n- 12:50, `svc-agent` : 6 jours\n- 13:10, `svc-agent` : 5 jours\n- 13:20, `m.leroy` : 4 jours, accord client\n- 16:15, `svc-agent` : 7 jours\n\nSauvegarde toutes les heures.\n\nQue faire ensuite ?",
    "options": [
     {
-     "t": "Isoler les lignes par numéro de version, puis les recalculer",
+     "t": "Isoler les lignes de `svc-agent` aux délais anormaux, puis les recalculer",
      "ok": false,
-     "why": "Ce numéro n'a été noté nulle part. Le meilleur critère quand chaque trace le porte."
+     "why": "Tentant, car on toucherait peu de lignes. Mais un jour férié oublié donne un délai plausible : 5 jours ne se remarque pas à côté de 6 ou 7. Bon critère si les délais faux étaient absurdes."
     },
     {
-     "t": "Restaurer la table d'avant l'incident, puis relancer l'agent",
+     "t": "Restaurer la sauvegarde de 13 h, puis relancer l'agent sur les commandes",
      "ok": false,
-     "why": "On effacerait aussi les délais négociés par les vendeurs. Bon choix si l'agent avait été le seul à écrire."
+     "why": "Tentant, car l'état de 13 h est sain. Mais l'accord saisi par `m.leroy` à 13:20 disparaîtrait avec les erreurs. Bon choix si l'agent était seul à écrire dans cette table."
     },
     {
-     "t": "Isoler les lignes par auteur et par heure, puis les recalculer",
+     "t": "Isoler les lignes de `svc-agent` sur ces trois heures, puis les recalculer",
      "ok": true,
-     "why": "L'agent et ces trois heures désignent les lignes fautives, sans toucher à celles des vendeurs. Cherche ensuite qui les a lues."
+     "why": "Le compte écarte les saisies des vendeurs, l'heure écarte les versions saines. Ces deux colonnes remplacent le numéro de version absent. Cherche ensuite qui a lu ces délais."
     },
     {
-     "t": "Recalculer tous les délais de la table, puis corriger les écarts",
+     "t": "Isoler les lignes de la version 8 d'après les traces, puis les recalculer",
      "ok": false,
-     "why": "Un délai négocié s'écarte du calcul sans être faux, et il serait écrasé. Bon choix si toutes les lignes suivaient la même règle."
+     "why": "C'est le meilleur critère d'habitude. Mais ici, les traces ne notent pas la version. Ajoute ce numéro pour le prochain incident."
     }
    ],
-   "takeaway": "Un rollback arrête les nouvelles erreurs. Les données déjà écrites se réparent à part, ligne par ligne. Note la version dans chaque trace : c'est le meilleur critère de tri."
+   "takeaway": "Un rollback arrête les nouvelles erreurs, il ne répare pas les données écrites. Trouve les colonnes qui isolent les lignes fautives sans toucher au travail des autres."
   },
   {
    "id": "incidents-12",
@@ -443,30 +443,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "À 9 h, un agent envoie de fausses relances de paiement. L'équipe coupe l'application où les employés lui parlent. À 9 h 40, des relances partent encore. L'agent est aussi lancé par une tâche planifiée toutes les dix minutes, et chaque session travaille environ une heure. Rien n'a été déployé cette semaine. Quel geste arrête les relances ?",
+   "stem": "Un agent envoie de fausses relances de paiement. Son interface est coupée depuis 9 h. Sessions ouvertes à 9 h 40, d'une heure environ :\n\n- 8 h 50, `cron` : 42 relances, toutes fausses\n- 9 h 05, `webhook` : 18 paiements saisis, justes\n- 9 h 20, `cron` : 31 relances, toutes fausses\n- 9 h 30, `webhook` : 9 paiements saisis, justes\n\nQuel est le plus petit geste qui arrête les relances ?",
    "options": [
     {
-     "t": "Couper la tâche planifiée, et laisser les sessions ouvertes finir",
+     "t": "Suspendre l'horaire, et laisser finir les quatre sessions ouvertes",
      "ok": false,
-     "why": "Les sessions déjà lancées enverraient des relances pendant une heure encore. Bon geste quand le travail en cours est sain."
+     "why": "Tentant, car aucun paiement n'est perdu. Mais la session de 9 h 20 enverrait de fausses relances jusque vers 10 h 20. Bon geste quand le travail en cours est sain."
     },
     {
-     "t": "Interrompre les sessions ouvertes, et garder la tâche planifiée",
+     "t": "Suspendre l'horaire et le webhook, et interrompre les quatre sessions",
      "ok": false,
-     "why": "Une nouvelle session repartirait dans les dix minutes. Bon geste si une seule session était en cause."
+     "why": "Tentant, car tout s'arrête à coup sûr. Mais les sessions du webhook n'envoient aucune relance, et leurs saisies sont justes. Bon geste si elles étaient touchées aussi, ou si l'on ne savait pas."
     },
     {
-     "t": "Couper la tâche planifiée, et interrompre les sessions ouvertes",
+     "t": "Suspendre l'horaire, et interrompre les deux sessions qu'il a lancées",
      "ok": true,
-     "why": "Il faut fermer la source et arrêter ce qui tourne déjà. Un agent autonome agit sans utilisateur, donc couper l'application ne change rien."
+     "why": "Les relances viennent des seules sessions `cron`. On ferme leur source, puis on arrête celles qui tournent déjà. Les paiements continuent d'être saisis."
     },
     {
-     "t": "Revenir à la version précédente de l'agent, outils compris",
+     "t": "Interrompre les deux sessions qui relancent, et surveiller les suivantes",
      "ok": false,
-     "why": "Rien n'a changé cette semaine, donc l'ancienne version ferait sans doute pareil. Bon geste juste après un déploiement."
+     "why": "Tentant, car ce geste est encore plus petit. Mais l'horaire lance une session toutes les 30 minutes : la prochaine part à 9 h 50. Bon geste si une session isolée avait déraillé."
     }
    ],
-   "takeaway": "Un agent autonome continue sans utilisateur : coupe ce qui le lance, puis arrête ce qui tourne."
+   "takeaway": "Un agent autonome continue sans interface. Trouve ce qui lance les sessions fautives, coupe-le, puis arrête celles qui tournent déjà, et elles seules."
   },
   {
    "id": "incidents-13",
@@ -475,30 +475,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Le soir de l'année le plus chargé, un assistant d'hôtel donne de faux horaires depuis 17 h. Le trafic a été multiplié par dix à 17 h 05. Erreurs : 0,3 %. Latence stable. Prompt changé à 11 h. Index des documents reconstruit à 17 h : 3 212 documents avant, 3 000 après. Où chercher d'abord ?",
+   "stem": "Un assistant de mairie invente des délais de passeport.\n\n- 13 h 50 : trafic multiplié par six, après un reportage\n- 13 h 55 : nouveau prompt, sur 10 % des conversations\n- 14 h : index reconstruit, « succès »\n- délais faux : 1 % ce matin, 62 % cet après-midi\n- autres sujets, erreurs, latence : comme hier\n\nOù chercher d'abord ?",
    "options": [
     {
-     "t": "Dans la montée du trafic, dix fois plus fort que la veille",
+     "t": "Dans la montée du trafic : relire les réponses coupées ou en erreur",
      "ok": false,
-     "why": "Une surcharge laisserait des 429, des délais ou des réponses coupées. Rien de tout cela n'apparaît."
+     "why": "Tentant, car l'heure correspond. Mais une surcharge donne des 429, de la lenteur, des réponses coupées, et sur tous les sujets. Ici, erreurs et latence n'ont pas bougé."
     },
     {
-     "t": "Dans le prompt de 11 h, seul changement fait par l'équipe",
+     "t": "Dans le nouveau prompt : comparer ses réponses à celles de l'ancien",
      "ok": false,
-     "why": "Les réponses étaient encore justes à 16 h. Premier suspect si elles avaient dérapé à 11 h."
+     "why": "Tentant, car c'est le changement fait par l'équipe. Mais il ne touche qu'une conversation sur dix, et 62 % des délais sont faux. Premier suspect s'il était en ligne pour tous."
     },
     {
-     "t": "Dans les 212 documents que l'index a perdus à 17 h",
+     "t": "Dans l'index de 14 h : comparer ses pages à celles de la veille",
      "ok": true,
-     "why": "L'heure correspond, et un document absent explique une réponse fausse sans aucune erreur."
+     "why": "Un seul sujet s'effondre, dans toutes les conversations, sans erreur technique : des pages ont sans doute disparu. Une tâche peut finir en « succès » après avoir sauté un dossier."
     },
     {
-     "t": "Dans une dérive du modèle, dont la qualité baisse le soir",
+     "t": "Dans le modèle : rejouer trente questions sur un niveau supérieur",
      "ok": false,
-     "why": "Le modèle est une version fixe, et l'heure de la journée n'y change rien."
+     "why": "Le modèle répond bien sur les autres sujets, et répondait bien ce matin. Un niveau supérieur ne connaîtrait pas non plus une page absente. Bon test quand le contexte reçu est complet."
     }
    ],
-   "takeaway": "Aligne l'heure du symptôme sur celle des événements, et regarde ce qui a disparu."
+   "takeaway": "Aligne le symptôme sur les événements, puis demande si chacun peut en expliquer l'ampleur et le périmètre. Un « succès » technique n'innocente pas un index."
   },
   {
    "id": "incidents-14",
@@ -507,30 +507,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un assistant d'hôtel répond bien aux réservations, mais invente les horaires du restaurant depuis une heure. La cause est inconnue, et 118 demandes arrivent chaque minute. Quelle est la meilleure première action ?",
+   "stem": "Depuis une heure, l'assistant d'un port se trompe, sans cause connue. Il reçoit 90 questions par minute. Relecture de 200 réponses :\n\n- réservations : 80, toutes justes\n- traversées : 70, dont 41 fausses, sur l'heure de départ\n- animaux : 50, dont 6 fausses, sur l'heure d'embarquement\n\nQuelle est la meilleure première action ?",
    "options": [
     {
-     "t": "Couper l'assistant pour tous les clients, jusqu'à la cause trouvée",
+     "t": "Couper l'assistant en entier, et afficher le numéro de l'accueil",
      "ok": false,
-     "why": "Le dommage s'arrête, avec tout le reste. Bon choix si l'on ne savait pas quel sujet est touché."
+     "why": "Tentant, car deux sujets sont touchés et la cause est inconnue. Mais les 47 erreurs portent toutes sur une heure, et les réservations sont justes. Bon choix si les erreurs n'avaient aucun point commun."
     },
     {
-     "t": "Répondre aux questions d'horaires par un texte fixe, et garder le reste",
+     "t": "Donner la grille officielle dès qu'un horaire est demandé, et garder le reste",
      "ok": true,
-     "why": "Le plus petit robinet qui arrête la fuite : les fausses promesses cessent, les réservations continuent."
+     "why": "Les 47 erreurs ont un point commun : une heure. Un texte fixe sur ce seul point arrête le dommage dans les deux sujets, et les réservations continuent."
     },
     {
-     "t": "Ajouter au prompt la consigne de ne jamais inventer un horaire",
+     "t": "Faire valider chaque réponse par l'accueil, le temps de trouver la cause",
      "ok": false,
-     "why": "Un changement non testé, en pleine crise, qui ne garantit rien. Et l'information lui manque toujours."
+     "why": "Tentant, car une personne verrait l'erreur. Mais à 90 questions par minute, l'accueil ne suivrait pas. Bon choix pour un volume faible et des actions sensibles."
     },
     {
-     "t": "Comparer vingt traces, pour trouver la cause avant d'agir",
+     "t": "Fermer le sujet des traversées, et laisser les réservations et les animaux",
      "ok": false,
-     "why": "Pendant l'enquête, des centaines de clients liront une réponse fausse. Elle vient juste après."
+     "why": "Tentant, car 41 erreurs sur 47 viennent de là. Mais les fausses heures d'embarquement continueraient, et 29 réponses justes sur les traversées seraient perdues."
     }
    ],
-   "takeaway": "Arrête d'abord le dommage, au plus près de ce qui est touché."
+   "takeaway": "Avant de couper, cherche ce que les erreurs ont en commun. Le bon périmètre les couvre toutes, et laisse le reste en service."
   },
   {
    "id": "incidents-15",
@@ -539,35 +539,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "Une tâche planifiée reconstruit chaque jour l'index d'un assistant. Hier, elle a sauté un dossier dont le droit de lecture avait changé, sans aucun message. Pendant cent minutes, l'assistant a répondu sans ce dossier. Quelles mesures auraient évité l'incident, ou l'auraient montré tout de suite ? Choisis deux réponses.",
+   "stem": "L'assistant d'un magasin a donné de fausses garanties pendant trois heures.\n\n- reconstruction de l'index : « succès » en 12 min, comme chaque nuit\n- dossier Garanties devenu illisible : 210 fiches sur 5 020\n- recherche : cinq passages par question, comme la veille\n\nQuels contrôles auraient évité la panne, ou l'auraient montrée tout de suite ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Garder l'ancien index si le nouveau perd plus de 1 % des documents",
+     "t": "Garder l'ancien index si le nouveau perd plus de 1 % des fiches",
      "ok": true,
-     "why": "Un index incomplet n'entre pas en service. C'est un gate, comme pour un déploiement."
+     "why": "210 fiches sur 5 020 font environ 4 %. Le nouvel index n'entre pas en service, et les clients ne voient rien. C'est un gate, comme pour un déploiement."
     },
     {
-     "t": "Passer à un modèle plus puissant pour les réponses du soir",
+     "t": "Alerter quand la reconstruction échoue, ou dure plus que d'habitude",
      "ok": false,
-     "why": "Aucun modèle ne cite un document qui n'est plus là."
+     "why": "Tentant, car la faute est dans cette tâche. Mais elle a fini en « succès », dans sa durée normale. Bonne alerte contre une tâche qui plante ou qui traîne."
     },
     {
-     "t": "Alerter quand la part de réponses qui citent ce dossier s'effondre",
+     "t": "Alerter quand la part de réponses qui citent un dossier s'effondre",
      "ok": true,
-     "why": "Le signal tombe de 34 % à 3 % dès la première minute, alors que rien n'est en erreur."
+     "why": "Sans le dossier, plus aucune réponse ne cite les Garanties. Ce signal tombe dès les premières questions, alors que rien n'est en erreur."
     },
     {
-     "t": "Alerter quand la latence p95 dépasse le double de la veille",
+     "t": "Alerter quand la recherche ne rend aucun passage pour une question",
      "ok": false,
-     "why": "Elle est restée stable. Cette alerte repère une surcharge ou un outil lent."
+     "why": "Tentant, car le bon document manquait. Mais la recherche a toujours rendu cinq passages, tirés d'autres dossiers. Bonne alerte contre un index vide ou injoignable."
     },
     {
-     "t": "Reconstruire l'index une fois par semaine, au lieu de chaque jour",
+     "t": "Alerter quand l'index en service date de plus de vingt-quatre heures",
      "ok": false,
-     "why": "La panne serait plus rare, mais les documents seraient périmés plus longtemps."
+     "why": "Tentant, car un index périmé donne aussi des réponses fausses. Mais celui-ci était tout neuf, et incomplet. Bonne alerte quand la reconstruction ne part plus."
     }
    ],
-   "takeaway": "Une tâche qui échoue en silence demande un contrôle avant, et une alerte après."
+   "takeaway": "Une tâche peut finir en « succès » avec un résultat incomplet. Contrôle son contenu avant la mise en service, et l'effet sur les réponses après."
   },
   {
    "id": "incidents-16",
@@ -576,30 +576,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un index incomplet a fait donner de faux horaires pendant cent minutes. L'équipe a remis l'index de la veille, et trente conversations rejouées sont justes. Le postmortem propose quatre actions. Laquelle réduit le plus le risque que cela recommence ?",
+   "stem": "Deuxième panne de l'année pour l'assistant d'un hôpital :\n\n- mars : un dossier renommé manque dans l'index\n- juin : un dossier devenu illisible manque aussi\n- les deux fois : tâche en « succès », index en service aussitôt, deux heures de réponses fausses\n\nQuelle action du postmortem évite le mieux une troisième panne ?",
    "options": [
     {
-     "t": "Rappeler à l'équipe de prévenir avant de changer un droit de lecture",
+     "t": "Compter les fiches de l'index toutes les dix minutes, et alerter l'astreinte",
      "ok": false,
-     "why": "Tout repose sur la mémoire de chacun. Un rappel s'oublie en quelques semaines."
+     "why": "Tentant, car elle couvre les deux causes et gagne presque deux heures. Mais l'index incomplet est déjà en service quand elle sonne. Bonne action pour détecter, en complément."
     },
     {
-     "t": "Faire échouer la reconstruction dès qu'un dossier attendu est illisible",
+     "t": "Comparer les dossiers lus à la liste attendue, avant de remplacer l'index",
      "ok": true,
-     "why": "La tâche s'arrête et prévient, l'ancien index reste en service. La même erreur ne peut plus passer en silence."
+     "why": "Renommé ou illisible, un dossier manquant crée un écart avec la liste. Le contrôle a lieu avant la mise en service : la tâche ne peut plus remplacer un bon index par un index incomplet."
     },
     {
-     "t": "Retirer les droits d'administration à la personne qui a modifié le dossier",
+     "t": "Garder l'ancien index dès que la reconstruction finit en erreur ou en retard",
      "ok": false,
-     "why": "C'est chercher un coupable. La prochaine erreur viendra d'une autre personne, ou d'un autre outil."
+     "why": "Tentant, car l'ancien index resterait en service. Mais les deux fois, la tâche a fini en « succès » : ce contrôle n'aurait rien bloqué. Bonne action contre une tâche qui plante."
     },
     {
-     "t": "Relire chaque soir vingt réponses, avant l'arrivée des clients",
+     "t": "Faire valider par deux personnes chaque changement de droit sur un dossier",
      "ok": false,
-     "why": "Utile pour repérer d'autres défauts. Mais la panne peut arriver juste après la relecture."
+     "why": "Tentant, car elle vise la cause de juin. Mais en mars, c'est un nom qui avait changé, pas un droit, et la tâche se tairait encore. Bonne action si les deux pannes venaient des droits."
     }
    ],
-   "takeaway": "Une bonne action corrige le système, pas la personne."
+   "takeaway": "Une bonne action corrige ce qui a laissé passer la panne, pas seulement les causes déjà vues. Un contrôle placé avant la mise en service évite, une alerte placée après limite."
   }
  ]
 }

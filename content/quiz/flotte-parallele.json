@@ -105,30 +105,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Trois agents partent en même temps : l'API de facturation, son client web et son client mobile. Chacun écrit dans son dossier. Les trois branches sont vertes et se fusionnent sans conflit, mais rien ne marche ensemble : noms de champs et codes d'erreur diffèrent. Comment lancer la prochaine fonctionnalité ?",
+      "stem": "Trois agents codent en parallèle les commandes, l'export et l'alerte de stock. Leurs fiches décrivent l'événement commun : « il porte le montant et l'article ». PR vertes, aucun conflit. En préproduction :\n\n- publié : `{\"total\": 49.9, \"sku\": \"A7\"}`\n- export : `KeyError: 'amount'`\n- alerte : `KeyError: 'item'`\n\nComment éviter cette reprise à l'avenir ?",
       "options": [
         {
-          "t": "Lancer les trois agents, puis un agent d'intégration qui aligne les noms",
+          "t": "Décrire l'événement plus longuement dans les trois fiches, puis lancer les agents ensemble",
           "ok": false,
-          "why": "Une partie du travail serait encore à refaire. Bon choix pour un conflit que le découpage n'a pas pu prévoir."
+          "why": "Les fiches le décrivaient déjà, et chaque agent a traduit le texte à sa façon. Plus de détails réduiraient l'écart, sans rien que leurs tests puissent vérifier. Bon choix pour une consigne propre à une seule unité."
         },
         {
-          "t": "Fusionner le schéma d'API, puis lancer les trois agents",
+          "t": "Fusionner le schéma de l'événement, puis lancer les agents ensemble",
           "ok": true,
-          "why": "Chaque agent a deviné son propre contrat. Une fois le schéma dans `main`, les trois codent et testent contre la même source."
+          "why": "`total`, `amount`, `item` : chacun a deviné les noms. Avec un schéma déjà dans `main`, les trois codent et testent contre la même source, et restent en parallèle."
         },
         {
-          "t": "Lancer les trois agents, avec des tests de bout en bout dans la file de merge",
+          "t": "Lancer les agents ensemble, avec un test de bout en bout exigé avant fusion",
           "ok": false,
-          "why": "Les tests verraient l'écart, une fois le travail fini. Bonne sécurité, à garder une fois le contrat fixé."
+          "why": "Ce test aurait vu l'erreur avant la préproduction. Mais il arrive une fois le code écrit : la reprise resterait à faire. Bonne sécurité, à garder en plus."
         },
         {
-          "t": "Lancer les trois agents dans un seul worktree, où chacun lit le code des autres",
+          "t": "Lancer les agents ensemble, puis confier les écarts à un agent d'intégration",
           "ok": false,
-          "why": "Ils liraient des brouillons qui changent sans cesse. Partager un dossier leur ferait perdre l'isolation sans fixer le contrat."
+          "why": "La reprise changerait de mains, sans disparaître. Bon choix pour un conflit que le découpage ne pouvait pas prévoir."
         }
       ],
-      "takeaway": "Des fichiers disjoints ne suffisent pas : le contrat partagé se fige et se fusionne avant le fan-out."
+      "takeaway": "Des fichiers disjoints ne suffisent pas : le contrat partagé se fige et se fusionne avant le fan-out. Une phrase dans une fiche n'est pas un contrat."
     },
     {
       "id": "flotte-03",
@@ -169,30 +169,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "La PR 1 renomme une fonction utilitaire. La PR 2, ouverte le même matin, ajoute un appel à l'ancien nom dans un autre fichier. Les deux sont relues, vertes et sans conflit pour git. Dix minutes après leur fusion, `main` ne compile plus. Quel mécanisme l'aurait empêché ?",
+      "stem": "Les PR 118 et 121 touchent des fichiers différents, sans conflit.\n\n- 9 h 00 : elles partent du même commit\n- 10 h 50 : vertes et approuvées\n- 11 h 10 : fusion de 118, « `region` obligatoire dans `createBucket()` »\n- 11 h 20 : fusion de 121, « bucket d'archives »\n- 11 h 30 : `main` ne compile plus\n\nQu'est-ce qui l'aurait évité ?",
       "options": [
         {
-          "t": "Un hook `PreToolUse`, qui refuse les écritures hors du périmètre de chaque agent",
+          "t": "Une CI complète, relancée sur chaque PR au moment de son approbation",
           "ok": false,
-          "why": "Chaque PR est restée dans son périmètre. Bon choix contre un agent qui modifie les fichiers des autres."
+          "why": "Une CI plus fraîche semble suffire. Mais l'approbation date de 10 h 50, avant la fusion de 118 : 121 serait restée verte. Bon choix si les checks dataient de la veille."
         },
         {
-          "t": "Un `git fetch` avant le départ des agents, pour partir du dernier `main`",
+          "t": "Un rebase sur `main`, exigé de chaque PR avant la demande de revue",
           "ok": false,
-          "why": "Les deux branches sont parties le même matin, avant le renommage. Bon choix si l'une était partie d'une vieille base."
+          "why": "La revue a eu lieu avant 10 h 50. À ce moment, `main` ne contenait pas encore 118, donc le rebase n'apportait rien. Bon choix si l'une des PR partait d'une vieille base."
         },
         {
-          "t": "Une file de merge, qui teste chaque PR avec celles qui la précèdent",
+          "t": "Une file de merge, qui rejoue la CI sur l'état à venir de `main`",
           "ok": true,
-          "why": "Le défaut n'existe que sur les deux PR réunies. La file teste cet état avant de fusionner la seconde."
+          "why": "121 appelle `createBucket()` sans `region`. L'erreur n'existe que si les deux PR sont réunies, après 11 h 10. La file teste 121 par-dessus 118 et la refuse."
         },
         {
-          "t": "Un seul écrivain par fichier, avec les fichiers communs traités à la fin",
+          "t": "Un découpage strict, qui réserve chaque fichier à une seule des PR",
           "ok": false,
-          "why": "Les deux PR touchent déjà des fichiers différents. Bon choix contre des conflits sur les mêmes lignes."
+          "why": "C'est la règle de base d'une flotte, et elle était déjà respectée : les fichiers sont différents. Bon choix contre des conflits sur les mêmes lignes."
         }
       ],
-      "takeaway": "Vert séparément ne veut pas dire vert ensemble : teste l'état qui sera réellement fusionné."
+      "takeaway": "Vert séparément ne veut pas dire vert ensemble : teste l'état qui sera réellement fusionné, au moment de la fusion."
     },
     {
       "id": "flotte-05",
@@ -238,30 +238,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "14 h 05 : 17 agents sur 22 échouent sur le même test d'authentification.\n\n- aucune fiche ne touche à ce module\n- une PR d'une autre équipe a été fusionnée à 13 h 50\n- des agents commencent à modifier le test\n\nQue doit faire l'orchestrateur en premier ?",
+      "stem": "14 h 05. Une flotte de 22 agents migre 22 services.\n\n- 5 unités parties à 13 h 30 : vertes\n- 17 unités parties à 13 h 55 : rouges sur `session.spec.ts`\n- 3 agents modifient déjà ce test\n- fusions d'autres équipes dans `main` : `billing` à 13 h 20, `session` à 13 h 50, `docs` à 14 h 00\n\nQue doit faire l'orchestrateur en premier ?",
       "options": [
         {
-          "t": "Couper les 17 agents, et revoir le critère de fin de leur fiche",
+          "t": "Rebaser les 17 branches sur `main`, et relancer leurs tests",
           "ok": false,
-          "why": "Leur critère était atteignable jusqu'à 13 h 50. Bon choix quand un seul agent répète le même appel sans avancer."
+          "why": "Bon réflexe devant une base trop vieille. Mais depuis la fusion de `session`, seule `docs` est entrée : la base la plus récente contient toujours la panne. Bon choix une fois `main` réparé."
         },
         {
-          "t": "Relancer les 17 agents un par un, pour lisser la charge",
+          "t": "Mettre `session.spec.ts` en quarantaine, et laisser finir les 17 unités",
           "ok": false,
-          "why": "Ils échoueraient tous sur le même test. Bon choix si les agents recevaient des erreurs 429 au même moment."
+          "why": "Le test n'est pas instable : les 5 unités parties avant la fusion de `session` le passent. Tu cacherais une vraie panne. Bon choix si ce test échouait au hasard, sur toutes les bases."
         },
         {
-          "t": "Élargir le périmètre des 17 agents au module d'authentification",
+          "t": "Confier le correctif à l'un des 17 agents, et garder les 16 autres actifs",
           "ok": false,
-          "why": "Dix-sept agents écriraient le même correctif, avec autant de conflits. Bon choix si une seule fiche était trop étroite."
+          "why": "Un seul écrivain, c'est bien vu. Mais les 16 autres resteraient bloqués, et certains modifient déjà le test. Bon choix si l'échec ne touchait qu'une unité."
         },
         {
-          "t": "Suspendre les départs, et réparer `main` avant de relancer",
+          "t": "Suspendre la flotte, et réparer `main` avant de faire repartir les unités",
           "ok": true,
-          "why": "Le même échec, au même moment, sur des unités sans rapport : la cause est commune. Personne ne peut la corriger depuis sa fiche."
+          "why": "Même test rouge pour toutes les unités parties après 13 h 50, aucune avant : la panne vient de `main`. Aucun agent ne peut la corriger depuis sa fiche, et chaque minute ajoute un contournement."
         }
       ],
-      "takeaway": "Échec identique et simultané sur des unités indépendantes : cause commune, donc on arrête la flotte et on répare la base."
+      "takeaway": "Même échec, au même moment, sur des unités indépendantes : cause commune. Arrête la flotte, répare la base, puis repars."
     },
     {
       "id": "flotte-07",
@@ -302,30 +302,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu commites localement des types partagés, sans les pousser, puis tu lances huit agents dans des worktrees. Chacun réinvente ces types : `git log -1` y montre le dernier commit d'`origin/main`. La prochaine vague tournera dans des sessions cloud. Quelle correction vaut pour les deux vagues ?",
+      "stem": "Huit agents en worktree recodent des types partagés que tu as commités ce matin.\n\n- `git log -1` dans un worktree : « bump deps », hier\n- `git status` chez toi : « Your branch is ahead of 'origin/main' by 1 commit »\n- prochaine vague : 4 sur ton poste, 4 en sessions cloud\n\nQue changer pour que les 8 partent avec ces types ?",
       "options": [
         {
-          "t": "Régler `baseRef` sur `head`, puis relancer la vague",
+          "t": "Régler `baseRef` sur `head`, et relancer la vague depuis ton commit",
           "ok": false,
-          "why": "Les worktrees partiraient de ton commit local, mais une session cloud ne le voit pas. Bon choix si toutes les vagues tournaient sur ton poste."
+          "why": "Cela suffirait sur ton poste : les worktrees partiraient de ton commit local. Mais une session cloud ne le voit pas. Bon choix si toute la vague tournait chez toi."
         },
         {
-          "t": "Fusionner les types dans `main`, faire un `git fetch`, puis relancer la vague",
+          "t": "Fusionner les types par une PR, et faire un `git fetch` avant la vague",
           "ok": true,
-          "why": "Le contrat est alors dans la base commune. Les worktrees et les sessions cloud partent tous d'un commit qui le contient."
+          "why": "Ton commit n'a jamais quitté ton poste. Une fois dans `main`, il est dans la base commune, et le `git fetch` met à jour la copie locale d'où partent les worktrees."
         },
         {
-          "t": "Ajouter le fichier des types à `.worktreeinclude`, puis relancer la vague",
+          "t": "Ajouter les types à `.worktreeinclude`, et recréer les huit worktrees",
           "ok": false,
-          "why": "Ce fichier sert à copier ce que git ignore, comme un `.env` de test. Ici, les types doivent être versionnés."
+          "why": "Ce fichier copie dans les worktrees ce que git ignore, comme un `.env` de test. Il ne fait rien pour une session cloud, et des types se versionnent."
         },
         {
-          "t": "Partager le dossier des types avec `symlinkDirectories`, puis relancer la vague",
+          "t": "Pousser ton commit sur une branche, et relancer la vague",
           "ok": false,
-          "why": "Le lien n'existe que sur ton poste, et un agent modifierait les types de tous. Bon choix pour un `node_modules` lourd."
+          "why": "Le commit devient visible partout, d'où la tentation. Mais les agents partent toujours de `main` : rien ne leur dit d'intégrer la branche. Bon choix pour montrer un brouillon."
         }
       ],
-      "takeaway": "Avant une vague, vérifie de quel commit partent les worktrees : le contrat doit y être."
+      "takeaway": "Avant une vague, vérifie de quel commit part chaque agent : le contrat doit être dans la base commune, pas sur ton poste."
     },
     {
       "id": "flotte-09",
@@ -435,30 +435,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une équipe va migrer 80 composants avec une flotte. La fiche est écrite, le contrat est fusionné, et chaque unité a ses tests. Lors de la migration précédente, 70 PR sur 80 passaient leurs tests avec le même défaut, découvert le lendemain en revue. Quelle étape ajouter avant de lancer les 80 unités ?",
+      "stem": "Une flotte va convertir 80 pipelines Jenkins en workflows GitHub. La fiche est écrite, et chaque unité a son test. Bilan de la conversion précédente :\n\n- fiche relue par deux ingénieurs\n- 80 tests verts, 80 PR fusionnées\n- 70 workflows sans `timeout-minutes`, dont un job bloqué six heures\n\nQuelle étape ajouter avant de lancer les 80 unités ?",
       "options": [
         {
-          "t": "Migrer les trois composants les plus simples, pour valider l'outillage et la CI",
+          "t": "Convertir trois pipelines variés, et lancer le reste si leurs tests passent",
           "ok": false,
-          "why": "Des cas faciles passent même avec une fiche incomplète. Le défaut n'apparaîtrait qu'avec les 77 autres."
+          "why": "Un pilote varié, c'est la bonne idée. Mais la dernière fois, 80 tests étaient verts avec le défaut : ce signal ne le voit pas. Bon choix si les tests couvraient tout ce que tu attends."
         },
         {
-          "t": "Migrer trois composants variés, relire leurs diffs, puis corriger la fiche",
+          "t": "Convertir trois pipelines variés, et corriger la fiche d'après leurs diffs",
           "ok": true,
-          "why": "Le défaut commun vient de ce que les agents reçoivent tous. Trois diffs relus le montrent avant qu'il soit copié 80 fois."
+          "why": "Le même oubli dans 70 workflows vient de la fiche, et les tests ne le voient pas. Trois diffs lus en entier le montrent avant qu'il soit copié 80 fois."
         },
         {
-          "t": "Lancer les 80 unités, avec un arrêt automatique si un tiers des tests échoue",
+          "t": "Faire relire la fiche par un agent neuf, et corriger les oublis qu'il signale",
           "ok": false,
-          "why": "Les 70 PR fautives passaient leurs tests, donc rien ne se serait arrêté. Ce disjoncteur sert contre une base cassée."
+          "why": "Peu coûteux, et utile. Mais deux ingénieurs avaient relu la précédente sans rien voir : un oubli apparaît dans ce que les agents produisent. À faire avant le pilote, pas à sa place."
         },
         {
-          "t": "Faire relire la fiche par un second agent, avec une liste de critères",
+          "t": "Lancer des vagues de vingt, et suspendre la suite si un tiers des tests échoue",
           "ok": false,
-          "why": "Une relecture trouve les oublis visibles. Seule l'exécution montre ce que les agents font vraiment de la fiche."
+          "why": "Ce disjoncteur limite les dégâts d'une base cassée. Ici, tous les tests étaient verts, donc rien ne se serait arrêté. Bon choix contre un échec que les tests voient."
         }
       ],
-      "takeaway": "Une erreur dans la fiche se multiplie par le nombre d'unités : pilote sur deux ou trois cas variés, corrige, puis lance."
+      "takeaway": "Une erreur dans la fiche se multiplie par le nombre d'unités : pilote sur deux ou trois cas variés, lis les diffs, corrige, puis lance."
     },
     {
       "id": "flotte-13",
@@ -467,30 +467,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Deux PR sont en conflit sur `facture.ts`. La première arrondit chaque ligne, la seconde ajoute une remise. L'agent d'intégration reçoit le fichier avec ses marqueurs de conflit, garde la version de la seconde et lance les tests de la remise. Tout est vert, mais l'arrondi a disparu. Que faut-il changer ?",
+      "stem": "Journal de l'agent d'intégration, après 40 conflits :\n\n- lu : le fichier en conflit, avec ses marqueurs\n- écrit : 6 lignes en moyenne, pour des PR de 3 heures\n- lancé : les tests des deux PR, à chaque fois verts\n\nEn revue, 9 fichiers ont perdu ce qu'apportait l'une des PR. Les deux apports pouvaient pourtant coexister. Que changer d'abord ?",
       "options": [
         {
-          "t": "Lui donner un modèle plus puissant, et un niveau d'effort plus élevé",
+          "t": "Faire relire chaque fichier résolu par un second agent, au contexte neuf",
           "ok": false,
-          "why": "L'intention de la première PR n'est pas dans ce qu'il lit. Un meilleur modèle aide quand l'information est là et que le raisonnement échoue."
+          "why": "Un regard neuf aide contre un auteur sûr de lui. Mais ce relecteur lirait le même fichier, sans savoir non plus ce que voulait chaque PR. Bon choix quand l'information est là et que le raisonnement échoue."
         },
         {
-          "t": "Lui donner le droit de changer le contrat, pour réunir les deux versions",
+          "t": "Confier chaque conflit à une personne, qui retient l'une des deux versions",
           "ok": false,
-          "why": "Le contrat n'est pas en cause : l'arrondi et la remise peuvent coexister. Changer le contrat toucherait toutes les autres unités."
+          "why": "Une personne doit trancher quand deux PR résolvent le même problème de deux façons. Ici, les deux apports pouvaient coexister : retenir une version effacerait encore l'autre."
         },
         {
-          "t": "Fusionner la plus petite PR en premier, et laisser la file refuser la seconde",
+          "t": "Jeter la seconde branche, et rejouer sa fiche sur `main` à jour",
           "ok": false,
-          "why": "L'ordre change la PR refusée, pas la façon de résoudre. Le même agent, aussi mal informé, effacerait l'autre intention."
+          "why": "L'agent repartirait d'une base saine, mais il referait 3 heures de travail pour 6 lignes en conflit. Bon choix pour une petite unité, ou quand le conflit est étendu."
         },
         {
-          "t": "Lui donner les deux fiches et les deux diffs, puis lancer les deux suites",
+          "t": "Joindre au fichier en conflit les deux fiches et les deux diffs",
           "ok": true,
-          "why": "Il sait alors ce que chaque PR voulait obtenir. Les tests de l'arrondi auraient échoué, donc la perte aurait été vue."
+          "why": "L'agent ne lit que des marqueurs : il voit deux textes, pas deux intentions. Ses tests sont déjà verts des deux côtés, donc c'est ce qu'il reçoit qui manque."
         }
       ],
-      "takeaway": "Pour résoudre un conflit, il faut connaître les deux intentions, puis relancer les tests des deux côtés."
+      "takeaway": "Pour résoudre un conflit, il faut connaître les deux intentions. Des tests verts ne disent pas ce qui a été effacé."
     }
   ]
 }

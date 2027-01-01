@@ -219,30 +219,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un service analyse des dossiers médicaux par un endpoint européen d'Amazon Bedrock. Le contrat impose l'inférence dans l'Union européenne, avec AWS comme seul sous-traitant. Une panne de deux heures vient d'arrêter le service. Quel chemin de secours préparer ?",
+      "stem": "Un laboratoire appelle Opus 5.5 par le profil européen de Bedrock. Une panne vient de couper ce modèle deux heures, mais pas Sonnet 5.5.\n\n- délai promis : une heure par dossier\n- evals, seuil à 90 % : Opus 95 %, Sonnet 91 %\n- audits : refus de Vertex AI `eu`, puis d'un calcul Bedrock fait à Londres\n\nQuel secours préparer ?",
       "options": [
         {
-          "t": "L'API Claude avec le même modèle, puis un retour dès la fin de l'incident",
+          "t": "Claude Platform on AWS, avec le même modèle et les mêmes rôles IAM",
           "ok": false,
-          "why": "Ce chemin change d'opérateur et de lieu de calcul. Bon choix pour un service sans contrainte de résidence ni de sous-traitant."
+          "why": "Tentant : facture et rôles restent chez AWS. Mais Anthropic opère ce service, sans zone européenne, et l'audit a déjà refusé un autre opérateur qu'AWS. Bon choix sans contrainte de lieu ni de sous-traitant."
         },
         {
-          "t": "Le profil mondial de Bedrock, puis un retour dès la fin de l'incident",
+          "t": "Le profil global de Bedrock, avec le même modèle, depuis Francfort",
           "ok": false,
-          "why": "AWS reste seul sous-traitant, mais l'inférence peut sortir d'Europe. Bon choix si le contrat ne parlait que du sous-traitant."
+          "why": "L'appel part de Francfort, mais ce profil peut calculer n'importe où. Le refus du calcul à Londres l'écarte. Bon choix si l'audit exigeait seulement AWS."
         },
         {
-          "t": "Un autre endpoint européen de Bedrock, puis une file d'attente s'il échoue",
+          "t": "Le profil européen de Bedrock, avec l'autre modèle, depuis Francfort",
           "ok": true,
-          "why": "Les deux étapes respectent la zone et le sous-traitant. Le service ralentit au lieu de sortir du contrat."
+          "why": "Vertex AI `eu` refusé : il faut AWS. Londres refusé : il faut l'Union. Ce chemin garde les deux, et 91 % passe le seuil. Perdre quatre points est permis, sortir du contrat ne l'est pas."
         },
         {
-          "t": "Claude Platform on AWS avec les mêmes rôles IAM, puis une file d'attente",
+          "t": "Une file d'attente, avec le même modèle, vidée dès la fin de la panne",
           "ok": false,
-          "why": "Le compte est chez AWS, mais Anthropic opère le service, et `inference_geo` ne propose pas l'Europe."
+          "why": "C'est le choix prudent quand aucun secours ne respecte le contrat. Ici, la panne a duré deux heures pour un délai d'une heure, et un autre modèle passe les evals."
         }
       ],
-      "takeaway": "Un fallback hérite de toutes les contraintes du chemin principal."
+      "takeaway": "Un fallback hérite de toutes les contraintes du chemin principal. Un modèle un peu moins bon, mais au-dessus du seuil, vaut mieux que le meilleur modèle hors contrat."
     },
     {
       "id": "sur-07",

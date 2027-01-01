@@ -18,27 +18,27 @@
   ],
   "questions": [
     {
-      "id": "messages-01", "obj": ["D2.1"], "type": "single", "level": 2,
-      "stem": "Un service de résumé rend 5 % de ses textes coupés au milieu d'une phrase, toujours sur les documents les plus longs. Ces appels reviennent en HTTP 200. Tous comptent exactement 4 000 tokens de sortie, dont environ 2 500 de thinking, pour au plus 250 000 tokens d'entrée. Le modèle a une fenêtre d'un million de tokens. Que changer ?",
+      "id": "messages-01", "obj": ["D2.1"], "type": "single", "level": 3,
+      "stem": "Un service de résumé rend des textes coupés au milieu d'une phrase, en HTTP 200. Il n'enregistre pas `stop_reason`. Le modèle a une fenêtre de 200 000 tokens. Trois appels :\n\n- coupé : entrée 188 000, sortie 4 000 dont 2 600 de thinking\n- coupé : entrée 171 000, sortie 4 000 dont 2 900 de thinking\n- complet : entrée 192 000, sortie 3 100 dont 1 500 de thinking\n\nQue changer ?",
       "options": [
-        {"t": "Réessayer ces appels avec un backoff qui respecte `retry-after`", "ok": false, "why": "`retry-after` accompagne un 429, et ces appels ont répondu 200. Le même plafond couperait au même endroit. Bon réflexe sur un rate limit."},
-        {"t": "Résumer ces documents en amont, pour libérer de la place dans la fenêtre", "ok": false, "why": "Avec 250 000 tokens sur un million, la fenêtre est loin d'être pleine. Bon remède quand `stop_reason` vaut `model_context_window_exceeded`."},
-        {"t": "Relever le plafond de sortie, ou baisser l'effort si le thinking le consomme", "ok": true, "why": "Un arrêt toujours au même nombre rond de tokens désigne le plafond `max_tokens`. Il compte aussi le thinking, donc les deux réglages rendent de la place à la réponse."},
-        {"t": "Envoyer ces documents à un modèle de fallback, évalué à l'avance", "ok": false, "why": "Rien n'indique une panne ni un refusal. Bon remède quand `stop_reason` vaut `refusal`, ou quand les 529 durent."}
+        {"t": "Passer en streaming, pour qu'un timeout n'interrompe plus la réponse", "ok": false, "why": "Un timeout coupe à une durée, pas deux fois au même nombre de tokens, et il ne laisse pas un HTTP 200 avec son compte de tokens. Bon remède quand les échecs tombent à 30 secondes pile."},
+        {"t": "Découper ces documents, pour rendre de la place dans la fenêtre", "ok": false, "why": "188 000 tokens semblent proches de la limite. Mais le texte complet partait de 192 000, et 188 000 + 4 000 tiennent dans 200 000. Bon remède quand entrée et sortie remplissent la fenêtre."},
+        {"t": "Relever le plafond de sortie, que le thinking entame avant le texte", "ok": true, "why": "Deux entrées différentes, un même arrêt à 4 000 tokens de sortie : c'est `max_tokens`. Il compte aussi le thinking, qui prend ici plus de la moitié de la place."},
+        {"t": "Confier ces documents à un autre modèle, déjà évalué sur la tâche", "ok": false, "why": "Un refusal peut couper un texte en HTTP 200, mais pas deux fois au même nombre de tokens. Bon remède quand `stop_reason` vaut `refusal`."}
       ],
-      "takeaway": "Rejouée à l'identique, une requête tronquée finit presque toujours au même plafond. On change la requête, on ne la rejoue pas."
+      "takeaway": "Des réponses coupées au même nombre de tokens de sortie désignent `max_tokens`, thinking compris. Additionne entrée et sortie avant d'accuser la fenêtre."
     },
     {
-      "id": "messages-02", "obj": ["D2.1"], "type": "multi", "level": 2,
-      "stem": "Un agent d'analyse tourne pendant des heures et garde tous ses résultats d'outils, dont les plus vieux ne resservent pas. Vers la fin, l'API répond tantôt 400 « prompt is too long », tantôt HTTP 200 avec `stop_reason: \"model_context_window_exceeded\"`. Quelles corrections traitent la cause ? Choisis deux réponses.",
+      "id": "messages-02", "obj": ["D2.1"], "type": "multi", "level": 3,
+      "stem": "Un agent d'analyse tourne depuis des heures et garde tout son historique. Sa facture d'entrée a triplé depuis midi. Fenêtre de 1 000 000 de tokens, `max_tokens` à 64 000. Ses deux derniers appels :\n\n- HTTP 200 : 984 000 tokens en entrée, texte coupé après 16 000\n- HTTP 400, sans réponse\n\nQuelles corrections lui permettent de finir ? Choisis deux réponses.",
       "options": [
-        {"t": "Compter les tokens avant chaque appel, et résumer les anciens tours passé un seuil", "ok": true, "why": "On agit avant la limite, donc ni le rejet à l'entrée ni l'arrêt en pleine réponse ne se produisent."},
-        {"t": "Relever `max_tokens`, et passer en streaming pour les longues réponses", "ok": false, "why": "`max_tokens` est ton plafond de sortie. Ce qui est plein ici, c'est la fenêtre du modèle. Bon remède quand `stop_reason` vaut `max_tokens`."},
-        {"t": "Mettre l'historique en cache, et garder un préfixe identique d'un tour à l'autre", "ok": false, "why": "Les tokens relus depuis le cache occupent toujours la fenêtre. Bon levier quand le problème est la facture d'entrée."},
-        {"t": "Effacer les vieux résultats d'outils de l'historique, et garder les plus récents", "ok": true, "why": "Ils remplissent la fenêtre et ne resservent pas. Une fois l'entrée réduite, l'agent peut continuer."},
-        {"t": "Renvoyer la réponse interrompue telle quelle, avec les mêmes outils", "ok": false, "why": "L'entrée grossirait encore. C'est la bonne reprise après un `pause_turn`, quand une boucle de server tools a atteint sa limite."}
+        {"t": "Résumer les anciens tours, dès que le compte de tokens passe un seuil", "ok": true, "why": "984 000 + 16 000 = 1 000 000 : la fenêtre est pleine, et l'appel suivant la dépasse dès l'entrée. Un résumé fait avant le seuil évite les deux échecs."},
+        {"t": "Relever `max_tokens`, et recevoir les longues réponses en streaming", "ok": false, "why": "Le texte est coupé, d'où la tentation. Mais il s'arrête à 16 000 tokens, loin du plafond de 64 000. Bon remède quand la sortie atteint `max_tokens`."},
+        {"t": "Mettre l'historique en cache, avec un préfixe stable d'un tour à l'autre", "ok": false, "why": "La facture baisserait, mais les tokens lus depuis le cache occupent autant de place dans la fenêtre. Bon levier si le coût était le seul problème."},
+        {"t": "Retirer de l'historique les vieux résultats d'outils déjà exploités", "ok": true, "why": "Dans une longue session, ce sont surtout eux qui remplissent la fenêtre. Une fois l'entrée réduite, il reste de la place pour la réponse."},
+        {"t": "Renvoyer la réponse coupée, et demander la suite dans un message `user`", "ok": false, "why": "L'entrée grossirait encore, alors que la fenêtre est pleine : l'appel finirait en 400. Bonne reprise quand c'est `max_tokens` qui a coupé le texte."}
       ],
-      "takeaway": "Arrêt de contexte : réduis l'entrée. Ni `max_tokens`, ni le cache, ni une reprise n'agrandissent la fenêtre."
+      "takeaway": "Quand entrée et sortie remplissent la fenêtre, réduis l'entrée. Ni `max_tokens`, ni le cache, ni une reprise ne libèrent de la place."
     },
     {
       "id": "messages-03", "obj": ["A2.4"], "type": "single", "level": 2,
@@ -64,14 +64,14 @@
     },
     {
       "id": "messages-05", "obj": ["A2.4", "D2.1"], "type": "single", "level": 2,
-      "stem": "Un service appelle Claude sans streaming et lit `response.content[0].text`. Depuis l'activation de l'adaptive thinking, une partie des réponses s'affiche vide ou lève une exception. `stop_reason` vaut `end_turn`, et les logs bruts contiennent bien chaque réponse complète, avec ses citations. Quelle correction est la bonne ?",
+      "stem": "Un assistant répond sur des contrats, avec les citations et l'adaptive thinking. Le code écarte le bloc `thinking`, puis affiche le bloc suivant. Une réponse sur quatre s'arrête à l'écran au milieu d'une phrase, même à la première question :\n\n- `stop_reason` : `end_turn`\n- sortie : 700 tokens, dont 400 de thinking, pour un plafond de 1 000\n\nQue corriger ?",
       "options": [
-        {"t": "Renvoyer `content` en entier au tour suivant, blocs `thinking` compris", "ok": false, "why": "C'est la bonne façon de tenir l'historique, mais la réponse est déjà complète dans les logs. Bon remède quand Claude perd son raisonnement d'un tour à l'autre."},
-        {"t": "Lire `stop_reason` d'abord, et écarter les réponses qui n'ont pas fini", "ok": false, "why": "Il vaut `end_turn`, donc ces réponses sont terminées. Bon remède quand des réponses coupées ou refusées s'affichent."},
-        {"t": "Attendre la fin du flux, et lire le message reconstitué par le SDK", "ok": false, "why": "Le service n'utilise pas le streaming, et les logs contiennent la réponse entière. Bon remède quand un affichage en streaming s'arrête trop tôt."},
-        {"t": "Assembler les blocs de type `text`, où qu'ils soient dans `content`", "ok": true, "why": "Un bloc `thinking` occupe parfois la première place, et les citations répartissent la réponse sur plusieurs blocs `text`. Lire par type reste juste dans tous les cas."}
+        {"t": "Renvoyer `content` en entier au tour suivant, blocs `thinking` compris", "ok": false, "why": "C'est la bonne façon de tenir l'historique. Mais le défaut apparaît dès la première question, quand il n'y a encore rien à renvoyer. À faire pour que Claude garde son raisonnement."},
+        {"t": "Relever `max_tokens`, que le thinking consomme avant la fin du texte", "ok": false, "why": "Une phrase coupée et un thinking gourmand y font penser. Mais `end_turn` dit que Claude a fini, et il reste 300 tokens. Bon remède quand `stop_reason` vaut `max_tokens`."},
+        {"t": "Demander la suite dans un message `user`, avec le texte déjà reçu", "ok": false, "why": "La suite est déjà dans la réponse : avec `end_turn`, Claude a tout écrit. Bonne reprise après une coupure réseau ou un plafond atteint."},
+        {"t": "Mettre bout à bout les blocs `text` de la réponse, dans leur ordre", "ok": true, "why": "`end_turn` : la réponse est complète, c'est l'affichage qui en perd. Les citations la répartissent sur plusieurs blocs `text`, et le code n'en montre qu'un."}
       ],
-      "takeaway": "Une réponse est une liste de blocs typés. On lit par type, pas par position."
+      "takeaway": "Une réponse est une liste de blocs typés. Parcours-la en entier et filtre par type, sans compter sur la position ni sur le nombre de blocs."
     },
     {
       "id": "messages-06", "obj": ["D2.1"], "type": "single", "level": 3,
@@ -108,25 +108,25 @@
     },
     {
       "id": "messages-09", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Une application lit les réponses en streaming et lance un virement dès que le bloc `tool_use` est fermé. Un jour, 125 € partent au lieu de 1 250 €. La réponse avait fini en `max_tokens`, et le parseur avait refermé un JSON partiel, conforme au schéma. Quelle règle évite ce type d'incident, quelle que soit la cause de la coupure ?",
+      "stem": "Une application lit les réponses en streaming et lance un virement à la fin du bloc `tool_use`. Deux incidents :\n\n- 125 € partent au lieu de 1 250 € : le plafond de sortie avait coupé la réponse, et le parseur avait refermé le JSON\n- 900 € partent, avec un JSON complet, puis un contrôle de sûreté refuse la demande dans la même réponse\n\nQuelle correction évite les deux ?",
       "options": [
-        {"t": "Déclarer l'outil en `strict: true`, et valider ses arguments contre le schéma", "ok": false, "why": "Le JSON refermé respectait déjà le schéma. Bonne protection contre un champ absent ou d'un mauvais type."},
-        {"t": "Fixer un `max_tokens` large pour les appels qui peuvent lancer un virement", "ok": false, "why": "Une coupure par `max_tokens` devient plus rare, mais un refusal ou une fenêtre pleine coupent aussi. Bon réglage en complément."},
-        {"t": "Passer les appels avec outils hors streaming, pour lire une réponse entière", "ok": false, "why": "Sans streaming, une réponse peut aussi finir en `max_tokens`. Utile quand le code gère mal les événements partiels."},
-        {"t": "Attendre `stop_reason`, et lancer le virement seulement s'il vaut `tool_use`", "ok": true, "why": "`stop_reason` arrive à la fin du stream. Lui seul dit que le tool call est complet, et il signale toutes les sortes de coupure."}
+        {"t": "Écarter tout appel dont le parseur a dû refermer le JSON", "ok": false, "why": "Cela bloque le premier virement. Le second avait un JSON complet, et il partirait encore. Bon contrôle en complément, contre les arguments coupés."},
+        {"t": "Relever `max_tokens`, et valider les arguments contre le schéma", "ok": false, "why": "La coupure du premier cas devient plus rare. Mais 900 € est un montant valide, et un refusal ne dépend pas du plafond. Bon réglage en complément."},
+        {"t": "Passer ces appels hors streaming, pour recevoir des réponses entières", "ok": false, "why": "Le mot « entières » trompe : sans streaming, une réponse peut aussi finir au plafond ou en refusal, avec un `tool_use` dedans. Utile si le code gérait mal les événements partiels."},
+        {"t": "Attendre la fin du flux, et décider du virement d'après `stop_reason`", "ok": true, "why": "La fin d'un bloc ne dit pas comment finit la réponse. `stop_reason` arrive après, et seul `tool_use` autorise l'exécution : ni `max_tokens` ni `refusal` ne passent."}
       ],
-      "takeaway": "En streaming, un tool call n'est fiable qu'après `stop_reason`. Attends avant tout effet irréversible."
+      "takeaway": "En streaming, un tool call n'est sûr qu'une fois `stop_reason` reçu. Un JSON complet ne prouve pas que la réponse s'est bien terminée."
     },
     {
       "id": "messages-10", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Depuis vingt minutes, un modèle renvoie des 529 sur 40 % des appels d'un service de tri de tickets. Les autres modèles répondent. Au printemps, l'équipe en avait comparé trois sur 500 tickets déjà triés à la main, et le deuxième suivait à deux points. Le service utilise 30 % de ses rate limits. Un ticket doit être trié en deux minutes. Que faire ?",
+      "stem": "Depuis vingt minutes, Sonnet renvoie des 529 sur 60 % des appels d'un service de tri de tickets. Opus et Haiku répondent.\n\n- délai par ticket : deux minutes, soit quatre essais au plus\n- rate limits utilisés à 30 %\n- modèles évalués en octobre, sur 500 tickets, pour un seuil de 90 % : Sonnet 96 %, Haiku 92 %\n\nQue faire ?",
       "options": [
-        {"t": "Lisser les appels dans une file, et demander un rate limit plus élevé", "ok": false, "why": "70 % du quota est libre. Un 529 signale une capacité saturée pour tous. Bonne réponse à des 429."},
-        {"t": "Garder ce modèle, et doubler les essais avec un backoff plus long", "ok": false, "why": "Un retry couvre quelques secondes. Après vingt minutes, les tickets dépasseraient leur délai de deux minutes."},
-        {"t": "Cesser d'appeler ce modèle, et trier les tickets avec un autre", "ok": true, "why": "La panne touche un seul modèle et elle dure. Un circuit breaker coupe les appels, et la comparaison du printemps désigne un remplaçant déjà testé sur la tâche."},
-        {"t": "Cesser d'appeler ce modèle, et reprendre les tickets quand il répondra", "ok": false, "why": "Le délai de deux minutes l'interdit. Bonne dégradation quand le tri peut attendre, ou quand aucune cible n'est évaluée."}
+        {"t": "Garder Sonnet, et répartir quatre essais sur les deux minutes permises", "ok": false, "why": "Le délai et le quota le permettent. Mais 0,6 puissance 4 laisse environ 13 % des tickets sans réponse, et la surcharge dure. Bon choix pour une panne de quelques secondes."},
+        {"t": "Suspendre les appels à Sonnet, et confier les tickets à Opus, plus capable", "ok": false, "why": "Opus est plus capable en général, mais personne ne l'a mesuré sur ces tickets. Une bascule en urgence vise un modèle déjà évalué. Bon choix si l'eval d'octobre l'avait inclus."},
+        {"t": "Suspendre les appels à Sonnet, et confier les tickets à Haiku, plus léger", "ok": true, "why": "La panne touche un seul modèle et dure trop pour des retries : circuit breaker, puis fallback. Haiku perd 4 points, mais il a passé l'eval de la tâche, au-dessus du seuil."},
+        {"t": "Suspendre les appels à Sonnet, et reprendre les tickets à son retour", "ok": false, "why": "On cesse bien de charger Sonnet, mais les tickets dépasseraient leurs deux minutes. Bonne dégradation quand le tri peut attendre, ou sans modèle de secours évalué."}
       ],
-      "takeaway": "Panne longue sur un seul modèle : circuit breaker, puis fallback évalué à l'avance."
+      "takeaway": "Panne longue sur un seul modèle : circuit breaker, puis fallback. Le bon secours est celui que tes evals ont validé sur la tâche, pas le plus capable."
     }
   ]
 }

@@ -125,30 +125,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assureur reçoit les mêmes quarante questions sur ses garanties, formulées de mille façons. Son service juridique relit chaque texte publié. Il exige que deux clients qui demandent la même chose lisent les mêmes mots. Aujourd'hui, Claude rédige chaque réponse à partir du contrat. Que proposes-tu ?",
+      "stem": "Un assureur laisse Claude répondre aux questions sur ses quarante garanties. Deux clients ont posé la même :\n\n- « Pris en charge, franchise de 150 € déduite. »\n- « Remboursé, sauf les 150 premiers euros. »\n\nLes réponses sont exactes, et l'indemnité est la même. Un tribunal y a pourtant lu deux engagements différents. Que proposes-tu ?",
       "options": [
         {
-          "t": "Claude extrait les faits du message, et un moteur de règles rend la décision",
+          "t": "Claude extrait les faits du message, et un moteur de règles calcule l'indemnité",
           "ok": false,
-          "why": "La décision serait identique, pas le texte lu par le client. Ce montage convient quand un même dossier doit recevoir le même verdict."
+          "why": "L'indemnité était déjà la même : le litige porte sur la phrase lue. Ce montage convient quand deux dossiers identiques reçoivent deux décisions différentes."
         },
         {
-          "t": "Claude reconnaît la question, et le code envoie une réponse relue d'avance",
+          "t": "Claude identifie la garantie visée, et le code envoie le paragraphe écrit pour elle",
           "ok": true,
-          "why": "Le texte est stocké et resservi au mot près, sans nouvelle rédaction. Il reste à mesurer si Claude reconnaît la bonne question."
+          "why": "Deux phrases de même sens ont suffi à créer le litige. Il faut donc les mêmes mots, et seul un texte stocké, renvoyé sans nouvelle rédaction, le garantit."
         },
         {
-          "t": "Claude remplit un schéma strict, dont le code vérifie chaque champ",
+          "t": "Claude rédige en citant le contrat, et un second appel vérifie chaque affirmation",
           "ok": false,
-          "why": "Le schéma garantit la même forme, pas les mêmes phrases. Il convient quand un programme doit lire la réponse."
+          "why": "Ce contrôle réduit les erreurs, mais les deux réponses étaient exactes. Il convient quand des clients reçoivent des informations fausses."
         },
         {
-          "t": "Claude répond librement, et un taux d'accord est mesuré chaque mois",
+          "t": "Claude rédige d'après un modèle du juridique, et un grader note l'accord des réponses",
           "ok": false,
-          "why": "Un taux d'accord porte sur le sens, et laisse varier les mots. Il convient quand une réponse équivalente suffit."
+          "why": "Les textes se ressembleront, donc c'est tentant. Mais Claude rédige encore : les mots peuvent varier, et l'accord noté porte sur le sens. Bon choix si une reformulation est sans conséquence."
         }
       ],
-      "takeaway": "« Toujours pareil » peut viser la forme, la décision, le sens ou les mots. Chaque réponse mène à une architecture différente."
+      "takeaway": "« Toujours pareil » peut viser la forme, la décision, le sens ou les mots. Cherche lequel a causé le problème : chacun mène à une architecture différente."
     },
     {
       "id": "sla-04",
@@ -188,31 +188,31 @@
         "A6.1"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Un assistant répond à des questions de facturation, en français et en espagnol. L'équipe a jugé 1 000 échanges en français, tirés au hasard, avec une grille validée par le client : 970 réponses sont correctes. L'espagnol n'a pas encore été évalué. Quelle clause peux-tu signer aujourd'hui ?",
+      "level": 3,
+      "stem": "L'assistant d'un opérateur a été noté sur des réponses tirées au hasard :\n\n- facturation : 776 correctes sur 800\n- résiliation : 78 correctes sur 80\n\nLe SLA sera contrôlé chaque mois sur 1 000 réponses par sujet, avec pénalité. Le client peut attendre pour un sujet, mais refuse tout seuil sous 95 %. Que peux-tu signer aujourd'hui ?",
       "options": [
         {
-          "t": "Au moins 95 % de réponses correctes par mois dans les deux langues, selon la grille, sur 1 000 échanges tirés au hasard",
+          "t": "Au moins 95 % sur la facturation, et 95 % sur la résiliation",
           "ok": false,
-          "why": "Rien n'est mesuré en espagnol. Cette clause deviendra possible quand la langue aura sa propre évaluation."
+          "why": "La résiliation affiche 97,5 %, mieux que la facturation. Mais sur 80 cas, le vrai taux peut descendre vers 91 %. Cette clause sera possible si un test sur 800 cas confirme ce score."
         },
         {
-          "t": "Au moins 97 % de réponses correctes par mois en français, selon la grille, sur 1 000 échanges tirés au hasard",
+          "t": "Au moins 96 % sur la facturation, et rien encore sur la résiliation",
           "ok": false,
-          "why": "97 % est le taux observé. Le vrai taux peut être de 95,7 %, donc l'équipe manquerait le seuil certains mois."
+          "why": "Le score de 97 % semble laisser un point de marge. Mais sur 800 cas, le vrai taux peut être de 95,6 % : tu paierais la pénalité certains mois. Un test plus large pourrait permettre ce seuil."
         },
         {
-          "t": "Au moins 95 % de réponses correctes par mois en français, selon la grille, sur 1 000 échanges tirés au hasard",
+          "t": "Au moins 95 % sur la facturation, et rien encore sur la résiliation",
           "ok": true,
-          "why": "Le seuil est sous la borne basse de l'intervalle, et la population est celle qui a été mesurée. Les deux parties peuvent refaire le calcul."
+          "why": "776 sur 800 donne 97 %, avec une borne basse vers 95,6 %. Le seuil passe juste dessous. La résiliation n'a que 80 cas : sa borne basse est sous 95 %, donc elle attend un test plus large."
         },
         {
-          "t": "Au moins 95 % de réponses correctes par mois en français, selon la grille, sur les échanges signalés par les clients",
+          "t": "Au moins 95 % sur la facturation, et 90 % sur la résiliation",
           "ok": false,
-          "why": "Les échanges signalés contiennent surtout des erreurs, donc le taux serait faussé. Ils servent à trouver des cas à corriger."
+          "why": "Chaque seuil passe sous sa borne basse, donc les deux seraient tenables. Mais le client refuse tout seuil sous 95 %. Bonne clause s'il acceptait un niveau différent par sujet."
         }
       ],
-      "takeaway": "Un taux ne suffit pas : il faut la population mesurée, la fenêtre, la méthode et une marge."
+      "takeaway": "Signe sous la borne basse de l'intervalle, sujet par sujet. Un très bon score sur peu de cas ne permet pas encore de promettre."
     },
     {
       "id": "sla-06",
@@ -295,30 +295,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client exige « une réponse en moins de 2 secondes ». La réponse complète met 7 secondes, dont 0,9 avant le premier token. En discovery, tu apprends qu'une caisse automatique lit cette réponse : une décision, puis une justification de 300 mots que personne n'ouvre. L'acheteur attend devant la caisse. Que proposes-tu ?",
+      "stem": "Un magasin exige « la remise en moins de 2 secondes ». Sa caisse envoie le panier à Claude et reçoit un JSON :\n\n- `decision`, puis `reason`, 300 mots que l'audit relit en fin de mois\n- premier token à 0,9 s, réponse complète entre 5 et 7 s\n- la caisse contrôle le schéma entier, puis applique la remise\n\nQue proposes-tu ?",
       "options": [
         {
-          "t": "Le streaming, et une clause sur le premier token en 2 secondes au 95e centile",
+          "t": "Le streaming, avec `decision` en tête, et une clause sur le premier token",
           "ok": false,
-          "why": "La caisse a besoin du résultat complet, donc un début rapide ne lui sert à rien. Cette voie convient quand une personne lit la réponse."
+          "why": "La décision est écrite en premier, donc l'idée séduit. Mais la caisse contrôle le JSON entier avant d'agir : elle attend la fin. Bon choix quand une personne lit le texte qui s'affiche."
         },
         {
-          "t": "Un traitement asynchrone, et une clause sur l'envoi d'une notification",
+          "t": "Un timeout à 2 secondes, avec une réponse de fallback, et une clause sur ce délai",
           "ok": false,
-          "why": "L'acheteur est bloqué devant la caisse et ne peut rien faire d'autre. La notification convient à un travail de plusieurs minutes."
+          "why": "Ton code tiendrait le délai. Mais toute réponse met au moins 5 secondes : la caisse recevrait chaque fois le fallback. Bon choix contre quelques appels trop lents."
         },
         {
-          "t": "Le prompt caching, et une clause sur le premier token en une demi-seconde",
+          "t": "Le prompt caching des règles de remise, et une clause sur la réponse complète",
           "ok": false,
-          "why": "Le premier token est déjà rapide, et la génération garderait ses 6 secondes. Cette voie convient quand la lecture d'un long prompt domine."
+          "why": "Le cache raccourcit la lecture du prompt, donc une partie des 0,9 s. Le reste du temps part dans la génération. Bon choix quand un long prompt retarde le premier token."
         },
         {
-          "t": "Une sortie plus courte, et une clause sur la réponse complète au 95e centile",
+          "t": "Le motif demandé à part, après la vente, et une clause sur la réponse complète",
           "ok": true,
-          "why": "La justification occupe presque toute la génération et ne sert à personne. Sans elle, la réponse entière peut tenir en 2 secondes."
+          "why": "Les 300 mots occupent presque toute la génération, et l'audit les lit en fin de mois. Sans eux, le JSON complet arrive peu après 0,9 s, et c'est lui que la caisse attend."
         }
       ],
-      "takeaway": "Demande qui attend, et quoi : premier token pour un lecteur, réponse complète pour un programme. La clause suit."
+      "takeaway": "Demande qui attend, et quoi : le premier token pour un lecteur, la réponse complète pour un programme. Sors de la réponse ce que personne n'attend."
     },
     {
       "id": "sla-09",
@@ -327,27 +327,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un SLA promet 99,5 % de « requêtes réussies », c'est-à-dire en HTTP 200. Chaque question fait un seul appel à Claude. Le tableau de bord affiche 99,8 %, mais 4 % des utilisateurs reçoivent un texte coupé ou un refusal. Quelle correction faut-il apporter au SLA ?",
+      "stem": "Un SLA promet 99,5 % de requêtes réussies. Le tableau de bord affiche 99,8 %, mais le support a reçu 400 plaintes hier. Journal d'hier :\n\n- 10 000 questions, un appel chacune, 8 s au plus\n- 9 600 `end_turn`, 250 `max_tokens`, 130 `refusal`\n- 20 erreurs 529\n\nQue doit compter le SLA comme une réussite ?",
       "options": [
         {
-          "t": "Compter un succès par tâche terminée, et non plus par appel à l'API",
+          "t": "Une question servie, même s'il a fallu relancer l'appel",
           "ok": false,
-          "why": "Ici, une tâche fait un seul appel, donc le chiffre ne bougerait pas. Cette unité compte pour un agent qui enchaîne vingt appels."
+          "why": "Bonne unité pour un agent qui enchaîne vingt appels par tâche. Ici, chaque question fait un seul appel : le taux resterait à 99,8 %."
         },
         {
-          "t": "Fixer un objectif interne à 99,9 %, plus strict que le contrat",
+          "t": "Une réponse non vide, reçue par l'utilisateur en moins de 10 secondes",
           "ok": false,
-          "why": "C'est une bonne habitude pour réagir avant de payer. Mais la même mesure continuerait d'ignorer les refusals."
+          "why": "Mesurer chez l'utilisateur est une bonne habitude. Mais un texte coupé n'est pas vide, et tout arrive en 8 secondes : les 250 réponses coupées compteraient comme bonnes. Utile contre la lenteur."
         },
         {
-          "t": "Compter un succès quand `stop_reason`, le schéma et le délai sont bons",
+          "t": "Une réponse arrivée à sa fin normale, en moins de 10 secondes",
           "ok": true,
-          "why": "Un refusal et une sortie coupée arrivent avec un code 200. L'indicateur doit porter sur une réponse utilisable."
+          "why": "250 `max_tokens`, 130 `refusal` et 20 erreurs 529 : voilà les 400 plaintes. Les 380 premières arrivent en HTTP 200, donc il faut lire le `stop_reason` et pas seulement le code."
         },
         {
-          "t": "Prévoir une bascule vers un second modèle quand le taux de HTTP 200 baisse",
+          "t": "Un appel accepté par l'API, hors pannes du fournisseur",
           "ok": false,
-          "why": "Le taux est à 99,8 %, donc la bascule ne se déclencherait pas. Elle protège d'une panne du fournisseur."
+          "why": "Écarter ce qui ne dépend pas de toi semble juste. Mais les 529 ne font que 20 plaintes sur 400 : le taux monterait à 100 % sans rien régler. À négocier quand ces pannes dominent."
         }
       ],
       "takeaway": "Définis ce qu'est un succès avant de fixer le seuil. Un code 200 ne dit pas que la réponse est utilisable."

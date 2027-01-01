@@ -20,14 +20,14 @@
   ],
   "questions": [
     {
-      "id": "monitoring-01", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2, "stem": "Un assistant répond sur les tarifs à partir d'un index de documents. Pendant onze jours, il a cité les tarifs du mois précédent. Chaque réponse était complète et fidèle au document trouvé. Disponibilité, latence et coût étaient normaux. Quel signal aurait révélé la panne dès le premier jour ?",
+      "id": "monitoring-01", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2, "stem": "Chaque nuit, une tâche copie dans l'index d'un assistant une vingtaine de fiches modifiées. Le 12 mars, un client se plaint :\n\n- réponse : « 42 € », fiche Forfait citée\n- site web : 46 € depuis le 1er mars\n- tâche de nuit : code de sortie 0 chaque nuit\n- index : identique à celui du 1er mars\n\nQuel signal aurait sonné dès le 3 mars ?",
       "options": [
-        {"t": "La répartition des `stop_reason`", "ok": false, "why": "Elle montre des réponses coupées ou refusées. Ici, chaque réponse était complète."},
-        {"t": "Le taux de résultats vides de la recherche", "ok": false, "why": "La recherche trouvait un document à chaque fois. Ce signal révèle un outil qui renvoie une liste vide."},
-        {"t": "L'âge du document le plus récent de l'index", "ok": true, "why": "Une réponse fidèle à un ancien tarif annonce un index qui ne se met plus à jour. Son âge aurait augmenté dès le premier jour."},
-        {"t": "La note de groundedness de chaque réponse", "ok": false, "why": "Elle mesure la fidélité au document fourni, et les réponses étaient fidèles. Elle baisse quand Claude invente."}
+        {"t": "Le taux d'échec de la tâche de nuit", "ok": false, "why": "C'est le premier réflexe, mais la tâche sort en code 0 chaque nuit : elle se croit réussie alors qu'elle ne copie rien. Bon signal quand elle plante."},
+        {"t": "Le taux de recherches sans résultat", "ok": false, "why": "La recherche a trouvé la fiche Forfait, dans son ancienne version. Bon signal quand un outil renvoie une liste vide avec un statut de succès."},
+        {"t": "L'âge du document le plus récent", "ok": true, "why": "D'habitude, l'index reçoit des fiches chaque nuit, donc cet âge reste proche d'un jour. Ici, il aurait grandi dès le début de mars, même avec une tâche « réussie »."},
+        {"t": "La note moyenne de groundedness", "ok": false, "why": "La réponse donne 42 € comme la fiche de l'index, donc la note reste excellente. Elle mesure la fidélité à la source, et baisse quand Claude invente."}
       ],
-      "takeaway": "La groundedness mesure la fidélité à la source, pas la fraîcheur de la source."
+      "takeaway": "Une tâche réussie et une réponse fidèle ne prouvent pas que la source est à jour. Mesure la fraîcheur elle-même."
     },
     {
       "id": "monitoring-02", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Un service vise 95 % de tâches réussies sur 30 jours. Le premier jour de la période, un déploiement fait échouer 30 % des tâches, et rien n'indique que cela va s'arrêter. Le trafic est régulier. Quel est le burn rate, et combien de temps tiendra le budget d'erreur ?",
@@ -40,14 +40,14 @@
       "takeaway": "Burn rate = taux d'échec observé / taux d'échec autorisé. Le budget tient la période divisée par ce nombre."
     },
     {
-      "id": "monitoring-03", "obj": ["D3.2"], "type": "single", "level": 3, "stem": "Le taux de réussite d'un assistant passe de 92 % à 88 % en une semaine. Le dernier déploiement date de deux mois. Le modèle et le juge n'ont pas changé. La même semaine, une campagne commerciale a fait doubler la part des questions sur les contrats d'entreprise. Que faire en premier ?",
+      "id": "monitoring-03", "obj": ["D3.2"], "type": "single", "level": 3, "stem": "Le taux de réussite d'un assistant baisse en une semaine :\n\n- lundi : 92 %, sur 4 500 questions simples et 500 sur les contrats\n- mercredi : 90 %, sur 4 500 et 1 000\n- vendredi : 88 %, sur 4 500 et 1 500\n\nUn nouveau prompt est en service depuis le jeudi. Le juge n'a pas changé. Que comparer en premier ?",
       "options": [
-        {"t": "Revenir à la version de l'agent déployée avant la baisse", "ok": false, "why": "Rien n'a été déployé depuis deux mois, donc la version est la même. Bon réflexe quand la baisse suit une mise en production."},
-        {"t": "Faire noter 200 réponses par des humains, pour recaler le juge", "ok": false, "why": "Le juge n'a pas bougé. À faire en premier si son modèle ou sa rubric venait de changer."},
-        {"t": "Passer les questions sur les contrats à un modèle supérieur", "ok": false, "why": "C'est peut-être la suite, si ce type de question réussit mal. Il faut d'abord regarder son taux."},
-        {"t": "Comparer le taux de chaque type de question avant et après", "ok": true, "why": "La part des questions difficiles a doublé, ce qui suffit à faire baisser la moyenne. Il faut voir si un segment a vraiment régressé."}
+        {"t": "Les réponses de l'ancien et du nouveau prompt, sur les mêmes questions", "ok": false, "why": "Tentant, car un déploiement tombe la même semaine. Mais le taux avait déjà perdu 2 points le mercredi, avant lui. À faire en premier si la baisse commençait le jeudi."},
+        {"t": "Les notes du juge et celles d'un humain, sur 200 réponses récentes", "ok": false, "why": "Le juge est le même du lundi au vendredi, il n'explique donc pas l'écart. À faire en premier si son modèle ou sa rubric venait de changer."},
+        {"t": "Les réussites du modèle actuel et d'un modèle supérieur, sur les contrats", "ok": false, "why": "Les contrats semblent plus difficiles, mais rien ne dit encore qu'ils ont reculé. C'est une suite possible, une fois leur taux connu."},
+        {"t": "Les taux de réussite du lundi et du vendredi, par type de question", "ok": true, "why": "Les contrats passent de 10 à 25 % du trafic. Des taux fixes, environ 95 % et 68 %, suffiraient à donner 92 puis 88 %. Il faut d'abord voir si un type a vraiment reculé."}
       ],
-      "takeaway": "Une moyenne peut baisser alors que chaque segment est stable. Segmente avant d'agir."
+      "takeaway": "Une moyenne peut baisser alors que chaque segment est stable. Vérifie le mélange de trafic avant d'accuser le dernier déploiement."
     },
     {
       "id": "monitoring-04", "obj": ["D3.3"], "type": "single", "level": 2, "stem": "Un collecteur garde toutes les tâches en échec et tire au hasard 1 % des tâches réussies. Un analyste ouvre 1 000 traces gardées, y compte 480 échecs, et annonce un taux d'échec de 48 %. Comment obtenir le vrai taux avec ces mêmes traces ?",
@@ -101,14 +101,14 @@
       "takeaway": "Règle l'attente du tail sampling sur la durée d'une tâche d'agent, pas d'une requête web."
     },
     {
-      "id": "monitoring-09", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Une plateforme sert 300 clients. La clé d'un client qui pèse 1 % de la dépense est volée. Toute une nuit, l'attaquant envoie dix fois plus de requêtes que lui. Elles sont ordinaires, elles réussissent, et la latence reste normale. Quelle protection aurait limité la facture ?",
+      "id": "monitoring-09", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Une plateforme dépense 4 000 € par jour pour 300 clients, dont 600 € pour le plus gros. La clé d'un cabinet, qui dépense 40 € par jour toute l'année, est volée. En une nuit, l'attaquant envoie pour 400 € de requêtes ordinaires, toutes réussies. Quel plafond automatique aurait limité la facture ?",
       "options": [
-        {"t": "Une alerte sur la dépense totale de la plateforme, qui appelle l'astreinte", "ok": false, "why": "La dépense totale ne monte que d'environ 10 %, ce qui ressemble à une bonne journée. Utile contre une hausse qui touche tous les clients."},
-        {"t": "Une alerte de burn rate sur les tâches réussies, qui appelle l'astreinte", "ok": false, "why": "Toutes les requêtes réussissent, donc le budget d'erreur ne bouge pas. Utile quand un outil tombe."},
-        {"t": "Une alerte sur l'habitude de chaque client, avec un plafond qui coupe", "ok": true, "why": "Dix fois l'habitude d'un client se voit tout de suite à son échelle. Le plafond arrête la dépense sans attendre un réveil."},
-        {"t": "Une alerte sur le taux de refusal, avec un modèle de secours", "ok": false, "why": "Les requêtes sont ordinaires, donc Claude ne refuse rien. Utile quand des demandes légitimes sont bloquées à tort."}
+        {"t": "4 800 € par jour pour l'ensemble de la plateforme", "ok": false, "why": "Avec l'abus, la journée monte à 4 400 € environ, sous le plafond : 10 % de plus se perdent dans le total. Utile contre une hausse qui touche beaucoup de clients à la fois."},
+        {"t": "700 € par jour pour chaque client, quelle que soit sa taille", "ok": false, "why": "Il doit laisser travailler le plus gros client, donc il laisse aussi passer les 400 € de l'attaquant. Bon choix si tous les clients dépensaient à peu près autant."},
+        {"t": "Trois fois la dépense quotidienne habituelle de chaque client", "ok": true, "why": "Pour ce cabinet, le plafond vaut 120 €. Il coupe donc avant le tiers des 400 €, sans gêner un client qui dépense 600 € par jour."},
+        {"t": "Une fois et demie la dépense mensuelle habituelle de chaque client", "ok": false, "why": "Il suit bien chaque client, mais sur un mois. Le cabinet dépense 1 200 € par mois, et 400 € de plus restent sous 1 800 €. Il convient à un abus lent, étalé sur des semaines."}
       ],
-      "takeaway": "Usage anormal : une référence par tenant pour détecter, un plafond automatique pour contenir."
+      "takeaway": "Contre une clé volée, le plafond se cale sur l'habitude de chaque client, et sur une durée assez courte pour couper la nuit même."
     },
     {
       "id": "monitoring-10", "obj": ["D3.2"], "type": "single", "level": 3, "stem": "Une équipe vise 90 % de tâches réussies pour un agent difficile. Elle recopie l'alerte de son API : un burn rate de 14,4 sur une heure. Un matin, un outil tombe et toutes les tâches échouent pendant deux heures. Le taux d'échec est bien mesuré, mais l'alerte reste muette. Pourquoi ?",
@@ -141,24 +141,24 @@
       "takeaway": "Un petit segment peut s'effondrer sans bouger la moyenne. Donne-lui sa courbe avant de l'ouvrir, et un seuil au-dessus de son propre bruit."
     },
     {
-      "id": "monitoring-13", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Un cabinet comptable utilise ta plateforme aux heures de bureau. À 3 h du matin, sa clé appelle depuis un pays nouveau un modèle qu'il n'a jamais demandé, et ouvre ses dossiers un par un. Les requêtes réussissent, et la dépense reste sous son plafond. Quelle réponse donner en premier ?",
+      "id": "monitoring-13", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "À 3 h 10, la clé d'un cabinet comptable change d'habitudes :\n\n- pays : Brésil, au lieu de la France\n- modèle : jamais demandé jusqu'ici\n- dossiers lus : 14, un par minute\n- dépense : 2 € sur 50 € permis\n\nLa même clé calcule la paie à 6 h, pour un virement à midi. Le cabinet ouvre à 8 h. Que faire en premier ?",
       "options": [
-        {"t": "Baisser son rate limit, puis ouvrir un ticket pour le matin", "ok": false, "why": "Les dossiers sortiraient encore, juste plus lentement. Bonne réponse à une boucle de retries ou à un pic légitime."},
-        {"t": "Désactiver sa clé, puis lire ce qu'elle a ouvert", "ok": true, "why": "Horaire, pays et modèle inhabituels ensemble désignent une clé volée. Une clé se réactive, un dossier sorti ne revient pas."},
-        {"t": "Comparer son volume à la moyenne des clients, puis décider", "ok": false, "why": "La moyenne globale ne dit rien de son habitude à lui, et la fuite continue pendant l'analyse."},
-        {"t": "Laisser agir son plafond de dépense, puis le prévenir au réveil", "ok": false, "why": "La dépense est sous le plafond, donc rien ne se déclencherait. Il protège la facture, pas les données."}
+        {"t": "Baisser son rate limit au minimum, puis ouvrir un ticket pour le matin", "ok": false, "why": "Les dossiers sortiraient encore, juste plus lentement. Bonne réponse à une boucle de retries ou à un pic légitime, où l'excès est le seul problème."},
+        {"t": "Désactiver la clé, puis lire la liste des dossiers qu'elle a ouverts", "ok": true, "why": "Pays, horaire et modèle inhabituels ensemble désignent une clé volée. Une clé se remplace et la paie se relance avant midi, mais un dossier sorti ne revient pas."},
+        {"t": "Créer une nouvelle clé, puis garder l'ancienne jusqu'à la fin de la paie", "ok": false, "why": "Tu protèges la paie, mais la clé volée lit encore un dossier par minute pendant trois heures. C'est la bonne rotation quand aucune clé n'est compromise."},
+        {"t": "Prévenir le cabinet, puis couper la clé s'il ne reconnaît pas l'usage", "ok": false, "why": "Personne ne répondra avant 8 h, et la fuite continue. Bonne réponse à un seul signe faible, par exemple un pays nouveau aux heures de bureau."}
       ],
-      "takeaway": "Une boucle ou un pic se limite. Plusieurs signes de vol réunis font couper la clé. Un écart ambigu s'examine d'abord."
+      "takeaway": "Une boucle ou un pic se limite, un écart ambigu s'examine. Plusieurs signes de vol réunis font couper la clé, même si un traitement en dépend."
     },
     {
-      "id": "monitoring-14", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un orchestrateur et ses subagents tournent dans deux services. Chacun garde 20 % des traces, en tirant au sort de son côté. Sur la plupart des échecs gardés, on voit l'orchestrateur recevoir un résultat vide, sans aucun span du subagent. Quel réglage donne des traces entières, sans garder plus de spans ?",
+      "id": "monitoring-14", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un orchestrateur et ses subagents tournent dans deux services. Le collecteur enregistre tout ce qu'il reçoit. Sur 10 000 tâches de 2 à 6 minutes, toutes passées par les deux :\n\n- 2 000 traces ont des spans de l'orchestrateur\n- 2 000 ont des spans des subagents\n- 400 ont les deux\n\nLe stockage est plein. Quel changement donne des traces entières ?",
       "options": [
-        {"t": "Tirer au sort une fois, à la racine, et transmettre la décision", "ok": true, "why": "Avec le drapeau `sampled` de `traceparent`, les deux services gardent les mêmes tâches : 20 % de traces entières. Avec deux tirages séparés, il n'en reste que 4 %."},
-        {"t": "Garder toutes les traces des subagents, et 20 % de l'orchestrateur", "ok": false, "why": "Les branches seraient là, mais avec cinq fois plus de spans, dont la plupart sans la racine qui les explique."},
-        {"t": "Allonger l'attente du collecteur avant sa décision de garder la trace", "ok": false, "why": "Bon réglage quand un tail sampling juge trop tôt. Ici, chaque service jette ses spans avant le collecteur."},
-        {"t": "Multiplier chaque trace par l'inverse de sa probabilité de tirage", "ok": false, "why": "Ce calcul corrige un taux. Il ne fait pas revenir les spans qui ont été jetés."}
+        {"t": "Faire suivre aux subagents le choix de garder ou non, fait à la racine", "ok": true, "why": "400 sur 10 000, c'est 20 % de 20 % : chaque service tire au sort de son côté. Avec une seule décision, portée par le drapeau `sampled`, les deux gardent les mêmes 2 000 tâches."},
+        {"t": "Faire garder aux subagents toutes leurs traces, sans rien changer d'autre", "ok": false, "why": "Les 2 000 traces de l'orchestrateur seraient entières, mais avec cinq fois plus de spans de subagents, et le stockage est plein. Possible si la place ne manquait pas."},
+        {"t": "Faire attendre six minutes au collecteur avant de trier les traces", "ok": false, "why": "Les tâches sont longues, ce qui rend l'idée tentante. Mais ce collecteur ne trie rien, il enregistre tout. Bon réglage quand un tail sampling décide trop tôt."},
+        {"t": "Faire passer `traceparent` dans chaque message envoyé aux subagents", "ok": false, "why": "Sans cet en-tête, aucune trace n'aurait les deux services. Or 400 les ont : le lien existe déjà. Bonne correction quand les subagents ouvrent des traces orphelines."}
       ],
-      "takeaway": "Une seule décision d'échantillonnage par tâche, prise à la racine et suivie par tous."
+      "takeaway": "Une seule décision d'échantillonnage par tâche, prise à la racine et suivie par tous. Deux tirages séparés à 20 % ne laissent que 4 % de traces entières."
     }
   ]
 }

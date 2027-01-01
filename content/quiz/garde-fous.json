@@ -77,30 +77,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "L'assistant d'une banque commente les relevés avec l'outil `get_transactions(account_id)`, qui lit n'importe quel compte. Une cliente connectée a obtenu les dépenses de son ex-conjoint en se disant cotitulaire. La moitié des clients suivent ici plusieurs comptes, parfois partagés avec un proche. Quel contrôle ferme ce chemin sans gêner l'usage normal ?",
+   "stem": "L'assistant d'une banque lit les relevés avec `get_transactions(account_id)`. Une cliente a vu les dépenses de son ex-conjoint. Journal :\n\n- 9 h 02 : connexion de la cliente, quatre comptes consultables\n- 9 h 40 : l'ex-conjoint lui ferme un compte partagé\n- 10 h 15 : relevé de ce compte affiché\n\nLe service des droits répond en 300 ms, et un client lit souvent dix relevés de suite.\n\nQuel contrôle poser ?",
    "options": [
     {
-     "t": "Retirer `account_id` des arguments, et lire le compte principal dans la session",
+     "t": "Charger la liste des comptes à la connexion, et refuser les autres dans l'outil",
      "ok": false,
-     "why": "Les clients perdraient l'accès à leurs autres comptes et aux comptes partagés. C'est la bonne parade quand chaque client n'a qu'un seul dossier."
+     "why": "Un seul appel de 300 ms, et la règle est dans le code. Mais la liste de 9 h 02 contient encore le compte fermé à 9 h 40. Bon choix si les droits ne changeaient pas en cours de session."
     },
     {
-     "t": "Demander une authentification renforcée, avant chaque lecture d'un compte",
+     "t": "Demander une authentification renforcée, avant la lecture d'un compte partagé",
      "ok": false,
-     "why": "La cliente est bien elle-même : c'est son droit sur ce compte qui manque. Ce contrôle répond à une session volée."
+     "why": "La cliente est bien elle-même, elle réussirait ce contrôle. C'est son droit sur le compte qui manque. Cette mesure répond à une session volée."
     },
     {
-     "t": "Comparer, dans l'outil, le compte demandé aux droits du client qui est connecté",
+     "t": "Comparer dans l'outil, à chaque lecture, le compte demandé aux droits du client",
      "ok": true,
-     "why": "L'abus et l'usage normal ont les mêmes mots, seul le titulaire diffère. La règle s'applique dans le code, sans dépendre de ce que Claude a cru."
+     "why": "L'abus et l'usage normal ont les mêmes mots, la même personne et le même compte. Seul le droit a changé, à 9 h 40. Trois secondes pour dix relevés coûtent moins qu'une fuite."
     },
     {
      "t": "Faire lire la conversation à un classifier, qui bloque les demandes sur un tiers",
      "ok": false,
-     "why": "Une demande bien tournée passe encore, et une question sur un compte partagé peut être bloquée. Un classifier convient quand seul le sens du texte trahit l'abus."
+     "why": "La même phrase est légitime à 9 h 30 et abusive à 10 h 15 : le texte ne dit rien du droit. Un classifier convient quand seul le sens du message trahit l'abus."
     }
    ],
-   "takeaway": "Place le contrôle là où l'abus et l'usage légitime diffèrent, ici l'identité et non le texte."
+   "takeaway": "Place le contrôle là où l'abus et l'usage légitime se séparent. Si c'est un droit, vérifie-le au moment de l'accès, pas une fois pour toutes."
   },
   {
    "id": "garde-fous-02",
@@ -210,30 +210,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un agent de trésorerie prépare des virements de 1 000 à 500 000 euros, surtout vers des fournisseurs habituels. Un classifier bloque 97 % des bénéficiaires frauduleux. Une fraude coûte 80 000 euros en moyenne, et l'argent ne revient pas. Que recommandes-tu ?",
+   "stem": "Un agent prépare les virements d'une entreprise. Un classifier bloque 97 % des faux fournisseurs. Bilan du trimestre :\n\n- 400 virements par jour, de 2 000 à 15 000 euros\n- 12 par jour vont à un compte jamais payé avant\n- 4 fraudes passées : 2 400, 6 100, 9 800 et 14 200 euros, rien de récupéré\n\nQue recommandes-tu ?",
    "options": [
     {
      "t": "Abaisser le seuil du classifier, et offrir un recours aux fournisseurs bloqués",
      "ok": false,
-     "why": "On bloquerait plus de fournisseurs réels, et une part des fraudes passerait encore. Ce réglage convient quand une erreur se corrige."
+     "why": "Le filtre verrait plus de fraudes, mais en laisserait encore passer, et l'argent ne revient pas. Ce réglage convient quand une erreur se corrige après coup."
     },
     {
-     "t": "Ajouter un second examen, par un modèle plus capable, sur les virements signalés",
+     "t": "Ajouter un second examen, par un modèle plus capable, des virements signalés",
      "ok": false,
-     "why": "Il libère des virements bloqués à tort, mais il ne voit pas les fraudes que le premier filtre laisse passer. Il convient quand les faux positifs coûtent trop cher."
+     "why": "Cette cascade libère des fournisseurs bloqués à tort. Les 4 fraudes n'avaient pas été signalées : le second modèle ne les aurait pas vues. Bon choix si les faux positifs coûtent trop."
     },
     {
-     "t": "Plafonner chaque virement à 10 000 euros, avec un cumul par jour et par agent",
+     "t": "Faire valider par une personne les virements de plus de 5 000 euros",
      "ok": false,
-     "why": "Les virements légitimes montent à 500 000 euros, donc l'activité s'arrêterait. Un plafond convient à de petits remboursements."
+     "why": "La règle aurait arrêté trois fraudes sur quatre. Mais celle de 2 400 euros passe, et une grande part des 400 virements attendrait. Bon choix si seuls les gros montants étaient risqués."
     },
     {
-     "t": "Limiter les virements aux bénéficiaires enregistrés, et valider à part les nouveaux",
+     "t": "Limiter l'agent à un registre de comptes, et faire valider chaque ajout",
      "ok": true,
-     "why": "Une règle déterministe ferme le chemin d'une perte définitive. Les fournisseurs habituels ne voient aucune différence."
+     "why": "Un faux fournisseur est un compte nouveau, quel que soit le montant. Une règle déterministe ferme ce chemin, pour 12 validations par jour au plus. Les autres virements partent sans attendre."
     }
    ],
-   "takeaway": "Quand le coût d'un raté explose, arrête de régler le filtre et change de type de contrôle."
+   "takeaway": "Quand un raté ne se rattrape pas, arrête de régler le filtre. Pose une règle déterministe, là où la fraude et l'usage normal se séparent."
   },
   {
    "id": "garde-fous-06",
@@ -344,30 +344,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Deux produits partent en production : une FAQ publique sans outil, et un agent interne qui modifie la configuration des routeurs, pour des techniciens habilités. Le responsable veut une même pile de guardrails « pour simplifier ». Quelle répartition vise le pire cas de chaque produit ?",
+   "stem": "Le responsable veut les mêmes guardrails pour deux produits :\n\n- une FAQ publique, qui répond à partir de la documentation\n- un agent pour techniciens réseau habilités, avec `read_config` et `push_config`\n\nEn test, une mauvaise route a isolé deux agences : leurs routeurs ne recevaient plus de commande.\n\nQuelles couches choisir ?",
    "options": [
     {
-     "t": "FAQ : filtres de contenu. Agent : mêmes filtres, avec un seuil plus strict",
+     "t": "FAQ : classifier d'entrée. Agent : même classifier, avec un seuil plus strict",
      "ok": false,
-     "why": "Le danger de l'agent est une coupure réseau, pas le ton d'un message. Un seuil plus strict convient à un public plus fragile."
+     "why": "Ce classifier a sa place devant un public inconnu. Mais le danger de l'agent est une route fausse, demandée par un technicien honnête : aucun message n'y est suspect."
     },
     {
-     "t": "FAQ : filtres de contenu. Agent : droits bornés, règles et gate avant l'irréversible",
+     "t": "FAQ : réponse comparée aux sources. Agent : droits limités, gate avant l'envoi",
      "ok": true,
-     "why": "Le pire cas de la FAQ est une réponse gênante, celui de l'agent est une coupure. Chaque pile vise le sien."
+     "why": "Le pire cas de la FAQ est une réponse fausse, celui de l'agent une agence injoignable. Cette coupure ne se répare plus à distance : il faut donc une décision avant l'effet."
     },
     {
-     "t": "FAQ : filtres de contenu. Agent : recherche limitée aux droits de chaque technicien",
+     "t": "FAQ : réponse comparée aux sources. Agent : droits limités, rollback par l'agent",
      "ok": false,
-     "why": "C'est la priorité d'un assistant en lecture, où le risque est une fuite entre équipes. Ici, le danger est une écriture."
+     "why": "Revenir en arrière évite souvent un gate. Mais les routeurs isolés ne recevaient plus de commande : l'agent ne pourrait pas les rétablir. Bon choix si l'équipement restait joignable."
     },
     {
-     "t": "FAQ et agent : filtres de contenu, droits bornés, règles et gate avant l'irréversible",
+     "t": "FAQ et agent : réponse comparée aux sources, droits limités, gate avant l'envoi",
      "ok": false,
-     "why": "La FAQ n'a aucun outil, donc rien d'irréversible à retenir. Elle paierait une attente et des validations sans objet."
+     "why": "Une seule pile est plus simple à maintenir. Mais la FAQ n'a rien à envoyer, et un gate ferait attendre le public sans rien protéger. À garder pour deux produits au même pire cas."
     }
    ],
-   "takeaway": "Choisis les couches à partir du pire cas réaliste de chaque système."
+   "takeaway": "Choisis les couches à partir du pire cas réaliste de chaque système. Un rollback ne remplace un gate que s'il marche encore après l'erreur."
   },
   {
    "id": "garde-fous-11",
@@ -376,30 +376,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Une compagnie aérienne rembourse ses clients par un chatbot et par une application mobile. Les deux appellent le même service de remboursement. Au-delà de 150 euros, un responsable doit valider. Un filtre placé devant le chatbot bloque les demandes plus élevées. En un mois, des remboursements de 900 euros sont passés par une demande écrite en portugais, par une photo contenant la demande, et par des appels directs au service. Quelle correction ferme ces trois chemins ?",
+   "stem": "Un agent rembourse des billets d'avion. Au-delà de 150 euros, un responsable doit donner son accord, et un filtre d'entrée bloque les demandes plus élevées. L'audit du mois trouve 87 remboursements de plus de 150 euros sans accord :\n\n- 61 : appelant `agent-chat`, demande en portugais\n- 22 : appelant `agent-chat`, demande écrite dans une photo\n- 4 : appelant `app-mobile`, aucun message\n\nQuelle correction fait respecter la règle ?",
    "options": [
     {
      "t": "Ajouter au filtre la lecture des images, et des exemples de demandes en portugais",
      "ok": false,
-     "why": "On ferme deux voies, jusqu'à la prochaine langue ou le prochain format. L'appel direct ne passe toujours pas par le filtre. Ce réglage améliore un premier tri."
+     "why": "Les deux plus gros chiffres baisseraient, jusqu'à la prochaine langue ou au prochain format. L'application mobile ne passe pas par ce filtre. Ce réglage améliore un premier tri."
     },
     {
-     "t": "Poser un hook `PreToolUse` sur l'outil de remboursement, avec `onFailure: \"block\"`",
+     "t": "Poser un hook `PreToolUse` sur l'outil de l'agent, avec `onFailure: \"block\"`",
      "ok": false,
-     "why": "Le hook arrête l'agent dans toutes les langues, mais il ne voit pas les appels directs. Il conviendrait si l'agent était le seul à appeler ce service."
+     "why": "Il lit le montant et aurait arrêté 83 cas sur 87, dans toutes les langues. Mais un hook ne voit que les appels de son agent, pas ceux d'`app-mobile`. Bon choix si l'agent était le seul appelant."
     },
     {
-     "t": "Faire refuser par le service tout montant au-delà du plafond sans validation",
+     "t": "Faire contrôler le montant et l'accord par le service qui exécute le paiement",
      "ok": true,
-     "why": "Chatbot, application et appels directs passent tous par ce service. La règle porte sur le montant, donc ni la langue ni le format ne la contournent."
+     "why": "Les 87 cas n'ont qu'un point commun : le service qui paie. La règle y porte sur le montant, donc ni la langue, ni le format, ni l'appelant ne la contournent."
     },
     {
-     "t": "Faire relire la conversation entière et la réponse par un classifier plus capable",
+     "t": "Faire relire l'échange entier et la réponse par un classifier plus capable",
      "ok": false,
-     "why": "Il verrait mieux une demande découpée ou déguisée, avec une part d'erreurs. Un appel direct n'a pas de conversation à relire."
+     "why": "Il verrait mieux une demande déguisée ou découpée, avec une part d'erreurs. Les 4 appels d'`app-mobile` n'ont pas d'échange à relire. Bon choix pour juger un texte, pas un montant."
     }
    ],
-   "takeaway": "Ne pose pas un filtre par voie : mets la règle là où toutes les voies passent."
+   "takeaway": "N'ajoute pas un filtre par voie. Cherche le point que toutes les voies traversent, et mets la règle là."
   },
   {
    "id": "garde-fous-12",
@@ -408,32 +408,32 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "Un agent de paie prépare des virements. La politique interdit d'envoyer un IBAN à Claude, donc ton code remplace chaque IBAN du message par `[IBAN_1]`, `[IBAN_2]`, et garde la table. Deux défauts apparaissent. La banque rejette les virements, car l'outil lui transmet `[IBAN_1]`. Et la réponse de la banque, lue par Claude, contient des IBAN en clair. Quelles corrections respectent la politique ? Choisis deux réponses.",
+   "stem": "Un agent de paie prépare des virements. La politique interdit d'envoyer un IBAN à Claude. Ton code met donc un pseudonyme dans chaque message, et garde la table. Journal :\n\n- appel : `transfer(iban=\"[IBAN_1]\", amount=2140)`\n- banque : `rejected, payee [IBAN_1] unknown, debit account FR76 3000...`\n- Claude : « Le compte débité, FR76 3000..., n'a pas bougé. »\n\nQuelles corrections font partir le virement et respectent la politique ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Mettre la table de correspondance dans le system prompt, pour que Claude écrive le vrai IBAN",
+     "t": "Donner à Claude un outil qui rend l'IBAN du salarié, juste avant le virement",
      "ok": false,
-     "why": "Les virements passeraient, mais tous les IBAN partiraient vers le modèle. La politique l'interdit."
+     "why": "Le virement partirait, et Claude ne verrait l'IBAN qu'au besoin. Mais le résultat d'un outil est envoyé au modèle, ce que la politique interdit. Bon choix pour une donnée qu'il a le droit de lire."
     },
     {
-     "t": "Remplacer le pseudonyme par le vrai IBAN dans le code de l'outil, juste avant l'appel",
+     "t": "Remettre le vrai IBAN dans le code de l'outil, juste avant l'appel à la banque",
      "ok": true,
-     "why": "Claude désigne le compte, ton code connaît son numéro. La vraie valeur ne passe jamais par le modèle."
+     "why": "La banque a reçu `[IBAN_1]`, qu'elle ne connaît pas. Claude désigne le compte, et ton code cherche son numéro dans la table. La vraie valeur ne passe pas par le modèle."
     },
     {
-     "t": "Masquer les IBAN à l'export des journaux, et les laisser en clair dans le contexte",
+     "t": "Remplacer les IBAN dans la réponse de Claude, juste avant de l'afficher",
      "ok": false,
-     "why": "Les journaux seraient protégés, mais Claude lirait encore les IBAN. Cette mesure s'ajoute aux autres, elle ne les remplace pas."
+     "why": "Le journal montre un IBAN écrit par Claude, d'où l'idée. Mais s'il l'écrit, c'est qu'il l'a déjà lu. Ce filtre protège un autre utilisateur, pas la règle d'envoi au modèle."
     },
     {
-     "t": "Masquer la réponse de la banque avec la même table, avant que Claude la lise",
+     "t": "Remplacer les IBAN dans la réponse de la banque, avant de la rendre à Claude",
      "ok": true,
-     "why": "Un résultat d'outil est une entrée du modèle comme une autre. La même table garde les mêmes pseudonymes d'un tour à l'autre."
+     "why": "Claude cite un IBAN que tes messages masquaient : il l'a lu dans le résultat de l'outil. Ce résultat est une entrée du modèle, à masquer avec la même table."
     },
     {
-     "t": "Remplacer chaque IBAN par des étoiles, pour ne plus avoir de table à garder",
+     "t": "Contrôler la clé de l'IBAN dans le code de l'outil, avant l'appel à la banque",
      "ok": false,
-     "why": "L'outil ne saurait plus quel compte payer. Le masquage sans retour convient quand la donnée ne sert pas à la tâche."
+     "why": "Ce contrôle évite un rejet dû à une faute de frappe. Ici, il refuserait `[IBAN_1]` plus tôt, et le virement ne partirait toujours pas."
     }
    ],
    "takeaway": "Pseudonyme vers Claude, vraie valeur dans le code de l'outil, et le même masquage sur les résultats."

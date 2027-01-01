@@ -105,31 +105,31 @@
         "D2.2"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Un job planifié démarre à 9 h et lance d'un coup 200 requêtes parallèles, sur un modèle inutilisé depuis la veille. Des 429 arrivent en dix secondes. À ce moment, les compteurs RPM, ITPM et OTPM de l'organisation sont sous 15 %. L'après-midi, le même volume passe sans erreur, mêlé au trafic habituel. Que faire pour les prochains jours ?",
+      "level": 3,
+      "stem": "Un job envoie 200 requêtes d'un coup chaque jour à 9 h. Tes limites par minute sont de 4 000 requêtes et 2 M de tokens d'entrée. Journal d'hier :\n\n- 9 h 00 : 140 réponses 429 ; total de la minute : 260 requêtes, 0,3 M\n- 9 h 01 : les 140 relancées ensemble, encore 80 réponses 429\n- 15 h 00 : même job, aucun 429 ; total de la minute : 2 300 requêtes, 1,4 M\n\nQue changer pour demain ?",
       "options": [
         {
-          "t": "Demander l'usage tier suivant, pour avoir de plus hautes limites",
+          "t": "Demander l'usage tier suivant, pour doubler la marge sur les deux limites",
           "ok": false,
-          "why": "Les trois compteurs sont sous 15 %. Un palier plus haut répond à des quotas pleins, pas à une hausse trop brutale."
+          "why": "Un 429 fait penser à une limite trop basse. Mais la minute de 15 h est cinq fois plus chargée, et tout passe. Bon choix si les 429 arrivaient près de 2 M de tokens."
         },
         {
-          "t": "Attendre la durée indiquée, puis relancer les 200 requêtes ensemble",
+          "t": "Étaler les 200 envois sur dix secondes, avec du jitter sur les relances",
           "ok": false,
-          "why": "La même hausse brutale provoquerait le même refus. L'attente suffit quand un seau s'est simplement vidé."
+          "why": "C'est le remède à une rafale qui vide le seau. Mais la même rafale passe à 15 h. C'est la hausse d'une minute à l'autre qui compte ici, et dix secondes n'y changent presque rien."
         },
         {
-          "t": "Répartir les 200 requêtes entre deux workspaces de l'organisation",
+          "t": "Avancer le job à 6 h, quand le reste du trafic laisse le quota libre",
           "ok": false,
-          "why": "L'usage est compté pour l'organisation. Un second workspace sert à plafonner un usage ou à lire son coût."
+          "why": "À 9 h, le quota était déjà presque libre. À 6 h, l'usage récent serait encore plus bas, donc la hausse plus brutale. Bon choix si deux trafics se disputaient une limite pleine."
         },
         {
-          "t": "Lancer quelques requêtes, puis augmenter le débit minute par minute",
+          "t": "Démarrer à quelques requêtes, puis augmenter le débit minute par minute",
           "ok": true,
-          "why": "C'est la ramp limit, qui porte sur la croissance de l'usage. Une montée par étapes reste sous la hausse autorisée."
+          "why": "Le même envoi échoue dans une minute calme et passe dans une minute chargée : le niveau n'est pas en cause, la hausse l'est. C'est la ramp limit. Une montée par étapes reste dessous."
         }
       ],
-      "takeaway": "Être sous le quota ne suffit pas : la montée en charge doit aussi être progressive."
+      "takeaway": "Être sous le quota ne suffit pas : l'API limite aussi la vitesse à laquelle ton usage grandit. Après un creux, monte par étapes."
     },
     {
       "id": "debit-03",
@@ -211,31 +211,31 @@
         "D2.2"
       ],
       "type": "single",
-      "level": 2,
-      "stem": "Une plateforme d'analyse de contrats sert 250 tenants. Hier, le plus gros a lancé 400 analyses de 150 000 tokens, et tous ont reçu des 429. Le reste du temps, la moitié du quota de l'organisation est libre, et le contrat de ce tenant lui permet d'en profiter. Les petits, eux, ne doivent plus attendre derrière lui. Quelle solution convient ?",
+      "level": 3,
+      "stem": "250 cabinets partagent ta plateforme d'analyse de contrats, limitée à 2 M de tokens par minute. Mardi, Ferran a lancé 400 analyses de 150 000 tokens, et tous les cabinets ont reçu des 429. Un jour normal demande 1 M par minute.\n\n- Contrat de Ferran : 0,5 M garanti, « davantage quand la plateforme est calme »\n- Contrat des autres : réponse en moins d'une minute\n\nQue mettre dans la gateway ?",
       "options": [
         {
-          "t": "Un même quota de tokens par minute pour chaque tenant, dans la gateway",
+          "t": "Un quota de tokens par minute pour chaque cabinet, à la hauteur de son contrat",
           "ok": false,
-          "why": "Les petits seraient protégés, mais le gros tenant resterait freiné alors que la moitié du quota est libre. Ce quota suffirait sans cette clause du contrat."
+          "why": "Il protège les autres et se compte dans la bonne unité. Mais Ferran resterait à 0,5 M un jour calme, alors que 1 M est libre. Juste si le contrat fixait un maximum."
         },
         {
-          "t": "Un quota de requêtes par minute pour chaque tenant, selon son contrat",
+          "t": "Un nombre d'analyses simultanées pour chaque cabinet, fixé d'après son contrat",
           "ok": false,
-          "why": "Quelques dizaines de requêtes de 150 000 tokens remplissent déjà la limite. Cette unité irait à des requêtes de taille proche."
+          "why": "Simple à poser, mais ce nombre ne monte pas quand la plateforme est calme. Et il compte pareil une analyse de 150 000 tokens et une de 5 000. Bon garde-fou pour des analyses de même taille."
         },
         {
-          "t": "Une file équitable dans la gateway, qui sert les tenants à tour de rôle",
+          "t": "Une file pour chaque cabinet, servie à tour de rôle selon un poids tiré du contrat",
           "ok": true,
-          "why": "Quand les autres sont calmes, le gros tenant prend la capacité libre. Dès qu'un petit arrive, son tour vient avant la suite des 400 analyses."
+          "why": "Si les autres files sont vides, Ferran prend la place libre. Dès qu'un autre cabinet arrive, son tour vient avant la suite des 400 analyses. Le poids assure les 0,5 M garantis."
         },
         {
-          "t": "Un usage tier plus haut, avec une marge de 50 % sur la pointe d'hier",
+          "t": "Une file commune dans l'ordre d'arrivée, vidée au rythme de la limite de l'API",
           "ok": false,
-          "why": "La prochaine rafale du gros tenant remplirait aussi cette marge. Un palier plus haut répond à une croissance de tous les tenants."
+          "why": "Les 429 disparaîtraient, et toute la capacité servirait. Mais 400 × 150 000 font 60 M de tokens, soit 30 minutes de file devant les autres. Bon choix pour un seul client."
         }
       ],
-      "takeaway": "Un plafond fixe protège les petits tenants, mais gaspille la capacité libre. Une file équitable fait les deux."
+      "takeaway": "Un plafond fixe protège les petits tenants, mais gaspille la capacité libre. Une file commune fait l'inverse. Une file équitable réunit les deux."
     },
     {
       "id": "debit-06",
@@ -244,30 +244,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant documentaire met 5 s à afficher son premier mot, streaming activé ; il en faut moins de 2. Chaque question envoie :\n\n- 2 000 tokens de consignes, lues en cache\n- 40 passages choisis pour elle, 30 000 tokens\n\nSur l'eval, 96 % des bonnes réponses citent un des 8 premiers passages. Que changer d'abord ?",
+      "stem": "Un assistant documentaire répond en streaming. Son premier mot arrive en 5 s ; l'objectif est 2 s. Deux questions proches, posées de suite :\n\n- lus en cache : 2 000 tokens, les deux fois\n- hors cache : 30 000 tokens, 40 passages dont 31 communs, dans un autre ordre\n\nSur 500 bonnes réponses, 480 citent un passage classé de 1 à 8.\n\nQue changer d'abord ?",
       "options": [
         {
           "t": "Mettre aussi les 40 passages en cache, avec un breakpoint après le dernier",
           "ok": false,
-          "why": "Les passages changent à chaque question, donc personne ne relirait cette écriture. Ce serait le bon geste si le même document servait à toute la conversation."
+          "why": "31 passages communs, c'est tentant. Mais le cache relit un début de prompt identique, et l'ordre change d'une question à l'autre. Bon geste si le même document servait à toute la conversation."
         },
         {
           "t": "Raccourcir les réponses de 600 à 200 tokens, et suivre l'effet sur l'eval",
           "ok": false,
-          "why": "La réponse finirait plus tôt, mais commencerait au même moment. Ce levier vise la durée totale."
+          "why": "La réponse finirait plus tôt, mais commencerait au même moment : c'est l'attente du premier mot qui dépasse. Bon levier quand la durée totale ou l'OTPM pose problème."
         },
         {
-          "t": "Répartir les questions entre deux modèles, selon leur difficulté, avec un routeur",
+          "t": "Ajouter un reranker pour mieux trier les 40 passages, et suivre l'effet sur l'eval",
           "ok": false,
-          "why": "Le routeur ajoute une étape, et l'entrée à lire resterait la même. Il aide surtout à réduire le coût d'un trafic mélangé."
+          "why": "Un bon tri aide à garder moins de passages. Mais le tri actuel place déjà la source dans les 8 premiers, et Claude lirait encore 30 000 tokens. À ajouter si la source arrivait souvent au rang 25."
         },
         {
-          "t": "Réduire le nombre de passages envoyés, et suivre l'effet sur l'eval",
+          "t": "Envoyer moins de passages à chaque question, et suivre l'effet sur l'eval",
           "ok": true,
-          "why": "La lecture de 30 000 tokens hors cache retarde le premier mot. Avec 8 passages, on en retire l'essentiel, pour une perte faible et mesurée."
+          "why": "Les 30 000 tokens hors cache retardent le premier mot. Dans 96 % des cas, la source est dans les 8 premiers : on retire l'essentiel de la lecture, pour une perte faible que l'eval mesure."
         }
       ],
-      "takeaway": "Si le premier token est lent et l'entrée variable, réduis ce que le modèle doit lire."
+      "takeaway": "Si le premier token est lent et que l'entrée change à chaque question, réduis ce que le modèle doit lire, avec une eval pour fixer la limite."
     },
     {
       "id": "debit-07",
@@ -373,35 +373,35 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Un même quota sert un chat et 50 000 classifications par jour, à livrer le surlendemain. À midi, l'ITPM est à 100 %, l'OTPM à 30 %, et le chat devient instable. Chaque classification renvoie un guide de 6 000 tokens, sans cache, dont toutes les règles servent. Quelles mesures libèrent le compteur plein ? Choisis deux réponses.",
+      "stem": "Le chat d'un assureur reçoit des 429. Limites de l'organisation : 4 000 RPM, 2 M ITPM, 1,2 M OTPM. En une minute, sans cache :\n\n- chat : 200 requêtes de 3 000 tokens, réponses de 1 500\n- tri du courrier, lu deux jours après : 340 requêtes de 6 200 tokens, dont 6 000 de consignes, réponses de 10\n\nPris un par un, quels changements font cesser les 429 ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Demander des réponses plus courtes au chat, et vérifier la qualité sur l'eval",
+          "t": "Placer les consignes du chat en tête, avec un breakpoint de cache",
           "ok": false,
-          "why": "Ce levier libère l'OTPM, qui n'est qu'à 30 %. Il serait le premier si la sortie était pleine."
+          "why": "Tentant, car le chat envoie 600 000 tokens par minute. Mais le tri en demande 340 × 6 200 = 2,1 M à lui seul, au-dessus des 2 M. Bon choix si le chat dominait l'entrée."
         },
         {
-          "t": "Envoyer les classifications par Message Batches, avec leurs identifiants",
+          "t": "Confier le tri à Message Batches, avec un `custom_id` par lettre",
           "ok": true,
-          "why": "Le délai de deux jours le permet. Le batch a ses propres limites, donc le chat récupère son quota."
+          "why": "Le tri remplit l'ITPM à lui seul, et personne ne le lit avant deux jours. Le batch a ses propres limites : il ne reste que les 600 000 tokens du chat."
         },
         {
-          "t": "Créer un workspace pour les classifications, avec ses propres clés d'API",
+          "t": "Faire partir le tri d'un autre workspace, avec sa clé et sa facture",
           "ok": false,
-          "why": "Les deux workspaces partageraient la même limite d'organisation. Il aiderait à lire le coût, ou à poser un plafond."
+          "why": "Tentant, car les deux usages semblent séparés. Mais les 2 M sont ceux de l'organisation : le tri les dépasse toujours. Utile pour lire son coût à part, ou pour lui poser un plafond."
         },
         {
-          "t": "Mettre le guide en cache, au début du prompt de chaque classification",
+          "t": "Placer les consignes du tri en tête, avec un breakpoint de cache",
           "ok": true,
-          "why": "Le guide est long et identique partout. Ses lectures depuis le cache ne comptent pas dans l'ITPM."
+          "why": "6 000 des 6 200 tokens se répètent. Lus depuis le cache, ils ne comptent plus dans l'ITPM : le tri tombe à 68 000 tokens, et le total à 668 000."
         },
         {
-          "t": "Activer le streaming sur le chat, pour raccourcir l'attente à l'écran",
+          "t": "Réduire d'un tiers les réponses du chat, après un contrôle sur l'eval",
           "ok": false,
-          "why": "L'attente paraît plus courte, mais aucun compteur ne baisse et les 429 restent."
+          "why": "Tentant, car le chat écrit presque toute la sortie. Mais l'OTPM n'est qu'à 25 %, et l'entrée ne bougerait pas. Bon choix si la sortie était le compteur plein."
         }
       ],
-      "takeaway": "Épuise d'abord les leviers qui ne coûtent rien en qualité : passer en batch ce qui peut attendre, mettre en cache ce qui ne change pas."
+      "takeaway": "Calcule chaque compteur, puis cherche quel trafic le remplit. Un bon levier posé sur l'autre trafic ne libère rien."
     },
     {
       "id": "debit-11",
@@ -442,30 +442,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un service de modération recevait trois fois plus de commentaires que sa limite de requêtes par minute. Il en envoie maintenant 25 par requête, et rend son verdict en moins d'une minute, comme promis. La limite est respectée, mais certains commentaires reçoivent le verdict d'un autre. Que corriger ?",
+      "stem": "Un service reçoit trois fois plus de commentaires que sa limite de requêtes par minute. Il en envoie donc 25 par appel, et rend les verdicts en une minute, comme promis. Des auteurs contestent. Deux appels relus :\n\n- 24 verdicts ; dès le 8e, chacun juge le commentaire suivant\n- 25 verdicts, dont deux pour le 12e commentaire\n\nQue corriger ?",
       "options": [
         {
-          "t": "Envoyer un commentaire par requête, en lissant les envois sur la minute",
+          "t": "Envoyer un seul commentaire par appel, en étalant les envois sur la minute",
           "ok": false,
-          "why": "Le trafic vaut trois fois la limite, donc le lissage ne suffirait pas. Il convient quand seule la rafale dépasse, pas la moyenne."
+          "why": "Tentant, car aucun mélange n'est alors possible. Mais le trafic vaut trois fois la limite : étaler ne suffit pas. Bon choix si seule une rafale dépassait."
         },
         {
-          "t": "Passer à Message Batches, qui relie chaque résultat à un `custom_id`",
+          "t": "Déposer les commentaires en batch, où chaque résultat porte son `custom_id`",
           "ok": false,
-          "why": "Un batch peut prendre jusqu'à 24 heures, et le service promet une minute. Il conviendrait à une modération faite le lendemain."
+          "why": "Tentant, car chaque résultat retrouve son commentaire. Mais un batch peut prendre 24 heures, et le service promet une minute. Bon choix pour une modération faite le lendemain."
         },
         {
-          "t": "Donner un identifiant à chaque commentaire, et compter les verdicts rendus",
+          "t": "Faire rendre l'identifiant avec chaque verdict, et comparer les listes",
           "ok": true,
-          "why": "Le code associe chaque verdict par identifiant, et relance ce qui manque. Le regroupement reste possible."
+          "why": "Le rang ne prouve rien : un oubli décale tout, un doublon aussi. Avec l'identifiant, le code voit ce qui manque et le relance, et les groupes de 25 restent sous la limite."
         },
         {
-          "t": "Réduire les groupes à 10 commentaires, et monter l'effort du modèle",
+          "t": "Compter les verdicts de chaque appel, et relancer ceux dont le total est faux",
           "ok": false,
-          "why": "Les erreurs deviendraient plus rares, mais le code n'en verrait toujours aucune. Des groupes plus petits aident si la qualité du verdict baisse."
+          "why": "Tentant, car ce contrôle attrape le premier appel. Mais le second rend bien 25 verdicts, avec un doublon et un oubli. Suffisant si l'oubli était la seule erreur possible."
         }
       ],
-      "takeaway": "Regrouper soulage le RPM. Un identifiant par élément et un compte vérifié gardent le résultat juste."
+      "takeaway": "Regrouper soulage le RPM. Mais un compte juste ne prouve pas que chaque réponse est à sa place : il faut un identifiant par élément."
     },
     {
       "id": "debit-13",
@@ -484,7 +484,7 @@
         {
           "t": "Demander un usage tier dont le plafond de dépense convient",
           "ok": true,
-          "why": "Un 429 sans `retry-after`, loin des limites par minute, désigne le plafond mensuel du palier. Il tient jusqu'au mois suivant, ou jusqu'à un palier plus haut."
+          "why": "Un 429 sans `retry-after`, loin des limites par minute, est l'indice du plafond mensuel du palier, et le code `enforced_spend_limit_reached` le confirme. Ce plafond tient jusqu'au mois suivant, ou jusqu'à un palier plus haut."
         },
         {
           "t": "Remonter le débit par étapes, avec un pas de plus chaque minute",
@@ -497,7 +497,7 @@
           "why": "Aucune attente courte ne rouvre l'accès avant le mois suivant. Bonne action pour un compteur par minute ou une surcharge passagère."
         }
       ],
-      "takeaway": "Un 429 sans `retry-after`, avec des compteurs bas : regarde le plafond de dépense du mois."
+      "takeaway": "Un 429 sans `retry-after`, avec des compteurs bas : pense au plafond de dépense du mois, et cherche le code `enforced_spend_limit_reached` pour en être sûr."
     }
   ]
 }

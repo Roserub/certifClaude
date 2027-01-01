@@ -53,30 +53,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent renseigne des clients sur leurs commandes. Un audit s'inquiète d'un de ses outils, `delete_order`, qu'un chef de projet veut garder « au cas où ». Les traces des six derniers mois montrent 40 000 appels à `get_order`, 12 000 à `search_faq`, et aucun à `delete_order`. Que fais-tu de cet outil ?",
+   "stem": "Tu revois les outils d'un agent de support. Ses appels en 90 jours :\n\n- `get_order` : 40 000\n- `search_faq` : 12 000\n- `delete_order` : 14, tous justifiés\n\nCes 14 appels répondaient à des demandes d'effacement RGPD. Le service juridique vient de les reprendre dans son logiciel. Une suppression est définitive. Que fais-tu de `delete_order` ?",
    "options": [
     {
-     "t": "Le garder, avec l'approbation d'un conseiller à chaque appel",
+     "t": "Le garder, avec l'accord d'un conseiller avant chaque appel",
      "ok": false,
-     "why": "Une approbation protège une action nécessaire et irréversible. Ici, aucun appel ne montre ce besoin."
+     "why": "Le bon réflexe pour une action définitive, à condition que l'agent en ait besoin. Le service juridique traite maintenant ces demandes. Bon choix si l'agent devait encore supprimer des commandes."
     },
     {
-     "t": "Le réduire aux commandes du client connecté, avec une corbeille",
+     "t": "Le limiter aux commandes du client connecté, avec une corbeille",
      "ok": false,
-     "why": "L'outil deviendrait plus sûr, mais il resterait inutile. Bon choix si l'agent devait traiter ces suppressions."
+     "why": "L'outil ferait moins de dégâts, mais il ne servirait plus à rien ici. On réduit un outil dont la tâche a besoin. Bon choix si ces demandes revenaient encore à l'agent."
     },
     {
-     "t": "Le charger à la demande avec tool search, hors du contexte",
+     "t": "Le charger à la demande avec tool search, vu le peu d'appels",
      "ok": false,
-     "why": "Les tokens baissent, mais l'outil reste appelable. Bon choix pour un outil légitime et rarement utile."
+     "why": "Sa définition quitterait le contexte, mais l'outil resterait appelable. Tool search économise des tokens, il ne retire aucun droit. Bon choix pour un outil rare et encore utile."
     },
     {
-     "t": "Le retirer de la configuration de l'agent, puis rejouer les evals",
+     "t": "Le retirer de la configuration, puis rejouer les evals",
      "ok": true,
-     "why": "Aucun besoin n'est démontré. Le retrait ferme le risque et allège le contexte. Les evals confirment que rien ne manque."
+     "why": "Les 14 appels étaient utiles hier, mais ce besoin est parti ailleurs. Sans besoin, le retrait passe avant la réduction et l'approbation. Les evals confirment que rien ne manque."
     }
    ],
-   "takeaway": "Une capacité inutile se retire. On ne surveille que ce dont on a besoin."
+   "takeaway": "Les traces montrent l'usage passé. Demande si la tâche a encore besoin de l'outil : sinon, retire-le avant de penser à le surveiller."
   },
   {
    "id": "outils-02",
@@ -219,30 +219,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un orchestrateur, écrit avec l'Agent SDK, possède 14 outils, dont `deploy_service`. Il délègue la lecture de pages web à un subagent, défini par une description et un prompt seulement. Ce prompt dit : « Tu lis la page et tu rends un résumé. » Que faut-il ajouter d'abord à cette définition ?",
+   "stem": "Un orchestrateur, écrit avec l'Agent SDK, a 14 outils, dont `WebFetch`, `Bash` et `mcp__ci__release`. Un subagent lit pour lui des sites web. Sa définition contient `description`, `prompt` et `model`. L'équipe craint surtout une page piégée. En une semaine, 4 lectures sur 300 ont dépassé 50 tours. Que faut-il ajouter d'abord ?",
    "options": [
     {
-     "t": "Un champ `model`, pour lire les pages à moindre coût",
+     "t": "Un champ `disallowedTools`, qui nomme `mcp__ci__release`",
      "ok": false,
-     "why": "Le modèle change le prix, pas les droits. À régler quand le volume de lecture pèse sur la facture."
+     "why": "L'outil le plus voyant disparaît, mais le subagent hérite encore de `Bash` et des autres. Une page piégée peut passer par là. Bon choix pour enlever un outil précis à un subagent qui a besoin du reste."
     },
     {
-     "t": "Un champ `maxTurns`, pour borner une lecture sans fin",
+     "t": "Un champ `maxTurns`, réglé sur une lecture normale",
      "ok": false,
-     "why": "La borne limite la durée, pas les actions. Bon guardrail contre une boucle."
+     "why": "Il arrêterait les 4 lectures trop longues. Mais une page piégée peut agir dès le premier tour. Bon choix si la crainte principale était le coût ou la boucle."
     },
     {
-     "t": "Un champ `tools`, qui contient seulement l'outil de lecture",
+     "t": "Un champ `tools`, qui nomme `WebFetch`",
      "ok": true,
-     "why": "Sans ce champ, le subagent hérite des outils du parent. Celui qui lit du contenu non fiable pourrait déployer."
+     "why": "Sans ce champ, le subagent hérite des outils du parent, donc de `Bash` et de la livraison. Celui qui lit des pages inconnues ne doit pouvoir que les lire."
     },
     {
-     "t": "Un format de résumé fixe, que le code peut valider",
+     "t": "Un format de résumé fixe, que le code contrôle",
      "ok": false,
-     "why": "Le rapport devient plus sûr pour l'orchestrateur, mais le subagent peut toujours déployer. Bonne deuxième étape."
+     "why": "Il protège l'orchestrateur d'un résumé piégé, et c'est l'étape suivante. Mais le subagent pourrait lancer `Bash` avant même de rendre son résumé. Premier choix si le lecteur n'avait que `WebFetch`."
     }
    ],
-   "takeaway": "Isoler le contexte ne réduit pas les droits. Écris la liste d'outils de chaque subagent."
+   "takeaway": "Isoler le contexte d'un subagent ne réduit pas ses droits. Écris la liste des outils permis, plutôt que celle des outils interdits."
   },
   {
    "id": "outils-07",
@@ -251,30 +251,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un agent de migration explore un dépôt et essaie des correctifs avec `bash`, environ 200 commandes par session. Sa sandbox n'a ni réseau sortant ni secret. Il doit ensuite ouvrir une pull request. L'équipe sécurité propose de remplacer `bash` par douze outils dédiés, mais les evals perdent 30 points. Quelle décision est la plus solide ?",
+   "stem": "Un agent corrige des dépôts avec `bash`, puis doit ouvrir une pull request. Sa sandbox contient une copie du dépôt, sans réseau ni secret. Ces dépôts contiennent du code tiers non relu. Hier, l'agent a effacé son dossier de travail avec `rm -rf`. La sécurité propose douze outils dédiés à la place de `bash` : la réussite aux evals passe de 91 à 84 %. Quelle décision est la plus solide ?",
    "options": [
     {
-     "t": "Garder `bash` et créer un outil dédié pour la pull request",
+     "t": "Garder `bash`, et ouvrir la pull request avec un outil lancé hors de la sandbox",
      "ok": true,
-     "why": "La sandbox borne l'exploration. Le seul effet externe passe par un outil typé, qu'on peut contrôler."
+     "why": "Dans la sandbox, le pire dégât est une copie perdue. Le seul effet externe passe par un outil typé, que ton code contrôle, et le token reste loin du code tiers."
     },
     {
-     "t": "Garder `bash` et faire approuver chaque commande par un développeur",
+     "t": "Garder `bash`, et placer dans la sandbox un token GitHub limité à ce dépôt",
      "ok": false,
-     "why": "Deux cents demandes par session, sans enjeu dans une sandbox fermée : l'accord deviendrait un réflexe. Bon choix pour une commande rare, hors sandbox."
+     "why": "Simple, et le token a peu de droits. Mais il faudrait ouvrir le réseau, et un script tiers non relu pourrait lire ce token et s'en servir. Acceptable si tout le code exécuté était de confiance."
     },
     {
-     "t": "Garder `bash` et refuser les commandes d'une liste interdite",
+     "t": "Garder `bash`, et faire valider par un développeur les suppressions et les envois",
      "ok": false,
-     "why": "Il existe trop de façons d'écrire la même commande, et la sandbox borne déjà les dégâts."
+     "why": "Le `rm -rf` fait peur, mais il n'a touché qu'une copie. Et une ligne `bash` cache facilement une suppression. Bon choix pour une action rare et irréversible, sur un vrai système."
     },
     {
-     "t": "Remplacer `bash` par les douze outils et améliorer leurs descriptions",
+     "t": "Remplacer `bash` par les douze outils, et y ajouter celui de la pull request",
      "ok": false,
-     "why": "La tâche est l'exploration, et la perte de 30 points est mesurée. Bon choix si l'environnement avait un réseau ou des secrets."
+     "why": "Des outils typés se contrôlent mieux. Mais tu perdrais 7 points de réussite pour un danger que la sandbox borne déjà. Bon choix si `bash` tournait avec un réseau et des secrets."
     }
    ],
-   "takeaway": "Le moindre privilège vise le plus petit jeu qui réussit la tâche, dans une limite imposée de l'extérieur."
+   "takeaway": "Laisse `bash` explorer dans une limite imposée de l'extérieur. Sors de la sandbox l'action qui touche le monde réel, avec son secret."
   },
   {
    "id": "outils-08",
@@ -353,30 +353,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent renseigne les clients sur leurs commandes avec `run_sql(query)`. En un mois, les traces montrent 40 000 lectures de commandes et aucune écriture. Deux de ces lectures ont renvoyé la commande d'un autre client. La session du client est authentifiée. Quel changement empêche cette fuite sans arrêter le service ?",
+   "stem": "Des clients connectés à un site interrogent un agent sur leurs commandes : statut, articles, total du mois. Il utilise `run_sql(query)`. En un mois, deux lectures sur 40 000 ont montré la commande d'un autre :\n\n- `WHERE order_id = 88412`\n- `WHERE client_id = 4412`, un numéro donné par le client dans son message\n\nQuel changement ferme cette fuite ?",
    "options": [
     {
-     "t": "Limiter le compte SQL à la lecture, sur les seules tables de commandes",
+     "t": "Passer le compte SQL en lecture seule, limité à la table des commandes",
      "ok": false,
-     "why": "Les deux fuites sont des lectures dans la table des commandes. Bon changement si le risque était une écriture ou une autre table."
+     "why": "Un bon réflexe de moindre privilège. Mais les deux fuites sont des lectures, dans cette table. Bon changement si le risque était une écriture, ou la lecture d'une autre table."
     },
     {
-     "t": "Remplacer `run_sql` par un outil qui lit une commande du client connecté",
+     "t": "Remplacer `run_sql` par `get_order` et `list_orders`, liés à la session",
      "ok": true,
-     "why": "Le code filtre sur le client de la session. Une requête vers la commande d'un autre ne peut plus être exprimée."
+     "why": "Le code prend le client dans la session, et Claude ne remplit plus cette valeur. Les deux requêtes fautives ne peuvent plus être écrites, et ces deux outils couvrent les trois types de questions."
     },
     {
-     "t": "Retirer `run_sql` et transmettre ces demandes à un conseiller",
+     "t": "Refuser dans le code une requête qui ne filtre pas sur `client_id`",
      "ok": false,
-     "why": "L'agent sert à cela 40 000 fois par mois. Bon choix pour un outil que la tâche n'utilise presque jamais."
+     "why": "Ce contrôle arrête la première requête. La seconde filtre bien sur `client_id`, mais avec un numéro venu du message. Il faudrait que la valeur vienne de la session."
     },
     {
-     "t": "Masquer les adresses et les téléphones dans les résultats de `run_sql`",
+     "t": "Masquer dans le code l'adresse et le téléphone contenus dans chaque résultat",
      "ok": false,
-     "why": "La commande d'un autre client resterait lisible, avec ses articles et son montant. Bon choix si l'outil renvoyait trop de champs au bon client."
+     "why": "La commande d'un autre resterait lisible, avec ses articles et son montant. Bon choix si l'outil renvoyait trop de champs au bon client."
     }
    ],
-   "takeaway": "Remplace l'accès générique par un accès étroit dont le périmètre est imposé par le code."
+   "takeaway": "Vérifier qu'un filtre est présent ne suffit pas : sa valeur doit venir de la session. Un outil étroit l'impose dans le code."
   },
   {
    "id": "tools-02",
@@ -385,7 +385,7 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "Un agent rembourse seul les litiges de moins de 50 €, environ 900 par jour, pour des clients connectés. Il juge un litige d'après l'état, la date et le montant de la commande. Ses outils : `create_refund(customer_id, amount)`, `get_all_customers()`, `delete_customer(customer_id)` et `get_order(order_id)`, qui renvoie ces trois champs pour une commande du client connecté. Quelles modifications appliquent le moindre privilège ? Choisis trois réponses.",
+   "stem": "Un agent règle seul les litiges de moins de 50 € par un avoir, environ 900 par jour, pour des clients connectés. Un avoir vaut sur une prochaine commande, et il s'annule. L'agent juge un litige d'après l'état, la date et le montant de la commande. Ses outils : `create_credit(customer_id, amount)`, `get_all_customers()`, `delete_customer(customer_id)` et `get_order(order_id)`, qui renvoie ces trois champs pour une commande du client connecté. Quelles modifications appliquent le moindre privilège ? Choisis trois réponses.",
    "options": [
     {
      "t": "Retirer `delete_customer` et `get_all_customers` de la liste d'outils",
@@ -393,14 +393,14 @@
      "why": "Aucune étape de la tâche n'en a besoin. Une capacité inutile se supprime, et son risque avec elle."
     },
     {
-     "t": "Faire valider chaque remboursement par un conseiller avant l'envoi",
+     "t": "Faire valider chaque avoir par un conseiller avant l'envoi",
      "ok": false,
-     "why": "Les montants sont bornés et il y en a 900 par jour. Bon choix pour les remboursements au-dessus du plafond."
+     "why": "Les montants sont bornés, un avoir s'annule, et il y en a 900 par jour. Bon choix pour un remboursement : l'argent qui sort ne revient pas toujours."
     },
     {
-     "t": "Prendre le client dans la session, et non dans les arguments de `create_refund`",
+     "t": "Prendre le client dans la session, et non dans les arguments de `create_credit`",
      "ok": true,
-     "why": "Le code connaît déjà le client. Un texte piégé ne peut plus envoyer l'argent sur un autre compte."
+     "why": "Le code connaît déjà le client. Un texte piégé ne peut plus envoyer l'avoir sur un autre compte."
     },
     {
      "t": "Réduire `get_order` à l'état de la commande, sans date ni montant",
@@ -408,14 +408,14 @@
      "why": "L'agent juge le litige avec ces trois champs, donc il ne pourrait plus décider. Bon choix s'il renseignait seulement sur l'avancement."
     },
     {
-     "t": "Refuser, dans le code de `create_refund`, tout montant de 50 € ou plus",
+     "t": "Refuser, dans le code de `create_credit`, tout montant de 50 € ou plus",
      "ok": true,
      "why": "Le plafond est imposé hors du modèle et vaut pour tous les appels."
     },
     {
      "t": "Donner à tous les outils un compte en lecture seule",
      "ok": false,
-     "why": "Un remboursement est une écriture, donc la tâche échouerait. Bon choix pour un agent qui renseigne sans agir."
+     "why": "Créer un avoir est une écriture, donc la tâche échouerait. Bon choix pour un agent qui renseigne sans agir."
     }
    ],
    "takeaway": "Retirer l'inutile, injecter ce que le code sait déjà, plafonner dans le code."

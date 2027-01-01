@@ -148,35 +148,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "Un nouvel agent sert tout le trafic depuis dix jours. La qualité baisse, et l'équipe veut envoyer toute nouvelle conversation à l'ancienne version, « en une minute ». Quels constats feraient échouer ce plan ? Choisis trois réponses.",
+   "stem": "Un nouvel agent sert tout le trafic depuis dix jours, et la part de tickets résolus baisse. L'équipe annonce un retour « en une minute » : ce soir, un flag enverra toute nouvelle conversation à l'ancienne version. Quels constats feraient échouer ce plan ? Choisis trois réponses.",
    "options": [
     {
-     "t": "Le MCP server a retiré les outils que l'ancienne version appelait",
+     "t": "Avec le nouvel agent, `create_ticket_v2` a remplacé `create_ticket`",
      "ok": true,
-     "why": "L'ancien agent repartirait sans ses outils. On ne les retire qu'après une période sans aucun appel."
+     "why": "L'ancien agent repartirait sans son outil, qui n'est plus sur le serveur. On ne retire l'ancien outil qu'après une longue période sans aucun appel."
     },
     {
      "t": "Les conversations déjà ouvertes finiront sur la nouvelle version",
      "ok": false,
-     "why": "C'est prévu par le plan, qui ne vise que les nouvelles conversations. Changer de version au milieu d'un échange perdrait le cache et risquerait une erreur 400."
+     "why": "Elles garderont sa qualité plus basse, c'est gênant. Mais le plan ne vise que les nouvelles conversations. Changer de version au milieu perdrait le cache et risquerait une erreur 400."
     },
     {
-     "t": "La nouvelle version a écrit des notes que l'ancienne ne sait pas lire",
+     "t": "La mémoire s'écrit au format 2, et l'ancien code lit le format 1",
      "ok": true,
-     "why": "Le code revient, pas les données. Il faut un format que les deux versions savent lire."
+     "why": "Le flag ramène le code, pas les données. Dix jours de mémoire seraient illisibles pour l'ancienne version. Il faut un format que les deux savent lire."
     },
     {
-     "t": "L'ancienne version n'a reçu aucune conversation depuis dix jours",
+     "t": "Le modèle qu'appelle l'ancienne version sera retiré dans sept semaines",
      "ok": false,
-     "why": "Une version au repos reste utilisable tant que ses outils, son modèle et ses données existent. Un test le confirme avant l'incident."
+     "why": "Cette date limite la durée du retour, pas le retour de ce soir : le modèle répond jusqu'à son retrait. Le plan échouerait si la date était déjà passée."
     },
     {
-     "t": "Les traces ne disent pas quels prompt, outils et modèle tournaient ensemble",
+     "t": "Aucun fichier ne dit quels outils et quel modèle avait l'ancien prompt",
      "ok": true,
-     "why": "Personne ne sait alors vers quelle combinaison revenir, ni ce qui a causé la baisse."
+     "why": "L'ancienne version n'est pas un prompt seul. Sans la combinaison exacte, le flag lancerait un mélange que personne n'a testé."
     }
    ],
-   "takeaway": "Un rollback ramène un ensemble cohérent : prompt, outils, modèle et données lisibles."
+   "takeaway": "Un rollback ramène un ensemble cohérent : prompt, outils, modèle et données lisibles. Il se teste avant d'en avoir besoin."
   },
   {
    "id": "mcpp-10",
@@ -184,31 +184,31 @@
     "A4.7"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Une équipe change le même jour le modèle, le system prompt et deux schémas d'outils. Le score du golden set perd 6 points, bien plus que le bruit habituel. L'ancien modèle reste disponible huit mois. Quelle est la suite ?",
+   "level": 3,
+   "stem": "Lundi, une équipe change le modèle, le system prompt et le schéma de deux outils. Le golden set passe de 92 % à 86 %, pour un bruit de ± 1 point. Les nouveaux échecs sont des arguments d'outils mal remplis. La moitié touche des outils au schéma inchangé. L'ancien modèle répond encore sept mois. Quelle est la suite ?",
    "options": [
     {
-     "t": "Garder l'ensemble, et retoucher le prompt pour le nouveau modèle",
+     "t": "Retoucher le prompt d'après ces échecs, puis rejouer le golden set",
      "ok": false,
-     "why": "Rien ne dit que le modèle est en cause : un schéma cassé donnerait la même baisse. Bonne suite si seul le modèle avait changé."
+     "why": "Bonne suite si seul le modèle avait changé. Ici, le prompt a bougé le même jour, comme les schémas : tu corrigerais peut-être un défaut qui vient d'ailleurs."
     },
     {
-     "t": "Garder l'ensemble, et refaire la baseline avec le nouveau score",
+     "t": "Remettre les deux anciens schémas, puis rejouer le golden set",
      "ok": false,
-     "why": "La baseline se refait quand la qualité tient et que seuls coût ou latence bougent. Ici, on accepterait 6 points de perte."
+     "why": "Des arguments mal remplis font penser aux schémas. Mais la moitié des échecs touche des outils au schéma inchangé : une autre cause agit, et elle resterait en place."
     },
     {
-     "t": "Garder l'ensemble, et doubler le nombre de cas du golden set",
+     "t": "Ajouter au golden set des cas d'arguments, puis mesurer l'écart",
      "ok": false,
-     "why": "La baisse dépasse déjà le bruit. Plus de cas la mesureraient mieux, sans dire lequel des changements la cause."
+     "why": "Six points dépassent déjà un bruit de ± 1. Plus de cas préciseraient la baisse sans en donner la cause. Bon choix si l'écart était de 1 ou 2 points."
     },
     {
-     "t": "Revenir à la baseline, et rejouer les tests après chaque changement",
+     "t": "Revenir à l'état de dimanche, puis refaire un changement à la fois",
      "ok": true,
-     "why": "Chaque écart devient attribuable à un changement. Les huit mois restants laissent le temps de le faire."
+     "why": "Les échecs ont plus d'une cause possible, et rien ne départage le modèle et le prompt. Un changement par test attribue chaque écart. Les sept mois en laissent le temps."
     }
    ],
-   "takeaway": "Une variable à la fois. Une régression qu'on ne peut pas attribuer ne se corrige pas."
+   "takeaway": "Une régression qu'on ne peut pas attribuer ne se corrige pas. Reviens à l'état connu, puis change une variable à la fois."
   },
   {
    "id": "mcpp-11",
@@ -248,31 +248,31 @@
     "D2.3"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Une équipe veut rendre plus claire la description de `cancel_order`, utilisée par quatre agents. Ni le nom ni le schéma ne changent. Les tests de contrat, qui comparent le schéma, passent. Que faire avant la mise en production ?",
+   "level": 3,
+   "stem": "Quatre agents partagent `cancel_order`, et annulent à tort 3 % des commandes. L'équipe change la description, pas le schéma :\n\n- avant : « Annule une commande. »\n- après : « Annule une commande non expédiée, si le client confirme. »\n\nUn des agents appartient à un partenaire, qui livre chaque trimestre. Comment livrer ce texte ?",
    "options": [
     {
-     "t": "Publier tout de suite, puisque le schéma prouve la compatibilité",
+     "t": "Publier ce texte, puis surveiller les erreurs d'outil de chaque agent",
      "ok": false,
-     "why": "Le modèle lit la description pour décider. Il peut cesser d'appeler l'outil sans aucune erreur."
+     "why": "Rapide, et le schéma ne casse rien. Mais si un agent cesse d'appeler l'outil, aucune erreur n'apparaît : la surveillance resterait muette. Bon choix pour une panne qui lève une erreur."
     },
     {
-     "t": "Créer un outil `cancel_order_v2`, et basculer les agents un par un",
+     "t": "Publier `cancel_order_v2`, puis basculer les agents un par un",
      "ok": false,
-     "why": "Bon choix pour un changement qui casse les appels. Ici, rien ne casse : c'est le choix de l'outil qui peut bouger."
+     "why": "Prudent en apparence pour le partenaire. Mais il garderait l'ancien texte, et ses annulations à tort, jusqu'à sa prochaine livraison. Bon choix pour un changement qui casse les appels."
     },
     {
-     "t": "Lancer les evals de sélection d'outil, puis un canary",
+     "t": "Rejouer des conversations avec ce texte, puis ouvrir un canary",
      "ok": true,
-     "why": "Une description se traite comme un prompt : on mesure si l'outil est encore choisi quand il le faut."
+     "why": "Le modèle décide d'après la description : il peut annuler moins, ou ne plus annuler du tout. On mesure son choix avant d'exposer tout le monde, sans rien demander au partenaire."
     },
     {
-     "t": "Ajouter au system prompt la consigne d'utiliser `cancel_order`",
+     "t": "Garder l'ancien texte, et écrire la règle dans chaque system prompt",
      "ok": false,
-     "why": "La consigne masquerait un défaut de la description, dans un seul agent sur quatre."
+     "why": "La règle serait plus visible. Mais il faudrait livrer quatre agents, dont celui du partenaire, et la description resterait fausse pour le prochain. Bon choix pour une règle propre à un agent."
     }
    ],
-   "takeaway": "Même schéma ne veut pas dire même comportement."
+   "takeaway": "Même schéma ne veut pas dire même comportement : une description se teste comme un prompt, puis s'ouvre à une petite part des conversations."
   },
   {
    "id": "mcpp-17",
@@ -281,31 +281,31 @@
     "A4.7"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Mardi, un agent change de ton dans ses réponses. Son code, son prompt, son modèle et ses outils n'ont pas bougé depuis un mois. Il utilise une Skill de l'API, tenue par l'équipe marketing et référencée sans numéro de version. Quelle mesure évite que cela recommence ?",
+   "level": 3,
+   "stem": "Mardi, un agent change de ton. Son dépôt n'a pas bougé depuis un mois, et le modèle est le même. Sa requête :\n\n`\"skills\": [{\"type\": \"custom\", \"skill_id\": \"skill_01AbCd\"}]`\n\nLa Skill contient des règles et un script. Le marketing doit pouvoir la corriger le jour même, pour huit autres agents. Comment éviter que cela recommence ?",
    "options": [
     {
-     "t": "Demander à l'équipe marketing d'annoncer ses changements par e-mail",
+     "t": "Soumettre chaque publication du marketing à l'accord de ton équipe",
      "ok": false,
-     "why": "L'annonce aide, mais l'agent changera quand même, le jour où quelqu'un oubliera de l'envoyer."
+     "why": "L'accord préalable marcherait. Mais huit autres agents attendraient ta revue, alors que le marketing doit corriger le jour même. Bon choix si ton agent était le seul à employer la Skill."
     },
     {
-     "t": "Référencer une version précise de la Skill, et la changer par une revue",
+     "t": "Inscrire une version de la Skill dans la requête, changée après revue",
      "ok": true,
-     "why": "Sans version, la valeur par défaut est `latest`. Une version fixe ne bouge que si ton équipe le décide."
+     "why": "La requête ne donne aucune version, donc elle prend `latest` : le texte a changé sans déploiement. Avec une version fixe, ton agent attend ta revue, et les huit autres n'attendent rien."
     },
     {
-     "t": "Baisser l'effort du modèle, pour rendre ses réponses plus régulières",
+     "t": "Prévenir ton équipe dès que le marketing publie une nouvelle version",
      "ok": false,
-     "why": "L'effort règle la profondeur du travail. Il ne protège pas d'un texte modifié par quelqu'un d'autre."
+     "why": "Tu saurais plus vite d'où vient le changement, mais l'agent aurait déjà changé de ton. Bon complément, une fois la version fixée."
     },
     {
-     "t": "Recopier dans le system prompt les règles de ton de la Skill",
+     "t": "Recopier la Skill dans le system prompt de l'agent, suivi dans Git",
      "ok": false,
-     "why": "Les deux textes finiraient par se contredire. Utile si la Skill n'était employée que par cet agent."
+     "why": "Le texte ne bougerait plus sans toi, c'est vrai. Mais le script ne s'exécute pas depuis un system prompt, et chaque correction serait à recopier. Bon choix pour deux lignes de règles."
     }
    ],
-   "takeaway": "Tout ce qui n'est pas figé peut changer sans toi, même une Skill."
+   "takeaway": "Tout ce qui n'est pas figé peut changer sans toi, même une Skill. Fixe sa version chez toi, sans bloquer l'équipe qui la tient."
   },
   {
    "id": "mcpp-18",

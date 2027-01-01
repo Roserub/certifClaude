@@ -18,26 +18,26 @@
   ],
   "questions": [
     {
-      "id": "patterns-01", "obj": ["A1.3"], "type": "single", "level": 1,
-      "stem": "Un éditeur traduit ses fiches produit en trois temps : traduire, vérifier que les unités et les références sont intactes, puis adapter le ton au pays. Les étapes sont les mêmes pour toutes les fiches, et chacune part du résultat de la précédente. Quel patron convient ?",
+      "id": "patterns-01", "obj": ["A1.3"], "type": "single", "level": 2,
+      "stem": "Claude traduit des fiches produit, puis les adapte à chaque pays. Trois essais avec un seul prompt :\n\n- Allemagne : ton jugé bon, « 12 mm » devenu « 12 cm »\n- Japon : ton jugé bon, référence `X-40` devenue `X-4`\n- Brésil : ton jugé bon, aucun défaut\n\nLe Japon impose en plus une mention légale. Quel patron convient ?",
       "options": [
-        {"t": "Un routing, qui envoie chaque fiche vers le prompt de sa catégorie", "ok": false, "why": "Toutes les fiches suivent les mêmes étapes, il n'y a rien à aiguiller. Bon patron pour des catégories nettes, traitées différemment."},
-        {"t": "Un sectioning, qui lance les trois étapes en parallèle puis assemble", "ok": false, "why": "Chaque étape attend le résultat de la précédente. Bon patron pour des morceaux indépendants, comme trois chapitres."},
-        {"t": "Un prompt chaining, avec un contrôle en code après la traduction", "ok": true, "why": "Des étapes fixes, qui se suivent, avec une vérification simple à coder entre deux : c'est le cas type du prompt chaining."},
-        {"t": "Un orchestrator-workers, qui découpe chaque fiche en sous-tâches", "ok": false, "why": "Le découpage est déjà connu et ne change pas. Bon patron quand Claude doit d'abord découvrir les morceaux."}
+        {"t": "Un routing, qui envoie chaque fiche vers le prompt de son pays", "ok": false, "why": "Tentant, car le Japon a sa mention légale. Mais l'Allemagne et le Japon montrent le même défaut, qu'un prompt par pays ne verrait pas. Bon patron si chaque pays demandait un travail différent."},
+        {"t": "Un evaluator-optimizer, qui critique puis refait chaque traduction", "ok": false, "why": "Tentant, car la critique améliore souvent une traduction. Mais ici le ton est déjà bon, et le défaut porte sur des mesures et des références, que le code compare à coup sûr. Bon patron pour un style à faire progresser."},
+        {"t": "Un prompt chaining, avec un contrôle en code après la traduction", "ok": true, "why": "Traduire puis adapter : la suite est fixe. Entre les deux, le code compare mesures et références avec l'original, avant que l'erreur se propage. La mention du Japon est un simple `if`, connu d'avance."},
+        {"t": "Un orchestrator-workers, qui choisit les étapes de chaque fiche", "ok": false, "why": "Tentant, car une fiche japonaise a une étape de plus. Mais le pays suffit à le savoir, donc ton code peut l'écrire. Bon patron quand Claude doit découvrir les morceaux du travail."}
       ],
-      "takeaway": "Étapes identiques à chaque fois : écris-les dans le code, avec un contrôle entre elles."
+      "takeaway": "Des étapes connues d'avance, même avec une variante, s'écrivent dans le code. Place un contrôle exact après la plus risquée."
     },
     {
-      "id": "patterns-02", "obj": ["A1.3"], "type": "single", "level": 2,
-      "stem": "Une équipe SRE veut que Claude cherche la cause de ses incidents. Elle a relu ses trente dernières enquêtes : l'une a tenu en deux requêtes de logs, une autre a comparé quatre déploiements, une troisième a demandé onze requêtes de métriques. Aucune ne ressemble aux autres. Les logs pèsent plusieurs téraoctets. Les accès sont en lecture seule. Quel patron convient ?",
+      "id": "patterns-02", "obj": ["A1.3"], "type": "single", "level": 3,
+      "stem": "Une équipe SRE veut que Claude cherche la cause de ses incidents. Ses accès sont en lecture seule, sur plusieurs téraoctets de logs. Elle a relu trente enquêtes, ouvertes sur la même alerte « latence élevée » :\n\n- 20 ont abouti à quatre causes connues\n- 10 ont abouti à une cause nouvelle\n- pour une même cause, l'une a pris 2 requêtes, une autre 11\n\nQuel patron convient ?",
       "options": [
-        {"t": "Un agent, avec des outils de lecture et un plafond de tours", "ok": true, "why": "Le nombre et l'ordre des requêtes changent à chaque fois, chaque requête donne un retour réel, et la lecture seule rend l'erreur supportable. Les trois signes sont réunis."},
-        {"t": "Un prompt chaining : logs, déploiements, métriques, puis synthèse", "ok": false, "why": "Les trente enquêtes ont suivi trente parcours différents. Bon patron si elles passaient toujours par les mêmes étapes."},
-        {"t": "Un routing, avec un scénario écrit pour chaque type d'incident", "ok": false, "why": "Aucune enquête ne ressemble aux autres, donc aucun type ne se dégage. Bon patron quand quelques pannes connues reviennent sans cesse."},
-        {"t": "Un sectioning : les trois sources lues en parallèle, puis une synthèse", "ok": false, "why": "Des téraoctets de logs ne se lisent pas d'un coup, et on ne sait quoi y chercher qu'après les premiers indices. Bon patron quand on sait d'avance quoi lire."}
+        {"t": "Un agent, avec des outils de lecture et un plafond de tours", "ok": true, "why": "Au départ, toutes les enquêtes se ressemblent, et la suite dépend de ce qu'on trouve. Chaque requête donne un retour réel, et la lecture seule limite les dégâts : les trois signes d'un agent."},
+        {"t": "Un prompt chaining : métriques, déploiements, logs, puis synthèse", "ok": false, "why": "Tentant : c'est l'ordre d'un bon runbook. Mais pour la même cause, il a fallu 2 requêtes une fois et 11 une autre. Bon patron si les enquêtes passaient par les mêmes étapes."},
+        {"t": "Un routing, avec un scénario par cause connue et un ingénieur pour le reste", "ok": false, "why": "Tentant : quatre scénarios couvriraient deux enquêtes sur trois. Mais l'alerte de départ est la même partout, et la cause se connaît à la fin. Bon patron si l'alerte annonçait déjà le type de panne."},
+        {"t": "Un sectioning : un appel par source, en parallèle, puis une synthèse", "ok": false, "why": "Tentant pour gagner du temps. Mais dans des téraoctets de logs, on ne sait quoi chercher qu'après les premiers indices. Bon patron pour des parties indépendantes, quand on sait d'avance quoi y lire."}
       ],
-      "takeaway": "Chemin imprévisible, retours vérifiables, erreur sans dégât : c'est le terrain d'un agent."
+      "takeaway": "Un routing classe à l'entrée. Si la catégorie ne se découvre qu'au bout de l'enquête, il n'y a rien à aiguiller : c'est le terrain d'un agent."
     },
     {
       "id": "patterns-03", "obj": ["D1.3"], "type": "single", "level": 3,
@@ -63,25 +63,25 @@
     },
     {
       "id": "patterns-05", "obj": ["A1.3"], "type": "single", "level": 2,
-      "stem": "Huit équipes rédigent leurs réponses aux appels d'offres avec un prompt de 6 000 tokens, que chacune a copié puis modifié. Les règles juridiques n'y sont plus à jour partout. Chaque équipe tient à garder son application et son propre ordre de travail. Que mettre en commun ?",
+      "stem": "Huit équipes répondent aux appels d'offres, chacune dans son application, avec une copie du même prompt :\n\n- marge de risque : 5 %, 8 % ou rien\n- garantie : texte de 2024 dans trois prompts\n- offres passées : lues en direct partout\n- Lyon chiffre avant de rédiger, Nantes après, avec autant de succès\n\nQue mettre en commun ?",
       "options": [
-        {"t": "Un MCP server, qui ouvre la base des offres passées avec les droits de chacun", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
-        {"t": "Une Skill, qui décrit la méthode et se charge quand la tâche l'appelle", "ok": true, "why": "Une source unique, avec un propriétaire et une version. Chaque application la charge sans changer son ordre de travail."},
-        {"t": "Un workflow, qui enchaîne extraction, rédaction et contrôle dans un ordre fixe", "ok": false, "why": "Les équipes gardent leur ordre de travail, et c'est le contenu qui diverge. Bon choix quand l'ordre des étapes est obligatoire."},
-        {"t": "Un subagent, qui relit chaque offre dans un contexte neuf et rend ses remarques", "ok": false, "why": "Les règles copiées resteraient périmées dans chaque prompt de rédaction. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
+        {"t": "Un MCP server, qui ouvre la base des offres avec les droits de chacun", "ok": false, "why": "Tentant, car c'est un standard pour plusieurs équipes. Mais la base est déjà lue en direct, et ce sont les consignes qui diffèrent. Bon choix quand il manque l'accès à une source ou à une action."},
+        {"t": "Une Skill, qui porte la façon de chiffrer et les clauses à reprendre", "ok": true, "why": "Ce qui diverge est un savoir-faire : quelle marge, quel texte. Une Skill en fait une source unique, avec un propriétaire et une version. Chaque application la charge et garde son ordre de travail."},
+        {"t": "Un workflow, qui enchaîne chiffrage, rédaction et contrôle juridique", "ok": false, "why": "Tentant, car Lyon et Nantes n'ont pas le même ordre. Mais les deux réussissent autant : l'ordre n'est pas le problème. Bon choix si une règle imposait la suite des étapes."},
+        {"t": "Un subagent, qui relit chaque offre et signale les clauses dépassées", "ok": false, "why": "Tentant : il verrait la garantie de 2024. Mais les huit prompts resteraient différents, marge comprise, et chaque offre paierait une relecture. Bon choix pour isoler une lecture lourde."}
       ],
-      "takeaway": "Un savoir-faire partagé demande une source unique et versionnée : c'est le rôle d'une Skill."
+      "takeaway": "Regarde ce qui diverge : un accès, un ordre ou un savoir-faire. Un savoir-faire partagé demande une source unique et versionnée, donc une Skill."
     },
     {
       "id": "patterns-06", "obj": ["A1.3"], "type": "single", "level": 3,
-      "stem": "Pour des demandes de crédit, le régulateur veut la preuve que chaque dossier est passé par les mêmes contrôles, dans le même ordre, avant toute décision. Un prototype d'agent suit une Skill qui décrit cette procédure. Il respecte l'ordre dans 99,2 % des dossiers. Que fais-tu ?",
+      "stem": "Un agent instruit des crédits avec une Skill qui décrit trois contrôles. Le régulateur écrit : « L'identité est établie avant toute consultation du fichier des impayés. » Journal de 5 000 dossiers :\n\n- trois contrôles terminés au moment de décider : 5 000\n- fichier des impayés consulté en premier : 40\n\nQue fais-tu ?",
       "options": [
-        {"t": "Figer la version de la Skill, et faire approuver chaque changement par la conformité", "ok": false, "why": "Une pinned version reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
-        {"t": "Enregistrer la trace de chaque dossier, et en auditer un échantillon chaque mois", "ok": false, "why": "L'écart serait trouvé après la décision, et sur quelques dossiers seulement. Bonne mesure quand une correction différée suffit."},
-        {"t": "Faire valider chaque refus par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refus à une personne."},
-        {"t": "Enchaîner les contrôles dans le code, et appeler Claude à l'intérieur de chacun", "ok": true, "why": "Le code garantit l'ordre, et son journal en garde la preuve. Claude garde ce qui demande de l'interprétation."}
+        {"t": "Bloquer la décision par un hook, tant qu'un des trois contrôles manque", "ok": false, "why": "Tentant, car un hook bloque vraiment. Mais il aurait laissé passer les 40 dossiers : leurs trois contrôles étaient terminés. Bon choix si le régulateur voulait seulement des dossiers complets."},
+        {"t": "Figer la version de la Skill, et y citer la phrase exacte du régulateur", "ok": false, "why": "Tentant, car la règle serait écrite et versionnée. Mais une Skill reste une consigne, suivie le plus souvent, sans garantie. Bon choix si le régulateur demandait une procédure écrite et approuvée."},
+        {"t": "Relever les écarts chaque nuit, et faire reprendre ces dossiers à la main", "ok": false, "why": "Tentant : 40 dossiers sur 5 000 se reprennent vite. Mais le fichier a déjà été lu sans identité établie, et cela ne se défait pas. Bon choix quand une correction après coup suffit."},
+        {"t": "Enchaîner les contrôles dans le code, et appeler Claude dans chacun", "ok": true, "why": "Le régulateur impose un ordre, et l'agent l'a inversé 40 fois. Écrit dans le code, cet ordre ne dépend plus de Claude, qui garde l'interprétation à l'intérieur de chaque contrôle."}
       ],
-      "takeaway": "Quand le parcours lui-même est réglementé, le code tient le parcours. Une Skill ne garantit rien."
+      "takeaway": "Des contrôles tous faits ne sont pas forcément faits dans le bon ordre. Quand une règle impose le parcours, c'est le code qui le tient."
     },
     {
       "id": "patterns-07", "obj": ["A1.3"], "type": "single", "level": 2,
@@ -142,14 +142,14 @@
     },
     {
       "id": "patterns-12", "obj": ["A1.3"], "type": "single", "level": 3,
-      "stem": "Chez un voyagiste, un agent instruit les réclamations : il enquête, estime un montant, puis envoie une proposition au client. L'enquête suit un chemin différent à chaque dossier, et l'agent la réussit bien. La direction exige maintenant qu'une personne valide chaque estimation avant l'envoi, avec une preuve pour chaque dossier. Que changer ?",
+      "stem": "Chez un voyagiste, un agent enquête sur chaque réclamation, estime un montant, puis envoie l'offre au client. Bilan de 300 dossiers :\n\n- enquêtes justes : 291, pour 12 lectures chacune\n- formes d'enquête : 3 pour 210 dossiers, 41 pour les 90 autres\n- consigne « relis le montant avant l'envoi » : suivie 296 fois\n\nUn auditeur demandera qui a validé chaque montant avant son envoi. Que changer ?",
       "options": [
-        {"t": "Demander à l'agent, dans son system prompt, d'attendre l'accord d'une personne après l'estimation", "ok": false, "why": "Une consigne est suivie le plus souvent, sans garantie, et elle ne laisse aucune preuve. Elle suffirait pour une simple préférence."},
-        {"t": "Soumettre à une personne chaque tool call de l'agent, au fur et à mesure de l'enquête", "ok": false, "why": "La personne approuverait surtout des lectures sans risque, et finirait par cliquer sans lire. Ce contrôle se réserve aux outils sensibles."},
-        {"t": "Écrire l'estimation, l'accord et l'envoi dans le code, et garder l'agent pour l'enquête", "ok": true, "why": "L'accord se place entre deux étapes que le code connaît, et chaque passage laisse une trace. L'agent garde la seule étape dont le chemin varie."},
-        {"t": "Écrire toute l'instruction en workflow, avec une branche pour chaque forme d'enquête connue", "ok": false, "why": "L'enquête change à chaque dossier, donc les branches ne finiraient jamais. Bon choix si les enquêtes suivaient quelques chemins fixes."}
+        {"t": "Donner à l'agent un outil `request_approval`, à appeler avant chaque envoi", "ok": false, "why": "Tentant : l'outil laisserait une trace, avec un nom. Mais c'est l'agent qui décide de l'appeler, et il a déjà sauté 4 relectures sur 300. Bon choix pour un avis utile mais facultatif."},
+        {"t": "Faire approuver chaque tool call par une personne, et garder ses réponses", "ok": false, "why": "Tentant, car le blocage est réel et tracé. Mais la personne approuverait 12 lectures sans risque pour un envoi, et finirait par cliquer sans lire. Bon contrôle sur un outil sensible."},
+        {"t": "Garder l'agent pour l'enquête, et enchaîner accord et envoi dans le code", "ok": true, "why": "Le code sait quand le montant est prêt : il attend l'accord, note le nom, puis envoie, pour les 300 dossiers. L'agent garde l'enquête, seule étape dont la forme varie, et qu'il réussit à 97 %."},
+        {"t": "Garder l'agent pour les cas rares, et écrire les formes fréquentes en workflow", "ok": false, "why": "Tentant : trois formes couvrent 70 % des dossiers. Mais pour les 90 autres, l'agent enverrait encore l'offre sans accord garanti. Bon choix si le but était de réduire le coût et la variance."}
       ],
-      "takeaway": "Une approbation obligatoire se pose entre deux étapes écrites dans le code. L'agent garde l'étape ouverte, pas le parcours."
+      "takeaway": "Une approbation obligatoire se place entre deux étapes que le code connaît. L'agent garde l'étape ouverte, pas tout le parcours."
     },
     {
       "id": "patterns-13", "obj": ["A1.3"], "type": "multi", "level": 2,

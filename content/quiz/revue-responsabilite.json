@@ -163,30 +163,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent ouvre une PR sur le module de recherche.\n\n- 10 h : Nadia, code owner, approuve le commit 1\n- 10 h 20 : un check échoue\n- 11 h : tout est vert, la PR est fusionnée\n\nLe défaut trouvé en production est dans le commit 2. Quelle règle de branche ajoutes-tu ?",
+      "stem": "Nadia, code owner de la recherche, y lance un agent. Il ouvre la PR sous son propre compte de bot.\n\n- 10 h : premier commit, `a41c`\n- 10 h 25 : Nadia relit et approuve\n- 10 h 40 : un check échoue, l'agent pousse `7be2`\n- 11 h : tout est vert, fusion\n\nLa recherche tombe. Revenir à `a41c` la répare. Quelle règle ajouter d'abord ?",
       "options": [
         {
-          "t": "Exiger la revue des code owners sur les chemins touchés",
+          "t": "Exiger deux approbations, dont celle d'un code owner du module",
           "ok": false,
-          "why": "Nadia est code owner et a bien relu. Cette règle manque quand l'approbation vient d'une personne étrangère au module."
+          "why": "Deux lecteurs voient mieux qu'un. Mais ils auraient pu approuver `a41c` à 10 h 25, et leurs deux accords auraient couvert `7be2`. Bonne règle pour un changement à risque élevé."
         },
         {
-          "t": "Exiger que tous les checks soient verts avant la fusion",
+          "t": "Exiger que la branche intègre le dernier `main` avant la fusion",
           "ok": false,
-          "why": "Ils l'étaient au moment de fusionner. Cette règle manque quand une PR passe avec un check rouge."
+          "why": "Cette règle vise deux PR vertes séparément et fausses ensemble. Ici, revenir à `a41c` suffit à réparer : le défaut vient de la PR, pas de sa rencontre avec `main`."
         },
         {
-          "t": "Exiger un approbateur différent de la personne qui a lancé l'agent",
+          "t": "Exiger l'approbation d'une personne qui n'a pas lancé l'agent",
           "ok": false,
-          "why": "Karim a lancé l'agent, et c'est Nadia qui a approuvé. Cette règle manque quand la même personne fait les deux."
+          "why": "Nadia approuve bien le travail de son propre agent, et c'est une vraie faille. Mais une autre personne aurait lu `a41c` à 10 h 25, qui marchait. `7be2` serait passé de la même façon."
         },
         {
-          "t": "Exiger une nouvelle approbation après chaque push sur la PR",
+          "t": "Exiger une nouvelle approbation dès que le diff change",
           "ok": true,
-          "why": "Nadia a approuvé le premier commit, et le correctif est arrivé après. Personne n'a lu l'état réellement fusionné."
+          "why": "`a41c` marche, donc le défaut est dans `7be2`, poussé un quart d'heure après l'accord de Nadia. Personne n'a lu l'état fusionné."
         }
       ],
-      "takeaway": "Une approbation porte sur un état du code. Quand le code change, elle doit tomber."
+      "takeaway": "Une approbation porte sur un état du code. Quand le code change, elle doit tomber, quel que soit le nombre ou la qualité des approbateurs."
     },
     {
       "id": "revue-05",
@@ -195,30 +195,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "La règle de branche exige une approbation. Un audit trouve 300 PR fusionnées sans lecture humaine : un agent les ouvre sous `dev-bot`, un second les approuve sous `review-bot`. La plupart ne touchent que la documentation, et la direction veut garder ce rythme pour elles. Quelle règle proposes-tu ?",
+      "stem": "Un audit demande qui a accepté les 300 fusions du mois. Réponse : `dev-bot` ouvre les PR, `review-bot` les approuve.\n\n- 270 ne touchent que `docs/`, 30 touchent la facturation\n- relire une PR prend 10 minutes\n- les relecteurs ont 20 heures par mois\n\nAujourd'hui, la branche exige une approbation. Que doit-elle exiger ?",
       "options": [
         {
-          "t": "Deux approbations sur chaque PR, dont au moins une après le dernier commit",
+          "t": "Une approbation humaine sur 100 PR par mois, tirées au hasard dans le lot",
           "ok": false,
-          "why": "Deux bots peuvent les fournir. Compter plus d'approbations aide quand seules des personnes peuvent approuver."
+          "why": "Le calcul passe : 100 PR font moins de 17 heures. Mais le hasard laisserait vingt PR de facturation sur trente sans lecteur. L'échantillon convient à des PR déjà classées à faible risque."
         },
         {
-          "t": "L'approbation d'une personne partout, sauf sur les chemins d'une politique signée",
+          "t": "Une approbation humaine, sauf sur les chemins d'une politique signée",
           "ok": true,
-          "why": "Le bot reste admis sur la documentation, par un choix écrit dont quelqu'un répond. Partout ailleurs, une personne doit lire."
+          "why": "Les 30 PR de facturation prennent 5 heures sur 20. Pour `docs/`, le bot continue, par un choix écrit dont le signataire répond. L'audit obtient un nom dans les deux cas."
         },
         {
-          "t": "L'approbation d'un agent au contexte neuf, sur un autre modèle que l'auteur",
+          "t": "Une approbation par un agent au contexte neuf, sur un autre modèle",
           "ok": false,
-          "why": "Les erreurs seraient moins corrélées. Mais aucune personne ne répondrait du changement, et c'est ce que l'audit reproche."
+          "why": "Les erreurs des deux agents se ressembleraient moins. Mais l'audit cherche une personne, et il n'y en aurait toujours aucune. Bon étage de contrôle avant un humain."
         },
         {
-          "t": "L'approbation d'un code owner humain sur chaque PR, documentation comprise",
+          "t": "Une approbation humaine sur chaque PR, documentation comprise",
           "ok": false,
-          "why": "La responsabilité serait rétablie, mais la documentation perdrait son rythme. Bon choix si tout le dépôt était sensible."
+          "why": "Chaque fusion aurait un nom. Mais 300 PR à 10 minutes font 50 heures, et l'équipe en a 20 : elle finirait par approuver sans lire. Bon choix si le mois comptait 100 PR."
         }
       ],
-      "takeaway": "Dans une règle d'approbation, demande qui compte, pas seulement combien."
+      "takeaway": "Une règle d'approbation dit qui compte, et sur quels chemins. Le temps de relecture disponible fixe ce qu'on peut exiger."
     },
     {
       "id": "revue-06",
@@ -227,27 +227,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Le fichier CODEOWNERS désigne trois experts pour `services/paiement`. Une PR d'agent touche ce dossier. GitHub sollicite les experts, mais personne ne répond. Le lendemain, un stagiaire du marketing approuve le dernier commit, et la PR est fusionnée. Que manque-t-il dans la configuration ?",
+      "stem": "Une PR d'agent casse le paiement. Le défaut était déjà dans son premier commit.\n\n- `CODEOWNERS` : trois experts pour `services/checkout`\n- 9 h 05 : GitHub les sollicite\n- 14 h : Hugo, du marketing, approuve\n- 14 h 20 : l'agent renomme une variable\n- 14 h 30 : checks verts, fusion\n\nQuel changement protège le mieux le paiement ?",
       "options": [
         {
-          "t": "Un groupe plus large dans CODEOWNERS, pour que quelqu'un réponde",
+          "t": "Ajouter trois suppléants aux experts de ce dossier",
           "ok": false,
-          "why": "La réponse viendrait peut-être plus vite, mais l'approbation du stagiaire suffirait encore. À prévoir quand les experts bloquent la file."
+          "why": "À 14 h, aucun expert n'avait répondu, donc en ajouter paraît logique. Mais l'accord de Hugo suffirait encore à fusionner. À faire quand l'avis d'un expert est obligatoire et bloque la file."
         },
         {
-          "t": "L'annulation des approbations à chaque nouveau push",
+          "t": "Annuler les approbations quand le diff change",
           "ok": false,
-          "why": "Le stagiaire a approuvé le dernier commit, donc elle n'aurait rien annulé. Elle ferme le trou du commit poussé après la revue."
+          "why": "Un commit est bien arrivé après l'accord. Mais il renomme une variable, et Hugo avait déjà approuvé le défaut : un second clic de sa part suffirait. Bonne règle quand le défaut arrive après la revue."
         },
         {
-          "t": "L'obligation d'une revue des code owners sur la branche",
+          "t": "Rendre obligatoire la revue des code owners",
           "ok": true,
-          "why": "CODEOWNERS sollicite les experts sans rien imposer. Sans cette règle, n'importe quelle approbation valide suffit."
+          "why": "GitHub a sollicité les experts, puis la PR est passée avec l'accord de Hugo. Le fichier désigne, et aucune règle de branche n'oblige."
         },
         {
-          "t": "L'exclusion des comptes de script de la liste des approbateurs",
+          "t": "Demander deux approbations aux PR d'agents",
           "ok": false,
-          "why": "Le stagiaire est une personne. Cette exclusion compte quand un bot approuve le travail d'un autre bot."
+          "why": "Un second regard semble plus sûr. Mais Hugo montre que n'importe qui compte : un collègue du marketing donnerait le second accord. Bonne règle si l'on fixe aussi qui approuve."
         }
       ],
       "takeaway": "CODEOWNERS désigne. C'est la règle de branche qui oblige."
@@ -291,35 +291,35 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Trois relecteurs reçoivent 110 PR d'agents par jour. Ils approuvent en 50 secondes en moyenne, y compris des PR de 1 500 lignes. Environ sept PR sur dix ne touchent que des textes ou des tests ajoutés. Quelles mesures réduisent le risque et tiennent dans leur journée ? Choisis trois réponses.",
+      "stem": "Des agents ouvrent 110 PR par jour.\n\n- trois relecteurs y passent 2 heures chacun\n- ils en approuvent 98 %, en 3 minutes, même à 1 500 lignes\n- un classifier donne le même avis qu'eux sur 98 % des PR\n- les rollbacks ont doublé en un mois\n\nQuelles mesures réduisent le risque et tiennent dans leur journée ? Choisis trois réponses.",
       "options": [
         {
-          "t": "Exiger deux relecteurs sur chaque PR, quel que soit son contenu",
+          "t": "Demander dix minutes de lecture sur chaque PR avant d'approuver",
           "ok": false,
-          "why": "La charge doublerait, donc le temps par PR baisserait encore. Deux relecteurs conviennent au petit nombre de PR à risque élevé."
+          "why": "Trois minutes ne suffisent pas à une grosse PR, c'est vrai. Mais 110 PR à dix minutes font 1 100 minutes, et l'équipe en a 360. Bonne règle pour le petit nombre de PR risquées."
         },
         {
-          "t": "Router chaque PR selon ses chemins, sa taille et ses tests modifiés",
+          "t": "Fixer la relecture de chaque PR selon ses chemins et sa taille",
           "ok": true,
-          "why": "Des règles fixes envoient le temps humain vers les trois PR sur dix qui le méritent. L'auteur ne choisit pas son niveau."
+          "why": "Le temps humain va aux PR où une erreur coûte cher, d'après des règles fixes. Ni l'auteur ni le texte de la PR ne choisit le niveau."
         },
         {
-          "t": "Laisser un classifier abaisser le niveau des PR qui lui paraissent sûres",
+          "t": "Confier au classifier l'accord sur les PR qu'il juge sûres",
           "ok": false,
-          "why": "Le texte de la PR peut l'influencer. Un modèle peut relever un niveau de risque, jamais l'abaisser."
+          "why": "98 % impressionne. Mais les relecteurs approuvent 98 % des PR, même énormes : un classifier qui dit oui à tout aurait ce score. Il peut relever un niveau de risque, pas dispenser de lecture."
         },
         {
-          "t": "Refuser les PR au-dessus de 400 lignes, hors code généré",
+          "t": "Refuser les PR de plus de 400 lignes, hors code généré",
           "ok": true,
-          "why": "Personne ne lit 1 500 lignes en 50 secondes. Un agent redécoupe son travail sans difficulté."
+          "why": "Personne ne lit 1 500 lignes en 3 minutes. Un agent sait redécouper son travail en PR qu'une personne lit d'une traite."
         },
         {
-          "t": "Relire un échantillon des PR classées à faible risque",
+          "t": "Relire à fond une petite part des PR classées à faible risque",
           "ok": true,
-          "why": "On vérifie, pour quelques minutes par jour, que « faible » veut toujours dire faible."
+          "why": "Quelques minutes par jour vérifient que « faible » veut toujours dire faible. Sans cela, une erreur de classement resterait invisible."
         }
       ],
-      "takeaway": "Le temps de relecture est un budget : on réduit la taille des PR, on les route par risque, et on échantillonne le reste."
+      "takeaway": "Le temps de relecture est un budget : plafonne la taille, route par risque, échantillonne le reste. Un accord avec des relecteurs qui ne lisent pas ne prouve rien."
     },
     {
       "id": "revue-09",
@@ -462,30 +462,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un développeur ouvre une PR de 1 300 lignes, écrite par un agent. La description dit « tests verts, prêt à livrer ». Le relecteur demande pourquoi un verrou a été retiré dans le module de paiement. L'auteur répond qu'il ne sait pas, et que la livraison est prévue demain. Que fait le relecteur ?",
+      "stem": "Une PR d'agent accélère les virements. Le relecteur demande à l'auteur pourquoi un verrou a disparu.\n\n« L'agent l'a jugé inutile. Sans lui : 30 % de gain, 48 tests verts. Le reste de la PR en dépend. »\n\nUn virement envoyé ne s'annule pas. La date légale de mise en service est dans quatre jours. Que fait le relecteur ?",
       "options": [
         {
-          "t": "Il partage la relecture avec un collègue, chacun la moitié des fichiers",
+          "t": "Il remet le verrou lui-même, puis approuve le reste de la PR",
           "ok": false,
-          "why": "Chacun lirait 650 lignes que l'auteur lui-même ne comprend pas. Bon choix pour une PR expliquée, qui touche deux domaines."
+          "why": "C'est rapide et prudent en apparence. Mais le reste de la PR dépend du retrait, et le relecteur deviendrait l'auteur. Bon geste pour une ligne isolée, avec l'accord de l'auteur."
         },
         {
-          "t": "Il demande à la revue IA d'expliquer le verrou, puis il approuve",
+          "t": "Il fait relire la PR par une IA au contexte neuf, puis suit son avis",
           "ok": false,
-          "why": "L'explication d'un modèle est une hypothèse, et personne ne répondrait du changement. Elle aide l'auteur à préparer la sienne."
+          "why": "Un avis neuf peut trouver une faille. Mais c'est déjà l'avis d'un modèle qui a retiré le verrou, et personne ne saurait en répondre. Bonne aide pour l'auteur, avant de revenir en revue."
         },
         {
-          "t": "Il renvoie la PR, à découper, à expliquer et à accompagner de preuves",
+          "t": "Il rend la PR à l'auteur, qui doit montrer ce que le verrou protégeait",
           "ok": true,
-          "why": "L'auteur doit savoir dire ce que fait le changement et montrer qu'il marche. Sinon, le relecteur devient l'auteur à sa place."
+          "why": "L'auteur rapporte l'avis de l'agent et un gain de vitesse. Il ne dit pas quel risque le verrou couvrait. Quatre jours suffisent pour l'établir, et c'est à lui de le faire."
         },
         {
-          "t": "Il approuve derrière un feature flag, et demande l'explication ensuite",
+          "t": "Il approuve derrière un feature flag, ouvert à 1 % des virements",
           "ok": false,
-          "why": "Un verrou de paiement retiré peut faire des dégâts dès la première activation. Bon choix pour un changement compris, dont on teste l'effet."
+          "why": "Une ouverture progressive limite la casse et tient la date. Mais un virement envoyé deux fois ne s'annule pas, même à 1 %. Bon choix pour un changement compris et réversible."
         }
       ],
-      "takeaway": "Pas d'explication ni de preuve : pas de relecture. Un plafond de taille rend cette règle applicable."
+      "takeaway": "« L'agent l'a jugé inutile » n'est pas une explication. Tant que l'auteur ne sait pas dire ce que fait le changement, la PR lui revient."
     },
     {
       "id": "revue-14",
@@ -494,30 +494,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Après un incident, personne ne sait expliquer un changement écrit par un agent, ni dire qui l'a voulu. La direction reçoit quatre propositions. Laquelle garantit que quelqu'un répondra du prochain changement ?",
+      "stem": "Une remise de 90 % part en production. Un agent l'a écrite, lancé par un job de nuit.\n\n- 9 h : bug signalé\n- 9 h 10 : la commande de rollback est prête\n- 9 h 30 : le code owner qui a approuvé dit n'avoir jugé que le code\n- 14 h : après cinq équipes, un directeur donne le feu vert\n\nQuelle mesure aurait évité cette attente ?",
       "options": [
         {
-          "t": "Interdire les agents sur les dépôts de production, avec un audit par trimestre",
+          "t": "Une procédure d'annulation, que l'agent écrit dans la PR",
           "ok": false,
-          "why": "L'usage risque de continuer sans être déclaré. Et un changement écrit à la main n'aurait pas plus de propriétaire."
+          "why": "On pense à une PR mieux documentée. Mais la commande était prête à 9 h 10, et elle a attendu près de cinq heures. Bonne mesure quand personne ne sait comment revenir en arrière."
         },
         {
-          "t": "Nommer un propriétaire par changement, et exiger l'accord d'une autre personne",
+          "t": "Un propriétaire nommé dans la PR, distinct de l'approbateur",
           "ok": true,
-          "why": "Une personne sait ce que fait le changement et comment l'annuler, une autre l'accepte. L'outil qui a écrit le code n'y change rien."
+          "why": "La commande était prête et il manquait quelqu'un pour décider. Le propriétaire sait ce que fait le changement, pourquoi il existe, et s'il faut l'annuler."
         },
         {
-          "t": "Faire approuver chaque changement par un second modèle, d'un autre fournisseur",
+          "t": "L'accord de deux code owners du dossier, au lieu d'un seul",
           "ok": false,
-          "why": "Les erreurs seraient moins corrélées, mais un modèle ne rend pas de comptes. Bon étage de contrôle avant une approbation humaine."
+          "why": "Un second expert verrait peut-être le défaut. Mais le premier dit n'avoir jugé que le code : un code owner relit un chemin, il ne porte pas la décision. Bonne mesure sur un dossier à risque."
         },
         {
-          "t": "Marquer chaque commit écrit par un agent, et suivre leur part chaque mois",
+          "t": "Une mention dans le commit, avec la session et qui l'a lancée",
           "ok": false,
-          "why": "La mention et le volume informent. Ils ne désignent personne et ne disent pas si le code est juste."
+          "why": "La trace aide à remonter à l'origine. Ici, elle mènerait à un job de nuit, donc à personne. Bonne mesure pour reconstituer les faits après coup."
         }
       ],
-      "takeaway": "Interdire, marquer, mesurer un volume ou ajouter un modèle : aucune de ces réponses ne nomme une personne responsable."
+      "takeaway": "Relire, tracer ou documenter un changement ne désigne pas qui en décide. Il faut un propriétaire nommé, quel que soit l'outil qui a écrit le code."
     }
   ]
 }

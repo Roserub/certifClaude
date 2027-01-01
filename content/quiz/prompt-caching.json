@@ -49,24 +49,24 @@
   ],
   "questions": [
     {
-      "id": "caching-01", "obj": ["A2.5"], "type": "single", "level": 1, "stem": "Un service envoie 12 000 tokens de consignes identiques, puis une question différente, toutes les 20 s.\n\n- le prompt commence par « Date et heure : 14:02:37 »\n- un `cache_control` ferme les consignes\n- `cache_read_input_tokens` vaut toujours 0\n\nQue faire ?",
+      "id": "caching-01", "obj": ["A2.5"], "type": "single", "level": 2, "stem": "Un assistant reçoit une question toutes les 1 à 9 minutes, sur deux workspaces. Son `system`, fermé par un `cache_control`, commence par : « Boréal, boutique de Lyon, 14 082 articles en stock, retours sous 30 jours. Politique : … »\n\nSur 200 requêtes, `usage` montre chaque fois 12 000 tokens écrits en cache et 0 relu. Que changer en premier ?",
       "options": [
-        {"t": "Passer le cache à la durée d'une heure", "ok": false, "why": "Les requêtes sont espacées de 20 secondes, donc rien n'expire. Bon choix pour un écart de 5 minutes à 1 heure."},
-        {"t": "Déplacer le `cache_control` après la question", "ok": false, "why": "Le préfixe finirait par un texte unique, donc jamais relu. Bon choix pour une conversation qui grandit."},
-        {"t": "Déplacer la date et l'heure après les consignes", "ok": true, "why": "L'heure change le tout début du prompt, donc rien de ce qui suit ne peut être relu. Déplacée, elle laisse un préfixe identique."},
-        {"t": "Regrouper plus de contenu fixe avant le `cache_control`", "ok": false, "why": "Avec 12 000 tokens, le minimum du modèle est largement dépassé. Bon choix pour un préfixe de quelques centaines de tokens."}
+        {"t": "Passer la durée du cache de cinq minutes à une heure", "ok": false, "why": "Tentant : des écarts de 9 minutes dépassent la durée de 5. Mais des questions séparées d'une minute auraient dû donner des lectures, et il n'y en a aucune. À faire ensuite, quand le préfixe tiendra."},
+        {"t": "Passer au cache automatique, qui avance le breakpoint à chaque requête", "ok": false, "why": "Il placerait le breakpoint après la question, un texte unique que personne ne relira, et le début changerait toujours. Bon choix pour une conversation qui grandit à chaque tour."},
+        {"t": "Envoyer le nombre d'articles avec la question, hors du `system`", "ok": true, "why": "Zéro lecture sur 200, même à une minute d'écart : c'est le début du prompt qui change. Le stock bouge à chaque vente, et tout ce qui le suit est retraité. Dans le message, il ne gêne plus rien."},
+        {"t": "Regrouper les questions dans un seul workspace, avec un seul cache", "ok": false, "why": "Sur l'API Claude, chaque workspace a son cache, donc répartir le trafic fait perdre des lectures. Mais deux questions de suite dans le même auraient dû en donner. Bon levier si le taux était bas, et non nul."}
       ],
-      "takeaway": "Avant de toucher aux breakpoints ou à la durée, vérifie que rien ne varie en tête de prompt."
+      "takeaway": "Un taux de lecture bas peut venir de la durée du cache ou d'un trafic réparti. Un taux nul, même entre deux requêtes proches, accuse un début de prompt qui varie."
     },
     {
-      "id": "caching-02", "obj": ["A4.6", "D6.2"], "type": "single", "level": 2, "stem": "Après un déploiement, le coût d'entrée d'un chatbot est multiplié par sept, et l'attente du premier token triple. Le trafic, le modèle, la taille totale des prompts et la longueur des réponses n'ont pas changé. Quelle mesure regarder en premier ?",
+      "id": "caching-02", "obj": ["A4.6", "D6.2"], "type": "single", "level": 2, "stem": "Depuis mardi, un assistant trie ses 30 documents par pertinence avant chaque question. Mesures avant, puis après :\n\n- premier token : 1,2 s, puis 4 s\n- coût d'entrée par question : 0,8 centime, puis 5,5\n- taille du prompt : 44 000 tokens, puis 44 500\n- rédaction de la réponse : 9 s, puis 9 s\n\nQuelle mesure regarder en premier ?",
       "options": [
-        {"t": "Le nombre de requêtes relancées après une erreur 429", "ok": false, "why": "Des relances allongent l'attente, mais une requête refusée n'est pas facturée. Bonne mesure si le délai montait sans le coût."},
-        {"t": "Le nombre de passages que la recherche ajoute au prompt", "ok": false, "why": "La taille des prompts n'a pas changé. Bonne mesure si le contexte avait grossi."},
-        {"t": "Le nombre de tokens de réflexion dans chaque réponse", "ok": false, "why": "Ils jouent sur la sortie, qui est stable. Bonne mesure si la réponse complète mettait plus de temps à se terminer."},
-        {"t": "Le nombre de tokens d'entrée lus depuis le cache", "ok": true, "why": "À taille égale, seul le prix de lecture du prompt a pu changer. Des lectures tombées à zéro confirment une régression de cache."}
+        {"t": "La durée du tri, ajoutée avant chaque appel à Claude", "ok": false, "why": "Tentant, car cette étape est nouvelle et peut retarder le premier token. Mais elle n'explique pas un coût d'entrée multiplié par sept. Bonne mesure si seul le délai avait monté."},
+        {"t": "Le poids en tokens des documents joints à la question", "ok": false, "why": "Tentant, car trop de texte coûte et retarde à la fois. Mais le prompt n'a grossi que de 1 %. Bonne mesure si sa taille avait suivi le coût."},
+        {"t": "Le nombre de tokens de thinking avant la réponse", "ok": false, "why": "Tentant, car le thinking retarde le premier mot visible. Mais il se paie en sortie, et c'est l'entrée qui coûte plus cher. Bonne mesure si la facture de sortie montait avec l'attente."},
+        {"t": "La part des tokens relus depuis le cache", "ok": true, "why": "À taille presque égale, seul le prix de lecture du prompt a pu changer. Un ordre différent à chaque question modifie le début du prompt : les documents sont réécrits au lieu d'être relus."}
       ],
-      "takeaway": "Coût d'entrée et premier token qui montent ensemble, sortie stable : regarde le cache en premier."
+      "takeaway": "Coût d'entrée et premier token qui montent ensemble, à taille égale et sortie stable : regarde le cache en premier."
     },
     {
       "id": "caching-03", "obj": ["A2.5"], "type": "single", "level": 2, "stem": "Des juristes posent des questions sans lien entre elles sur le même contrat de 60 000 tokens, une par minute. Chaque requête contient le contrat, puis la question. Le cache automatique est activé au niveau de la requête. `usage` montre une écriture complète à chaque appel et aucune lecture. Quelle correction convient ?",
@@ -79,25 +79,25 @@
       "takeaway": "Quand la fin du prompt est unique, le breakpoint va à la fin de la partie partagée, pas à la fin du prompt."
     },
     {
-      "id": "caching-04", "obj": ["D6.1"], "type": "single", "level": 2, "stem": "Un assistant interne reçoit une requête toutes les 20 minutes environ, de 8 h à 18 h. Toutes commencent par le même préfixe de 30 000 tokens, fermé par un breakpoint de 5 minutes. Le cache est écrit à chaque fois et jamais relu. Quelle option réduit le plus le coût d'entrée ?",
+      "id": "caching-04", "obj": ["D6.1"], "type": "single", "level": 2, "stem": "Un assistant interne ferme son préfixe de 30 000 tokens par un breakpoint de 5 minutes. Chaque requête écrit le cache. Une lecture coûterait 0,1 fois le prix d'entrée. Heure d'envoi et empreinte du préfixe :\n\n- 9 h 02 : `a91f`\n- 9 h 29 : `a91f`\n- 9 h 41 : `a91f`\n- 10 h 33 : `a91f`\n\nQuel changement réduit le plus la facture ?",
       "options": [
-        {"t": "Préchauffer le cache de 5 minutes à l'ouverture des bureaux", "ok": false, "why": "L'entrée expire avant la deuxième requête. Bon choix juste avant une rafale attendue."},
-        {"t": "Envoyer une requête de maintien toutes les quatre minutes", "ok": false, "why": "L'entrée reste chaude, mais tu paies environ cinq lectures du préfixe pour une seule requête utile."},
-        {"t": "Passer le breakpoint du préfixe à la durée d'une heure", "ok": true, "why": "L'écart de 20 minutes tient dans l'heure, et chaque lecture prolonge l'entrée. L'écriture plus chère est payée une fois."},
-        {"t": "Déplacer les parties variables à la fin du prompt", "ok": false, "why": "Le préfixe est déjà identique d'une requête à l'autre. Bon remède quand une date ou un nom le modifie."}
+        {"t": "Retirer le breakpoint, et payer le préfixe au prix normal", "ok": false, "why": "Tentant : ces écritures à 1,25 ne servent à rien, et tu passerais de 5 à 4 fois le préfixe. Mais la durée d'une heure descend à 2,3. Bon choix si chaque écart dépassait une heure."},
+        {"t": "Envoyer une requête de maintien toutes les quatre minutes", "ok": false, "why": "Le cache resterait chaud, mais tu ajoutes environ 22 lectures entre 9 h 02 et 10 h 33. Le total dépasse 3,5 fois le préfixe. Utile quand l'écart dépasse à peine 5 minutes."},
+        {"t": "Passer le breakpoint du préfixe à la durée d'une heure", "ok": true, "why": "Les écarts sont de 27, 12 et 52 minutes, et chaque lecture relance l'heure. Tu paies une écriture à 2 et trois lectures à 0,1 : 2,3 fois le préfixe, contre 5 aujourd'hui."},
+        {"t": "Déplacer les parties variables du prompt après le breakpoint", "ok": false, "why": "C'est le premier réflexe quand le cache est écrit et jamais relu. Mais l'empreinte `a91f` ne bouge pas : le préfixe est déjà stable. Bon remède si elle changeait à chaque ligne."}
       ],
-      "takeaway": "La durée d'une heure sert quand l'écart entre requêtes se situe entre 5 minutes et 1 heure."
+      "takeaway": "Compare l'écart entre deux requêtes, pas la durée totale : chaque lecture relance le compteur. Entre 5 minutes et 1 heure d'écart, la durée d'une heure est la moins chère."
     },
     {
-      "id": "caching-05", "obj": ["A2.4", "A2.5"], "type": "multi", "level": 2, "stem": "Tu relis le code qui construit les prompts d'un chatbot très fréquenté. Le seul breakpoint est à la fin des consignes, qui n'ont pas changé depuis un mois. Le cache est pourtant presque toujours écrit et rarement relu. Quelles constructions peuvent l'expliquer ? Choisis trois réponses.",
+      "id": "caching-05", "obj": ["A2.4", "A2.5"], "type": "multi", "level": 2, "stem": "Un chatbot à 12 outils reçoit vingt questions par minute, de visiteurs différents. Chacune démarre un nouveau processus Python. Le bloc des consignes, dans `system`, porte le seul `cache_control`. Presque chaque appel écrit 9 000 tokens, sans rien relire. Quelles lignes suffisent, seules, à l'expliquer ? Choisis trois réponses.",
       "options": [
-        {"t": "Les outils sont listés à partir d'un `set` Python, sans tri", "ok": true, "why": "L'ordre d'un `set` peut varier d'un processus à l'autre. Les outils viennent en premier, donc tout le cache est perdu."},
-        {"t": "Les documents du jour sont placés après les consignes fixes", "ok": false, "why": "C'est le bon ordre : les consignes restent relues quand les documents changent."},
-        {"t": "Le prénom de l'utilisateur figure au début du system prompt", "ok": true, "why": "Chaque utilisateur a alors son propre préfixe et ne partage rien avec les autres."},
-        {"t": "Les nouvelles consignes sont ajoutées en message `system`, à la fin", "ok": false, "why": "Le préfixe existant reste intact. C'est la façon de changer une règle sans perdre le cache."},
-        {"t": "Un identifiant de requête figure dans la description d'un outil", "ok": true, "why": "Les outils précèdent les consignes. Le préfixe entier devient unique à chaque appel."}
+        {"t": "`tools = [schema(name) for name in set(tool_names)]`", "ok": true, "why": "Un nouveau processus peut ranger un `set` de textes dans un autre ordre. `tools` passe avant `system`, donc tout le préfixe change. Un `sorted` suffit à le corriger."},
+        {"t": "`messages = retrieve(question) + history`", "ok": false, "why": "Ces passages changent à chaque question, mais `messages` vient après `system`, donc après le breakpoint. Ce serait une cause si un second breakpoint fermait l'historique."},
+        {"t": "`system.insert(0, {\"type\": \"text\", \"text\": first_name})`", "ok": true, "why": "`insert(0, …)` place le prénom avant le bloc des consignes, donc dans le préfixe. Il diffère d'un visiteur à l'autre, et personne ne relit l'entrée du précédent."},
+        {"t": "`system.append({\"type\": \"text\", \"text\": str(now)})`", "ok": false, "why": "Une heure dans `system` fait peur, mais `append` la range après le bloc qui porte `cache_control`. Le préfixe gardé ne change pas. Avec `insert(0, …)`, ce serait une cause."},
+        {"t": "`tools[0][\"description\"] += f\" ({request_id})\"`", "ok": true, "why": "Les outils sont assemblés en premier. Un identifiant unique dans une seule description rend donc tout le préfixe unique, consignes comprises."}
       ],
-      "takeaway": "Cherche dans le préfixe tout ce qui varie : dates, identifiants, noms, ordre non déterministe."
+      "takeaway": "Un contenu variable ne casse le cache que s'il se trouve avant le breakpoint. L'ordre `tools`, `system`, `messages`, puis l'ordre des blocs, te dit ce qui est avant."
     },
     {
       "id": "caching-06", "obj": ["A2.5"], "type": "single", "level": 3, "stem": "Un agent tourne sur Opus 5.6 depuis 60 tours, relus depuis le cache à chaque appel, et le budget en dépend. L'opérateur interdit désormais toute écriture. Le harness bloque déjà les outils concernés, mais l'agent perd des tours à les essayer. Il faut le prévenir avec l'autorité de l'opérateur. Quelle approche convient ?",
@@ -140,14 +140,14 @@
       "takeaway": "Stable et utile à tous : préfixe en cache. Stable et utile à peu de requêtes : Skill chargée à la demande."
     },
     {
-      "id": "caching-10", "obj": ["D6.1", "A2.5"], "type": "single", "level": 3, "stem": "Chaque matin, un service compare un rapport de 80 000 tokens à 50 grilles d'analyse courtes. Les 50 requêtes partent au même instant. Le rapport est en tête, identique partout, et suivi d'un breakpoint. `usage` montre pourtant 50 écritures et aucune lecture. Quelle correction supprime presque toutes ces écritures ?",
+      "id": "caching-10", "obj": ["D6.1", "A2.5"], "type": "single", "level": 3, "stem": "Un service compare un rapport de 80 000 tokens à 50 grilles. Le rapport ouvre chaque prompt, avec la même empreinte, et porte un breakpoint de 5 minutes. `usage` montre 50 écritures, aucune lecture. Extrait (envoi, premier token, fin) :\n\n- n° 1 : 7:00:00, 7:00:09, 7:05:50\n- n° 2 : 7:00:01, 7:00:10, 7:06:20\n- n° 50 : 7:00:07, 7:00:16, 7:07:40\n\nQue corriges-tu ?",
       "options": [
-        {"t": "Passer le breakpoint du rapport à la durée d'une heure", "ok": false, "why": "L'entrée n'a pas le temps d'expirer, et chaque écriture coûterait plus cher. Bon choix pour des requêtes espacées."},
-        {"t": "Attendre le premier token d'une requête, puis lancer les autres", "ok": true, "why": "Une entrée devient lisible quand la première réponse commence. Les 49 autres lisent alors le rapport au lieu de l'écrire."},
-        {"t": "Ajouter un breakpoint au milieu du rapport, par sécurité", "ok": false, "why": "Aucune entrée n'existe encore quand les requêtes partent. Bon remède quand un tour ajoute 20 blocs ou plus."},
-        {"t": "Déplacer le breakpoint après la grille d'analyse", "ok": false, "why": "Chaque préfixe finirait par une grille différente. Bon choix si chaque grille servait à plusieurs questions."}
+        {"t": "Passer le breakpoint du rapport à la durée d'une heure", "ok": false, "why": "Tentant, car les réponses durent plus de 5 minutes. Mais les 50 envois tiennent en 7 secondes : rien n'a expiré, et chaque écriture passerait de 1,25 à 2. Bon choix pour des envois espacés."},
+        {"t": "Envoyer une requête, puis les autres quand sa réponse commence", "ok": true, "why": "Une entrée devient lisible quand la première réponse commence, à 7:00:09. La dernière requête est partie à 7:00:07, trop tôt. En attendant 9 secondes, 49 requêtes lisent le rapport."},
+        {"t": "Poser un second breakpoint au milieu du rapport, par sécurité", "ok": false, "why": "Le texte est long, mais le préfixe est le même partout et la marque actuelle suffit. Aucune entrée n'est lisible au moment des envois. Bon remède quand un tour ajoute 20 blocs ou plus."},
+        {"t": "Sortir du rapport les champs qui changent d'un envoi à l'autre", "ok": false, "why": "C'est la première cause à vérifier quand rien n'est relu. Mais l'empreinte du rapport est la même dans les 50 prompts. Bon remède si elle variait d'une requête à l'autre."}
       ],
-      "takeaway": "Des requêtes au même préfixe, parties ensemble, écrivent toutes. Laisse la première ouvrir le cache."
+      "takeaway": "Une entrée de cache n'est lisible qu'une fois la première réponse commencée. Compare l'heure des envois à celle du premier token, pas à la fin du lot."
     },
     {
       "id": "caching-11", "obj": ["A4.6"], "type": "single", "level": 2,

@@ -189,30 +189,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Une plateforme donne à Claude l'outil `chercher_documents(requete, tenant_id)`. Le system prompt indique le client en cours. Un document piégé a fait appeler l'outil avec l'identifiant d'un autre client, et ses contrats sont apparus dans la réponse. Quelle correction ferme cet accès ?",
+   "stem": "Une plateforme range les documents de ses clients dans un seul index. Claude y cherche avec l'outil `search_documents(query, tenant_id)`. Voici une session du client Orion :\n\n- `tenant_id: \"orion\"`, 4 factures trouvées\n- `tenant_id: \"vega\"`, 6 contrats trouvés\n\nVega est un autre client. Quelle correction ferme cet accès ?",
    "options": [
     {
-     "t": "Limiter `tenant_id` à un `enum` des clients existants",
+     "t": "Limiter `tenant_id` à un `enum` des clients de la plateforme",
      "ok": false,
-     "why": "L'identifiant utilisé était celui d'un vrai client, donc il passerait. Bon choix contre un identifiant inventé."
+     "why": "Vega est un vrai client : sa valeur ferait partie de la liste, et l'appel passerait. Bon choix contre un identifiant inventé ou mal écrit."
     },
     {
-     "t": "Retirer `tenant_id` du schéma et le lire dans la session",
+     "t": "Retirer `tenant_id` du schéma, et le lire dans la session",
      "ok": true,
-     "why": "Claude ne peut plus choisir le client. Ton code le prend dans l'identité vérifiée de l'utilisateur."
+     "why": "La session est celle d'Orion, mais l'appel demande Vega : c'est Claude qui a choisi. Ton code doit prendre le client dans l'identité vérifiée de l'utilisateur."
     },
     {
-     "t": "Créer un index vectoriel par client, désigné par `tenant_id`",
+     "t": "Créer un index par client, et ouvrir celui de `tenant_id`",
      "ok": false,
-     "why": "Les index seraient séparés, mais Claude choisirait encore lequel ouvrir. Bonne séparation si ton code fait ce choix."
+     "why": "L'index commun attire l'œil. Mais avec des index séparés, Claude choisirait encore lequel ouvrir, et `vega` ouvrirait celui de Vega. Bonne séparation si ton code fait ce choix."
     },
     {
-     "t": "Créer un workspace par client, avec sa clé d'API",
+     "t": "Créer un workspace par client, avec sa propre clé d'API",
      "ok": false,
-     "why": "Un workspace isole les fichiers, les lots et le cache chez Anthropic, pas ton index. Bon choix pour un réglage propre au client."
+     "why": "Un workspace isole les fichiers, les lots et le cache chez Anthropic, pas ton index. Bon choix pour une limite ou une rétention propre à un client."
     }
    ],
-   "takeaway": "L'identifiant de tenant vient de la session, jamais du modèle."
+   "takeaway": "L'identifiant de tenant vient de la session, jamais du modèle. Séparer le stockage ne suffit pas si le modèle choisit encore où lire."
   },
   {
    "id": "conformite-06",
@@ -220,31 +220,31 @@
     "A5.5"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "Un éditeur de logiciels a deux nouveaux clients, et chacun aura son workspace. Un assureur interdit toute conservation de ses échanges. Un distributeur accepte que ses fichiers soient stockés chez Anthropic, mais veut pouvoir couper lui-même cet accès. Quels réglages choisir ?",
+   "level": 3,
+   "stem": "Un éditeur ouvre un workspace Claude pour chacun de ses deux clients. Extraits des contrats :\n\n- Assureur : « le lendemain d'une analyse, Anthropic n'a plus aucun de nos textes »\n- Distributeur : « nos catalogues restent déposés chez Anthropic, et nous pouvons les rendre illisibles sans vous appeler »\n\nQuels réglages choisir ?",
    "options": [
     {
-     "t": "Une clé CMEK pour l'assureur, la ZDR pour le distributeur",
+     "t": "Une clé CMEK pour chacun, et une purge nocturne des fichiers de l'assureur",
      "ok": false,
-     "why": "Les échanges de l'assureur seraient chiffrés, mais conservés. Et le distributeur n'aurait pas la main sur ses fichiers."
+     "why": "La purge semble tenir le délai du lendemain. Mais CMEK demande la rétention standard : les échanges de l'assureur resteraient 30 jours, chiffrés. Bon choix s'il acceptait cette durée."
     },
     {
-     "t": "Une clé CMEK pour l'assureur, une autre pour le distributeur",
+     "t": "Une clé CMEK pour l'assureur, la ZDR et une suppression sur demande pour le distributeur",
      "ok": false,
-     "why": "Le distributeur serait satisfait, pas l'assureur : chiffrer des échanges, c'est encore les conserver."
+     "why": "Les bons outils, mais inversés. Une clé chiffre les textes de l'assureur sans les effacer le lendemain. Et la ZDR ne couvre pas des catalogues déposés, que le distributeur devrait en plus te demander de supprimer."
     },
     {
-     "t": "La ZDR pour l'assureur, une clé CMEK pour le distributeur",
+     "t": "La ZDR sans clé pour l'assureur, une clé CMEK pour le distributeur",
      "ok": true,
-     "why": "L'assureur ne veut rien de stocké, ce que promet la ZDR. Le distributeur coupe l'accès depuis son KMS à des données stockées."
+     "why": "L'assureur veut qu'il ne reste rien : c'est la ZDR. Le distributeur accepte le stockage, mais veut couper l'accès lui-même : il désactive la clé dans son propre KMS."
     },
     {
-     "t": "La ZDR pour l'assureur, la ZDR aussi pour le distributeur",
+     "t": "La ZDR pour chacun, et une suppression des catalogues sur demande",
      "ok": false,
-     "why": "L'assureur serait satisfait. Mais la ZDR ne couvre pas les fichiers déposés, et elle ne donne aucune clé au distributeur."
+     "why": "Les catalogues déposés sortent de la ZDR et restent lisibles. Et le distributeur devrait te demander leur suppression. Bon choix s'il joignait ses fichiers à chaque requête."
     }
    ],
-   "takeaway": "Une clé chiffre ce qui est stocké. Si rien ne doit l'être, la clé n'a pas d'objet."
+   "takeaway": "Une clé protège ce qui est stocké. Si rien ne doit l'être, elle n'a pas d'objet : choisis selon ce qui reste, et selon qui doit pouvoir couper."
   },
   {
    "id": "conformite-07",
@@ -322,35 +322,35 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "Un agent prépare des paiements, qu'une personne approuve. Un régulateur pourra demander, dix-huit mois plus tard, qui a approuvé lequel. Une autre règle impose de réduire les données personnelles gardées. Quels choix respectent les deux ? Choisis deux réponses.",
+   "stem": "Claude prépare des paiements dans une application interne, où une comptable les approuve. Deux règles s'appliquent :\n\n- pendant dix-huit mois, un contrôleur peut exiger la preuve de chaque approbation\n- après trente jours, le nom et l'IBAN des bénéficiaires doivent avoir disparu\n\nQue mettre en place ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Garder dix-huit mois les conversations complètes, chiffrées avec une clé CMEK",
+     "t": "Garder les conversations dix-huit mois, chiffrées avec une clé CMEK",
      "ok": false,
-     "why": "La preuve y serait, avec toutes les données personnelles. Le chiffrement protège ces données, il ne les réduit pas."
+     "why": "La preuve y serait, mais avec les noms et les IBAN bien après trente jours. Chiffrer protège une donnée sans l'effacer. Bon choix si la seconde règle demandait seulement de la protéger."
     },
     {
-     "t": "Faire écrire le journal par le harness, dans un stockage en ajout seul",
+     "t": "Faire écrire chaque approbation par l'application, en ajout seul",
      "ok": true,
-     "why": "Le harness voit l'approbation réelle, et personne ne peut la modifier ensuite. La preuve reste crédible dix-huit mois plus tard."
+     "why": "L'application voit le clic réel de la comptable, et personne ne peut retoucher la ligne ensuite. La preuve tient dix-huit mois plus tard."
     },
     {
-     "t": "Compter sur l'Activity Feed de la Compliance API, gardé six ans",
+     "t": "Activer l'Activity Feed de la Compliance API, conservé six ans",
      "ok": false,
-     "why": "Il suit l'activité de ton organisation chez Anthropic, pas les approbations de ton application. Bon choix pour savoir qui a créé une clé d'API."
+     "why": "Six ans, c'est tentant. Mais il suit les connexions et les réglages de ton organisation chez Anthropic, pas un clic dans ton application. Bon choix pour savoir qui a créé une clé d'API."
     },
     {
-     "t": "Garder longtemps l'approbateur et la règle appliquée, et effacer vite le contenu",
+     "t": "Donner au contenu une durée plus courte qu'aux métadonnées",
      "ok": true,
-     "why": "Les métadonnées suffisent à répondre au régulateur. Le contenu, qui expose les personnes, part au bout de quelques semaines."
+     "why": "Qui a approuvé, quand et selon quelle règle : ces métadonnées suffisent à la preuve. Le contenu, où figurent les bénéficiaires, part au bout de trente jours."
     },
     {
-     "t": "Garder dix-huit mois le résumé que l'agent écrit après chaque paiement",
+     "t": "Archiver un résumé par paiement, écrit par Claude sans nom ni IBAN",
      "ok": false,
-     "why": "Ce texte raconte ce que le modèle croit avoir fait. Bon choix pour informer un utilisateur, pas pour prouver."
+     "why": "Il respecte la seconde règle, donc il tente. Mais il raconte ce que le modèle croit avoir vu : ce n'est pas une preuve d'approbation. Bon choix pour informer un utilisateur."
     }
    ],
-   "takeaway": "Audit et minimisation se concilient en séparant métadonnées et contenu."
+   "takeaway": "Audit et minimisation se concilient en séparant métadonnées et contenu. La preuve vient du code qui voit l'action, pas du récit du modèle."
   },
   {
    "id": "conformite-10",
@@ -359,30 +359,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un service remplace les IBAN et les noms avant d'appeler Claude. Sur 4 000 données personnelles de test, le détecteur en trouve 97 %. Pourtant, des noms écrits par les clients dans leurs messages arrivent chaque jour dans les prompts. Par quoi commencer ?",
+   "stem": "Un service remplace les noms et les IBAN avant d'appeler Claude. Son détecteur trouve 97 % des 4 000 données du test, dont 3 500 IBAN. Un audit relit une semaine de prompts :\n\n- IBAN en clair : 0\n- noms en clair, dans les messages : 190\n- noms en clair, dans les extraits du corpus : 20\n\nPar quoi commencer ?",
    "options": [
     {
-     "t": "Nettoyer aussi les documents du corpus, au moment de leur indexation",
+     "t": "Nettoyer les documents du corpus, au moment de les indexer",
      "ok": false,
-     "why": "Ces noms viennent des messages, pas des documents. Bon choix si des extraits de l'index contournaient le filtre."
+     "why": "C'est un vrai trou, à fermer ensuite. Mais il pèse 20 noms sur 210 : les autres viennent des messages, que le détecteur lit déjà. À faire d'abord si les extraits dominaient."
     },
     {
-     "t": "Nettoyer aussi les réponses de Claude, avant de les écrire dans les traces",
+     "t": "Porter le test à 40 000 données, dans les mêmes proportions",
      "ok": false,
-     "why": "Ces noms arrivent dans les prompts, donc avant la réponse. Bon choix si les traces gardaient le texte restauré en clair."
+     "why": "Un test plus grand paraît plus fiable. Mais avec sept IBAN pour un nom, le score resterait proche de 97 % et cacherait le même défaut. Utile si le test ne comptait que quelques dizaines de cas."
     },
     {
-     "t": "Évaluer le détecteur sur les noms seuls, et renforcer cette détection",
+     "t": "Mesurer le recall sur les noms seuls, et revoir leur détection",
      "ok": true,
-     "why": "Les IBAN, faciles à reconnaître, tirent le chiffre global vers le haut. Les noms en texte libre peuvent être bien plus souvent ratés."
+     "why": "Aucun IBAN ne fuit : les 3 % ratés sont donc surtout des noms. Soit près de 120 ratés sur 500, environ un sur quatre. Le score global le cachait, car le test est plein d'IBAN."
     },
     {
-     "t": "Masquer les valeurs pour de bon, et supprimer la table de correspondance",
+     "t": "Masquer les valeurs pour de bon, sans table de correspondance",
      "ok": false,
-     "why": "Un nom que le détecteur ne voit pas ne serait ni remplacé ni masqué. Bon choix si cette table posait un risque."
+     "why": "Masquer est plus strict que remplacer. Mais un nom que le détecteur ne voit pas ne serait ni remplacé, ni masqué. Bon choix si la table de correspondance posait un risque."
     }
    ],
-   "takeaway": "Un détecteur de PII s'évalue par type : le chiffre global cache le type qui fuit."
+   "takeaway": "Un détecteur de PII s'évalue par type de donnée : le score global cache le type qui fuit, surtout quand un type facile remplit le test."
   },
   {
    "id": "identite-07",
@@ -391,36 +391,36 @@
     "D7.3"
    ],
    "type": "multi",
-   "level": 2,
-   "stem": "Un agent a payé deux fois le même fournisseur. Son journal montre `svc-agent`, l'heure, l'outil et le résultat « ok ». L'auditeur pose deux questions : qui a demandé ce paiement, et quelle règle l'a autorisé ? Quels champs faut-il ajouter au journal ? Choisis deux réponses.",
+   "level": 3,
+   "stem": "Un agent sert 40 comptables, dont les plafonds de paiement diffèrent. Son journal montre :\n\n`{\"agent\": \"svc-agent\", \"tool\": \"pay\", \"amount\": 4800, \"result\": \"ok\"}`\n\nClaude a résumé : « payé à la demande de Léa ». Léa nie, et son plafond est de 3 000 euros. Quels champs auraient permis de trancher ? Choisis deux réponses.",
    "options": [
     {
-     "t": "La durée de l'appel et le nombre de nouvelles tentatives",
+     "t": "Le nom du demandeur, passé par Claude en argument de l'outil",
      "ok": false,
-     "why": "Ce champ aide à comprendre le doublon. Il ne dit ni qui a demandé, ni quelle règle a joué."
+     "why": "Ce champ répond à la bonne question, mais avec la même source que le résumé : ce que Claude croit, et que Léa conteste. Acceptable si ton code remplissait le nom depuis la session."
     },
     {
-     "t": "L'utilisateur d'origine, lu dans le token vérifié",
+     "t": "Le `sub` du token délégué, relevé par l'outil de paiement",
      "ok": true,
-     "why": "Il répond à « qui a demandé ». L'identité vient du token, pas d'une déclaration du modèle."
+     "why": "Léa nie, et `svc-agent` ne dit pas qui a demandé. Le token délégué porte l'identité de la personne connectée, et l'outil la lit sans passer par le modèle."
     },
     {
-     "t": "Le raisonnement de Claude juste avant l'appel",
+     "t": "Le raisonnement de Claude, enregistré juste avant l'appel",
      "ok": false,
-     "why": "Il raconte ce que le modèle croyait faire. Une autorisation se prouve par la décision que le code a prise."
+     "why": "Il expliquerait peut-être l'erreur, mais c'est encore un récit du modèle, comme le résumé contesté. Utile pour déboguer, pas pour prouver une demande ou une autorisation."
     },
     {
-     "t": "La décision d'autorisation et la politique appliquée",
+     "t": "La réponse du contrôle des droits, avec la règle appliquée",
      "ok": true,
-     "why": "Elle répond à « quelle règle ». Le code l'écrit au moment où il laisse passer l'appel."
+     "why": "4 800 euros sont passés malgré un plafond de 3 000. Cette ligne montre quelle règle a laissé passer l'appel, et pour quel plafond, au moment où le code a décidé."
     },
     {
-     "t": "Un hash des arguments envoyés à l'outil",
+     "t": "Le hash des arguments, calculé au moment de l'appel",
      "ok": false,
-     "why": "Il prouve quel paiement a été demandé, sans le recopier. Utile, mais il ne nomme ni personne ni règle."
+     "why": "Il prouve que ce paiement est bien celui qui a été demandé, or personne ne conteste le montant. Utile quand on soupçonne une ligne du journal modifiée après coup."
     }
    ],
-   "takeaway": "Un bon journal dit qui a demandé, qui a exécuté et quelle règle l'a permis."
+   "takeaway": "Un bon journal dit qui a demandé, qui a exécuté et quelle règle l'a permis. Ces champs viennent du token et du code, jamais du modèle."
   }
  ]
 }

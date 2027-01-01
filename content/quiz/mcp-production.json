@@ -77,30 +77,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "En une nuit, la part de conversations où un agent crée un ticket tombe de 40 % à 3 %, pour les mêmes demandes. Ton équipe n'a rien déployé. Aucun tool call n'est en erreur et la latence est stable. L'agent propose maintenant un formulaire. Le MCP server appartient à une autre équipe. Que regarder en premier ?",
+   "stem": "Un agent crée des tickets par un MCP server. Mardi, l'entreprise annonce un formulaire en ligne, et l'agent se met à le conseiller. Lundi, puis mardi :\n\n- demandes de dépannage, mêmes sujets : 1 020, puis 1 004\n- appels à `create_ticket` : 410, puis 30\n- appels en erreur : 2, puis 0\n- version de l'agent : 3.4, puis 3.4\n\nQue comparer en premier ?",
    "options": [
     {
-     "t": "Le dernier déploiement de l'agent, à côté du précédent",
+     "t": "Le prompt et le modèle de mardi, avec ceux de lundi",
      "ok": false,
-     "why": "Ton équipe n'a rien déployé, donc ni le prompt ni le modèle n'ont bougé. Première piste si la chute suivait une de tes mises en production."
+     "why": "Tentant, car l'agent change de conduite. Mais sa version est restée en 3.4 : rien n'a bougé de ton côté. Première piste si la chute suivait un de tes déploiements."
     },
     {
-     "t": "Les appels en erreur, classés par code et par client",
+     "t": "Les réponses du MCP server mardi, avec celles de lundi",
      "ok": false,
-     "why": "Il n'y en a aucun : les appels disparaissent sans échouer. Première piste si un droit avait été retiré."
+     "why": "Tentant, car ce serveur crée les tickets. Mais les appels n'échouent pas : ils n'ont plus lieu, et la réponse vient après le choix de l'outil. Première piste si `isError` montait."
     },
     {
-     "t": "La liste d'outils reçue, à côté de celle de la veille",
+     "t": "Les définitions d'outils de mardi, avec celles de lundi",
      "ok": true,
-     "why": "Un outil qui n'est plus appelé, sans erreur, a souvent été renommé, retiré ou décrit autrement. Son propriétaire a pu le changer sans te prévenir."
+     "why": "Mêmes demandes, même version, et pourtant l'agent connaît le formulaire. Le changement vient donc de ce que le serveur lui envoie : sans doute une description d'outil réécrite."
     },
     {
-     "t": "Les demandes de la nuit, classées par type et par langue",
+     "t": "Les demandes des utilisateurs mardi, avec celles de lundi",
      "ok": false,
-     "why": "Les demandes sont les mêmes qu'avant. Première piste si le mélange de trafic avait changé."
+     "why": "Tentant, car l'annonce a pu détourner des clients. Mais l'agent reçoit presque autant de demandes, sur les mêmes sujets. Première piste si leur nombre ou leurs sujets avaient changé."
     }
    ],
-   "takeaway": "Disparition d'appels sans erreur : compare les définitions d'outils avant de toucher au prompt."
+   "takeaway": "Un outil qui n'est presque plus appelé, sans erreur ni déploiement de ta part : compare la liste d'outils reçue à celle de la veille."
   },
   {
    "id": "mcpp-07",
@@ -109,30 +109,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent bâti sur l'API Messages ne fait que lire des fiches, à travers le MCP server d'un fournisseur. Son `mcp_toolset` n'a aucune configuration. Le fournisseur ajoute l'outil `delete_record`, et l'agent supprime une fiche le lendemain. Quel réglage aurait gardé cet outil hors de portée ?",
+   "stem": "Un agent de l'API Messages consulte les fiches d'un fournisseur. Son `mcp_toolset` contient :\n\n`\"configs\": {\"update_record\": {\"enabled\": false}}`\n\n- mardi, 9 h 40 : le serveur passe de cinq à six outils\n- mardi, 9 h 52 : l'agent appelle `delete_record`\n\nQuel réglage empêche un nouvel incident de ce genre ?",
    "options": [
     {
-     "t": "`configs` avec `enabled: false` pour chaque outil d'écriture existant",
+     "t": "Les deux écritures désactivées dans `configs`, les lectures laissées actives",
      "ok": false,
-     "why": "`delete_record` n'existait pas ce jour-là, donc il serait resté actif. Cela suffit pour un serveur dont tu décides les outils."
+     "why": "Tentant, car les deux écritures connues seraient bloquées. Mais le serveur ajoute des outils sans prévenir, et le septième serait actif d'office. Suffisant pour un serveur dont tu décides les outils."
     },
     {
-     "t": "`allowed_hosts` réduit à l'adresse du fournisseur, en réseau `limited`",
+     "t": "Une comparaison de la liste d'outils, chaque matin, avec celle de la veille",
      "ok": false,
-     "why": "L'appel part vers le bon serveur, donc le réseau le laisse passer. Ce réglage bloque un envoi vers un hôte inconnu."
+     "why": "Tentant, car on verrait l'ajout. Mais douze minutes séparent l'outil et l'appel : l'alerte du lendemain arrive trop tard. Bon complément pour repérer un outil renommé ou retiré."
     },
     {
-     "t": "`default_config` avec `enabled: false`, puis chaque lecture activée par son nom",
+     "t": "Un `default_config` à `enabled: false`, les lectures activées dans `configs`",
      "ok": true,
-     "why": "Tout outil ajouté plus tard reste désactivé jusqu'à ta décision, même si tu ignores qu'il existe."
+     "why": "Sans réglage, un outil ajouté est actif. Avec ce refus par défaut, il reste invisible pour l'agent jusqu'à ta revue, même si tu ignores qu'il existe."
     },
     {
-     "t": "`allowedMcpServers` avec l'URL du fournisseur, dans les managed settings",
+     "t": "Un `allowedMcpServers` limité à l'URL du fournisseur, dans les managed settings",
      "ok": false,
-     "why": "Cette liste choisit les serveurs que Claude Code charge sur un poste. Elle ne trie pas les outils d'un agent bâti sur l'API."
+     "why": "Tentant, car c'est bien une allowlist. Mais elle choisit les serveurs que Claude Code charge sur un poste, pas les outils d'un agent de l'API. Bon choix pour les postes des développeurs."
     }
    ],
-   "takeaway": "Face à un serveur qui évolue sans toi, seul le refusal par défaut protège."
+   "takeaway": "Face à un serveur qui évolue sans toi, interdire les outils connus ne suffit pas. Refuse tout par défaut, puis autorise par nom."
   },
   {
    "id": "mcpp-08",
@@ -205,30 +205,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent crée des bons de commande par un MCP server à trois réplicas. Pendant un déploiement, des connexions sont coupées. Le client renvoie alors l'appel, comme le prévoit le protocole. Le lendemain, douze commandes existent en double. Quelle correction supprime les doubles ?",
+   "stem": "Un agent achète des pièces par un MCP server à trois réplicas, lancés il y a neuf jours. Hier, pour un atelier :\n\n- 14:02:10, pod 1 : commande 881, 40 joints, flux coupé\n- 14:02:13, pod 3 : commande 882, 40 joints\n- 16:30:05 et 16:30:25 : deux fois 40 joints\n\nL'atelier voulait une commande à 14 h, deux à 16 h 30. Que corriger ?",
    "options": [
     {
-     "t": "Garder la session de chaque client sur le même réplica",
+     "t": "Envoyer chaque atelier vers un même réplica, qui garde en mémoire ses derniers appels",
      "ok": false,
-     "why": "Le réplica s'arrête pendant le déploiement, et sa mémoire avec lui. Cette affinité aide un cache local, pas une écriture renvoyée."
+     "why": "La mémoire d'un seul pod verrait les deux appels de 14 h 02. Mais rien n'y distingue un renvoi des deux vraies commandes de 16 h 30, et elle s'efface au redémarrage. Bon choix pour un cache local."
     },
     {
-     "t": "Accepter une clé d'idempotence en argument, et reconnaître un appel déjà traité",
+     "t": "Donner à chaque commande voulue un identifiant en argument, et le vérifier avant d'écrire",
      "ok": true,
-     "why": "Le second envoi porte la même clé, donc le serveur rend le premier résultat sans créer une autre commande."
+     "why": "Un flux coupé, puis la même commande trois secondes après : c'est un renvoi. Il porte le même identifiant, donc le serveur rend le premier résultat. Les deux commandes de 16 h 30 ont chacune le leur, et passent."
     },
     {
-     "t": "Interdire au client de renvoyer un appel dont la réponse n'est pas arrivée",
+     "t": "Refuser en base la même commande du même atelier, quand elle revient dans la minute",
      "ok": false,
-     "why": "Les doubles cesseraient, mais les commandes coupées avant l'écriture seraient perdues, sans que personne le sache."
+     "why": "Tentant, car les doubles ont trois secondes d'écart. Mais à 16 h 30, l'atelier a voulu deux commandes identiques en 20 secondes, et la seconde serait refusée. Bon choix si ce cas n'existait pas."
     },
     {
-     "t": "Reprendre le flux coupé avec l'en-tête `Last-Event-ID`",
+     "t": "Laisser à chaque pod le temps de finir ses appels en cours avant de s'arrêter",
      "ok": false,
-     "why": "La révision 2026-07-28 du protocole n'a plus cette reprise. Elle existait dans les révisions précédentes."
+     "why": "C'est une bonne habitude pour les déploiements. Mais les pods tournent depuis neuf jours : aucun ne s'est arrêté, la coupure vient d'ailleurs. Bon choix si les doubles suivaient les mises à jour."
     }
    ],
-   "takeaway": "Un appel peut toujours être renvoyé : c'est au serveur de ne pas agir deux fois."
+   "takeaway": "Un appel peut toujours être renvoyé. Seul un identifiant de la demande distingue un renvoi d'une seconde demande identique."
   },
   {
    "id": "mcpp-13",
@@ -269,35 +269,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "Un tunnel MCP relie enfin l'agent au serveur des dossiers du personnel, placé dans le réseau privé. Le premier appel passe, sans aucun token : le serveur ne vérifie rien. Cinq cents salariés utiliseront l'agent, et chacun ne doit voir que son dossier. Que faut-il ajouter avant l'ouverture ? Choisis deux réponses.",
+   "stem": "Un agent lit les dossiers du personnel par un tunnel MCP, vers un serveur privé. À l'essai :\n\n- le serveur accepte le token de service de l'agent\n- Claude remplit l'argument `employee_id` de l'outil `get_record`\n- 200 lectures, 200 bons dossiers\n\nCinq cents salariés vont s'en servir, chacun pour son seul dossier. Que mettre en place ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Un token OAuth propre à chaque salarié, dont le serveur vérifie l'audience",
+     "t": "Un token OAuth obtenu par chaque salarié, dont le serveur vérifie l'audience",
      "ok": true,
-     "why": "Le tunnel amène la requête. Seul un token vérifié dit qui la demande."
+     "why": "Avec un token de service, tous les appels se ressemblent : le serveur ne sait pas quel salarié demande. Un token par personne, émis pour ce serveur, le lui dit. Le tunnel ne donne que le chemin."
     },
     {
-     "t": "Un second tunnel, réservé aux dossiers les plus sensibles",
+     "t": "Un token de service par direction, limité aux dossiers de cette direction",
      "ok": false,
-     "why": "Deux chemins sans contrôle restent sans contrôle. Utile pour séparer deux réseaux."
+     "why": "Il réduit ce qu'une fuite expose. Mais chacun pourrait lire les dossiers de toute sa direction, alors qu'il n'a droit qu'au sien. Bon choix pour des agents sans utilisateur, un par direction."
     },
     {
-     "t": "Un filtre du serveur, qui choisit le dossier d'après l'identité du token",
+     "t": "Un numéro de salarié tiré de l'identité vérifiée, et non d'un argument de l'outil",
      "ok": true,
-     "why": "Le serveur décide avec l'identité vérifiée, donc Claude ne peut pas demander le dossier d'un autre."
+     "why": "Même bien identifié, un salarié peut donner à Claude le numéro d'un collègue. Si le serveur lit le numéro dans l'identité vérifiée, cette demande n'a plus d'effet."
     },
     {
-     "t": "Une consigne à Claude : ne montrer que le dossier de la personne",
+     "t": "Un numéro de salarié mis par l'application dans le system prompt, avec ordre de s'y tenir",
      "ok": false,
-     "why": "Une consigne peut être oubliée ou détournée par un texte piégé. Bon complément, jamais le contrôle."
+     "why": "Claude partirait du bon numéro, et les 200 lectures rassurent. Mais il remplirait toujours l'argument, et un message habile peut le faire changer. Bon choix pour du confort, pas pour un droit d'accès."
     },
     {
-     "t": "Une rotation plus fréquente des certificats du tunnel",
+     "t": "Un tunnel réservé à ce serveur, avec une plage d'adresses réduite à son hôte",
      "ok": false,
-     "why": "Elle limite une fuite de certificat. Elle ne distingue pas un salarié d'un autre."
+     "why": "Bonne défense contre une requête détournée vers une autre adresse interne. Ici, l'adresse est la bonne : c'est la personne qui reste inconnue. Bon choix quand un tunnel dessert trop de serveurs."
     }
    ],
-   "takeaway": "Le tunnel donne le chemin, le serveur donne le droit."
+   "takeaway": "Le tunnel donne le chemin. Le droit se décide sur le serveur, avec l'identité vérifiée de la personne, pas avec une valeur que le modèle remplit."
   },
   {
    "id": "mcpp-15",

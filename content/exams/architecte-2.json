@@ -105,35 +105,35 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "An education company evaluates feedback that Claude writes on pupils' essays, and wants to verify each criterion with the cheapest reliable method. Each feedback text is stored with the essay, a code for the weakness that the teacher found, and the pupil's school year. The catalogue lists, for each lesson, the weakness codes it treats. An official word list exists for each school year. Which criteria call for a judge model instead of a check in code? Select TWO.",
+   "stem": "An education company uses Claude to write feedback on pupils' essays. It verifies each criterion with the cheapest reliable method. Its database holds:\n\n- the essay, and the teacher's corrected copy, which Claude does not see\n- the teacher's code for the main weakness\n- the lesson recommended by Claude, and the codes that each lesson treats\n- the pupil's school year, and the official list of words known at each year, in every form\n\nWhich criteria call for a judge model instead of a check in code? Select TWO.",
    "options": [
     {
-     "t": "The praise points to a real strength of the essay that the pupil handed in",
+     "t": "The praise concerns something that the pupil does well in the essay",
      "ok": true,
      "why": "Aucune donnée stockée ne décrit les points forts. Il faut lire l'essai et juger si l'éloge est mérité."
     },
     {
-     "t": "The recommended lesson treats the weakness found by the teacher",
+     "t": "The recommended lesson suits the weakness that the pupil shows",
      "ok": false,
-     "why": "Le code du défaut et ceux de chaque leçon sont stockés : c'est une comparaison exacte. Sans ces codes, il faudrait un juge."
+     "why": "Tentant, car dire qu'une leçon convient semble demander un avis. Mais le code du défaut et ceux de chaque leçon sont stockés : c'est une comparaison exacte. Sans ces codes, il faudrait un juge."
     },
     {
-     "t": "The advice explains the problem without writing the correction for the pupil",
+     "t": "The advice stops short of giving the pupil the corrected sentence",
      "ok": true,
-     "why": "Aucune règle exacte ne sépare une explication d'une correction toute faite. Un juge calibré sur des avis d'enseignants peut le dire."
+     "why": "La copie corrigée fait croire à une recherche exacte. Mais Claude ne la voit pas : il peut donner la réponse avec d'autres mots, et seul un juge le repère."
     },
     {
-     "t": "The vocabulary suits the school year of the pupil who receives the text",
+     "t": "The vocabulary suits the level of the pupil who reads the feedback",
      "ok": false,
-     "why": "Une liste officielle existe par année scolaire, donc le code compare les mots. Sans liste, la question reviendrait à un juge."
+     "why": "Tentant, car le niveau d'un texte semble affaire de goût. Mais la liste officielle donne les mots connus à cet âge, sous toutes leurs formes : le code compare. Sans liste, il faudrait un juge."
     },
     {
      "t": "The sentence quoted as an example comes from the pupil's own essay",
      "ok": false,
-     "why": "L'essai est stocké avec le texte : une recherche exacte suffit. Un juge servirait si la phrase était paraphrasée."
+     "why": "L'essai est stocké : une recherche exacte de la phrase suffit. Un juge servirait si Claude paraphrasait l'élève au lieu de le citer."
     }
    ],
-   "takeaway": "Ce qui se compare exactement se vérifie en code. Garde le juge pour ce qui demande de comprendre."
+   "takeaway": "Regarde les données stockées, pas le mot du critère : ce qui se compare exactement se vérifie en code, le reste va au juge."
   },
   {
    "id": "a2-005",
@@ -141,31 +141,31 @@
     "A3.5"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "A news publisher builds an assistant over its archive of 400,000 articles. Answers must appear within three seconds. When a court orders the withdrawal of an article, the assistant must stop using it within 30 minutes. This happens a few times a week, at any hour, and the legal department updates the article's record as soon as the order arrives. The archive opens an article from its number, and offers no other way in. Every night, a job rebuilds the search index from the articles that are still published. Which change meets the requirement?",
+   "level": 3,
+   "stem": "A news publisher's assistant answers from an index of 400,000 articles, within three seconds. When a court orders the withdrawal of an article, the assistant must stop using it within 30 minutes. This happens a few times a week, at any hour.\n\n- The legal department updates the article's record as soon as the order arrives.\n- The archive opens a record by article number, in about four seconds.\n- Each passage in the index carries its article number.\n- Every night, a 25-minute job rebuilds the index from the articles still published.\n\nWhich change meets the requirement?",
    "options": [
     {
-     "t": "Run the rebuild job every hour instead of every night, with an alert when it fails",
+     "t": "Run the rebuild job day and night without a pause, with an alert when it fails",
      "ok": false,
-     "why": "Un article retiré juste après un passage resterait près d'une heure, pour un délai de 30 minutes. Cette cadence suffirait avec un délai de quelques heures."
+     "why": "Tentant, car 25 minutes tiennent dans 30. Mais un article lu au début d'un passage, puis retiré, reste jusqu'à la fin du suivant : près de 50 minutes. Bon choix avec un délai d'une heure."
     },
     {
-     "t": "Add each article's status to the nightly rebuild, and filter on it in every search",
+     "t": "Add each article's status to the nightly rebuild, and filter every search on it",
      "ok": false,
-     "why": "Le statut lu par le filtre date de la nuit, donc un retrait de 9 heures passe inaperçu jusqu'au lendemain. Ce filtre conviendrait à des retraits annoncés la veille."
+     "why": "Tentant, car filtrer par statut est une bonne pratique. Mais ce statut date de la nuit : un retrait de 9 heures passe inaperçu jusqu'au lendemain. Bon choix pour des retraits annoncés la veille."
     },
     {
-     "t": "Delete an article's passages when its withdrawal is recorded, and keep the nightly job",
+     "t": "List each withdrawn number as its record changes, and filter every search on it",
      "ok": true,
-     "why": "Le retrait suit l'événement, à toute heure, et respecte les 30 minutes. La reconstruction part des articles encore publiés, donc elle ne ramène pas l'article."
+     "why": "Le filtre suit le changement de fiche, à toute heure, et ne ralentit pas la réponse. La reconstruction de nuit retire ensuite l'article de l'index."
     },
     {
-     "t": "Give Claude a tool that searches the archive itself, with as many queries as it needs",
+     "t": "Open the record of each article found, and drop its passages if it is withdrawn",
      "ok": false,
-     "why": "L'archive n'ouvre un article qu'à partir de son numéro, donc Claude n'a rien à interroger, et plusieurs tours dépasseraient trois secondes. Cette voie convient à une source vivante qui se laisse interroger."
+     "why": "Tentant, car la source dit toujours vrai. Mais une fiche s'ouvre en quatre secondes, et la réponse doit arriver en trois. Bon choix avec une source qui répond en quelques millisecondes."
     }
    ],
-   "takeaway": "La fraîcheur exigée fixe le mode de mise à jour de l'index. Un retrait se traite à l'événement."
+   "takeaway": "Le délai de retrait fixe le mécanisme. Un retrait se traite à l'événement : une reconstruction en continu peut prendre deux fois sa durée."
   },
   {
    "id": "a2-006",
@@ -312,31 +312,31 @@
     "A4.4"
    ],
    "type": "single",
-   "level": 1,
-   "stem": "An online retailer wants to know whether a new system prompt increases the share of customers who buy. The plan is to run the current prompt this week and the new one next week, during the winter sales, then compare the two rates. Traffic is high enough to detect a small difference in two weeks. Customers often come back to the assistant two or three times before they buy. What should replace this plan?",
+   "level": 2,
+   "stem": "An online retailer wants to know if a new system prompt makes more customers buy. It has two weeks, during the winter sales. One buyer in the logs:\n\n- Monday: asks about sizes, leaves\n- Thursday: compares two coats, leaves\n- Saturday: buys\n\nIn two weeks, the assistant serves 70,000 customers in 180,000 conversations. To see the effect it hopes for, the test needs 30,000 observations per prompt. Which test should it run?",
    "options": [
     {
-     "t": "Alternate the two prompts day by day during two weeks, so that both cover the sales",
+     "t": "Switch the prompt every other day, so that both live through the same sales",
      "ok": false,
-     "why": "Un client qui revient trois jours de suite verrait les deux prompts avant d'acheter. L'alternance convient quand chaque visite est indépendante."
+     "why": "Tentant, car les deux prompts vivent les mêmes soldes. Mais l'acheteur du journal, venu lundi, jeudi et samedi, verrait les deux avant d'acheter. Bon choix quand chaque visite est indépendante."
     },
     {
-     "t": "Draw a prompt at random for each conversation, and run both during the same two weeks",
+     "t": "Draw the prompt for each conversation, so that both have a large sample",
      "ok": false,
-     "why": "Les clients ont plusieurs conversations avant l'achat, donc ils mélangeraient les versions. Ce tirage irait à un effet qui se joue dans une seule conversation."
+     "why": "Tentant : 90 000 conversations par prompt. Mais un achat se prépare sur plusieurs conversations, donc un même client mélangerait les versions. Bon choix si l'effet se jouait dans une seule conversation."
     },
     {
-     "t": "Run the new prompt in shadow mode for two weeks, and let a judge compare the responses",
+     "t": "Give the new prompt to 5% of customers, so that a bad version harms few",
      "ok": false,
-     "why": "En shadow mode, aucun client ne voit la nouvelle version, donc aucun achat ne peut changer. Il sert à observer un comportement sans risque."
+     "why": "Tentant, car le risque est faible. Mais 5 % de 70 000 font 3 500 clients, loin des 30 000 nécessaires. Bon choix pour repérer une panne avant le test."
     },
     {
-     "t": "Draw a prompt at random for each customer, and keep it for that customer for two weeks",
+     "t": "Draw the prompt once per customer, so that both have comparable groups",
      "ok": true,
-     "why": "Les soldes touchent les deux groupes de la même façon, et chaque achat se rattache à une seule version, même après trois visites."
+     "why": "Les soldes touchent les deux groupes de la même façon, et chaque achat se rattache à une seule version. 35 000 clients par prompt suffisent, même si les conversations sont plus nombreuses."
     }
    ],
-   "takeaway": "Même période, tirage au sort par client : sinon tu compares deux semaines ou deux mélanges, pas deux prompts."
+   "takeaway": "Tire au sort l'unité qui porte le résultat, ici le client, sur la même période. Un plus gros échantillon ne répare pas un mélange."
   },
   {
    "id": "a2-011",
@@ -345,30 +345,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A travel search assistant must display its complete response within 6 seconds. It takes 11. In the trace, Claude requests five searches in a single response (trains, flights, coaches, hotels, car hire), and each one lasts about 1.5 seconds. The rest is 0.8 seconds before the first token and 2.7 seconds of generation. On the evaluation set, the assistant scores 91%, for a floor of 90%. What should the team change?",
+   "stem": "A travel search assistant must display its complete answer within 7 seconds. It takes 12. The trace of a typical request:\n\n- 0.0 to 2.0 s: call to Claude\n- 2.0 to 3.3 s: search for trains\n- 3.3 to 4.6 s: search for flights\n- 4.6 to 8.5 s: searches for coaches, hotels, then car hire, 1.3 s each\n- 8.5 to 12.0 s: call to Claude, which writes the answer\n\nWhat should the team change?",
    "options": [
     {
-     "t": "Cache the system prompt and the tools, with a warm-up call before busy hours",
+     "t": "The search services, so that each one answers in half the time",
      "ok": false,
-     "why": "On gagnerait au mieux une partie des 0,8 seconde. Ce levier vaut quand l'attente vient d'un long préfixe relu à chaque appel."
+     "why": "Tentant, car les recherches prennent 6,5 secondes, plus de la moitié du total. Mais deux fois plus rapides, elles laissent 2,0 + 3,25 + 3,5, soit 8,75 secondes. Bon levier si une seule recherche traînait."
     },
     {
-     "t": "Execute the tool calls of a same response in parallel, in the harness",
+     "t": "The harness, so that the searches of one turn run side by side",
      "ok": true,
-     "why": "Cinq recherches de 1,5 seconde ajoutées aux 3,5 secondes du modèle font 11 : le harness les exécute donc une par une. Aucune n'attend le résultat d'une autre. En parallèle, elles durent 1,5 seconde, et le total tombe autour de 5."
+     "why": "Aucun appel à Claude entre les recherches : il les a demandées en une fois, et le harness les exécute l'une après l'autre. Ensemble, elles durent 1,3 seconde : 2,0 + 1,3 + 3,5 = 6,8 secondes."
     },
     {
-     "t": "Stream the response to the page as soon as Claude writes its first token",
+     "t": "The prompt, so that Claude asks for the five searches in one go",
      "ok": false,
-     "why": "L'objectif porte sur la réponse complète. Le streaming aiderait si la limite portait sur les premiers mots."
+     "why": "Tentant, car les recherches se suivent dans la trace. Mais aucun appel à Claude ne les sépare : il les a déjà demandées ensemble. Bon levier si chaque recherche attendait son propre appel."
     },
     {
-     "t": "Move to a faster model, after an evaluation on real travel requests",
+     "t": "The model, so that each call to Claude takes half the time",
      "ok": false,
-     "why": "Le modèle ne pèse que 3,5 secondes sur 11, et 91 % pour un plancher de 90 % laisse peu de marge. Ce choix irait à un délai dominé par la génération."
+     "why": "Tentant, car Claude prend 5,5 secondes. Mais en divisant ce temps par deux, il reste 2,75 + 6,5, soit 9,25 secondes. Bon levier quand la génération domine."
     }
    ],
-   "takeaway": "Regarde quel terme domine. Des outils indépendants en lecture s'exécutent en parallèle, et c'est ton code qui le fait."
+   "takeaway": "Claude peut demander plusieurs outils à la fois, mais c'est ton code qui les exécute en parallèle. Lis la trace avant de choisir le levier."
   },
   {
    "id": "a2-012",
@@ -538,30 +538,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A travel company designs automated assistance for cancelled trips. The first part is to find an alternative. In recorded calls, one adviser went from full trains to a nearby airport, then to a hotel for the night; another began with coaches and ended with a partner's hire car. The second part is to book. In 2,000 recorded calls, the price check, the customer's agreement, the payment and the ticket never came in another order, and auditors ask for the trace of each step. Which architecture fits both parts?",
+   "stem": "A travel company automates its help for cancelled trips: find another way to travel, then book it. In 2,000 recorded calls:\n\n- 1,700 ended in one of three ways: a later train, a nearby airport, or a hotel and a morning flight\n- advisers got there in 2 to 9 searches, and two calls with the same ending seldom shared them\n- the booking took 4 to 11 steps, as prices moved while the customer decided\n- auditors refused 15 bookings: payment before agreement on the last price, or ticket before payment\n\nWhich architecture fits both parts?",
    "options": [
     {
-     "t": "An agent for both parts, with an approval by the customer before payment",
+     "t": "One agent for both parts, with the customer's approval before payment",
      "ok": false,
-     "why": "Un agent choisit l'ordre de ses actions, donc rien ne garantit la suite que les auditeurs contrôlent. Il conviendrait si seul l'accord comptait."
+     "why": "Tentant, car l'accord avant paiement corrige une partie des 15 dossiers. Mais rien n'empêche un billet émis avant le paiement. Bon choix si seul l'accord du client était contrôlé."
     },
     {
-     "t": "A workflow for both parts, with a routing step for each means of transport",
+     "t": "One workflow for both parts, with a route for each of the three endings",
      "ok": false,
-     "why": "Chaque recherche dépend de ce que la précédente a trouvé, donc les branches se multiplieraient. Ce choix irait à une recherche toujours identique."
+     "why": "Tentant, car trois issues couvrent 85 % des appels. Mais l'issue n'est connue qu'à la fin : au départ, rien ne dit quelle route prendre. Bon choix si la demande du client annonçait l'issue."
     },
     {
-     "t": "An agent for the first part, and a workflow for the second part",
+     "t": "An agent for the search, and a workflow in code for the booking",
      "ok": true,
-     "why": "Claude choisit les recherches là où le chemin est inconnu. Le code impose et trace les quatre étapes là où l'ordre doit être prouvé."
+     "why": "Chaque recherche dépend de la précédente : Claude choisit la suite. La réservation varie en longueur, mais pas dans son ordre : prix, accord, paiement, billet. Le code reprend le prix autant de fois qu'il faut et tient cet ordre."
     },
     {
-     "t": "A workflow for the first part, and an agent for the second part",
+     "t": "A workflow for the search, and an agent with its own tools for the booking",
      "ok": false,
-     "why": "C'est l'inverse des besoins. Ce découpage servirait si la recherche était fixe et la réservation imprévisible."
+     "why": "Le piège des chiffres : trois issues d'un côté, 4 à 11 étapes de l'autre. Mais les recherches changent à chaque appel, et un agent peut payer avant l'accord. Bon choix si l'ordre de la réservation était libre."
     }
    ],
-   "takeaway": "Agent là où le chemin est inconnu, code là où l'ordre doit être prouvé."
+   "takeaway": "Ne juge ni au nombre d'issues ni au nombre d'étapes. Agent là où la suite se découvre en route, code là où l'ordre doit être garanti, même si une étape se répète."
   },
   {
    "id": "a2-018",
@@ -671,31 +671,31 @@
     "A1.6"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "An online learning company plans two Claude features. A tutor chat must show its first words within a second, calls two internal functions and touches no files; a prototype took 2.3 seconds on the Agent SDK, and another 2.6 on Managed Agents. A course builder runs for about an hour, executes scripts, edits dozens of files and may pause overnight. Contracts with schools require session histories to stay in the company's own database, although prompts may go to the model provider. A platform team runs the company's Kubernetes clusters day and night. What should the architect recommend?",
+   "level": 3,
+   "stem": "An online learning company plans two Claude features.\n\n- Tutor chat: first words within a second, two internal functions, no files. Prototypes took 2.3 s on the Agent SDK, with its process already started, and 2.6 s on Managed Agents, the service that Anthropic operates.\n- Course builder: runs for an hour, executes scripts, edits dozens of files, may pause overnight.\n\nBoth handle pupils' work, which falls under a zero data retention agreement with Anthropic. The platform team, three people in office hours, runs a Kubernetes cluster and would like as little as possible to maintain. What should the architect recommend?",
    "options": [
     {
-     "t": "A Messages API loop for the chat, and hosted Managed Agents for the course builder",
+     "t": "A Messages API loop for the chat, and Managed Agents with `cloud` sandboxes for the builder",
      "ok": false,
-     "why": "Le service hébergé garde l'historique des sessions chez lui, et les contrats l'interdisent. Ce serait le bon choix sans cette clause, surtout sans équipe d'exploitation."
+     "why": "Tentant pour une petite équipe. Mais ce service garde l'historique des sessions chez Anthropic, donc il n'entre pas dans un accord de zero data retention. Bon choix sans cet accord."
     },
     {
-     "t": "A Messages API loop for the chat, and the Agent SDK in containers for the course builder",
+     "t": "A Messages API loop for the chat, and the Agent SDK in the company's containers for the builder",
      "ok": true,
-     "why": "La boucle directe tient la seconde. L'Agent SDK apporte l'édition de fichiers et la reprise, dans des conteneurs que l'équipe sait exploiter, avec un historique gardé chez elle."
+     "why": "La boucle directe tient la seconde. L'Agent SDK apporte fichiers, scripts et reprise, avec les transcriptions dans le cluster existant. Les deux peuvent entrer dans l'accord."
     },
     {
-     "t": "The Agent SDK in containers for both features, with one shared set of tools",
+     "t": "The Agent SDK in the company's containers for both features, with one shared set of tools",
      "ok": false,
-     "why": "Le prototype du chat met 2,3 secondes sur ce runtime, pour un objectif d'une seconde. Un seul runtime irait à un chat sans exigence de vitesse."
+     "why": "Tentant, car il n'y a qu'un runtime à suivre. Mais le prototype du chat met 2,3 secondes, processus déjà lancé, pour un objectif d'une seconde. Bon choix pour un chat sans exigence de vitesse."
     },
     {
-     "t": "Hosted Managed Agents for both features, with one environment for each",
+     "t": "A Messages API loop for the chat, and Managed Agents with `self_hosted` sandboxes for the builder",
      "ok": false,
-     "why": "Le chat serait trop lent, et l'historique des cours quitterait la base de l'entreprise. Ce choix irait à deux tâches longues, sans contrainte de garde."
+     "why": "Tentant, car scripts et fichiers restent dans le cluster. Mais ce service garde la boucle et l'historique chez Anthropic, hors de l'accord. Bon choix si seuls les fichiers devaient rester dans l'entreprise."
     }
    ],
-   "takeaway": "Un runtime par contrainte : la latence choisit celui du chat, la garde de l'historique celui de l'agent long."
+   "takeaway": "Un runtime par contrainte : la latence choisit celui du chat, la rétention celui de l'agent long. Une sandbox `self_hosted` déplace les outils, pas l'historique."
   },
   {
    "id": "a2-022",
@@ -741,30 +741,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A toy manufacturer translated its manuals with Claude. The eval scored each sentence for accuracy and fluency: 97% on average. After release, a customer reported a burn from a battery.\n\n- the source manual numbers its safety warnings 1 to 14\n- the German one goes 1 to 6, then 8 to 14\n- 2% of manuals show similar gaps\n- a technical expert reread the German warnings and corrected nothing\n\nWhich metric would have caught this before release?",
+   "stem": "A toy manufacturer translates its manuals with Claude. Before release, an eval scores each translated sentence for accuracy and fluency: 97% on average, 91% at worst. After release, a customer is burned by a battery left to charge all night. Page 9 of the source forbids this. The German manual:\n\n- 6,100 words, for 5,900 in the source\n- page 9: two sentences, on the voltage and the charging time\n- read again by a technical expert: no wrong sentence\n\nWhich metric would have blocked this release?",
    "options": [
     {
-     "t": "The share of translated warnings that a technical expert judges correct",
+     "t": "The share of warnings in the translation that match one in the source",
      "ok": false,
-     "why": "L'expert n'a rien eu à corriger, car un avertissement absent ne se juge pas. Cette mesure irait à des consignes déformées."
+     "why": "Cette mesure repère une consigne inventée ou déformée. Mais l'experte ne trouve aucune phrase fausse : chaque avertissement traduit a son original, donc 100 %. Bon choix si la traduction ajoutait des consignes."
     },
     {
-     "t": "The share of figures and units in the translation that match the source",
+     "t": "The ratio of words in the translation to words in the source",
      "ok": false,
-     "why": "Ce contrôle part du texte traduit, et l'expert n'y a trouvé aucune erreur. Il servirait pour une tension ou un poids mal recopié."
+     "why": "Un texte amputé est souvent plus court, donc l'idée séduit. Mais l'allemand compte 6 100 mots pour 5 900 : il paraît complet. Bon choix pour repérer un chapitre entier perdu."
     },
     {
      "t": "The share of warnings in the source that also appear in the translation",
      "ok": true,
-     "why": "L'avertissement 7 n'a jamais été traduit, et la suite notait seulement les phrases produites. Partir de la source rend l'omission visible."
+     "why": "La source interdit la charge de nuit. En allemand, la page 9 donne la tension et la durée, rien de plus. L'eval notait seulement les phrases produites : partir de la source rend l'oubli visible."
     },
     {
-     "t": "The similarity of each manual to a reference translation, on average",
+     "t": "The lowest sentence score of each manual, in place of the average score",
      "ok": false,
-     "why": "Une phrase perdue fait à peine bouger la moyenne d'un manuel. Cette mesure suit plutôt une baisse générale de qualité."
+     "why": "Tentant, car une moyenne cache les pires phrases. Mais la plus basse est à 91 %, et une phrase absente n'a pas de note. Bon choix quand quelques phrases sont mauvaises."
     }
    ],
-   "takeaway": "Noter ce qui est produit ne montre jamais ce qui manque : ajoute une mesure de complétude."
+   "takeaway": "Noter ce qui est produit ne montre pas ce qui manque : pars de la source, et ajoute une mesure de complétude."
   },
   {
    "id": "a2-024",
@@ -773,30 +773,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A newsroom designs a research agent for sessions of several hours. Along the way, editors rule out certain sources, for example: \"Source 14 is off limits.\" Each time, a lawyer has promised a third party that the paper will not open that source again. In tests, the history was compacted twice per session. After the second compaction, the log of one session reads `open_source(14)`. Which design makes this rule hold until the end of the session?",
+   "stem": "A newsroom tests a research agent. One log reads:\n\n- 08:00: session starts\n- 09:10, editor: \"Leave source 14 closed. Our lawyer has given its owner our word.\"\n- 10:40 and 12:05: history compacted\n- 12:31, agent: \"Source 14 is off limits, but this figure appears nowhere else.\"\n- 12:32, agent: `open_source(14)`\n\nEditors send three or four such instructions a day.\n\nWhich design should the architect recommend?",
    "options": [
     {
-     "t": "A compaction prompt that lists the kinds of rules to keep in each summary",
+     "t": "A compaction prompt that copies the editors' rules into the summary word for word",
      "ok": false,
-     "why": "Le résumé garde la règle le plus souvent, pas à chaque fois, et l'avocat a donné sa parole. Ce choix suffit pour une préférence de style."
+     "why": "Tentant, car deux compactions précèdent la faute. Mais à 12:31, l'agent cite encore la règle : il ne l'a pas oubliée. Ce prompt serait le bon remède si le résumé l'avait perdue."
     },
     {
-     "t": "A list that editors complete before the session, checked by the code before each opening",
+     "t": "A blocklist that lawyers approve before each session, checked in code at each opening",
      "ok": false,
-     "why": "Les exclusions tombent en cours de route, donc la source 14 n'aurait pas été dans la liste. Ce choix suffit quand toutes les interdictions sont connues au départ."
+     "why": "Le contrôle est au bon endroit, dans le code. Mais la consigne est tombée à 09:10, en pleine session, donc la liste ne l'aurait pas contenue. Ce choix va à des interdictions connues d'avance."
     },
     {
-     "t": "A list that stays open to editors while the session runs, checked by the code before each opening",
+     "t": "A blocklist that editors extend during the session, checked in code at each opening",
      "ok": true,
-     "why": "Le code refuse l'ouverture, que Claude se souvienne ou non de la règle. La promesse ne dépend plus de l'historique, et chaque nouvelle exclusion s'applique aussitôt."
+     "why": "L'agent connaissait la règle et a ouvert la source quand même : seul un refus du code tient la parole donnée. Et la liste doit s'allonger en route, car les consignes arrivent pendant la session."
     },
     {
-     "t": "A memory file where the agent notes each rule, and rereads it when it resumes",
+     "t": "A memory file of the editors' rules, which the agent rereads before each opening",
      "ok": false,
-     "why": "La note survit, mais son respect dépend encore de Claude. La memory tool sert à garder un savoir entre deux sessions."
+     "why": "Relire la règle n'aurait rien changé : l'agent venait de l'écrire, une minute avant d'ouvrir la source. Un fichier de mémoire sert à garder un savoir d'une session à l'autre, pas à interdire."
     }
    ],
-   "takeaway": "Une règle donnée en route peut se perdre à la compaction. Si elle engage l'entreprise, le code l'applique."
+   "takeaway": "Avant de soigner la mémoire, regarde si l'agent connaissait la règle. Une règle qui engage l'entreprise s'applique dans le code, avec une liste qui reste ouverte pendant la session."
   },
   {
    "id": "a2-025",
@@ -869,31 +869,31 @@
     "A1.3"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "A publisher wants Claude to produce first translations of long literary essays. Its editors have a written rubric for voice, rhythm and fidelity. In a trial, an editor annotated each draft with this rubric and returned it to Claude: the successive versions scored 68, 83, 89, 89 and 88. Five drafts written separately from the same prompt scored between 67 and 70. Overnight delivery is acceptable. Which pattern should be chosen?",
+   "level": 3,
+   "stem": "A publisher wants Claude to write first translations of essays, due the next morning. Editors redo by hand any version under 85 on their written rubric. Averages over 30 essays:\n\n- five separate drafts, worst to best: 64, 69, 73, 78, 82\n- a judge finds the best draft 9 times in 10\n- one draft, reread by the same Claude: 73, then 76\n- one draft, returned with the editors' remarks: 73, then 80, 88, 88\n\nThe remarks differ from one essay to the next.\n\nWhich pattern fits?",
    "options": [
     {
      "t": "Prompt chaining: one call translates, one adapts the voice, one corrects the rhythm",
      "ok": false,
-     "why": "Aucune étape ne confronte le texte à la grille, alors que ce sont ces remarques qui ont fait monter le score de 68 à 89. Une chaîne irait à des étapes fixes et indépendantes."
+     "why": "Ces passes corrigent toujours les mêmes points, alors que les remarques changent d'un essai à l'autre. Une chaîne irait à des défauts qui reviennent au même endroit dans chaque texte."
     },
     {
      "t": "Parallelization: five calls translate the essay, and a judge keeps the best version",
      "ok": false,
-     "why": "Cinq essais donnent entre 67 et 70, donc garder le meilleur n'apporte presque rien. Ce patron paie quand les essais varient beaucoup."
+     "why": "Tentant : le juge trie bien, et le meilleur des cinq bat une révision (80). Mais 82 reste sous 85, donc un éditeur reprendrait souvent le texte. Ce patron suffirait avec un seuil à 80."
     },
     {
-     "t": "Autonomous agent: Claude drafts, rereads and edits the text with its file tools",
+     "t": "Autonomous agent: Claude drafts, rereads and edits until it finds the text ready",
      "ok": false,
-     "why": "Le score plafonne après deux révisions, donc il n'y a pas de chemin à découvrir. Un agent se justifie quand la suite est imprévisible."
+     "why": "Seul avec son brouillon, Claude ne gagne que 3 points : il voit mal ses propres défauts. Un agent se justifie quand la suite est imprévisible et qu'un retour réel, comme un test, le guide."
     },
     {
-     "t": "Evaluator-optimizer: one call translates, and another comments on it, twice at most",
+     "t": "Evaluator-optimizer: one call translates, another critiques, two rounds at most",
      "ok": true,
-     "why": "Les critères sont écrits, et les remarques ont fait gagner 21 points. Un second appel peut tenir ce rôle, avec deux révisions au plus, puisque les suivantes n'apportent rien."
+     "why": "Seule une critique extérieure dépasse 85, au deuxième tour, et le troisième n'apporte rien. Les critères sont écrits, et un juge les applique déjà presque comme les éditeurs, donc un appel peut tenir ce rôle."
     }
    ],
-   "takeaway": "Critères clairs et critique qui améliore : evaluator-optimizer, avec une limite d'essais."
+   "takeaway": "Le meilleur de plusieurs essais ne dépasse pas ce que Claude sait faire du premier coup. Si une critique fait monter le score au-delà, prends l'evaluator-optimizer, avec une limite d'essais."
   },
   {
    "id": "a2-028",
@@ -933,31 +933,31 @@
     "A6.2"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "A media group reviews the decision record of an article-tagging assistant. The configuration section names the model and the prompt that will be deployed. The evidence section states: \"94% correct on 600 articles, measured on 3 November.\" The meeting notes of 17 November read: \"Budget met, after the move to a cheaper model and a prompt cut from 4,000 to 1,500 tokens.\" The evaluation runs in two hours, and the decision is due in three days. What should the reviewer request?",
+   "level": 3,
+   "stem": "An architect reviews the decision record of an article-tagging assistant, four days before the vote. It contains these lines:\n\n- Target: 92% of articles tagged correctly\n- Decision: Haiku 5.5, prompt `tagger@7`, list of 46 tags\n- Evidence: run 212, 94% on 600 articles, interval 92% to 96%\n- Committee's remark: the interval starts at the target itself\n- Annex: run 212, Haiku 5.5, prompt `tagger@4`, list of 40 tags\n\nA run covers 600 articles a day. What should the reviewer request?",
    "options": [
     {
-     "t": "Keep the 94%, and state the model and the prompt with which it was measured",
+     "t": "Keep the 94%, and state the prompt and the list of tags of run 212 beside it",
      "ok": false,
-     "why": "Le lecteur saurait que la preuve est ancienne, sans savoir ce que vaut la version retenue. Cela suffirait si la configuration n'avait pas changé."
+     "why": "Noter la version à côté du score est un bon réflexe. Mais le prompt 7 et ses six étiquettes de plus resteraient sans mesure. Cela suffirait si le run 212 portait sur la version à déployer."
     },
     {
-     "t": "Replace the 94% with the result of a new run on the chosen model and prompt",
+     "t": "Replace the 94% with the result of a new run of 600 articles on the planned setup",
      "ok": true,
-     "why": "Le modèle et le prompt ont changé après le 3 novembre, donc les 94 % décrivent un système qui ne sera pas livré. Deux heures suffisent, pour une décision dans trois jours."
+     "why": "Même modèle, mais le run 212 a mesuré le prompt 4 et 40 étiquettes. On déploie le prompt 7 et 46 étiquettes : les 94 % ne prouvent rien sur cette version. Un jour de mesure tient avant le vote."
     },
     {
-     "t": "Remove the 94%, and record the missing measurement as a residual risk",
+     "t": "Remove the 94%, and record quality as a residual risk with an owner who accepts it",
      "ok": false,
-     "why": "La mesure est possible avant la décision. Un risque résiduel conviendrait si l'évaluation prenait des semaines."
+     "why": "Un risque résiduel décrit ce qui reste après les contrôles possibles. Ici, la mesure prend un jour et le vote est dans quatre. Ce choix irait à une évaluation de plusieurs semaines."
     },
     {
-     "t": "Keep the 94%, and repeat the same measurement on 2,000 articles to narrow its margin",
+     "t": "Extend run 212 to 2,000 articles, so that the interval moves away from the target",
      "ok": false,
-     "why": "La même mesure, sur plus d'articles, décrirait toujours l'ancien modèle et l'ancien prompt. Elle aiderait si la configuration n'avait pas changé et si la marge d'erreur gênait la décision."
+     "why": "Cela répond à la remarque du comité, et les trois jours de mesure tiennent. Mais on aurait un chiffre plus précis sur l'ancien prompt. Le bon choix si le run 212 portait sur la version à déployer."
     }
    ],
-   "takeaway": "Une preuve vaut pour la configuration mesurée. Si la configuration change, la mesure se refait."
+   "takeaway": "Une preuve vaut pour la configuration mesurée, prompt et données compris. Avant de discuter la marge d'erreur, vérifie que le chiffre porte sur la version à déployer."
   },
   {
    "id": "a2-030",
@@ -1164,36 +1164,36 @@
     "A1.6"
    ],
    "type": "multi",
-   "level": 1,
-   "stem": "An airline is about to compare four Claude models for its rebooking assistant. The group has signed with a single cloud provider until 2029. Its privacy agreement reads: \"No supplier keeps passenger data once the response has been returned.\" The longest conversation takes 20,000 tokens, finance will set a budget once it has seen the results, and proposals are prepared overnight. A full quality comparison takes three weeks of work. Which checks should come first, because each can eliminate a model whatever its scores? Select TWO.",
+   "level": 2,
+   "stem": "An airline will compare four current Claude models for its rebooking assistant. Quality tests take three weeks, so the team wants to drop candidates today. The project file says:\n\n- Purchasing: no new supplier before 2029, production runs with the group's cloud provider\n- Legal: \"Once the answer is returned, a supplier holds no copy of passenger data.\"\n- Finance: at most $6 per case solved, against $9 by phone\n- Longest conversation: 150,000 tokens\n- Proposals: computed overnight, sent at 6 a.m.\n\nWhich checks can rule out a model at this stage? Select TWO.",
    "options": [
     {
-     "t": "The context window of each model, compared with the longest conversation",
+     "t": "The context window of each model, against the longest conversation",
      "ok": false,
-     "why": "20 000 tokens tiennent très largement dans la fenêtre de toute la gamme. Ce filtre servirait avec des dossiers énormes."
+     "why": "150 000 tokens paraissent beaucoup, mais toute la gamme actuelle accepte 1M tokens. Ce filtre servirait avec des dossiers plus longs que la fenêtre de certains modèles."
     },
     {
-     "t": "The retention period that each model requires from its users",
+     "t": "The retention period that each model imposes on its users",
      "ok": true,
-     "why": "Certains modèles exigent une période de rétention. L'accord de confidentialité les exclut avant toute mesure."
+     "why": "Certains modèles exigent 30 jours de conservation. La clause juridique n'admet aucune copie après la réponse, donc elle peut les écarter avant le moindre test."
     },
     {
-     "t": "The price of each model for the volume that the airline expects",
+     "t": "The price per token of each model, against the finance ceiling",
      "ok": false,
-     "why": "La finance fixera le budget après les résultats, donc le prix n'élimine personne pour l'instant. Il se compare ensuite, avec le taux de réussite."
+     "why": "Tentant, car le plafond est chiffré. Mais il porte sur un dossier résolu : il faut connaître les tokens consommés et le taux de réussite, donc attendre les tests. Un plafond par token se vérifierait aujourd'hui."
     },
     {
      "t": "The response time of each model at the hours of highest traffic",
      "ok": false,
-     "why": "Les propositions se préparent la nuit. Ce critère éliminerait un modèle si un client attendait la réponse."
+     "why": "Les propositions sont calculées la nuit, donc personne n'attend devant son écran. Ce critère pourrait éliminer un modèle dans une conversation en direct."
     },
     {
-     "t": "The presence of each model in the catalogue of the group's provider",
+     "t": "The presence of each model in the catalogue of the provider",
      "ok": true,
-     "why": "Un modèle absent de la plateforme signée jusqu'en 2029 ne sera jamais déployé, même premier au classement."
+     "why": "Aucun nouveau fournisseur n'entrera avant 2029. Un modèle absent du catalogue actuel ne sera pas déployé, même premier au classement."
     }
    ],
-   "takeaway": "Filtre d'abord (plateforme, rétention, accès), mesure la qualité ensuite."
+   "takeaway": "Filtre d'abord sur ce qui se vérifie sans test : plateforme, rétention, accès. Un coût par tâche réussie se compare après la mesure."
   },
   {
    "id": "a2-037",
@@ -1201,31 +1201,31 @@
     "A6.3"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "A project team hands an itinerary assistant over to the operations team of a travel group. During the rehearsal, operations follow the rollback procedure step by step: they restore the previous model ID and the previous prompts from the handover file. The evaluation then gives 85%. In June, that version had scored 93% with the same test set and judge. The project log since June reads: new tone in two Skills, alert thresholds raised, search index rebuilt with shorter passages, new prompts, new model, monthly report translated. What is missing from the file?",
+   "level": 3,
+   "stem": "An operations team rehearses the rollback of an itinerary assistant. Following the handover file, it redeploys June's Git tag, which holds the code, the prompts and the model settings. The same 300 questions then score 85%, against 93% in June. The team's notes:\n\n- 24 visa questions passed in June and fail now; an editor reads both answers and confirms each verdict\n- today's answers quote the right guide, but leave out an exception that it contains\n- the MCP servers were last deployed in May\n- response times and cost are back to their June level\n\nWhich information, missing from the file, explains the gap?",
    "options": [
     {
-     "t": "The score that each release obtained, with the test set and the judge used",
+     "t": "The test set and the judge with which each release was scored",
      "ok": false,
-     "why": "Ces éléments existent : on sait que l'ancienne version valait 93 %, avec le même lot et le même juge. Sans eux, l'écart serait passé inaperçu."
+     "why": "Première piste à vérifier, car deux notes prises autrement ne se comparent pas. Mais les 300 questions sont les mêmes, et un relecteur confirme les 24 erreurs. À choisir si seules les notes avaient changé."
     },
     {
-     "t": "The name and phone number of the person who maintains the search index",
+     "t": "The tools and the MCP server versions with which each release ran",
      "ok": false,
-     "why": "Un contact aide pendant un incident. Il ne dit pas quelle version de l'index et des Skills allait avec l'ancien modèle."
+     "why": "Tentant, car ces versions manquent souvent à un dossier. Mais les MCP servers datent de mai : ils tournaient déjà en juin. À choisir si l'un d'eux avait été déployé depuis."
     },
     {
-     "t": "The version of every component that made up each release of the assistant",
+     "t": "The index and the Skill versions with which each release ran",
      "ok": true,
-     "why": "Les deux Skills et l'index ont changé depuis juin, et ils font aussi le comportement. Sans liste figée, l'exploitation remet en service un mélange jamais évalué."
+     "why": "Le tag rend le code, les prompts et les réglages de juin, et les MCP servers n'ont pas bougé. Reste ce que rien ne fige : l'index et les Skills. Un index redécoupé donne le bon guide sans son exception."
     },
     {
-     "t": "The duration of each rollback step, with the result expected at the end of it",
+     "t": "The effort and the thinking settings with which each release ran",
      "ok": false,
-     "why": "La procédure a été suivie étape par étape, et c'est son contenu qui est incomplet. Ce détail servirait si l'équipe s'était trompée d'étape."
+     "why": "Tentant, car une exception oubliée fait penser à un effort plus bas. Mais le tag de juin contient les réglages du modèle, et le coût est revenu à son niveau. À choisir si l'effort se réglait hors de Git."
     }
    ],
-   "takeaway": "Une version se définit par tout ce qui fait le comportement. Fige l'ensemble, pas seulement le modèle et le prompt."
+   "takeaway": "Une version se définit par tout ce qui fait le comportement : modèle, prompts, mais aussi index, Skills et outils. Fige l'ensemble, sinon le rollback remet en service un mélange jamais évalué."
   },
   {
    "id": "a2-038",
@@ -1234,30 +1234,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A learning platform uses Claude to write feedback for pupils, and wants a judge model to help with two decisions. The first comes back each month for two years: do at least 90% of feedback texts meet the platform's written standard? The second is due next week: which of two prompts should go live? Teachers graded 200 texts from each against the standard, and 91% and 92% met it. These labels are available to calibrate the judge. Which design suits both decisions?",
+   "stem": "A learning platform has Claude write feedback for pupils. It wants a judge model for two uses:\n\n- each month, for two years: show schools that at least 90% of texts meet the written standard\n- next week: choose between prompts A and B\n\nTwo teachers applied the standard to the same 200 texts from each prompt. The first passed 176 for A and 184 for B, the second 182 and 179. The director would like a single judge to maintain.\n\nWhich design should the architect recommend?",
    "options": [
     {
-     "t": "A score against the standard for the first, and pairwise comparison for the second",
+     "t": "Pass/fail verdicts for the monthly report, and paired comparisons for the choice",
      "ok": true,
-     "why": "Un taux de 90 % demande un verdict par texte, face à une règle fixe. La comparaison directe, elle, distingue deux prompts que la règle ne sépare pas."
+     "why": "Le rapport demande un niveau, face à une règle fixe. Pour le choix, cette règle ne sépare pas A et B : chaque enseignant désigne un autre gagnant. Un juge qui lit les deux textes ensemble voit de plus petits écarts."
     },
     {
-     "t": "Pairwise comparison for the first, and a score against the standard for the second",
+     "t": "Paired comparisons for the monthly report, and pass/fail verdicts for the choice",
      "ok": false,
-     "why": "Les deux méthodes sont inversées : gagner contre le mois précédent ne dit rien d'un seuil, et deux prompts proches auraient presque la même note."
+     "why": "Battre le mois dernier ne dit pas si 90 % des textes respectent la règle, et le choix resterait dans le bruit. Ce partage irait à un objectif de progrès, avec deux prompts très inégaux."
     },
     {
-     "t": "A score against the standard for the first, and the same score for the second",
+     "t": "Pass/fail verdicts for both, with a comparison of the two pass rates for the choice",
      "ok": false,
-     "why": "91 % et 92 % sur 200 textes : cet écart tient dans le bruit, et le juge ne ferait pas mieux avec la même règle. Cela suffirait avec un écart net entre les prompts."
+     "why": "Tentant : un seul juge, et B mène 184 à 176. Mais le second enseignant met A devant, 182 à 179, avec la même règle. Ce choix suffirait avec un écart net, confirmé par les deux."
     },
     {
-     "t": "Pairwise comparison for the first, and the same comparison for the second",
+     "t": "Paired comparisons for both, with the previous month as the reference for the report",
      "ok": false,
-     "why": "Gagner contre le mois précédent ne dit pas si 90 % des textes respectent la règle. Cela irait si la direction demandait seulement un progrès."
+     "why": "Un seul juge, sensible aux petits écarts. Mais une comparaison ne donne aucun niveau : mieux que le mois dernier peut rester sous 90 %. Ce choix irait si les écoles demandaient seulement un progrès."
     }
    ],
-   "takeaway": "Départager deux versions proches : par paires. Suivre un seuil dans le temps : une note absolue, face à une règle écrite."
+   "takeaway": "Suivre un seuil dans le temps : un verdict absolu, face à une règle écrite. Départager deux versions que cette règle ne sépare pas : une comparaison par paires."
   },
   {
    "id": "a2-039",
@@ -1366,31 +1366,31 @@
     "A7.2"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "A hotel group embeds the Agent SDK in its back-office application. The team has written a `canUseTool` function that opens a confirmation window for every call it receives. No other permission rule or hook exists. Users ask the agent to look up bookings, to change dozens of them an hour and, now and then, to delete one. A change can be undone in one click from the history, while a deleted booking cannot be restored. The group's policy is to interrupt users only when nobody could repair the action afterwards. Which configuration meets this policy?",
+   "level": 3,
+   "stem": "A hotel group embeds the Agent SDK in its back office, in `default` permission mode, without any hook. Its `canUseTool` function opens a confirmation window for each call it receives. Three tools read, change or delete a booking. The team observes:\n\n- changes: 40 an hour per user; the history restores any version; each evening, guests get one email with the current state\n- deletions: two a week, at the staff's request; the record is erased and the room goes back on sale at once\n\nManagement's rule: \"Only stop people for what the next shift could not put right.\"\n\nWhich configuration follows it?",
    "options": [
     {
      "t": "Read and change tools in `allowedTools`, and the delete tool in `disallowedTools`",
      "ok": false,
-     "why": "Les utilisateurs demandent aussi des suppressions, et l'outil n'existerait plus. Ce réglage irait à une suppression interdite à l'agent."
+     "why": "Retirer la seule action dangereuse rassure. Mais le personnel demande deux suppressions par semaine, et la règle dit d'arrêter les gens, pas de supprimer l'outil. Ce réglage irait à une action interdite à l'agent."
     },
     {
-     "t": "Read and change tools in `allowedTools`, and the delete tool left to `canUseTool`",
+     "t": "Read and change tools in `allowedTools`, and the delete tool in neither list",
      "ok": true,
-     "why": "Lectures et modifications passent sans question, car elles s'annulent. La suppression, définitive, arrive à la fonction qui ouvre la fenêtre d'accord."
+     "why": "Une modification se corrige depuis l'historique, donc elle passe sans question. La suppression est définitive : aucune règle ne l'approuve, donc l'appel arrive à `canUseTool`, qui ouvre la fenêtre."
     },
     {
-     "t": "Read tools in `allowedTools`, change and delete tools left to `canUseTool`",
+     "t": "Read tool in `allowedTools`, and the change and delete tools in neither list",
      "ok": false,
-     "why": "La fenêtre s'ouvrirait des dizaines de fois par heure, pour des actions annulables. Ce réglage conviendrait à des modifications définitives."
+     "why": "L'e-mail au client inquiète. Mais il part le soir, avec l'état du moment, et l'historique corrige l'erreur. On ouvrirait 40 fenêtres par heure pour rien. À choisir si l'e-mail partait à chaque modification."
     },
     {
-     "t": "Read tools in `allowedTools`, change tools left to `canUseTool`, delete tool in `disallowedTools`",
+     "t": "The three tools in `allowedTools`, and a `canUseTool` that opens the window for deletions",
      "ok": false,
-     "why": "Chaque modification ouvrirait une fenêtre, et aucune suppression ne serait possible. Ce réglage irait à une politique plus stricte que celle de l'énoncé."
+     "why": "Un outil de `allowedTools` est approuvé avant `canUseTool` : la fonction ne verrait pas les suppressions. Pour filtrer des appels déjà approuvés, il faudrait un hook `PreToolUse`."
     }
    ],
-   "takeaway": "Libre : `allowedTools`. À valider : `canUseTool`. Interdit : `disallowedTools`. L'énoncé dit quelle action va où."
+   "takeaway": "`allowedTools` approuve d'avance, `disallowedTools` retire l'outil, et ce qu'aucune règle ne tranche arrive à `canUseTool`. Réserve cette fonction à ce qui ne se répare pas."
   },
   {
    "id": "a2-043",
@@ -1435,31 +1435,31 @@
     "A3.6"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "A video producer's agent works in a sandbox with `bash`, cut off from the network. The files of each job are copied there at the start and collected at the end. The agent must cut, convert and inspect them with `ffmpeg`. For the last 200 jobs, all done by hand, editors typed 171 different command lines. No other application of the company handles video. The team hesitates between several ways to connect `ffmpeg`. What should the architect advise?",
+   "level": 3,
+   "stem": "A video producer's agent works in a sandbox with `bash` and no network. Files are copied in for each job. The agent must now process them with `ffmpeg`. The last 200 jobs, done by hand, show:\n\n- three conversions make up 60% of the commands\n- 170 jobs also needed filters, chosen after a look at the file\n- clients receive the list of operations applied\n\nThe sandbox logs its commands. Only this agent handles video. The company's other systems are behind MCP servers.\n\nWhat should the architect advise?",
    "options": [
     {
-     "t": "An MCP server that exposes the functions of the command to the agent",
+     "t": "An MCP server that exposes `ffmpeg` operations with typed arguments",
      "ok": false,
-     "why": "Une seule application en a besoin, donc le serveur serait à maintenir pour rien. MCP se justifie avec plusieurs applications."
+     "why": "Tentant, car le reste de l'entreprise est sur MCP. Mais un serveur sert à partager une capacité, et un seul agent traite la vidéo. À choisir dès qu'une deuxième application en a besoin."
     },
     {
-     "t": "A native tool for each conversion, executed by the application's own code",
+     "t": "A native tool for each frequent `ffmpeg` conversion, with its own log",
      "ok": false,
-     "why": "171 lignes de commande différentes pour 200 travaux : la liste d'outils n'aurait pas de fin. Ce choix irait à quelques opérations fixes ou sensibles."
+     "why": "Trois outils couvriraient 60 % des commandes, mais 170 travaux sur 200 demandent aussi des filtres choisis sur place. Ce choix irait à quelques opérations fixes, ou à des actions sensibles."
     },
     {
-     "t": "A specialised video agent, reached through an agent-to-agent protocol",
+     "t": "A second agent, specialised in `ffmpeg`, that receives each video file",
      "ok": false,
-     "why": "Rien ne demande un jugement ou des règles propres de l'autre côté. Ce protocole sert avec une autre organisation."
+     "why": "Un autre agent se justifie s'il a ses propres règles ou un autre responsable. Ici, il écrirait les mêmes commandes, avec un échange de plus."
     },
     {
-     "t": "The command itself, launched by the agent from the shell of its sandbox",
+     "t": "Direct `ffmpeg` commands, written by the agent for each video file",
      "ok": true,
-     "why": "Le shell isolé existe déjà, sans secret ni réseau. La commande est connue de Claude et les combinaisons varient."
+     "why": "Le shell isolé existe déjà, Claude connaît cette commande, et les filtres changent d'un fichier à l'autre. Le journal de la sandbox fournit la liste attendue par les clients."
     }
    ],
-   "takeaway": "Un shell isolé et une commande connue suffisent. MCP se justifie quand plusieurs applications partagent la capacité."
+   "takeaway": "Un shell isolé et une commande connue suffisent quand les combinaisons varient. Un outil natif va aux opérations fixes, et MCP à une capacité partagée."
   },
   {
    "id": "a2-045",
@@ -1564,31 +1564,31 @@
     "A1.3"
    ],
    "type": "single",
-   "level": 1,
-   "stem": "An online store's assistant answers order tracking questions, product advice requests and refund claims with a single prompt. In March, new instructions on refunds raised the refund score from 84% to 91%, and lowered the advice score from 90% to 83%. In April, new instructions on advice did the reverse. The steps to follow for each kind of request fit on one page and do not vary. Two employees sorted 1,000 real messages by hand: they chose the same kind for 990 of them, and no message called for two. Which pattern should the team choose?",
+   "level": 2,
+   "stem": "An online store's assistant handles order tracking, product advice and refund claims with a single prompt. The team's notes:\n\n- March: refund instructions rewritten; refunds go from 84% to 91%, advice from 90% to 83%\n- April: advice instructions rewritten; the reverse happens\n- typical message: \"My parcel is two weeks late, I want my money back\"\n- each procedure fits on one page; the refund page starts by locating the parcel\n- two employees each filed the same 1,000 messages under one of three headings, and differed on 10\n\nWhich pattern should the team choose?",
    "options": [
     {
-     "t": "Parallelization: several calls work at the same time, and code merges their results",
+     "t": "Parallelization, with one call per type of request and code that merges the answers",
      "ok": false,
-     "why": "Aucun message n'a demandé deux traitements, donc il n'y a rien à fusionner. Ce patron irait à un document coupé en parties indépendantes."
+     "why": "Chaque type aurait bien son prompt. Mais un message va sous une seule rubrique : deux appels sur trois répondraient à une question que personne n'a posée. À choisir si chaque message demandait les trois."
     },
     {
-     "t": "Prompt chaining: each call works on the result of the one before, with a check in between",
+     "t": "Prompt chaining, with one step per type of request and a check after each of them",
      "ok": false,
-     "why": "Un message ne concerne qu'une seule catégorie, et les trois traitements ne se suivent pas. Une chaîne convient quand chaque étape prépare la suivante."
+     "why": "Des procédures fixes font penser à une chaîne. Mais un conseil produit n'a pas à traverser l'étape du remboursement. Une chaîne va à des étapes que chaque demande parcourt, dans le même ordre."
     },
     {
-     "t": "Orchestrator-workers: one Claude splits the work, hands out the parts, and sums up",
+     "t": "Orchestrator-workers, with one worker per type of request and a final summary",
      "ok": false,
-     "why": "Il n'y a rien à découper : une demande par message, des étapes connues. Un orchestrateur irait à une tâche dont on découvre les morceaux en route."
+     "why": "Le message semble mêler suivi et remboursement. Mais la page des remboursements commence par localiser le colis, donc un seul traitement suffit. À choisir si les morceaux se découvraient en route."
     },
     {
-     "t": "Routing: a first step classifies the input, and a single branch then handles it",
+     "t": "Routing, with one prompt per type of request and a classifier in front of them",
      "ok": true,
-     "why": "Deux personnes classent 990 messages sur 1 000 de la même façon, donc les catégories sont nettes. Chaque branche a son prompt, qui évolue sans abîmer les autres."
+     "why": "Un prompt par type évolue sans abîmer les autres, ce qui a manqué en mars et en avril. Deux personnes classent 99 % des messages de la même façon, donc le tri est fiable."
     }
    ],
-   "takeaway": "Catégories nettes, traitements différents : routing, avec une étape de tri mesurée à part."
+   "takeaway": "Un message peut citer deux sujets et ne demander qu'un traitement. Catégories nettes, consignes qui se gênent : routing, avec un tri mesuré à part."
   },
   {
    "id": "a2-049",
@@ -1629,36 +1629,36 @@
     "A5.5"
    ],
    "type": "multi",
-   "level": 2,
-   "stem": "A school-software vendor processes pupils' data with the Claude API, and keeps a search index and traces in its own cloud. Its contracts require inference and storage in the United States, and the settings already enforce both. An auditor will pick 50 requests from the past year at random, and ask for proof of where each one was processed and where its content was kept. What should the system record from the first day? Select TWO.",
+   "level": 3,
+   "stem": "A school-software vendor calls the Claude API from its own cloud. The audit file says:\n\n- Contract: \"Pupils' data stays in the United States.\"\n- Auditor: \"In a year, I will draw 50 requests at random. For each one, bring me evidence created at the time of that request.\"\n- Architecture: each exchange also feeds a search index and traces\n- Workspace: no other region accepted since its creation\n\nWhat should the system record from the first day? Select TWO.",
    "options": [
     {
-     "t": "The `usage.inference_geo` value that the API returns with each response",
+     "t": "The `usage.inference_geo` value returned with each response",
      "ok": true,
-     "why": "La preuve existe pour n'importe quelle requête tirée au sort, puisqu'elle vient de sa propre réponse."
+     "why": "Ce champ dit où la réponse a été calculée. Il naît avec la requête, donc la preuve existe pour n'importe laquelle des 50."
     },
     {
-     "t": "The `allowed_inference_geos` setting of the workspace, exported each week",
+     "t": "The `allowed_inference_geos` setting, with its daily history",
      "ok": false,
-     "why": "L'export montre une règle à une date donnée, pas le trajet d'une requête précise. Il répond à un audit de configuration."
+     "why": "Tentant, car ce réglage refuse toute autre zone. Mais son historique décrit une règle, pas la requête tirée au sort. Il répondrait à un audit de configuration."
     },
     {
-     "t": "The user who sent each request, with the access decision that was taken",
+     "t": "The user, the time and the access decision for each request",
      "ok": false,
-     "why": "Cette trace répond à la question « qui a vu quoi ». L'auditeur demande un lieu."
+     "why": "C'est le réflexe d'un journal d'audit, et cette trace naît bien avec la requête. Mais le contrat parle d'un lieu. Elle répondrait à un auditeur qui demande qui a vu quoi."
     },
     {
-     "t": "The region of each store that received a copy of the request's content",
+     "t": "The region of each store that received a copy of the exchange",
      "ok": true,
-     "why": "L'index et les traces contiennent aussi des données d'élèves. L'auditeur demande où ces copies ont été gardées."
+     "why": "L'index et les traces gardent aussi des données d'élèves. La réponse de l'API n'en dit rien : ton application doit noter chaque copie et sa région."
     },
     {
-     "t": "The date on which each copy of the content was deleted from the stores",
+     "t": "The storage region that each supplier guarantees by contract",
      "ok": false,
-     "why": "Cette date prouve une durée de conservation. Elle servirait à un audit sur la rétention."
+     "why": "Un contrat dit ce que le fournisseur promet, pas ce qui est arrivé à une requête précise. Il servirait à choisir les fournisseurs, avant la mise en service."
     }
    ],
-   "takeaway": "Une preuve porte sur chaque requête et sur chaque copie, pas sur un réglage observé un jour."
+   "takeaway": "Une preuve de résidence porte sur chaque requête et sur chaque copie. Un réglage, même strict, montre seulement ce qui était prévu."
   },
   {
    "id": "a2-051",
@@ -1666,31 +1666,31 @@
     "A4.7"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "An education publisher tests a new model on three services. Quiz generation and translation pass all their thresholds, at a lower cost. Essay grading falls to 84% on long essays, for a floor of 90%, and stays between 84% and 86% after two prompt revisions and a higher effort level. Pupils see their grade as soon as they submit an essay. The current model is active, with no retirement announced. Each service has its own configuration. What should the team decide?",
+   "level": 3,
+   "stem": "An education publisher tests a new model on three services. The report says:\n\n- quizzes and translation: thresholds met, $9,000 saved a month\n- essay grading: 84% on long essays, against 92% today and a floor of 90%\n- after two prompt revisions and a higher effort: 86%\n- long essays: a third of the total; teachers have time to check one essay in ten\n- upkeep of a second model in production: $1,500 a month\n\nThe current model has no retirement date.\n\nWhat should the team decide?",
    "options": [
     {
-     "t": "Migrate the three services now, with a tested rollback ready for each of them",
+     "t": "Migrate the three services, with a tested rollback and an alert on essay grading",
      "ok": false,
-     "why": "La panne est déjà connue, sur les longs essais. Le rollback protège d'une surprise, pas d'un échec mesuré."
+     "why": "L'échec est déjà mesuré : 86 % au mieux, pour un plancher de 90 %. Un rollback protège d'une surprise, pas d'un défaut connu. À choisir si la notation tenait son seuil."
     },
     {
-     "t": "Keep the three services on the current model, and test the next version when it is released",
+     "t": "Keep the three services on the current model, and set a date for the next test",
      "ok": false,
-     "why": "Chaque service a sa configuration, donc on se priverait d'un gain mesuré sur deux d'entre eux. Ce choix irait à une configuration commune aux trois."
+     "why": "Tentant : rien ne presse, et un seul modèle est plus simple. Mais le second coûte 1 500 $ et en fait gagner 9 000. À choisir si l'entretien mangeait l'économie."
     },
     {
-     "t": "Migrate quizzes and translation now, and set a date to review the case of essay grading",
+     "t": "Migrate quizzes and translation, and set a date for the next test on grading",
      "ok": true,
-     "why": "Chaque service suit ses propres résultats. Aucun retrait n'est annoncé, donc la notation garde un modèle qui tient son plancher, avec une date pour évaluer la version suivante."
+     "why": "Deux services passent leurs seuils et rapportent 7 500 $ nets par mois. La notation garde un modèle qui tient son plancher, et la date évite de l'y oublier."
     },
     {
-     "t": "Migrate the three services now, with teachers who reread the grades of long essays",
+     "t": "Migrate the three services, and have teachers check the grades of long essays",
      "ok": false,
-     "why": "L'élève voit sa note aussitôt, donc avant toute relecture. Cette parade aide quand l'ancien modèle va disparaître et que la note peut attendre."
+     "why": "La parade vise juste. Mais les longs essais font un tiers des copies, et les enseignants ne peuvent en relire qu'une sur dix. À choisir si l'ancien modèle disparaissait et si l'équipe avait le temps."
     }
    ],
-   "takeaway": "La décision de migrer se prend service par service. Un report s'accompagne d'une date."
+   "takeaway": "La décision de migrer se prend service par service, en comptant le prix de deux modèles en parallèle. Un report s'accompagne d'une date."
   },
   {
    "id": "a2-052",
@@ -1800,31 +1800,31 @@
     "A1.5"
    ],
    "type": "single",
-   "level": 1,
-   "stem": "A parcel carrier classifies delivery notes into five categories. The target is 95%, measured on 1,200 notes. A short prompt without examples reaches 97.1%. Adding twelve examples gives 97.3% and makes the prompt five times longer. Raising the effort gives 97.2% and triples the latency. The service will process 400,000 notes a day. Which version should go live?",
+   "level": 2,
+   "stem": "A parcel carrier sorts 400,000 delivery notes a day into five categories. Its contract requires 95% overall and 90% in each category, with no bonus above. Scores on 4,000 notes, overall then weakest category:\n\n- short prompt: 96.8%, 94%\n- with twelve cached examples: 97.3%, 96%, bill up 5%\n- at a higher effort: 97.2%, 95%, bill up 30%\n\nOn fresh samples, one version varies by up to 0.7 points overall, and 2.5 in a category.\n\nWhich version should go live?",
    "options": [
     {
      "t": "The short prompt, at the higher effort level",
      "ok": false,
-     "why": "0,1 point tient dans le bruit, et la latence triple. L'effort se paie quand des notes difficiles sont mal classées."
+     "why": "0,4 point de plus, quand une même version varie de 0,7 : le gain n'est pas démontré, et la facture monte de 30 %. L'effort se paie quand des cas difficiles échouent."
     },
     {
      "t": "The prompt with twelve examples, at the current effort level",
      "ok": false,
-     "why": "0,2 point sur 1 200 notes représente deux ou trois cas. Les exemples se justifieraient sous la cible de 95 %."
+     "why": "5 % de plus pour 2 points sur la catégorie faible, cela tente. Mais cet écart tient dans le bruit, et le seuil de 90 % est déjà tenu avec de la marge. À choisir si une catégorie passait sous son seuil."
     },
     {
      "t": "The short prompt, at the current effort level",
      "ok": true,
-     "why": "La cible est dépassée, et les écarts tiennent dans le bruit. À 400 000 notes par jour, chaque token inutile se paie."
+     "why": "Les deux seuils tiennent, même en retirant le bruit : 96,1 % et 91,5 %. Le contrat ne paie rien au-delà, et aucun échec mesuré ne demande une technique de plus sur 400 000 bons par jour."
     },
     {
-     "t": "The prompt with twelve examples, at the higher effort level",
+     "t": "The short prompt, then the examples on the weakest category",
      "ok": false,
-     "why": "Les deux gains sont indiscernables du bruit, mais les deux surcoûts s'additionnent. Ce réglage irait à une tâche encore loin de sa cible."
+     "why": "Viser la catégorie faible paraît habile. Mais elle est à 94 %, pour 90 % exigés : il n'y a pas d'échec à corriger. Cette seconde passe servirait si elle tombait sous son seuil."
     }
    ],
-   "takeaway": "Zero-shot est le point de départ. On ajoute une technique seulement si un échec mesuré la demande."
+   "takeaway": "Zero-shot est le point de départ. On ajoute une technique quand un seuil n'est pas tenu, et quand le gain dépasse le bruit de la mesure."
   },
   {
    "id": "a2-056",
@@ -1896,31 +1896,31 @@
     "A1.1"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "An online marketplace will use Claude to police counterfeit listings. It expects 1,800 suspect listings a day and has three reviewers. A hidden listing comes back in one click. Closing a seller account freezes the seller's balance, and the seller terms state: \"Every closure letter is signed by the employee who took the decision.\" About 25 closures a day are expected. Which allocation should the architect put in the design?",
+   "level": 3,
+   "stem": "An online marketplace will use Claude against counterfeits. It expects 1,800 suspect listings and 25 account closures a day, for three reviewers. The file says:\n\n- a hidden listing comes back in one click\n- a closed account can be reopened within 24 hours\n- in tests, reviewers agreed with 98% of the closures Claude proposed\n- a one-person shop, reopened the next morning: \"My forty Christmas orders were gone.\"\n\nWhich allocation should the architect put in the design?",
    "options": [
     {
-     "t": "A reviewer decides on each hidden listing and each closure, from a file Claude prepares",
+     "t": "A reviewer decides on each listing and each closure, from a file that Claude prepares",
      "ok": false,
-     "why": "1 800 annonces pour trois personnes laissent moins d'une minute chacune, pour une action réversible. Ce partage irait à quelques dizaines d'annonces."
+     "why": "Une personne répond de tout. Mais 1 800 annonces pour trois, c'est 600 chacun par jour, pour une action qui s'annule en un clic. À choisir avec quelques dizaines d'annonces."
     },
     {
-     "t": "Claude hides listings and closes accounts, and a reviewer decides on each appeal",
+     "t": "Claude hides listings and closes accounts, and a reviewer handles appeals within 24 hours",
      "ok": false,
-     "why": "Selon les conditions, un employé prend et signe chaque décision de fermeture, pas seulement celles des recours. Ce partage irait à deux actions réversibles."
+     "why": "98 % d'accord et 24 heures pour rouvrir rendent ce choix tentant. Mais rouvrir ne rend pas les commandes, et 2 % d'erreurs font un vendeur lésé tous les deux jours. À choisir si la réouverture réparait tout."
     },
     {
-     "t": "Claude hides listings and closes accounts with a low balance, and a reviewer decides on the rest",
+     "t": "Claude hides listings and closes small accounts, and a reviewer decides on large ones",
      "ok": false,
-     "why": "Les conditions visent chaque fermeture, donc aussi celles des petits comptes. Ce seuil conviendrait si elles les dispensaient."
+     "why": "Le seuil limite l'argent en jeu pour le site. Mais c'est une toute petite boutique qui a perdu ses commandes, et 25 dossiers par jour restent tenables. À choisir si un petit compte ne perdait rien."
     },
     {
-     "t": "Claude hides listings, and a reviewer decides on each closure, from a file Claude prepares",
+     "t": "Claude hides listings, and a reviewer decides on closures, from a file Claude prepares",
      "ok": true,
-     "why": "Une annonce masquée revient en un clic, donc Claude agit seul. La fermeture gèle de l'argent et porte la signature d'un employé, et 25 dossiers par jour restent tenables."
+     "why": "Une annonce masquée revient en un clic, donc Claude agit seul. Un compte rouvert ne retrouve pas ses commandes : l'effet reste. À 25 par jour pour trois, une personne peut décider de chaque fermeture."
     }
    ],
-   "takeaway": "Réversible et fréquent : Claude agit. Engageant et rare : Claude prépare, une personne nommée décide."
+   "takeaway": "Une action est réversible si ses effets reviennent, pas seulement son état. Demande ce qui reste perdu après l'annulation, et garde une personne pour ces actions-là."
   },
   {
    "id": "a2-059",
@@ -1970,31 +1970,31 @@
     "A1.4"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "An online fashion retailer wants agents to reorganise its product taxonomy before the spring season. Reading its 30,000 product sheets would take four times the context window of one agent. Each sheet belongs to a single department, and makes sense without the others. Last year, renaming \"Outerwear\" in the women's department emptied a filter that the men's and children's pages also used. Which decomposition should the architect recommend?",
+   "level": 3,
+   "stem": "An online fashion retailer wants agents to reorganise its product taxonomy within five days. The project file says:\n\n- eight departments, 30,000 product sheets\n- one department fills half of an agent's context window\n- each sheet can be understood without the others\n- applying the changes takes four hours per department\n- extract from the men's page: `filters: [women/outerwear, men/shoes]`\n\nWhich decomposition should the architect recommend?",
    "options": [
     {
-     "t": "One agent reads all the departments, and then makes the changes itself",
+     "t": "One agent reads the eight departments, then makes the changes across the site by itself",
      "ok": false,
-     "why": "La lecture remplirait quatre fois sa fenêtre. Ce choix simple irait à un petit catalogue."
+     "why": "Un seul acteur verrait tous les liens. Mais huit demi-fenêtres en font quatre : la lecture ne tient pas dans un agent. À choisir avec un petit catalogue."
     },
     {
-     "t": "One agent for each department reads its products, and then makes its own changes",
+     "t": "One agent per department reads its sheets and edits its own branch, before a merge",
      "ok": false,
-     "why": "L'incident de l'an dernier le montre : les modifications touchent des filtres partagés, donc les agents se gêneraient. Ce découpage convient à des rayons sans lien entre eux."
+     "why": "Quatre heures au lieu de trente-deux, cela tente. Mais un merge signale deux modifications de la même ligne, pas un filtre homme qui vise une catégorie femme renommée. À choisir sans lien entre rayons."
     },
     {
-     "t": "One agent reads all the departments, and then one agent for each makes the changes",
+     "t": "One agent reads the eight departments, and one agent per department makes the changes",
      "ok": false,
-     "why": "C'est l'inverse des besoins : la lecture se découpe et l'écriture se tient. Ce plan irait à une lecture courte et des changements isolés."
+     "why": "C'est l'inverse du besoin : la lecture déborde d'un seul agent, et des écritures liées se dispersent. À choisir avec une lecture courte et des rayons sans lien."
     },
     {
-     "t": "One agent for each department reads its products, and then one agent makes all changes",
+     "t": "One agent per department reads its sheets, and a single agent then makes the changes",
      "ok": true,
-     "why": "La lecture se découpe sans perte, donc on la parallélise. Les modifications se tiennent, donc un seul acteur écrit avec la vue d'ensemble."
+     "why": "Les fiches se lisent séparément, donc la lecture se partage. La page homme utilise une catégorie femme, donc un seul acteur écrit. 32 heures tiennent dans les cinq jours."
     }
    ],
-   "takeaway": "Paralléliser la lecture, garder l'écriture chez un seul acteur."
+   "takeaway": "Partage la lecture, garde l'écriture chez un seul acteur dès que les parties se citent entre elles. Un merge propre ne prouve pas que les références tiennent."
   },
   {
    "id": "a2-061",
@@ -2035,30 +2035,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A home-improvement retailer plans an assistant that answers customers' product questions. One index holds the public product sheets and internal supplier notes with purchase prices; the system prompt tells Claude never to reveal the notes. Responses rated unhelpful go to the product team, which corrects the source sheets and adds a test case. Load tests pass at twice the forecast peak. A wrong answer about a product is easy to correct, and customers know that they talk to an AI. Which part of this architecture should the reviewer challenge first?",
+   "stem": "A home-improvement retailer's assistant has served the purchasing team for a year. It soon opens to customers, without an account. The review file says:\n\n- Index, unchanged: product sheets, manuals, supplier contracts.\n- A new system prompt rule limits answers to the sheets and manuals. It held in 600 test conversations.\n- Nine answers gave a wrong load limit for a shelf. Code now copies it from the product database. Other errors cost a return at most.\n- Peak traffic, 20% of the rate limit, should triple.\n- Each month, the product team corrects the sheets behind poor answers.\n\nWhich part should the reviewer challenge first?",
    "options": [
     {
-     "t": "The input, where customers ask about any product without signing in",
+     "t": "The input, where three times more questions will arrive",
      "ok": false,
-     "why": "Les fiches sont publiques, donc une question anonyme ne pose pas de problème. L'identité compterait avec des données de compte."
+     "why": "Un trafic triplé inquiète avant une ouverture. Mais 3 × 20 % font 60 % de la limite : il reste de la marge. Bon choix si la pointe occupait déjà 40 % de la limite."
     },
     {
-     "t": "The processing, where each search covers the whole index",
+     "t": "The processing, where the search keeps the same index",
      "ok": true,
-     "why": "Les prix d'achat entrent dans le contexte de n'importe quel client, et seule une consigne les protège. Il faut filtrer avant Claude."
+     "why": "Les contrats fournisseurs peuvent entrer dans le contexte de n'importe quel client, et seule une consigne les retient. 600 essais réussis ne prouvent rien face à un curieux qui insiste. Il faut les exclure avant Claude."
     },
     {
-     "t": "The output, where responses reach customers without a review",
+     "t": "The output, where answers reach customers without a review",
      "ok": false,
-     "why": "Une erreur se corrige facilement et le client sait qu'il parle à une IA. La relecture irait à un conseil à fort enjeu."
+     "why": "Une limite de charge fausse fait peur, mais le code la remplace déjà. Les autres erreurs coûtent au pire un retour. Bon choix si des conseils dangereux partaient encore sans contrôle."
     },
     {
-     "t": "The feedback, where customer ratings lead to changes in the sheets",
+     "t": "The feedback, where a wrong answer can last for a month",
      "ok": false,
-     "why": "Une équipe corrige la source et ajoute un cas de test. Cette boucle inquiéterait si les réponses entraient seules dans l'index."
+     "why": "Un mois paraît long, mais une erreur coûte au pire un retour, et une équipe corrige la source. Bon choix si chaque jour de réponses fausses causait un vrai dommage."
     }
    ],
-   "takeaway": "Suis la donnée sensible : si elle entre dans le contexte d'une personne sans droit, une consigne ne la protège pas."
+   "takeaway": "Quand le public change, relis ce que chaque composant a le droit de lire. Une consigne ne protège pas une donnée qui entre dans le contexte, même après des tests réussis."
   },
   {
    "id": "a2-063",
@@ -2066,31 +2066,31 @@
     "A7.3"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "An e-commerce platform plans to let coding agents open up to 80 pull requests a night. In the trial, automated tests and an AI review passed, and the code owner on rotation approved the changes each morning. One of them then broke the checkout page. The log gave the session, the model and the prompt. The owner on duty had approved 71 changes in 20 minutes, and three product managers each thought that another had ordered the work. Which rule should be added before the agents go into service?",
+   "level": 3,
+   "stem": "A shop plans to let coding agents open up to 80 pull requests a night. In the trial, one change removed payment without an account, and sales fell by 9% in a day. The review found:\n\n- tests and AI review passed, and the code does what its prompt asks\n- the reviewer on rotation had approved 71 changes in 20 minutes\n- the payment lead, shown the code later, would have approved it too\n- the log holds session, model and prompt, with `requested_by: scheduler`\n\nThe teams argued until evening over whether to undo it. Which rule should be added first?",
    "options": [
     {
-     "t": "Each pull request receives two approvals, one of them from outside the rotation",
+     "t": "Each reviewer receives at most twenty pull requests a morning, of 200 lines or less",
      "ok": false,
-     "why": "Deux personnes approuveraient à la chaîne au lieu d'une, sans savoir qui a commandé le changement. Ce double accord convient à un chemin très sensible."
+     "why": "71 changements en 20 minutes, personne n'a lu : ce plafond est sain. Mais le responsable du paiement, qui a regardé le code, aurait approuvé aussi. À ajouter ensuite, ou en premier si le code était faux."
     },
     {
-     "t": "Each pull request names its requester, who writes down its purpose and reads it before approval",
+     "t": "Each pull request names the person who wants it, and who reads it before approval",
      "ok": true,
-     "why": "Personne ne savait qui avait commandé ce travail. Le demandeur connaît le besoin, l'écrit, relit le changement et en répond. Les 80 relectures se répartissent aussi entre les demandeurs."
+     "why": "Le code était juste, c'est la demande qui ne l'était pas. Personne n'a su dire qui la voulait, ni s'il fallait l'annuler. Un demandeur nommé connaît le besoin, relit le changement et en répond."
     },
     {
-     "t": "Each pull request carries a label with the agent, its version and a link to its session",
+     "t": "Each pull request shows its prompt, its model and its session in the description",
      "ok": false,
-     "why": "Les journaux donnent déjà la session et le modèle. L'étiquette aiderait si l'origine du code était inconnue."
+     "why": "Le relecteur verrait d'où vient le code. Mais le journal donnait déjà ces trois éléments, et les équipes ont quand même discuté jusqu'au soir. Utile si l'origine du code était inconnue."
     },
     {
-     "t": "Each pull request goes to the code owner of the files, instead of a rotation",
+     "t": "Each pull request goes to the code owner of its files, instead of the rotation",
      "ok": false,
-     "why": "Un code owner connaît les fichiers, pas la raison du changement ni son demandeur. Cette règle répond à un manque d'expertise."
+     "why": "Un expert des fichiers relit mieux qu'une rotation. Mais celui du paiement aurait approuvé : il connaît le code, pas la raison du changement. Bon choix si le défaut était technique."
     }
    ],
-   "takeaway": "Chaque changement a un propriétaire humain nommé : il l'a demandé, il l'a relu, il en répond."
+   "takeaway": "Une relecture juge le code, pas le besoin. Chaque changement a donc un propriétaire humain nommé : il l'a demandé, il l'a relu, il en répond."
   },
   {
    "id": "a2-064",
@@ -2098,31 +2098,31 @@
     "A5.1"
    ],
    "type": "single",
-   "level": 2,
-   "stem": "An online university offers a writing assistant. Students may use it to draft, restructure and correct their texts, except for graded take-home exams. They open such an exam on the learning platform, have 48 hours to hand in their text, and choose its subject themselves. In the pilot, some students had their exams written by the assistant, and the disciplinary board spent two months on the cases. The university does not want to go through that again. Which control closes this misuse with the least effect on normal use?",
+   "level": 3,
+   "stem": "An online university offers a writing assistant. It may draft and correct any text, except a graded take-home exam. A student opens the exam on the learning platform, discovers the instructions, and has 48 hours to hand in a text. Both tools share one login. Figures from the pilot, over one term:\n\n- 12,000 sessions, 94% for permitted work, mostly drafting\n- three exams per student, on a subject that each one chooses\n- 31 exams written by the assistant, judged over two months\n\nTeachers want to keep the tool, and no more cases to judge. Which control should be put in place?",
    "options": [
     {
-     "t": "The assistant comments on a student's text, and leaves the writing to the student",
+     "t": "The assistant keeps correcting texts, and no longer drafts them for students",
      "ok": false,
-     "why": "La rédaction est permise hors examen, donc tous les élèves perdraient un usage légitime. Cette limite irait à une université qui l'interdit partout."
+     "why": "Sans rédaction, plus d'examen écrit par l'assistant. Mais les sessions permises servent surtout à rédiger : presque tous perdraient l'outil. Bon choix si l'université voulait interdire la rédaction partout."
     },
     {
-     "t": "The assistant compares each request with the subjects of the exams that are open",
+     "t": "A classifier blocks the requests that resemble the instructions of an open exam",
      "ok": false,
-     "why": "Les élèves choisissent leur sujet, donc il n'y a rien à comparer. Ce filtre conviendrait à des énoncés imposés et secrets."
+     "why": "Viser la demande plutôt que l'élève semble plus fin. Mais chacun choisit son sujet : une demande d'examen ressemble à n'importe quel devoir. Bon choix avec un énoncé imposé, le même pour tous."
     },
     {
-     "t": "The application closes the assistant to a student while the platform shows an open exam",
+     "t": "The application closes the assistant to a student who has an exam in progress",
      "ok": true,
-     "why": "L'usage permis et l'usage interdit se séparent sur un fait que la plateforme connaît : l'examen ouvert depuis moins de 48 heures. La règle ne touche que l'élève et la période concernés."
+     "why": "L'examen en cours est un fait que la plateforme connaît, pas un texte à deviner. La fermeture gêne aussi des devoirs permis, mais six jours par période au plus : trois fois 48 heures."
     },
     {
-     "t": "The application compares submitted exams with each student's history in the assistant",
+     "t": "The platform compares each exam with the student's history in the assistant",
      "ok": false,
-     "why": "Le contrôle arrive après la triche, donc la commission de discipline aurait encore des dossiers à juger. Il servirait à instruire un cas signalé."
+     "why": "Aucun élève honnête n'est gêné, et la preuve est solide. Mais la comparaison arrive après la triche : il y aurait encore des dossiers à juger. Bon choix pour instruire un cas signalé."
     }
    ],
-   "takeaway": "Place le contrôle là où l'abus et l'usage normal se séparent, sur un fait vérifiable par le code."
+   "takeaway": "Place le contrôle là où l'abus et l'usage normal se séparent. Un état connu du système vaut mieux qu'un texte à interpréter, même s'il coûte un peu d'usage permis."
   },
   {
    "id": "a2-065",
@@ -2164,30 +2164,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Six developers of an industrial design studio work in a single repository, where no other team has access. They have written one Claude Code Skill and one subagent for it. Both have changed nine times in two months; twice, a change made by one developer disturbed the work of the others, who had not seen it coming. Nobody is obliged to use them. Their lead hesitates between several ways to distribute them. What should the architect recommend?",
+   "stem": "Six developers share one repository. A Claude Code Skill and a subagent help them release it, and each developer keeps a copy of both.\n\n- Nine changes in two months, seven of them made together with the release scripts that the Skill calls\n- Twice, the same commit gave two developers different results\n- The company runs a marketplace, where four other teams publish plugins with versions and release notes\n\nHow should the architect distribute these two components?",
    "options": [
     {
-     "t": "A plugin in an internal marketplace, which each developer installs once",
+     "t": "A plugin in the company's marketplace, with a new version for each change",
      "ok": false,
-     "why": "Il faudrait publier une version presque chaque semaine, pour une seule équipe. Le plugin prend son sens quand plusieurs équipes partagent les composants."
+     "why": "Tentant : le catalogue et les versions existent déjà. Mais la Skill change avec les scripts qu'elle appelle, et la version d'un plugin ne suit pas le commit ouvert. Bon choix si d'autres équipes s'en servaient."
     },
     {
-     "t": "A plugin imposed on each computer through the managed settings",
+     "t": "A plugin installed on the six computers through the managed settings",
      "ok": false,
-     "why": "Rien dans ces composants n'est obligatoire. Ce canal convient à une règle de sécurité que personne ne doit pouvoir retirer."
+     "why": "Les six auraient la même version, mais la même pour tous les commits, et chaque changement passerait par un administrateur. Bon choix pour un hook de sécurité que personne ne doit retirer."
     },
     {
-     "t": "The `.claude/` folder of the repository, changed by pull request",
+     "t": "The `.claude/` folder of the project, changed through a pull request",
      "ok": true,
-     "why": "Les six personnes reçoivent les composants avec le code, et les autres voient chaque changement dans une pull request avant qu'il s'applique."
+     "why": "Un commit contient alors les scripts et la Skill qui va avec. Deux personnes sur le même commit obtiennent le même résultat, et les autres voient chaque changement dans la pull request."
     },
     {
-     "t": "The `~/.claude/` folder of each developer, copied when it changes",
+     "t": "The `~/.claude/` folder of each developer, updated by a script at login",
      "ok": false,
-     "why": "Les copies vont diverger, sans relecture commune. Ce dossier convient à des habitudes personnelles valables dans tous les dépôts."
+     "why": "Les copies seraient à jour, mais à la date du jour, pas à celle du commit ouvert. Un ancien commit échouerait encore. Bon choix pour des habitudes personnelles, valables dans tous tes dépôts."
     }
    ],
-   "takeaway": "Un dépôt et une équipe : `.claude/` suffit. Le plugin sert à partager entre équipes."
+   "takeaway": "Un composant qui change avec le code vit avec le code, dans `.claude/`. Le plugin sert à partager entre plusieurs équipes ou plusieurs dépôts."
   },
   {
    "id": "a2-067",
@@ -2196,30 +2196,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A marketplace must choose how to evaluate a counterfeit detector before release. One listing in a hundred is counterfeit. A missed counterfeit costs about €400 in refunds and legal work. A genuine listing hidden by mistake costs about €15 in support. Two versions are ready: one misses fewer counterfeits, the other hides fewer genuine listings. Which measure should decide between them?",
+   "stem": "Three versions of a counterfeit detector ran on the same 10,000 listings, 100 of them counterfeit, as in production:\n\n- v1 misses 20 counterfeits and hides 60 genuine listings\n- v2 misses 12 and hides 190\n- v3 misses 10 and hides 2,600\n\nLast year, 240 missed counterfeits ended in settlements of $96,000, and support restored 1,200 genuine listings for $4,800. The product manager wants a single figure to rank these versions and the next ones. Which one?",
    "options": [
     {
-     "t": "The share of counterfeits detected, on a set that contains 1,000 of them",
+     "t": "The recall: the share of the counterfeits that are detected",
      "ok": false,
-     "why": "Un détecteur qui masque tout aurait 100 %. Cette mesure déciderait si une annonce masquée à tort ne coûtait rien."
+     "why": "Une contrefaçon manquée coûte 100 fois plus cher, donc l'idée séduit. Mais le recall élit v3, qui masque 2 600 annonces honnêtes et coûte 14 400 $. Bon choix si masquer une annonce ne coûtait rien."
     },
     {
-     "t": "The share of hidden listings that are counterfeit, on a month of real traffic",
+     "t": "The F1 score: the recall and the precision, with equal weights",
      "ok": false,
-     "why": "Elle ignore les contrefaçons manquées, à 400 € l'une. Elle déciderait si seul le support coûtait."
+     "why": "Le réflexe pour une classe rare. Mais il traite 400 $ comme 4 $, et il élit v1, qui coûte 8 240 $ contre 5 560 $ pour v2. Bon choix si les deux erreurs se valaient."
     },
     {
-     "t": "The F1 score of each version, on a set with the real share of counterfeits",
+     "t": "The F2 score: the same balance, with more weight on the recall",
      "ok": false,
-     "why": "Le F1 ne connaît ni les 400 € ni les 15 €. Il convient quand les deux erreurs se valent."
+     "why": "Il favorise le recall, donc il semble fait pour ce cas. Mais son poids est fixé d'avance, sans lien avec le rapport de 1 à 100 : il élit encore v1. Bon choix si le recall comptait plus, sans prix connu."
     },
     {
-     "t": "The cost of errors per listing, on a set with the real share of counterfeits",
+     "t": "The average loss: the price of the two errors, per listing",
      "ok": true,
-     "why": "Les deux erreurs n'ont ni le même coût ni la même fréquence. Ce calcul réunit les 1 %, les 400 € et les 15 € dans une seule grandeur."
+     "why": "Une contrefaçon manquée coûte 400 $, une annonce masquée 4 $. Le total donne 8 240 $ pour v1, 5 560 $ pour v2 et 14 400 $ pour v3. Seule cette mesure place v2 en tête."
     }
    ],
-   "takeaway": "Pars du coût de chaque erreur et de sa fréquence réelle. La métrique vient ensuite."
+   "takeaway": "Quand deux erreurs n'ont pas les mêmes conséquences, donne un prix à chacune avant de choisir la métrique. Le F1 les traite comme égales."
   },
   {
    "id": "a2-068",
@@ -2228,35 +2228,35 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "An industrial group designs a system in which 30 workers each audit the documents of one plant, then an orchestrator writes a report for the board. A worker's report runs to 10,000 to 15,000 tokens, and the orchestrator's context window holds 200,000. In tests with six plants, the harness cut each report at 9,000 tokens, sometimes in the middle of a table. The board then asked about a cost of €2.3 million in the final text: the team searched the six plants' files for two days, and gave up. Which design choices answer these two problems before the system covers 30 plants? Select TWO.",
+   "stem": "An orchestrator will send 30 workers to audit one plant each, then write a report for the board. A pilot with six plants showed this:\n\n- A worker writes 10,000 to 15,000 tokens; the harness passes on the first 9,000.\n- The orchestrator filled 40% of its 200,000-token window.\n- Two tables of the final report stopped in the middle.\n- The board asked where a cost of €2.3 million came from. The report on plant 4 did give this figure, but two days in the plant's files explained nothing.\n\nWhich changes should the team make before the 30 plants? Select TWO.",
    "options": [
     {
-     "t": "The harness lets each worker return its whole report to the orchestrator",
+     "t": "Raise the limit of the harness, so that each report arrives complete",
      "ok": false,
-     "why": "30 rapports de 10 000 à 15 000 tokens en font au moins 300 000, pour une fenêtre de 200 000. Ce réglage suffirait avec six usines."
+     "why": "Tentant : le pilote n'occupe que 40 % de la fenêtre. Mais 30 rapports d'au moins 10 000 tokens en font 300 000, pour 200 000 de place. Bon choix si le système restait à six usines."
     },
     {
-     "t": "Each worker saves its report in a file, and returns its findings with the path",
+     "t": "Have each worker save its report to a file, and return its findings with the path",
      "ok": true,
-     "why": "Rien n'est coupé, et l'orchestrateur ne reçoit que les constats. Il ouvre un rapport s'il a besoin du détail."
+     "why": "Plus rien n'est coupé, et l'orchestrateur ne reçoit que les constats, même avec 30 usines. Il ouvre un fichier quand il lui faut un tableau entier."
     },
     {
-     "t": "An intermediate agent summarises the reports of five plants at a time",
+     "t": "Add one agent per region, which condenses the reports of five plants",
      "ok": false,
-     "why": "Chaque relais éloigne encore les chiffres de leur document. Cet étage irait à une synthèse où le détail ne compte pas."
+     "why": "La fenêtre tiendrait, mais les rapports arriveraient toujours coupés à 9 000 tokens, puis seraient résumés une fois de plus. Bon choix si les rapports étaient entiers et le détail inutile."
     },
     {
-     "t": "Each figure travels with its document and page, up to the final report",
+     "t": "Attach its document and page to each figure, up to the final report",
      "ok": true,
-     "why": "Le coût de 2,3 millions n'avait plus de source, donc personne ne pouvait le vérifier. Avec elle, le conseil remonte au document en quelques secondes."
+     "why": "Le chiffre était bien dans le rapport de l'usine 4, mais rien ne disait d'où il venait. Avec le document et la page, le conseil a sa réponse en quelques secondes."
     },
     {
-     "t": "A reviewing agent compares the reports, and flags the figures that disagree",
+     "t": "Add an agent that checks the figures of the final report against those of the workers",
      "ok": false,
-     "why": "Un chiffre sans source peut être cohérent avec les autres. Cette relecture vise des contradictions entre usines."
+     "why": "Il aurait retrouvé les 2,3 millions dans le rapport de l'usine 4 et n'aurait rien signalé. Bon choix si l'orchestrateur inventait ou déformait des chiffres."
     }
    ],
-   "takeaway": "Entre agents : le détail dans un fichier, une référence dans le rapport, et la source attachée à chaque chiffre."
+   "takeaway": "Entre agents, le détail va dans un fichier, le rapport porte le chemin, et chaque chiffre garde sa source. Refais le calcul de la fenêtre à la taille réelle, pas à celle du pilote."
   },
   {
    "id": "a2-069",

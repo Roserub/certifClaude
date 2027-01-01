@@ -77,30 +77,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent de support fait 40 tours par tâche, 5 000 tâches par jour :\n\n- system prompt : 4 000 tokens\n- chaque tour ajoute 3 000 tokens, dont 2 500 d'un outil qui renvoie 50 champs par commande\n- l'agent n'en lit que 4\n\nLe plafond de tokens envoyés (cache compris) est dépassé. Quel changement réduit le plus ce total ?",
+   "stem": "Un agent de support fait 40 tours par tâche. Un plafond interne limite le total des tokens envoyés à l'API :\n\n- system prompt : 12 000 tokens\n- historique : 3 000 tokens de plus à chaque tour, dont 2 500 d'une réponse d'outil et 500 de thinking et de texte\n\nQuatre essais gardent la même note à l'eval. Lequel réduit le plus ce total ?",
    "options": [
     {
-     "t": "Ramener le system prompt de 4 000 à 1 000 tokens",
+     "t": "Ramener le system prompt de 12 000 à 4 000 tokens",
      "ok": false,
-     "why": "Le gain est de 120 000 tokens par tâche, sur environ 2,5 millions. Bon choix pour un prompt énorme et une tâche en deux ou trois tours."
+     "why": "Tentant, car 8 000 tokens en moins paraissent beaucoup. Mais 8 000 × 40 appels font 320 000, cinq fois moins que l'outil. Bon choix pour une tâche de deux ou trois tours."
     },
     {
      "t": "Mettre en cache le system prompt et l'historique",
      "ok": false,
-     "why": "Le cache baisse le prix de ces tokens, pas leur nombre, et le plafond les compte tous. Bon choix si le plafond était fixé en dollars."
+     "why": "Tentant, car la facture baisserait beaucoup. Mais un token lu depuis le cache reste un token envoyé, donc le total ne bouge pas. Bon choix pour un plafond en dollars."
     },
     {
-     "t": "Ramener la réponse de l'outil aux 4 champs utiles",
+     "t": "Ramener la réponse d'outil de 2 500 à 500 tokens",
      "ok": true,
-     "why": "Ces 2 500 tokens repartent à tous les tours suivants. À 200 tokens par réponse, la tâche passe d'environ 2,5 à 0,7 million."
+     "why": "Chaque réponse d'outil repart à tous les appels suivants. Sur 40 tours, cela fait 780 envois : 2 000 × 780 = 1,56 million de tokens en moins, sur 2,82 millions."
     },
     {
-     "t": "Effacer les vieux blocs de thinking par context editing",
+     "t": "Ramener le thinking et le texte de 500 à 100 tokens",
      "ok": false,
-     "why": "Le thinking et les textes n'ajoutent que 500 tokens par tour, contre 2 500 pour l'outil. Bon choix si le thinking remplissait la fenêtre."
+     "why": "Ils s'accumulent aussi, mais ils pèsent moins : 400 × 780 = 312 000 tokens en moins. Bon choix si le thinking pesait plus que les réponses d'outil."
     }
    ],
-   "takeaway": "Dans une boucle, vise ce qui s'accumule à chaque tour avant ce qui est constant."
+   "takeaway": "Dans une boucle, un token ajouté à un tour se renvoie à tous les suivants. Compte les envois avant de comparer deux coupes."
   },
   {
    "id": "contexte-02",
@@ -141,30 +141,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un développeur active la compaction à seuil, réglée à 150 000 tokens, avec un `max_tokens` de 32 000. Une fois le seuil franchi, elle se redéclenche à chaque tour. Son code garde chaque réponse avec `messages.append({\"role\": \"assistant\", \"content\": texte})`. Quelle est la cause ?",
+   "stem": "Un chat juridique a une compaction à seuil, à 150 000 tokens. Elle part au tour 60, puis à chaque tour. Le system prompt pèse 60 000 tokens, `max_tokens` vaut 32 000, et chaque résumé fait 3 000 tokens. Le harness fait : `messages.append({\"role\": \"assistant\", \"content\": r.content[-1].text})`. Quelle est la cause ?",
    "options": [
     {
-     "t": "Les `instructions` du résumé, trop courtes, remplacent le prompt par défaut",
+     "t": "Le résumé garde trop de détails, faute d'`instructions` assez strictes",
      "ok": false,
-     "why": "L'agent perdrait des détails, mais l'historique serait bien raccourci. À chercher quand une contrainte précise disparaît."
+     "why": "Tentant, car un résumé trop long remplit vite la place. Mais 3 000 tokens pèsent peu face à un seuil de 150 000. À chercher quand les résumés grossissent d'une fois à l'autre."
     },
     {
-     "t": "Le bloc `compaction` de la réponse n'est jamais renvoyé à l'API",
+     "t": "Le bloc `compaction` manque dans l'historique renvoyé au tour suivant",
      "ok": true,
-     "why": "Le code n'ajoute que le texte, donc le résumé est jeté. L'entrée repasse le seuil au tour suivant. Ajoute `response.content` en entier."
+     "why": "`r.content[-1].text` ne garde que le dernier texte, et le résumé arrive dans un autre bloc. Les 60 tours repartent donc entiers et repassent le seuil. Ajoute `r.content` en entier."
     },
     {
-     "t": "Le résumé est coupé par `max_tokens` avant d'être terminé",
+     "t": "Le plafond `max_tokens` coupe le résumé avant la fin de son écriture",
      "ok": false,
-     "why": "32 000 tokens laissent de la marge. À chercher avec un plafond de 4 000 tokens, car un résumé coupé n'affiche aucune erreur."
+     "why": "Tentant, car un résumé coupé n'affiche aucune erreur. Mais 3 000 tokens restent loin du plafond de 32 000. À chercher avec un `max_tokens` de quelques milliers."
     },
     {
-     "t": "Le seuil est trop bas pour la longueur habituelle de la session",
+     "t": "Le system prompt occupe presque toute la place disponible sous le seuil",
      "ok": false,
-     "why": "Un seuil bas déclenche plus tôt, puis le contexte repart de plus bas. Il n'explique pas une compaction à chaque tour."
+     "why": "Tentant, car 60 000 tokens reviennent à chaque appel. Mais avec un résumé de 3 000, l'entrée devrait retomber vers 63 000 et laisser des dizaines de tours. À chercher avec un seuil de 70 000."
     }
    ],
-   "takeaway": "Renvoie toujours `response.content` complet : il contient plus que du texte."
+   "takeaway": "Renvoie `response.content` complet : il contient plus que du texte, et le résumé de la compaction en fait partie."
   },
   {
    "id": "contexte-04",
@@ -174,30 +174,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un coach de langue discute pendant des heures avec ses élèves, sans aucun outil. La compaction à seuil est active. Environ un message sur trente attend 25 secondes de plus : celui qui franchit le seuil. L'équipe veut supprimer cette attente et garder le fil depuis le début. Que faire ?",
+   "stem": "Claude mène des parties de jeu de rôle par écrit, sans outil. Les traces montrent :\n\n- réponse habituelle : 3 s\n- réponse quand l'entrée passe 150 000 tokens : 28 s, puis l'entrée retombe à 12 000\n- au tour 200, un joueur reparle souvent d'une scène du tour 5\n\nAucune réponse ne doit dépasser 5 s. Que changer ?",
    "options": [
     {
-     "t": "Doubler le seuil, pour que la compaction soit deux fois plus rare",
+     "t": "Abaisser le seuil à 50 000 tokens, pour des résumés plus rapides à écrire",
      "ok": false,
-     "why": "L'attente reviendrait moins souvent, sur un historique plus long à résumer. Bon choix si l'équipe voulait seulement garder plus de détails."
+     "why": "Tentant, car un passé plus court se résume plus vite. Mais même divisées par trois, les 25 s de trop en font 8, et elles reviennent plus souvent. Bon choix contre le context rot."
     },
     {
-     "t": "Passer au context editing, qui efface sans écrire de résumé",
+     "t": "Passer au context editing, qui allège l'historique sans écrire de résumé",
      "ok": false,
-     "why": "Il efface surtout des résultats d'outils, et ce coach n'en a pas. Bon choix pour un agent qui lit beaucoup de fichiers."
+     "why": "Tentant, car rien n'est à écrire, donc rien n'attend. Mais il efface des résultats d'outils et du thinking, pas les échanges d'une partie. Bon choix pour un agent qui lit beaucoup de fichiers."
     },
     {
-     "t": "Garder les vingt derniers messages, et retirer les autres côté client",
+     "t": "Garder les 50 derniers messages côté client, et retirer les plus anciens",
      "ok": false,
-     "why": "Le début serait perdu, le cache aussi, et le thinking conservé deviendrait invalide sur un modèle récent."
+     "why": "L'attente disparaît, mais la scène du tour 5 aussi. Retoucher l'historique fait en plus perdre le cache. Bon choix si les anciens échanges ne servaient plus à personne."
     },
     {
-     "t": "Lancer une compaction on demand en arrière-plan, pendant l'échange",
+     "t": "Demander le résumé dans une requête à part, pendant que la partie continue",
      "ok": true,
-     "why": "Une requête séparée écrit le résumé, et la conversation continue. Le bloc remplace ensuite les anciens tours."
+     "why": "L'entrée qui retombe trahit une compaction à seuil : le joueur attend le résumé. La forme on demand l'écrit en arrière-plan, et le bloc remplace ensuite les anciens tours."
     }
    ],
-   "takeaway": "Quand la compaction fait attendre, déplace-la hors du chemin de l'utilisateur."
+   "takeaway": "Quand la compaction fait attendre, déplace-la hors du chemin de l'utilisateur au lieu de la rendre plus rare ou plus courte."
   },
   {
    "id": "contexte-05",
@@ -405,30 +405,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un agent de revue lit 40 fichiers puis rend un verdict, tout à l'effort `xhigh`, sur Claude Opus 5.6. Le thinking remplit la fenêtre, et la compaction perd des détails utiles au verdict. Sur l'eval, 94 % des verdicts sont justes avec toute la session à `xhigh`, 93 % à `medium`, et 81 % si la lecture descend à `low`. L'historique doit rester lu depuis le cache. Que changer ?",
+   "stem": "Un agent lit 40 fichiers puis rend un verdict, à l'effort `xhigh`, sur Claude Opus 5.6. Son thinking remplit la fenêtre, et la compaction emporte des détails utiles. Le budget impose un historique lu en cache. L'eval exige 92 % de verdicts justes :\n\n- tout à `xhigh` : 94 %\n- tout à `medium` : 93 %\n- lecture à `low`, verdict à `xhigh` : 81 %\n- lecture à `medium`, verdict à `xhigh` : 95 %\n\nQue changer pour garder ces détails ?",
    "options": [
     {
      "t": "Lire à `low`, puis fixer `xhigh` au verdict avec l'effort par message",
      "ok": false,
-     "why": "Le cache tiendrait, mais 13 points de verdicts justes sont perdus. Bon choix si l'eval supportait une lecture à `low`."
+     "why": "Tentant, car le cache tient et la lecture produit très peu de thinking. Mais 81 % est sous les 92 % exigés. Bon choix si l'eval supportait une lecture à `low`."
     },
     {
      "t": "Lire à `medium`, puis passer le paramètre `effort` de la requête à `xhigh`",
      "ok": false,
-     "why": "Changer l'effort de la requête peut invalider le cache des messages, pour un point qui peut venir du hasard. Bon choix en début de session."
+     "why": "Tentant, car c'est le meilleur score. Mais ce réglage peut invalider le cache des messages, au moment où l'historique est le plus long. Il conviendrait avec l'effort par message."
     },
     {
-     "t": "Garder `xhigh` partout, et relever le seuil de compaction jusqu'au verdict",
+     "t": "Rester à `xhigh`, et relever le seuil de la compaction jusqu'au verdict",
      "ok": false,
-     "why": "La fenêtre se remplirait encore plus de thinking inutile. Bon choix si la qualité chutait à `medium`."
+     "why": "Tentant, car 94 % suffisent et les détails survivraient plus longtemps. Mais le thinking remplit déjà la fenêtre, donc il ne reste pas de place à gagner. Bon choix avec une fenêtre à moitié vide."
     },
     {
-     "t": "Passer toute la session à `medium`, et garder la compaction telle quelle",
+     "t": "Passer à `medium` du début à la fin, sans toucher à la compaction",
      "ok": true,
-     "why": "La qualité tient, le thinking remplit moins vite la fenêtre, et l'effort ne change pas en route, donc le cache reste valable."
+     "why": "93 % dépassent le niveau exigé. Le thinking remplit moins vite la fenêtre, et l'effort ne change pas en route, donc le cache reste valable. Le meilleur score n'est pas demandé."
     }
    ],
-   "takeaway": "L'effort décide aussi de la vitesse à laquelle la fenêtre se remplit. Mesure le niveau le plus bas qui tient la qualité."
+   "takeaway": "L'effort décide aussi de la vitesse à laquelle la fenêtre se remplit. Prends le niveau le plus bas qui tient la qualité exigée, et garde-le toute la session."
   },
   {
    "id": "contexte-12",
@@ -437,27 +437,27 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent d'achats garde en mémoire un dossier par fournisseur. Pour l'un d'eux, une note dit « livraison en 10 jours ». Une autre, ajoutée un mois plus tard, dit « livraison en 25 jours ». L'agent cite tantôt l'une, tantôt l'autre. L'équipe trouve des doublons du même genre chez douze fournisseurs. Comment traiter la cause ?",
+   "stem": "Un agent d'achats garde ses faits en mémoire, un fichier par fait. Sur le fournisseur Halden :\n\n- `halden-1.md` : « 2 mars, livraison en 10 jours »\n- `halden-2.md` : « 6 avril, livraison en 25 jours »\n- traces de mai : l'agent cite le délai du seul fichier qu'il a ouvert\n\nDouze fournisseurs sur 80 ont ce défaut. Quel changement en supprime la cause ?",
    "options": [
     {
-     "t": "Charger au démarrage un index d'une ligne par note, puis ouvrir les notes utiles",
+     "t": "Charger au départ un index d'une ligne par note, avant d'ouvrir un fichier",
      "ok": false,
-     "why": "L'index montrerait toujours deux délais. Bon choix quand la mémoire est devenue trop longue à charger."
+     "why": "Tentant, car c'est une bonne façon de démarrer une session. Mais l'index afficherait deux délais pour Halden, et les deux fichiers resteraient. Bon choix quand la mémoire est trop longue à charger."
     },
     {
-     "t": "Retirer les notes que rien n'a confirmées depuis six mois",
+     "t": "Retirer chaque nuit les notes que personne n'a confirmées depuis six mois",
      "ok": false,
-     "why": "Les deux notes n'ont qu'un mois d'écart et peuvent être récentes. Bon choix contre des faits que plus personne ne vérifie."
+     "why": "Tentant pour faire le ménage. Mais les deux notes ont cinq semaines d'écart : elles cohabiteraient encore des mois. Bon choix contre des faits que plus personne ne vérifie."
     },
     {
-     "t": "Remplacer l'ancienne note au moment d'écrire la nouvelle, et noter la source",
+     "t": "Mettre à jour la note existante quand un fait change, et y noter la source",
      "ok": true,
-     "why": "La contradiction naît au moment d'écrire, quand la seconde note s'ajoute à la première. Un seul délai reste, et il se vérifie."
+     "why": "Le défaut naît le 6 avril, quand l'agent écrit `halden-2.md` à côté de `halden-1.md`. S'il remplace l'ancienne note, un seul délai reste, et il se vérifie."
     },
     {
-     "t": "Partager un seul dossier entre tous les fournisseurs, avec une recherche",
+     "t": "Demander à l'agent de suivre la note la plus récente en cas de doute",
      "ok": false,
-     "why": "Les deux notes concernent déjà le même fournisseur. Un dossier commun ajouterait des confusions entre fournisseurs."
+     "why": "Tentant, car les notes sont datées. Mais l'agent n'ouvre qu'un fichier, donc il n'a aucun doute et ne sait pas qu'une autre note existe. Bon réflexe si les deux étaient sous ses yeux."
     }
    ],
    "takeaway": "Une mémoire s'entretient à l'écriture : un fait, une date, une source, une seule version."
@@ -469,30 +469,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Un agent tourne sur un modèle dont la fenêtre fait un million de tokens, avec un `max_tokens` de 64 000. Un seul résultat d'outil peut peser 40 000 tokens. L'équipe veut aussi garder 10 000 tokens de marge pour le résumé. Elle a réglé la compaction à seuil sur 950 000, et des réponses s'arrêtent parfois avant la fin. Quel est le seuil le plus haut qui laisse assez de place ?",
+   "stem": "Un agent a une fenêtre d'un million de tokens et une compaction à seuil réglée à 950 000. Des sessions finissent en `model_context_window_exceeded`, et l'équipe n'en veut plus aucune. Elle relève :\n\n- `max_tokens` : 48 000\n- résultat d'outil, un seul par tour : 18 000 tokens au 95e centile, 35 000 au plus\n- résumé : 9 000 tokens au plus\n- outils et system prompt : 20 000 tokens\n\nQuel est le seuil le plus haut qui convient ?",
    "options": [
     {
-     "t": "936 000 tokens, une fois retirée la place de la réponse",
+     "t": "925 000 tokens",
      "ok": false,
-     "why": "Un résultat de 40 000 tokens ajouté après une réponse complète dépasserait la fenêtre. Ce calcul suffirait à un agent sans outil, si l'on renonce à la marge."
+     "why": "Ce calcul retire 18 000 tokens pour l'outil. Tentant, car on dimensionne souvent au 95e centile. Mais un résultat sur vingt dépasse cette taille, et l'équipe ne veut plus aucun arrêt."
     },
     {
-     "t": "896 000 tokens, une fois retirés la réponse et l'outil",
+     "t": "917 000 tokens",
      "ok": false,
-     "why": "La fenêtre serait pleine au pire moment, sans les 10 000 tokens demandés pour écrire le résumé. Ce calcul suffirait si l'équipe acceptait ce risque."
+     "why": "Ce calcul retire la réponse (48 000) et le plus gros résultat (35 000). Il oublie le résumé, qui s'écrit aussi dans la fenêtre : au pire moment, il manquerait 9 000 tokens."
     },
     {
-     "t": "886 000 tokens, une fois retirés la réponse, l'outil et la marge",
+     "t": "908 000 tokens",
      "ok": true,
-     "why": "1 000 000 − 64 000 − 40 000 − 10 000 = 886 000. Après une réponse complète et le plus gros résultat d'outil, il reste la place du résumé."
+     "why": "1 000 000 − 48 000 − 35 000 − 9 000 = 908 000. Juste sous le seuil, une réponse complète puis le plus gros résultat peuvent encore arriver, et il reste la place du résumé."
     },
     {
-     "t": "150 000 tokens, la valeur par défaut de la compaction à seuil",
+     "t": "888 000 tokens",
      "ok": false,
-     "why": "La place suffirait largement, mais on demande ici le seuil le plus haut. Bon choix pour limiter le context rot et le prix de chaque tour."
+     "why": "Ce calcul retire aussi les 20 000 tokens d'outils et de system prompt. Or le seuil porte sur l'entrée entière, qui les contient déjà. Le réglage est sûr, mais ce n'est pas le plus haut."
     }
    ],
-   "takeaway": "Seuil au plus : fenêtre, moins la réponse, moins le plus gros résultat d'outil, moins une marge. Le context rot et le prix conseillent souvent moins."
+   "takeaway": "Seuil au plus : fenêtre, moins la réponse, moins le plus gros résultat d'outil, moins le résumé. Le context rot et le prix conseillent souvent moins."
   },
   {
    "id": "tools-06",
@@ -501,30 +501,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Au tour 25 d'une session, un agent d'infrastructure doit passer en lecture seule. Il a encore besoin de ses outils de lecture. L'équipe retire `apply_change` du tableau `tools` : plus aucune écriture n'est possible, mais tout l'historique en cache est réécrit au prix fort. Quelle conception garde la garantie sans ce surcoût ?",
+   "stem": "Après 18 h, un agent comptable ne fait plus que lire les comptes et rédiger un rapport. L'audit exige qu'aucune écriture ne soit alors possible. Deux essais, au tour 60 :\n\n- `post_entry` retiré de `tools` : aucune écriture, 0 % lu en cache, coût triplé\n- message `system` « lecture seule » : aucune écriture en 200 soirées, cache intact\n\nQue déployer ?",
    "options": [
     {
-     "t": "Garder `tools` identique et passer `tool_choice` à `none` jusqu'à la fin",
+     "t": "Passer `tool_choice` à `none` dès 18 h, sans toucher à `tools`",
      "ok": false,
-     "why": "L'agent perdrait aussi ses outils de lecture. Bon réglage pour un dernier tour où il rédige seulement une synthèse."
+     "why": "Tentant, car `tools` ne bouge pas et aucune écriture ne part. Mais `none` coupe tous les outils, et l'agent doit encore lire les comptes. Bon réglage pour un dernier tour de pure rédaction."
     },
     {
-     "t": "Garder `tools` identique et ajouter la consigne de lecture seule en fin de conversation",
+     "t": "Ajouter le message `system` dès 18 h, et alerter à la moindre écriture",
      "ok": false,
-     "why": "Le cache tient, mais rien ne garantit que Claude suivra la consigne. Bon complément une fois l'appel refusé par le code."
+     "why": "200 soirées sans écart rassurent, mais l'écriture reste possible, et l'alerte arrive après elle. L'audit demande autre chose. Bon choix pour une règle dont un écart se rattrape."
     },
     {
-     "t": "Garder `tools` identique et refuser `apply_change` dans le harness",
+     "t": "Faire refuser `post_entry` par le harness dès 18 h, sans toucher à `tools`",
      "ok": true,
-     "why": "Le préfixe ne change pas, donc le cache tient. Le refus vient du code, donc la garantie aussi."
+     "why": "Le code bloque l'appel même si Claude se trompe, donc l'écriture devient impossible. Le préfixe ne change pas : le cache tient, et l'agent garde ses lectures."
     },
     {
-     "t": "Retirer `apply_change` et passer le cache à une durée d'une heure",
+     "t": "Retirer `post_entry` dès 18 h, et garder le cache une heure au lieu de cinq minutes",
      "ok": false,
-     "why": "Le préfixe change quand même, donc tout est réécrit, et l'écriture coûte plus cher. Cette durée aide quand les tours sont espacés."
+     "why": "Tentant, car l'essai n'échoue que sur le coût. Mais le cache est perdu parce que `tools` change, pas parce qu'il expire. L'écriture coûterait même plus cher. Utile pour des tours espacés."
     }
    ],
-   "takeaway": "Liste d'outils stable, consigne à la fin, interdiction dans le harness."
+   "takeaway": "Une interdiction en cours de session se pose dans le harness, avec une liste d'outils stable. La consigne aide, mais un bon taux n'est pas un blocage."
   },
   {
    "id": "tools-09",
@@ -533,35 +533,35 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "Un agent d'exploitation remplit sa fenêtre avant la fin de ses sessions de 60 tours. Au tour 50, le contexte contient 12 000 tokens de définitions d'outils et 140 000 tokens d'anciens résultats, surtout des YAML complets dont Claude utilise quelques lignes. Quelles actions s'attaquent au poste dominant ? Choisis deux réponses.",
+   "stem": "Un agent d'exploitation vise 60 tours dans une fenêtre de 200 000 tokens. Il n'y arrive pas. Il y met :\n\n- 14 000 tokens de définitions d'outils, au départ\n- 3 300 tokens de YAML par tour, dont Claude cite cinq lignes au tour suivant, puis plus rien\n- 400 tokens de thinking et de texte par tour\n\nQuelles actions, chacune seule, suffisent à finir ? Choisis deux réponses.",
    "options": [
     {
      "t": "Ajouter aux outils un choix des champs et une limite de lignes",
      "ok": true,
-     "why": "Chaque résultat maigrit avant d'entrer dans le contexte, où il serait relu à tous les tours suivants."
+     "why": "60 × 3 300 = 198 000 tokens de YAML, pour cinq lignes utiles à chaque fois. Filtrés avant d'entrer, ils ne pèsent presque plus rien, et le reste fait 38 000 tokens."
     },
     {
-     "t": "Charger les définitions à la demande avec tool search",
+     "t": "Charger les définitions d'outils à la demande avec tool search",
      "ok": false,
-     "why": "Les définitions pèsent moins d'un dixième du total. Bon choix pour un catalogue de plusieurs dizaines d'outils."
+     "why": "Tentant, car 14 000 tokens dépassent le niveau où la documentation conseille tool search. Mais sans aucune définition, la session atteint encore 222 000 tokens. Bon choix pour des centaines d'outils."
     },
     {
-     "t": "Grouper les lectures d'un même tour en appels parallèles",
+     "t": "Grouper les lectures en appels parallèles, pour faire moins de tours",
      "ok": false,
-     "why": "Le délai baisse, mais les mêmes résultats entrent dans le contexte. Bon choix si les sessions étaient trop lentes."
+     "why": "Tentant, car moins de tours font moins de texte. Mais les mêmes YAML entrent : 198 000 tokens, plus 14 000 de définitions, dépassent déjà la fenêtre. Bon choix contre la lenteur."
     },
     {
      "t": "Effacer les anciens résultats avec le context editing",
      "ok": true,
-     "why": "Les vieux YAML ne servent plus au raisonnement. Les retirer libère la fenêtre."
+     "why": "Claude ne cite plus un YAML après le tour suivant. L'effacer ne coûte rien au raisonnement. Avec quelques résultats récents, la fenêtre reste sous 60 000 tokens."
     },
     {
-     "t": "Mettre les définitions d'outils en cache pour une heure",
+     "t": "Mettre en cache les définitions et les anciens résultats",
      "ok": false,
-     "why": "Le cache baisse un prix. Il ne libère aucune place dans la fenêtre."
+     "why": "Tentant, car ces tokens reviennent à chaque appel. Mais un token relu depuis le cache occupe la même place dans la fenêtre. Bon choix contre le prix de l'entrée."
     }
    ],
-   "takeaway": "Mesure le poste qui pèse avant d'optimiser : définitions ou résultats."
+   "takeaway": "Additionne par poste avant d'optimiser. Ce qui s'ajoute à chaque tour finit par peser plus que ce qui est gros au départ."
   }
  ]
 }

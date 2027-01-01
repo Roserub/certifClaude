@@ -31,6 +31,8 @@ C'est la moyenne simple de six critères. Chaque critère est une part de contr�
 
 *Les questions demandent-elles un raisonnement ?* Sur 56 questions, un relecteur sans corrigé a trouvé les 56 réponses prévues. Trois contrôles par question, 22 ratés sur 168 : 13 énoncés qui soufflent la réponse, 7 jeux d'options qui la trahissent, 2 réponses discutables. Sans lire l'énoncé, un petit modèle (Haiku) trouve 40 % des réponses des QCM de module et 20 % de celles des examens blancs, alors que le hasard donnerait environ 25 %.
 
+**Depuis, 369 questions sur 877 ont été réécrites** (1er janvier 2027), dont 111 dans les examens blancs. Un lecteur sévère, sans corrigé, jugeait que 59 % des énoncés soufflaient la réponse : il en reste 35 %. Le contrôle du 28 décembre, refait sur 112 questions tirées au hasard, passe de 25 ratés sur 336 à 15. La note du tableau n'a pas été recalculée.
+
 ### Visuel
 
 *Chaque schéma est-il utile, juste et lisible, sur ordinateur et sur téléphone ?* 4 contrôles ratés sur 60, tous sur ordinateur : deux schémas coupés sur le côté, deux écrits trop petit.
@@ -51,7 +53,7 @@ Elle vient de relecteurs qui sont eux aussi des modèles Claude. Le vrai juge re
 
 - **Certaines phrases sont imprécises.** Environ une affirmation sur dix au dernier tirage. Quand un détail compte, vérifie-le dans la documentation officielle.
 - **La langue est dense par endroits.** Environ un passage sur cinq demande deux lectures. Le défaut vient du cours, pas de toi.
-- **Certaines questions sont trop faciles à deviner.** L'énoncé pointe vers la réponse, sans les détails contradictoires qu'un vrai examen ajoute.
+- **Certaines questions restent trop faciles à deviner**, surtout dans les leçons. L'énoncé pointe vers la réponse, sans les détails contradictoires qu'un vrai examen ajoute.
 - **Sur ordinateur, quelques schémas larges débordent** de leur colonne.
 - **Les examens blancs ne sont pas calibrés.** Aucun humain ne les a passés avant toi.
 - **Le produit bouge vite.** Modèles, prix, fonctions en bêta et tableaux de disponibilité datent du 26 décembre 2026.

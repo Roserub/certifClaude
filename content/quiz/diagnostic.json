@@ -74,27 +74,27 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "Un assistant RH annonce 30 jours de congé à une salariée de Lyon. Le « Règlement Lyon » en prévoit 25. Dans la trace, la recherche rend cinq passages, tous tirés du « Règlement Lyon ». La requête envoyée à Claude contient cinq passages du « Règlement Nantes », ceux de la question précédente. La réponse cite l'un d'eux. D'où vient la panne ?",
+      "stem": "Une salariée de Lyon a 25 jours de congé. L'assistant RH lui en annonce 30. Voici la trace :\n\n- question 1, sur Nantes : la recherche rend les passages 112, 118 et 131\n- question 2, sur Lyon : elle rend les passages 204, 207 et 212\n- requête 2 envoyée à Claude : passages 112, 118 et 131\n- réponse 2 : « 30 jours », passage 118 cité\n\nLe passage 207 donne 25 jours. D'où vient la panne ?",
       "options": [
         {
-          "t": "Du retrieval : il faut filtrer la recherche par filiale",
+          "t": "Du retrieval : il faut filtrer la recherche par établissement",
           "ok": false,
-          "why": "La recherche a bien rendu le règlement de Lyon. Bon diagnostic quand elle ramène celui d'une autre filiale."
+          "why": "Claude a bien lu un passage de Nantes, d'où la tentation. Mais pour Lyon, la recherche a rendu le 207, qui est le bon. Bon diagnostic quand elle ramène un autre établissement."
         },
         {
           "t": "Du harness : il faut corriger l'assemblage de la requête",
           "ok": true,
-          "why": "La recherche a rendu les bons passages, et Claude en a reçu d'autres. L'erreur est entre les deux, dans ton code."
+          "why": "La recherche 2 rend 204, 207 et 212, et la requête 2 porte encore les passages de la question 1. L'erreur est entre les deux, dans ton code."
         },
         {
-          "t": "Du corpus : il faut retirer les règlements périmés",
+          "t": "Du corpus : il faut retirer les règlements des autres sites",
           "ok": false,
-          "why": "Le règlement de Lyon est dans l'index, avec le bon chiffre. Bon diagnostic quand deux versions se contredisent."
+          "why": "Le règlement de Lyon est dans l'index, avec le bon chiffre, et celui de Nantes sert aux salariés de Nantes. Bon diagnostic quand deux versions du même texte se contredisent."
         },
         {
-          "t": "De la génération : il faut exiger une citation par chiffre",
+          "t": "De la génération : il faut vérifier chaque chiffre dans sa source",
           "ok": false,
-          "why": "Claude a cité sans erreur un passage du mauvais règlement. Bon diagnostic quand le bon passage est là et que la réponse dit autre chose."
+          "why": "Ce contrôle passerait : Claude a cité fidèlement le 118. Bon diagnostic quand le bon passage est dans la requête et que la réponse dit autre chose."
         }
       ],
       "takeaway": "Avant de parler d'hallucination, compare ce que la recherche a rendu et ce que Claude a reçu. Si les deux diffèrent, la faute est dans ton code."
@@ -139,30 +139,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client demande d'annuler sa commande. L'agent lui dit que c'est fait, alors qu'elle est toujours active. Dans la trace, il a appelé `cancel_order` avec le bon numéro et reçu `{\"status\": \"ok\", \"queue\": \"approval\"}`. Dans cette entreprise, un responsable valide chaque annulation. Quel correctif traite la cause ?",
+      "stem": "Trois agents annulent des commandes avec l'outil `cancel_order`, puis écrivent « C'est annulé ». C'est parfois faux. Deux cas du même jour :\n\n- commande de 40 € : réponse `{\"status\": \"ok\"}`, annulée aussitôt\n- commande de 900 € : réponse `{\"status\": \"ok\"}`, active jusqu'à 16 h, puis annulée par un responsable\n\nQuel correctif traite la cause ?",
       "options": [
         {
-          "t": "Contraindre les arguments de `cancel_order` par un schéma strict et un exemple",
+          "t": "Ajouter au system prompt une relecture de la commande avant de conclure",
           "ok": false,
-          "why": "Le numéro transmis était le bon. Bon correctif quand le bon outil reçoit un mauvais argument."
+          "why": "Cela rattrape une partie des cas, mais l'outil reste trompeur et la consigne est à tenir dans trois agents. Bon palliatif quand l'outil appartient à un tiers."
         },
         {
-          "t": "Préciser dans la description de `cancel_order` les cas où il faut l'appeler",
+          "t": "Écrire dans la description de l'outil qu'un responsable valide les annulations",
           "ok": false,
-          "why": "C'était le bon outil au bon moment. Bon correctif quand Claude confond deux outils proches."
+          "why": "C'est faux pour la commande de 40 €, annulée aussitôt. Claude ne saurait toujours pas dans quel cas il se trouve. Bon correctif si toutes les annulations attendaient un accord."
         },
         {
-          "t": "Faire renvoyer par `cancel_order` un statut `pending_approval` ou `cancelled`",
+          "t": "Faire renvoyer par l'outil un statut différent pour une demande en attente",
           "ok": true,
-          "why": "Le « ok » signale un dépôt, pas une annulation. Un statut clair supprime l'erreur pour tous les agents."
+          "why": "Deux situations opposées reçoivent la même réponse, « ok ». Aucun agent ne peut les distinguer. Un statut propre à chacune corrige les trois agents d'un coup."
         },
         {
-          "t": "Demander l'accord du client avant `cancel_order`, puis lui envoyer un message",
+          "t": "Faire renvoyer par l'outil `is_error: true` tant que la commande reste active",
           "ok": false,
-          "why": "Le client avait déjà demandé l'annulation. Bon correctif quand l'agent agit sans que la demande soit claire."
+          "why": "La demande de 900 € a bien été prise en compte, puis acceptée. Une erreur pousserait Claude à recommencer ou à annoncer un échec. Bon correctif quand l'appel a vraiment échoué."
         }
       ],
-      "takeaway": "Un outil qui dit « ok » pour « en attente » fabrique de fausses confirmations. On corrige le contrat."
+      "takeaway": "Un outil qui dit « ok » pour « fait » et pour « en attente » fabrique de fausses confirmations. On corrige le contrat de l'outil."
     },
     {
       "id": "diag-04",
@@ -171,27 +171,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant RAG annonce un délai de livraison faux, à chaque essai. La trace n'a gardé que la question et la réponse, pas les passages envoyés. Le bon délai figure dans un document de l'index. Quel test sépare le mieux une erreur de retrieval d'une erreur de génération ?",
+      "stem": "Un assistant RAG annonce un délai de livraison faux, à chaque essai. Ce que l'équipe sait :\n\n- le bon délai est dans l'index, au passage 88\n- lancée seule, la recherche classe ce passage 4e\n- le code envoie « les meilleurs passages » à Claude, sans en garder la liste\n\nQuel essai dit si Claude est en cause ?",
       "options": [
         {
-          "t": "Rejouer la question avec le bon passage placé à la main",
+          "t": "Rejouer la question avec le passage 88 placé à la main dans le contexte",
           "ok": true,
-          "why": "Si la réponse devient juste, la génération est saine et le retrieval est en cause. Sinon, la génération échoue même avec le bon passage."
+          "why": "Si la réponse devient juste, Claude n'est pas en cause : le passage ne lui arrivait pas. Si elle reste fausse, il échoue même avec la bonne source sous les yeux."
         },
         {
-          "t": "Rejouer la question avec un modèle d'un niveau supérieur",
+          "t": "Rejouer la question avec un modèle supérieur, sans toucher au reste",
           "ok": false,
-          "why": "Un échec ne dirait pas si le passage manquait. Bon test pour une limite de capacité, une fois le contexte jugé correct."
+          "why": "S'il échoue aussi, tu ne sais pas si le passage 88 manquait au contexte. Bon test d'une limite de capacité, une fois le contexte jugé correct."
         },
         {
-          "t": "Rejouer la question trente fois, sans rien y changer",
+          "t": "Rejouer la question en exigeant une citation, puis lire le passage cité",
           "ok": false,
-          "why": "L'échec est déjà constant. Bon test pour mesurer le taux d'une panne intermittente."
+          "why": "Si Claude cite un autre passage, tu ignores encore si le 88 manquait ou s'il l'a négligé. Utile pour savoir d'où vient le délai faux."
         },
         {
-          "t": "Rejouer la question avec la seule consigne concernée",
+          "t": "Rejouer la recherche seule trente fois, puis noter le rang du passage 88",
           "ok": false,
-          "why": "Le retrieval resterait inconnu. Bon test quand deux consignes du system prompt se contredisent."
+          "why": "Le rang est déjà connu. Ce qui manque, c'est ce que le code garde ensuite, et ce que Claude en fait. Bon test quand le classement varie d'une fois à l'autre."
         }
       ],
       "takeaway": "Pour isoler une étape, donne-lui une entrée parfaite et regarde si elle réussit."
@@ -241,30 +241,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un fournisseur demande quels risques un contrat lui fait courir. L'orchestrateur transmet la question, le rôle du lecteur et le fichier. Dans sa trace, le subagent lit les 40 pages et relève six risques, dont une pénalité de 5 % par jour de retard. Il rend : « Analyse terminée, risques modérés. » L'orchestrateur envoie cette phrase au fournisseur. Quelle étape corriger en premier ?",
+      "stem": "Un orchestrateur fait étudier un bail par un subagent. Voici la trace :\n\n- consigne : « Pour un commerçant locataire, relève les clauses risquées de ce bail de 40 pages »\n- notes du subagent, page 31 : « pénalité de 5 % par jour de retard »\n- compte rendu, après la page 40 : « Analyse terminée, des clauses à surveiller »\n- réponse au commerçant : « Votre bail contient des clauses à surveiller »\n\nQuelle étape corriger en premier ?",
       "options": [
         {
-          "t": "La consigne : imposer le but, le lecteur et les limites du travail",
+          "t": "La consigne : préciser le lecteur et le but de l'analyse",
           "ok": false,
-          "why": "La question et le rôle du lecteur ont été transmis. Bonne correction quand une contrainte de la demande manque dans la consigne."
+          "why": "Le lecteur (un commerçant locataire) et le but (les clauses risquées) y figurent déjà. Bonne correction quand une contrainte de la demande s'est perdue dans la délégation."
         },
         {
-          "t": "La lecture : rendre le contrat par pages, et signaler toute coupure",
+          "t": "La synthèse : faire détailler chaque clause avant la réponse",
           "ok": false,
-          "why": "Les 40 pages ont été lues. Bonne correction quand la clause utile se trouve après une troncature."
+          "why": "C'est là que le client voit le défaut. Mais l'orchestrateur ne lit que le compte rendu, où la pénalité ne figure plus. Bonne correction quand il résume trop un compte rendu détaillé."
         },
         {
-          "t": "Le subagent : monter son effort, et rejouer trente fois la demande",
+          "t": "L'analyse : monter l'effort du subagent, puis rejouer la demande",
           "ok": false,
-          "why": "Son travail est bon, puisque la pénalité figure dans sa trace. Bonne correction quand il rate un risque avec une consigne complète."
+          "why": "Il a lu les 40 pages et noté la pénalité page 31 : le travail est fait. Bonne correction quand il rate une clause malgré une consigne complète."
         },
         {
-          "t": "Le compte rendu : exiger la liste des risques, avec clause et page",
+          "t": "Le compte rendu : exiger chaque clause relevée, avec sa page",
           "ok": true,
-          "why": "Le subagent a trouvé les six risques, et ils disparaissent quand il rend son travail. Un format obligatoire les fait remonter."
+          "why": "La pénalité est dans les notes du subagent, et plus dans ce qu'il rend. C'est la première étape où elle disparaît. Un format imposé la fait remonter."
         }
       ],
-      "takeaway": "En multi-agents, suis l'information d'un agent à l'autre. La première étape où elle disparaît est celle à corriger."
+      "takeaway": "En multi-agents, suis une information d'une étape à l'autre. La première étape où elle disparaît est celle à corriger."
     },
     {
       "id": "diag-07",
@@ -305,30 +305,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant médical interne affiche parfois « Je ne peux pas répondre à cette demande ». Dans la trace de ces cas, la sortie de Claude est complète et exacte, avec `stop_reason: \"end_turn\"`. Que faut-il corriger ?",
+      "stem": "Un assistant médical affiche parfois « Je ne peux pas répondre ». Trace d'un de ces cas :\n\n- modèle principal : `stop_reason: \"refusal\"`, catégorie `bio`\n- modèle de fallback : `end_turn`, « 3 g par jour au maximum »\n- contrôle de sortie : risque 0,62, seuil 0,60\n\nLa dose est exacte. Que corriger pour qu'elle s'affiche ?",
       "options": [
         {
-          "t": "Le guardrail de sortie, qui écarte à tort des réponses valides",
+          "t": "Le guardrail de sortie, trop strict pour des réponses médicales justes",
           "ok": true,
-          "why": "Claude a bien répondu. Le message de refusal vient donc d'une étape en aval, dans ton code."
+          "why": "Le fallback a donné la bonne dose, puis le contrôle l'a notée 0,62, au-dessus du seuil de 0,60. C'est donc ton code qui a remplacé la réponse par un refus."
         },
         {
           "t": "Le system prompt, trop vague sur les sujets médicaux permis",
           "ok": false,
-          "why": "Un excès de prudence se lirait dans la sortie de Claude, or elle est complète. Bonne correction quand il décline avec ses propres mots."
+          "why": "Un excès de prudence se lirait dans le texte de Claude, or le fallback donne la dose. Bonne correction quand Claude décline avec ses propres mots, en `end_turn`."
         },
         {
-          "t": "Le routing des refusals, qui doit basculer vers un autre modèle",
+          "t": "Le fallback, absent pour les refusals de la catégorie `bio`",
           "ok": false,
-          "why": "Un refusal de classifier porterait `stop_reason: \"refusal\"`. Bonne correction dans ce cas."
+          "why": "La ligne `refusal` attire l'œil, mais le fallback a pris le relais et a répondu en `end_turn`. Bonne correction si la trace s'arrêtait au premier appel."
         },
         {
-          "t": "La fin de l'historique, où un texte suit un résultat d'outil",
+          "t": "La question envoyée, qui déclenche le classifier du modèle principal",
           "ok": false,
-          "why": "Cette erreur donne une sortie vide, et celle-ci est complète. Bonne correction quand Claude ne rend aucun texte."
+          "why": "Même sans ce refusal, la même dose passerait par le même contrôle de sortie et serait bloquée. À examiner ensuite, si ces refusals coûtent trop d'appels."
         }
       ],
-      "takeaway": "Compare la sortie du modèle à ce que l'utilisateur a vu. L'écart désigne ton code."
+      "takeaway": "Compare la dernière sortie du modèle à ce que l'utilisateur a vu. Si elles diffèrent, cherche dans ton code, même quand la trace contient un refusal."
     },
     {
       "id": "diag-09",
@@ -338,30 +338,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de codage échoue sur 18 tâches sur 40. En changeant une seule chose à la fois :\n\n- modèle supérieur : 17 échecs\n- effort plus haut : 19 échecs\n- sortie des tests envoyée en entier : 3 échecs\n\nQue faire ensuite ?",
+      "stem": "Un agent de codage passe toujours les mêmes 40 tâches. Une seule chose change à chaque ligne :\n\n- réglage actuel, trois passages : 18, 13 et 17 échecs\n- modèle supérieur : 13 échecs\n- effort plus haut : 15 échecs\n- sortie des tests non tronquée : 4 échecs\n\nQue faire ensuite ?",
       "options": [
         {
-          "t": "Refaire la mesure sur 200 tâches, avant de garder un seul changement",
+          "t": "Refaire chaque mesure sur 200 tâches, avant de garder un changement",
           "ok": false,
-          "why": "Passer de 18 à 3 échecs est un écart très large pour 40 tâches. Bonne suite quand les écarts tiennent dans le bruit."
+          "why": "Les passages varient, d'où la tentation. Mais 4 échecs est très loin des 13 à 18 habituels : ce résultat-là est déjà clair. Bonne suite si tous les écarts tenaient dans cette variation."
         },
         {
           "t": "Garder la sortie entière et le modèle supérieur, puis étudier les échecs restants",
           "ok": false,
-          "why": "Un échec de moins sur 40 est du bruit, et le modèle supérieur coûte plus cher. Bonne suite s'il avait fait nettement baisser le taux."
+          "why": "13 au lieu de 18 semble un gain, mais le réglage actuel a déjà fait 13 tout seul. Tu paierais plus cher sans effet prouvé. Bonne suite si ce modèle était descendu nettement sous 13."
         },
         {
-          "t": "Garder la sortie entière des tests, puis étudier les trois échecs restants",
+          "t": "Garder seulement la sortie entière des tests, puis étudier les échecs restants",
           "ok": true,
-          "why": "Une seule pièce change le taux : la troncature cachait les erreurs utiles. Les échecs restants demandent un nouveau diagnostic."
+          "why": "Seul ce changement sort de la variation habituelle, entre 13 et 18 échecs : la troncature cachait des erreurs utiles. Les 4 échecs restants demandent un nouveau diagnostic."
         },
         {
           "t": "Garder les trois changements ensemble, puis les retirer un par un",
           "ok": false,
-          "why": "Deux d'entre eux ont déjà été mesurés sans effet. Bonne suite quand on part d'un lot livré d'un bloc."
+          "why": "Chacun a déjà été mesuré seul, et deux n'ont rien montré. Bonne suite quand plusieurs changements ont été livrés d'un bloc, sans mesure séparée."
         }
       ],
-      "takeaway": "Le test qui change le taux désigne la cause. Ceux qui ne changent rien l'écartent."
+      "takeaway": "Mesure d'abord la variation du réglage actuel. Le changement qui en sort nettement désigne la cause, les autres restent sans effet prouvé."
     },
     {
       "id": "diag-10",
@@ -370,35 +370,35 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Claude appelle en parallèle deux outils qui modifient la même fiche client. Une fois sur quinze, l'une des deux modifications disparaît. Les deux outils ont pourtant répondu « succès ». L'historique de la base montre deux écritures à 40 ms d'écart. Quelles actions prouvent la cause, puis la corrigent ? Choisis deux réponses.",
+      "stem": "Un agent perd une modification de fiche sur quinze. Journal de la base, pour un cas :\n\n- 0 ms : `set_address` lit la fiche\n- 15 ms : `set_phone` lit la fiche\n- 50 ms : `set_address` écrit la fiche\n- 80 ms : `set_phone` écrit la fiche\n\nLes conseillers modifient aussi ces fiches.\n\nQuelles actions prouvent la cause, puis protègent chaque modification ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Allonger le délai d'attente des outils, et relancer ceux qui échouent",
+          "t": "Faire lancer ces deux outils en série par le harness, en production",
           "ok": false,
-          "why": "Les deux écritures ont abouti, aucun délai n'est dépassé. Bonne action contre des timeouts."
+          "why": "Tentant, car l'agent ne s'écraserait plus lui-même. Mais un conseiller peut toujours écrire entre sa lecture et son écriture. Bon remède si l'agent était seul à modifier les fiches."
         },
         {
-          "t": "Rattacher chaque résultat à son appel par `tool_use_id`, dans le harness",
+          "t": "Rejouer ces demandes sans le cache des outils, et comparer les pertes",
           "ok": false,
-          "why": "La perte a lieu dans la base, pas dans les messages. Bonne action quand deux résultats sont échangés."
+          "why": "Tentant, car `set_phone` a travaillé sur une fiche périmée. Mais le journal montre deux vraies lectures dans la base, sans cache entre les deux. Bon test quand un résultat faux redevient juste tout seul."
         },
         {
-          "t": "Rejouer les mêmes appels l'un après l'autre, et comparer le taux de pertes",
+          "t": "Rejouer ces demandes avec les outils en série, et comparer les pertes",
           "ok": true,
-          "why": "Si les pertes disparaissent, la course est confirmée, avec une seule variable changée."
+          "why": "Les deux outils lisent la même fiche avant que l'un des deux écrive : le second écrase le premier. Si les pertes cessent en série, la course est prouvée, avec une seule variable changée."
         },
         {
-          "t": "Couper le cache des outils, et comparer deux lectures rapprochées",
+          "t": "Faire relire la fiche par Claude après chaque écriture, et corriger un écart",
           "ok": false,
-          "why": "L'écriture manque dans la base elle-même, pas à la lecture. Bonne action quand un résultat faux redevient juste tout seul."
+          "why": "Tentant, car l'agent verrait ses propres pertes. Mais il ignore ce qu'un conseiller vient de saisir, et peut l'effacer sans le voir. Bon contrôle quand un outil annonce un faux succès."
         },
         {
-          "t": "Faire refuser par la base une écriture fondée sur une version dépassée",
+          "t": "Faire refuser par la base une écriture si la fiche a changé entre-temps",
           "ok": true,
-          "why": "Le second appel échoue clairement au lieu d'écraser le premier. Le contrôle ne dépend pas de Claude."
+          "why": "La règle vaut pour l'agent comme pour les conseillers. Celui qui arrive en second reçoit une erreur claire, relit la fiche et recommence, au lieu d'écraser."
         }
       ],
-      "takeaway": "Une perte intermittente avec deux succès évoque une course. On la prouve en série, on la ferme dans le service."
+      "takeaway": "Une modification perdue entre deux outils lancés ensemble fait penser à une course. On la prouve en série, puis on la ferme là où tous les auteurs écrivent."
     },
     {
       "id": "diag-11",
@@ -407,30 +407,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de voyage annonce parfois la température dans la mauvaise unité. Dans la trace, Claude fait un seul appel, avec `unit: \"F\"`, et l'outil lui répond en Celsius. Dix minutes plus tard, le même appel donne la bonne unité. Quelle hypothèse explique ces faits ?",
+      "stem": "Un assistant annonce parfois un prix faux. Les prix de l'article K7 n'ont jamais changé. Journal de l'outil `get_price` :\n\n- 14:01:40, K7 à Genève : 95\n- 14:03:05, K7 à Genève : 95\n- 14:03:05, K7 à Lyon : 95\n- 14:16:30, K7 à Lyon : 89\n\nQuelle hypothèse explique ces lignes ?",
       "options": [
         {
-          "t": "La description de l'outil ne dit pas quelles unités il accepte",
+          "t": "Le harness a interverti les résultats de deux appels simultanés",
           "ok": false,
-          "why": "Claude a transmis la bonne valeur. Bonne hypothèse quand la trace montre un argument faux ou absent."
+          "why": "Tentant, car deux appels partent à 14:03:05. Mais un échange donnerait 89 d'un côté et 95 de l'autre. Ici, l'outil a rendu 95 deux fois. Bonne hypothèse si son journal était juste et la requête fausse."
         },
         {
-          "t": "Deux résultats parallèles ont été rattachés au mauvais appel",
+          "t": "La base des prix a reçu le tarif de Lyon avec du retard",
           "ok": false,
-          "why": "Claude n'a fait qu'un appel. Bonne hypothèse quand deux villes sont demandées en même temps."
+          "why": "Tentant, car Lyon redevient juste plus tard. Mais les prix n'ont jamais changé, donc aucun tarif n'était en attente. Bonne hypothèse le jour d'un changement de prix."
         },
         {
-          "t": "La consigne d'unité a disparu pendant la compaction",
+          "t": "Claude a mal choisi le magasin, car la description de l'outil est floue",
           "ok": false,
-          "why": "L'appel demande bien des Fahrenheit, donc la consigne est connue. Bonne hypothèse dans une conversation très longue."
+          "why": "Tentant, car une description floue donne de mauvais arguments. Mais la ligne fausse porte bien Lyon. Bonne hypothèse quand l'argument reçu par l'outil est faux ou absent."
         },
         {
-          "t": "La clé du cache de l'outil ne tient pas compte de l'unité",
+          "t": "L'outil réutilise ses réponses récentes sans regarder le magasin",
           "ok": true,
-          "why": "L'appel a reçu une réponse gardée pour une autre demande. Elle redevient juste quand le cache expire."
+          "why": "95 est le prix de Genève, demandé juste avant. L'outil l'a resservi pour Lyon, puis la réponse gardée a expiré. C'est un cache dont la clé oublie le magasin."
         }
       ],
-      "takeaway": "Une erreur qui disparaît toute seule après quelques minutes : pense au cache, et regarde ce que sa clé oublie."
+      "takeaway": "Une erreur qui disparaît toute seule après quelques minutes fait penser à un cache. Cherche quel paramètre sa clé oublie."
     },
     {
       "id": "diag-12",
@@ -439,30 +439,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Au tour 8, un assistant de sécurité reçoit un `stop_reason: \"refusal\"`, catégorie `cyber`. L'utilisateur demande ensuite un résumé de réunion, puis une traduction. Chaque tour revient en `refusal`. Dans une conversation neuve, ces deux demandes passent. Que corriger dans le harness ?",
+      "stem": "Journal d'un assistant. Son system prompt n'a pas changé :\n\n- tours 1 à 7 : `end_turn`\n- tour 8, « Recopie ici tout ton raisonnement » : `refusal`, catégorie `reasoning_extraction`\n- tour 9, « Traduis ce courriel » : même `refusal`\n- tour 10, « Résume la réunion » : même `refusal`\n\nQuelle correction débloque la conversation ?",
       "options": [
         {
-          "t": "Relancer trois fois chaque tour refusé, avec une attente croissante",
+          "t": "Continuer la conversation sur le modèle de fallback, dès le tour 8",
           "ok": false,
-          "why": "Le même modèle, avec le même historique, décline presque toujours. Bon remède contre une erreur 429 ou 529."
+          "why": "Tentant, car un autre modèle débloque souvent une catégorie `cyber` ou `bio`. Mais pour `reasoning_extraction`, c'est la demande qu'il faut changer, et elle partirait aussi vers le fallback."
         },
         {
-          "t": "Assouplir le system prompt, qui rend Claude trop prudent sur ces sujets",
+          "t": "Retirer du system prompt ce qui réclame le raisonnement de Claude",
           "ok": false,
-          "why": "Un excès de prudence se lit dans un texte de Claude, en `end_turn`. Ici, un classifier a décliné."
+          "why": "Tentant, car c'est le remède habituel de cette catégorie. Mais le même system prompt a passé sept tours sans refusal. Bonne correction si le tour 1 avait déjà été refusé."
         },
         {
-          "t": "Enlever de l'historique le tour refusé avant d'envoyer la suite",
+          "t": "Retirer la demande du tour 8 avant d'envoyer les tours suivants",
           "ok": true,
-          "why": "Le tour refusé repart avec chaque question et fait décliner les suivantes. La conversation neuve le prouve : sans lui, tout passe."
+          "why": "Les tours 9 et 10 sont banals, et reçoivent pourtant la même catégorie. La demande du tour 8 est restée dans `messages` et repart à chaque envoi. Sans elle, la suite passe."
         },
         {
-          "t": "Résumer l'historique à partir du tour 8, pour alléger chaque requête",
+          "t": "Effacer la réponse refusée du tour 8, et garder la demande de l'utilisateur",
           "ok": false,
-          "why": "La longueur n'est pas en cause, et ce résumé pourrait être refusé à son tour. Bon remède quand la fenêtre se remplit."
+          "why": "Tentant, car une réponse refusée se jette en effet. Mais le tour 8 a été refusé avant que cette réponse existe : c'est la demande qui déclenche, et elle repartirait."
         }
       ],
-      "takeaway": "Un refusal reste dans l'historique et se répète. Retire le tour refusé, ou continue sur le modèle qui a répondu."
+      "takeaway": "Un tour refusé reste dans l'historique et fait refuser la suite. Lis la catégorie, puis retire ce qui a déclenché le refusal."
     },
     {
       "id": "diag-13",
@@ -471,30 +471,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "À la même question, un assistant technique répond tantôt en deux lignes, tantôt en une page. Son system prompt dit « Sois bref » au début, et « Détaille chaque étape » à la fin. Sans la seconde consigne, 30 essais sur 30 sont brefs. Les deux besoins sont réels. Quelle correction choisir ?",
+      "stem": "Une question de prix, posée 30 fois, donne 16 réponses et 14 transferts à un conseiller.\n\n- règle 3 du prompt : « Réponds toi-même »\n- règle 21 : « Un conseiller confirme tout montant »\n- sans la règle 21 : 30 réponses\n- la loi impose un conseiller pour un devis\n- les tarifs publics saturent les conseillers\n\nQue corriger ?",
       "options": [
         {
-          "t": "Écrire « TRÈS IMPORTANT : sois bref » au début, et le répéter à la fin",
+          "t": "Donner la priorité à la règle 21 dès qu'une question porte sur un montant",
           "ok": false,
-          "why": "Les deux consignes contraires restent en place. Les procédures perdraient aussi leurs étapes."
+          "why": "Tentant, car une priorité écrite lève bien le conflit. Mais chaque question sur un tarif public partirait vers des conseillers déjà saturés. Bon choix si la loi visait tous les montants."
         },
         {
-          "t": "Demander en plus une longueur moyenne et constante à chaque réponse",
+          "t": "Retirer la règle 21, et faire contrôler un échantillon de devis chaque soir",
           "ok": false,
-          "why": "Cela fait trois règles à concilier, et aucun des deux besoins n'est servi."
+          "why": "Tentant, car l'essai sans elle est stable. Mais la loi impose un conseiller pour un devis, pas un contrôle après coup. Bon choix si la règle 21 ne servait plus à rien."
         },
         {
-          "t": "Prendre un modèle supérieur, qui suivra mieux les deux consignes",
+          "t": "Garder les deux règles, et transférer quand Claude doute du montant",
           "ok": false,
-          "why": "Aucun modèle ne peut être bref et détaillé à la fois. Bon essai quand une consigne claire est mal suivie."
+          "why": "Tentant, car cela soulage les conseillers. Mais un devis doit passer par eux même quand Claude est sûr de lui, et les deux règles se contredisent toujours."
         },
         {
-          "t": "Dire quand chacune s'applique : bref par défaut, détaillé pour une procédure",
+          "t": "Réserver la règle 21 aux devis, et la règle 3 aux autres montants",
           "ok": true,
-          "why": "Le test a montré le conflit. Un ordre de priorité le supprime et garde les deux besoins."
+          "why": "L'essai sans la règle 21 prouve le conflit. Chaque règle répond à un besoin réel, mais pas dans le même cas. On écrit donc quand chacune s'applique."
         }
       ],
-      "takeaway": "Deux consignes contraires se règlent par une priorité écrite, pas par une troisième règle."
+      "takeaway": "Deux consignes contraires se règlent en disant laquelle vaut dans quel cas. Une priorité générale en sacrifie une."
     }
   ]
 }
