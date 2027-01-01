@@ -6,7 +6,7 @@ globalThis.VIDEO = (() => {
     e = (s) => String(s).replace(/ (?=[:;?!»%$])|(?<=«) |(?<=\d) (?=\d{3})/g, '\u00a0').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const VITESSES = [1, 1.25, 1.5, 2], TAILLE = { paysage: [960, 540], portrait: [540, 720] };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, virgule = (v) => String(v).replace('.', ',');
-  const ICO = { joue: '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>', haut: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>', bas: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5"/></svg>', muet: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg>', plein: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' };
+  const ICO = { joue: '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>', haut: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>', bas: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5"/></svg>', muet: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg>', plein: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', lampe: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500h6M10 21h4M12 3a6 6 0 0 1 3.500 10.900c-.700.600-1 1.300-1 2.100h-5c0-.800-.300-1.500-1-2.100A6 6 0 0 1 12 3z"/></svg>' };
 
   /* Les images. Chaque élément porte ses heures : data-a il apparaît, data-on il s'allume, data-mal il passe au rouge, data-barre il est barré. */
   const h = (o) => ['a', 'on', 'mal', 'barre'].map((k) => (o[k] == null ? '' : ` data-${k}="${o[k]}"`)).join('');
@@ -89,7 +89,7 @@ globalThis.VIDEO = (() => {
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
       <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<button type="button" tabindex="-1" data-t="${p.t}">${e(p.mot)}</button>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`).join('')}</div>
         <button class="v-go"><i>${ICO.joue}</i><span>${e(titre)} <b>${mmss(fini)}</b></span></button>
-        <div class="v-apres" hidden>${suites.map(([nom], k) => `<button class="btn${k ? '' : ' pri'}" data-suite="${k}">${e(nom)}</button>`).join('')}<button class="btn" data-v="revoir">Revoir</button></div></div>
+        <div class="v-apres" hidden>${suites.length ? `<button class="btn pri v-une" data-suite="0">${ICO.lampe}<span></span></button>` : ''}<div class="v-autres">${suites.slice(1).map(([nom], k) => `<button class="btn" data-suite="${k + 1}">${e(nom)}</button>`).join('')}<button class="btn" data-v="revoir">Revoir</button></div></div></div>
       <p class="v-msg" role="status" hidden></p><p class="v-st"></p>
       <div class="v-barre"><button class="v-pp" aria-label="Lire">${ICO.joue}</button><span class="v-temps">0:00</span>
         <span class="v-ligne"><input type="range" min="0" max="${fini}" step="0.1" value="0" aria-label="Avancer dans la vidéo">${V.plans.slice(1).map((p) => `<i style="left:${(p.t / fini) * 100}%"></i>`).join('')}</span>
@@ -177,7 +177,9 @@ globalThis.VIDEO = (() => {
     let garde = 0; const marque = () => { if (!son.src) return; const t = son.currentTime; garde = t; retient?.(t > 8 && t < fini - 15 ? Math.round(t) : 0); };
     son.addEventListener('timeupdate', () => { if (Math.abs(son.currentTime - garde) > 5) marque(); if (document.hidden) return; montre(son.currentTime); heure(son.currentTime); });
     son.addEventListener('pause', marque);
-    son.addEventListener('ended', () => { apres.hidden = false; montre(fini); heure(fini); retient?.(0); });
+    son.addEventListener('ended', () => { nomme(); apres.hidden = false; montre(fini); heure(fini); retient?.(0); });
+    /* Le bouton du milieu peut changer de nom entre le début et la fin de la vidéo : son nom est alors une fonction. */
+    const nomme = () => { const x = $('.v-une span'), n = suites[0]?.[0]; if (x) x.textContent = typeof n === 'function' ? n() : n; }; nomme();
     const regle = (v) => { vit = v; son.defaultPlaybackRate = son.playbackRate = v; tous('[data-vit]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.vit === v)); };
 
     go.onclick = lit; pp.onclick = bascule; toile.onclick = (ev) => { const b = ev.target.closest('.v-mots button'); if (b) return aller(+b.dataset.t); if (!ev.target.closest('a')) bascule(); };
