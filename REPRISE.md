@@ -101,6 +101,7 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 **Raclette Palace**
 - L'hôtel, ses personnages et ses répliques viennent de lui.
 - Raclette à volonté au restaurant, de 19 h à 23 h. Il n'y a **pas** d'appareil dans les chambres : c'était dit avant, et ça contredisait la règle.
+- Derrière les deux fenêtres du rez-de-chaussée, deux clients font une raclette, en ombres (1er janvier 2027). **Pas de fromage qui coule sur le bâtiment** : refusé.
 - C'est la première étape, obligatoire. Tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel : « Celui-là en premier ».
 
 **Ville**
