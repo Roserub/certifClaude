@@ -238,7 +238,12 @@
 .v-go:hover i{scale:1.1}
 .v-go svg{width:30px;height:30px;fill:currentColor}
 .v-go span{font-weight:700;font-size:1.05rem}.v-go b{font-variant-numeric:tabular-nums;color:var(--lampe);margin-left:.4rem}
-.v-apres{position:absolute;left:0;right:0;bottom:0;height:56%;align-content:center;padding:0 1rem;z-index:3;display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap}
+/* La fin d'une vidéo : un seul grand choix au milieu, le reste en petit dessous. */
+.v-apres{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;padding:0 1rem}.v-ecran:has(.v-rideau p) .v-apres{top:36%}.vp[data-forme=portrait] .v-ecran:has(.v-rideau p) .v-apres{top:43%;gap:1rem}
+.v-apres .v-une{min-height:66px;padding:.8rem 2rem;gap:.7rem;border-radius:18px;font-size:1.4rem;font-weight:800;box-shadow:0 0 0 5px rgb(255 203 140/.28),0 0 38px 8px rgb(255 160 90/.55);animation:v-appel 2.4s ease-in-out infinite}
+.v-une svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}@keyframes v-appel{50%{box-shadow:0 0 0 9px rgb(255 203 140/.14),0 0 56px 14px rgb(255 160 90/.75)}}
+.v-autres{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}.v-autres .btn{min-height:44px;padding:.35rem .85rem;font-size:.92rem;border-radius:11px;background:rgb(20 10 40/.86)}
+@media(prefers-reduced-motion:reduce){.v-apres .v-une{animation:none}}
 .v-st{margin:0;padding:.6rem 1rem .2rem;min-height:3.9em;text-align:center;font-size:1.05rem;line-height:1.42;text-wrap:balance}
 .v-st[hidden]{display:none}
 .v-msg{margin:0;padding:.6rem 1rem 0;text-align:center;color:var(--ink-2)}
