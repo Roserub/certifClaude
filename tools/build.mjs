@@ -49,7 +49,7 @@ async function main() {
   const parts = json('content/parts.json'), bp = json('content/blueprint.json');
   const textesDe = (id) => fs.existsSync(`content/textes/${id}.json`) ? json(`content/textes/${id}.json`) : (console.warn(`textes : il manque ${id}`), undefined);
   const films = videos(), PALACE = 'raclette-palace';
-  /* Le chrono du mode au hasard : les secondes de réflexion (calcul compris) de chaque question. Sans entrée, la page en compte 9. */
+  /* Le chrono du mode Flash : les secondes de réflexion (calcul compris) de chaque question. Sans entrée, la page en compte 9. */
   const reflexions = json('content/chrono.json');
   /* paquets : un fichier par nom, avec ce qu'il contient. « mods, quiz, cards… » : ce que la page garde d'emblée. */
   const paquets = {}, tpl = [], mods = {}, quiz = {}, cards = {}, textes = {}, lus = {}, uniques = new Map();

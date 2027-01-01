@@ -51,7 +51,7 @@ if (!part) {
   if (vues !== attendues) { bad++; console.log('chaînes dans la correction', `${vues} au lieu de ${attendues}`); }
   await p.close();
 }
-/* Au hasard : à zéro, la question est fermée et comptée ratée ; fenêtre fermée, plus rien ne court. */
+/* Flash : à zéro, la question est fermée et comptée ratée ; fenêtre fermée, plus rien ne court. */
 if (!part) {
   const p = await b.newPage(); await p.clock.install(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}')); await p.goto('about:blank'); await p.goto(url);
   const notes = () => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('certifclaude.v1')).q || {}).map((r) => r.last).join());
@@ -62,7 +62,7 @@ if (!part) {
   if (ouvertes || perdu !== '0') { bad++; console.log('chrono écoulé', ouvertes, 'réponses encore ouvertes, notes', perdu); }
   await p.click('#jeu-x'); await p.click('header [data-jeu]'); await p.waitForSelector('#jeu .chrono'); await p.click('#jeu-x'); await p.clock.fastForward(61000);
   if (await notes() !== '0') { bad++; console.log('le chrono court encore, fenêtre fermée'); }
-  /* « Chill » ajoute 20 s, et le réglage reste au rechargement. */
+  /* « Chrono Chill » ajoute 20 s, et le réglage reste au rechargement. */
   await p.click('#menu'); await p.click('[data-chill="1"]'); await p.reload(); await p.click('header [data-jeu]'); await p.waitForSelector('#jeu[open] .chrono'); const large = +(await p.textContent('#jeu .chrono b'));
   if (large < 40) { bad++; console.log('chrono : « Chill » n’ajoute pas 20 s', large); }
   await p.close();
