@@ -9,7 +9,7 @@
 | Leçon | Images | Voix | Durée |
 |---|---|---|---|
 | Introduction (`intro`) | fait | homme, fait | 5 min 11 |
-| Les deux examens, mode d'emploi (`deux-examens`) | fait | femme, à faire | 2 min 31 (estimée) |
+| Les deux examens, mode d'emploi (`deux-examens`) | fait | femme, à faire | 2 min 39 (estimée) |
 
 ## Le socle
 
