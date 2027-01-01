@@ -1,5 +1,5 @@
 /* Décors propres à une leçon (decors.js) : la scène derrière le titre et la vidéo, son bâtiment en grand, et les personnages qu'elle présente. */
-.decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) 150px;background:var(--fond)}
+.decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) 270px;background:var(--fond)}
 .mod>.decor{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}
 /* Seul le dessin du fond reste immobile : la vidéo, posée dans le même cadre, garde ses animations. */
 .d-art *,.d-gens *{animation:none!important}.decor.sans-film{padding-bottom:350px}.decor.sans-film>.tete{margin-bottom:0}.mod>.decor.sans-film{margin-bottom:1.6rem}.mod>.decor.d-tool-use>.tete{padding-top:4.6rem}
@@ -24,7 +24,7 @@
   .d-gens{position:absolute;right:calc(50% + 524px);bottom:44px;margin:0;gap:1rem}.d-gens figure{width:clamp(120px,9vw,180px)}
 }
 @media(max-width:700px){
-  .decor{padding-bottom:110px}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
+  .decor{padding-bottom:200px}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
   .decor .d-bat{order:-1;width:fit-content;justify-self:center}.d-bat img{height:250px}
   .d-art .d-tel{display:block}.d-art .d-sol{height:170px}.d-art .d-g,.d-art .d-d{width:46vw;opacity:.75}
   .decor .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}
@@ -32,3 +32,6 @@
 }
 @media print{.decor{background:none}.d-art,.d-gens,.d-bat{display:none!important}}
 @media(max-width:700px){.d-mcp-production .d-art .d-ciel{opacity:.3}}
+/* V3 : le bâtiment n'est plus dessiné en haut des leçons (sa place reste, pour les décors) ; au téléphone, les côtés ne passent plus sous la vidéo. */
+.decor .d-bat{visibility:hidden}
+@media(max-width:700px){.decor .d-art .d-g,.decor .d-art .d-d{display:none}}
