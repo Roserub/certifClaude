@@ -238,6 +238,8 @@ function effects(mx) {
     tap: (t) => note('tap', stroll(), t, 0.3),
     nav: (t) => { const m = stroll() - 5; note('open', m, t, 0.28); note('open', m + 7, t + 0.07, 0.24); },
     suite: (t) => note('suite', stroll(), t, 0.1, { d: 0.12 }),
+    /* Précédente et Suivante d'un examen : entendu des dizaines de fois, donc tout bas, et jamais deux fois de suite pareil (instrument et motif). */
+    tourne: (t) => { touches.tourne = TIMBRES.tap((x) => x.i !== touches.tourne).i; const m = stroll(), motifs = [[0], [0], [0, 4], [0, -5], [-3, 0]], k = motifs[Math.floor(r() * motifs.length)]; k.forEach((d, i) => note('tourne', m + d, t + i * 0.07, 0.17, { d: 0.14 })); },
     primary: (t) => [62, 69, 74].forEach((m, i) => note('primary', m, t + i * 0.06, 0.24)),
     /* Chaque réponse a sa note : A, B, C et D montent. */
     option: (t, d) => { const i = clamp(d.index || 0, 0, 5); note('tap', [62, 65, 69, 72, 74, 77][i], t, 0.34, { pan: -0.2 + 0.13 * i }); },
