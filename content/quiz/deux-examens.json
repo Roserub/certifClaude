@@ -38,9 +38,9 @@
    "stem": "Hier, Albert s'est trompé sur l'heure de fin de la raclette à volonté. Il veut revoir la question avant de l'oublier. Où va-t-il ?",
    "options": [
     {
-     "t": "Dans Ma séance",
+     "t": "Dans « Séance »",
      "ok": true,
-     "why": "Ma séance remet d'abord les erreurs devant toi."
+     "why": "« Séance » remet d'abord les erreurs devant toi."
     },
     {
      "t": "Sur la lune, en haut de l'écran",
@@ -58,7 +58,7 @@
      "why": "Personne n'a sa copie : la progression reste dans son navigateur."
     }
    ],
-   "takeaway": "Une erreur ? Ma séance la remet devant toi en premier."
+   "takeaway": "Une erreur ? « Séance » la remet devant toi en premier."
   }
  ],
  "cards": []

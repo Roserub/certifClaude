@@ -12,7 +12,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 
 ## Réviser avec le site
 
-- **Ma séance** (`#/seance`) : douze questions choisies. Les erreurs d'abord (la moitié au plus), puis les réponses justes arrivées à échéance (1, 3, 7, 16 puis 35 jours, sans jamais l'afficher), puis quelques neuves des leçons commencées. Dessous : un domaine précis, les points faibles, les erreurs, tout Architecte ou tout Développeur.
+- **Séance** (`#/seance`) : douze questions choisies. Les erreurs d'abord (la moitié au plus), puis les réponses justes arrivées à échéance (1, 3, 7, 16 puis 35 jours, sans jamais l'afficher), puis quelques neuves des leçons commencées. Dessous : un domaine précis, les points faibles, les erreurs, tout Architecte ou tout Développeur.
 - **Vidéos** : la position est gardée par leçon (« Reprendre à 3:12 »). Les noms du bandeau se touchent pour changer de partie ; au clavier, Page préc. et Page suiv.
 - **Clavier** : 1 à 9 répondent à la question à l'écran (Entrée valide un choix multiple) ; en ville, gauche, droite et Entrée ; sur une carte retournée, 1 et 2.
 - **Téléphone** : sous la vidéo d'une leçon, trois volets (Questions, ouvert à l'arrivée, puis Détail et Cartes), un seul affiché à la fois ; le détail se lit partie par partie, comme sur PC. Une carte retournée se pousse à droite (acquis) ou à gauche (à revoir).

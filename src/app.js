@@ -77,7 +77,7 @@ const GAGS = ["Ça grésille. C'est du néon, c'est son charme.", 'Je lis un mil
 const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/programme/${o[0]}" title="${e(OBJ[o]?.en || '')}">${o}</a>`).join(' ');
 
 /* ---------- Langue des questions : le français pour apprendre, l'anglais pour s'entraîner ----------
-   « lang » (menu) vaut partout ; « langSe » (Ma séance) ne vaut que là, et suit le menu tant qu'on n'y a pas touché. Les explications restent en français. */
+   « lang » (menu) vaut partout ; « langSe » (Séance) ne vaut que là, et suit le menu tant qu'on n'y a pas touché. Les explications restent en français. */
 /* Drapeaux dessinés : Windows n'affiche pas ceux des emoji, on y lirait « FR » et « GB ». */
 const DRAPEAUX = Object.fromEntries(Object.entries({
   fr: '<path fill="#fff" d="M0 0h60v40H0z"/><path fill="#0a3ba0" d="M0 0h20v40H0z"/><path fill="#e8344a" d="M40 0h20v40H40z"/>',
@@ -350,7 +350,7 @@ function home() {
     <p class="devise">Ici, le courant se paie en bonnes réponses.</p>
     <h2>Où tu en es</h2><div class="pret">${ks.map((k) => `<a class="${k}" href="#/programme/${k}"><span class="gros">${pct(examM(k))}</span><strong>${D.bp[k].code}</strong><span class="nom">${D.bp[k].titre}</span><small>Selon tes réponses et le poids officiel de chaque domaine.</small><span class="doms" aria-hidden="true">${D.bp[k].domains.map((d) => `<i style="--k:${d.weight};--v:${Math.round(domM(d) * 100)}%"></i>`).join('')}</span></a>`).join('')}</div>
     <div class="murs mur-b" style="margin-top:clamp(3rem,6vw,5rem)"><div class="jouets">
-      <a class="jouet" href="#/seance">${signe('horloge', { c: 'jaune' })}<b>Ma séance</b><span>${(() => { const n = tirage().attente; return n ? `${pl(n, 'question')} à revoir` : 'Douze questions, ou un domaine précis'; })()}</span></a>
+      <a class="jouet" href="#/seance">${signe('horloge', { c: 'jaune' })}<b>Séance</b><span>${(() => { const n = tirage().attente; return n ? `${pl(n, 'question')} à revoir` : 'Douze questions, ou un domaine précis'; })()}</span></a>
       <button class="jouet" data-jeu="tout">${signe('eclair', { c: 'jaune' })}<b>Flash</b><span>N'importe laquelle, contre la montre.</span></button>
       <button class="jouet${ratees ? '' : ' eteint'}" data-jeu="miss"${ratees ? '' : ' disabled'}>${signe('cible', { c: 'rouge' })}<b>Me venger</b><span>${ratees ? pl(ratees, 'question ratée', 'questions ratées') + ' à reprendre' : "Rien à venger. Pour l'instant."}</span></button>
       <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard acquise', 'flashcards acquises')} sur ${cartes.length}</span></a>
@@ -754,7 +754,7 @@ function enchaine(box, pool, bilan, apres, lang) {
   step(); return () => i < pool.length && sfx('quiz-leave');
 }
 
-/* ---------- Ma séance : ce qui risque de s'oublier revient avant le neuf ; dessous, les séries à la carte ---------- */
+/* ---------- Séance : ce qui risque de s'oublier revient avant le neuf ; dessous, les séries à la carte ---------- */
 /* Les réponses d'avant les échéances : justes, on les revoit trois jours après. */
 const echeance = (s) => s.due ?? (s.t || 0) + (s.last ? 3 * JOUR : 0);
 function tirage(n = 12) {
@@ -779,12 +779,12 @@ function serie(v, n) {
   return pool.map((q) => [Math.random() + (S.q[q.id]?.last === 1 ? 1 : 0), q]).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, n);
 }
 function seance() {
-  const p = page(`<h1>Ma séance</h1><p class="lead">Ce qui risque de s'oublier revient d'abord, puis un peu de neuf. Ou choisis ta série.</p><div id="se"></div>`, true), z = $('#se', p);
+  const p = page(`<h1>Séance</h1><p class="lead">Ce qui risque de s'oublier revient d'abord, puis un peu de neuf. Ou choisis ta série.</p><div id="se"></div>`, true), z = $('#se', p);
   if (!S.hotel) { z.innerHTML = `<div class="verdict"><b>Celui-là en premier.</b> La séance s'ouvre quand le Raclette Palace est allumé. <a class="btn pri" href="#/${PALACE}">Y aller</a></div>`; return; }
   const tableau = () => {
     const P = tirage(), objs = Object.keys(OBJ).filter((o) => (S.filter === 'all' || o[0] === S.filter) && QOBJ[o]?.length).map((o) => ({ o, m: mastery(o) })).sort((a, b) => a.m.v - b.m.v || b.m.n - a.m.n).slice(0, 5);
     const detail = [P.r && pl(P.r, 'erreur'), P.d && pl(P.d, 'à revoir', 'à revoir'), P.nv && pl(P.nv, 'nouvelle')].filter(Boolean).join(', ');
-    z.innerHTML = `<div class="se-lance"><p><b>${P.pool.length}</b> questions prêtes</p><p class="crumb">${detail || 'De quoi entretenir la mémoire.'}</p><p class="seg-t" id="se-lang">Langue des questions, pour Ma séance seulement</p>${choixLangue('data-se-lang', langueSeance(), 'se-lang')}<button class="btn pri" data-go>Lancer ma séance</button></div>
+    z.innerHTML = `<div class="se-lance"><p><b>${P.pool.length}</b> questions prêtes</p><p class="crumb">${detail || 'De quoi entretenir la mémoire.'}</p><p class="seg-t" id="se-lang">Langue des questions, pour « Séance » seulement</p>${choixLangue('data-se-lang', langueSeance(), 'se-lang')}<button class="btn pri" data-go>Lancer la séance</button></div>
       <div class="se-choix"><label>Ou un domaine précis<br><select id="t-d">${Object.values(DOM).map((d) => `<option value="${d.id}">${d.id}. ${e(d.fr)}</option>`).join('')}</select></label><label>Nombre<br><select id="t-n"><option>10</option><option>20</option><option>40</option></select></label><button class="btn pri" data-dom>Lancer la série</button></div>
       <div class="jouets lib">${SERIES.map(([v, d, c, t, x]) => `<button class="jouet" data-s="${v}">${signe(d, { c })}<b>${t}</b><span>${x}</span></button>`).join('')}</div><div id="vide" role="status"></div>
       <h2>Tes cinq points les plus faibles</h2><ol class="se-faibles">${objs.map(({ o, m }) => { const l = ORDER.find((i) => D.mods[i].o[0] === o) || ORDER.find((i) => D.mods[i].o.includes(o)); return `<li><span class="chip ${o[0]}">${o}</span><div><b>${e(OBJ[o].fr)}</b><span class="bar ${o[0]}"><i style="width:${Math.round(m.v * 100)}%"></i></span><small>${m.n ? `Maîtrise : ${pct(m.v)}` : 'Pas encore testé'}</small></div><p>${l ? `<a class="btn sm" href="#/m/${l}">La leçon</a>` : ''}<button class="btn sm" data-o="${o}">Questions</button></p></li>`; }).join('')}</ol>`;
