@@ -224,7 +224,7 @@ globalThis.VIDEO = (() => {
       const zero = document.createElement('button'); zero.className = 'btn sm v-zero'; zero.textContent = 'Depuis le début'; go.after(zero);
       zero.onclick = () => { voulu = avant = 0; zero.remove(); retient?.(0); vers(0); lit(); }; go.addEventListener('click', () => zero.remove(), { once: true }); pp.addEventListener('click', () => zero.remove(), { once: true });
     }
-    return { pause, va: vers, aller, arrete() { marque(); mort = true; pause(); drap?.pause(); cancelAnimationFrame(image); ro.disconnect(); document.removeEventListener('fullscreenchange', change); document.removeEventListener('visibilitychange', revient); verrou?.release().catch(() => {}); son.removeAttribute('src'); son.load(); if (url) URL.revokeObjectURL(url); } };
+    return { pause, va: vers, arrete() { marque(); mort = true; pause(); drap?.pause(); cancelAnimationFrame(image); ro.disconnect(); document.removeEventListener('fullscreenchange', change); document.removeEventListener('visibilitychange', revient); verrou?.release().catch(() => {}); son.removeAttribute('src'); son.load(); if (url) URL.revokeObjectURL(url); } };
   }
   return { monte };
 })();

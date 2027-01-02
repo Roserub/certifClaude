@@ -109,40 +109,38 @@ globalThis.FILM = (() => {
   const arrivees = () => { while (globalThis.FILM_ATTENTE?.length) { try { globalThis.FILM_ATTENTE.shift()(); } catch (e) { console.error(e); } } };
   const a = (id) => { arrivees(); return !!films[id]; };
 
-  /* Les titres se comparent sans la typographie (espaces insécables, apostrophes). */
-  const nu = (t) => t.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'"), parTitres = (Fm) => { const L = Object.fromEntries(Object.entries(Fm.plans).map(([t, f]) => [nu(t), f])); return (t) => L[nu(t)]; };
-  const contexte = (V, i, W, H, tel) => { const p = V.plans[i]; return { i, k: p.k || {}, blocs: p.blocs, titre: p.titre, t0: p.t, t1: V.plans[i + 1]?.t ?? V.duree, W, H, tel, duree: V.duree, V }; };
-
-  /* La salle d'un film : son fond et les murs d'un plan, sans rien de ce qui entre en scène. Le « Détail » d'une leçon la reprend (detail.js). */
+  /* La salle d'un film : son fond et les murs d'un plan, sans rien de ce qui entre en scène. Le « Détail » d'une leçon la reprend (detail.js).
+     Ses dégradés sont renommés : la vidéo de la même page porte les mêmes noms. */
   function salle(id, V, W, H) {
     arrivees(); const Fm = films[id]; if (!Fm) return null;
-    const tel = W < H, svg = document.createElementNS(SVG, 'svg');
-    for (const [a, v] of [['viewBox', `0 0 ${W} ${H}`], ['preserveAspectRatio', 'xMidYMax slice'], ['class', `f-salle f-${id}`], ['aria-hidden', 'true']]) svg.setAttribute(a, v);
+    const tel = W < H, i = Math.min(1, V.plans.length - 1), p = V.plans[i], nu = (t) => t.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'");
+    const c = { i, k: p.k || {}, blocs: p.blocs, titre: p.titre, t0: p.t, t1: V.plans[i + 1]?.t ?? V.duree, W, H, tel, duree: V.duree, V };
     let html = '';
-    try { html += Fm.fond ? `<g>${Fm.fond({ W, H, tel, duree: V.duree, V }).html}</g>` : ''; const i = Math.min(1, V.plans.length - 1), c = contexte(V, i, W, H, tel); html += `<g>${parTitres(Fm)(c.titre)?.(c).html || ''}</g>`; } catch (e) { console.error(id, e); }
-    svg.innerHTML = propre(`<defs>${Fm.defs || ''}</defs>${html}`, '-s');
+    try { html += Fm.fond ? `<g>${Fm.fond({ W, H, tel, duree: V.duree, V }).html}</g>` : ''; html += `<g>${Object.entries(Fm.plans).find(([t]) => nu(t) === nu(p.titre))?.[1](c).html || ''}</g>`; } catch (e) { console.error(id, e); }
+    const svg = document.createElementNS(SVG, 'svg');
+    for (const [a, v] of [['viewBox', `0 0 ${W} ${H}`], ['preserveAspectRatio', 'xMidYMax slice'], ['class', `f-salle f-${id}`], ['aria-hidden', 'true']]) svg.setAttribute(a, v);
+    svg.innerHTML = `<defs>${Fm.defs || ''}</defs>${html}`.replace(/(\sid=")([^"]+)"/g, '$1$2-s"').replace(/url\(#([^)]+)\)/g, 'url(#$1-s)');
     svg.querySelectorAll('[data-fx],[data-id],text,.f-qui,a').forEach((x) => x.remove());
     return svg;
   }
-  /* Deux films sur la même page ont les mêmes noms de dégradés : ceux d'un second exemplaire sont suffixés. */
-  const propre = (html, s) => (s ? html.replace(/(\sid=")([^"]+)"/g, `$1$2${s}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${s})`) : html);
 
   /* ---------- Le lecteur de films ---------- */
-  function monte(hote, id, V, { suffixe = '' } = {}) {
+  function monte(hote, id, V) {
     arrivees();
     const Fm = films[id];
     let forme = null, W, H, tel, svg, fondG, scenesG, dessusG, voixG, clip, fond = null, dessus = null, dit = '';
-    const scene_de = parTitres(Fm);
+    /* Les titres se comparent sans la typographie (espaces insécables, apostrophes). */
+    const nu = (t) => t.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'"), parTitre = Object.fromEntries(Object.entries(Fm.plans).map(([t, f]) => [nu(t), f])), scene_de = (t) => parTitre[nu(t)];
     const scenes = new Map(), lus = (g) => ({ fx: [...g.querySelectorAll('[data-fx]')], amb: [...g.querySelectorAll('[data-amb]')] });
-    const ctx = (i) => contexte(V, i, W, H, tel);
+    const ctx = (i) => { const p = V.plans[i]; return { i, k: p.k || {}, blocs: p.blocs, titre: p.titre, t0: p.t, t1: V.plans[i + 1]?.t ?? V.duree, W, H, tel, duree: V.duree, V }; };
     const outils = (g) => { const cache = {}; return (nom) => (cache[nom] ??= g.querySelector(`[data-id="${nom}"]`)); };
     const ajuste = (g) => g.querySelectorAll('text[data-max]').forEach((x) => { const l = x.getComputedTextLength?.() || 0, m = +x.dataset.max; if (l > m) { x.setAttribute('font-size', (+x.getAttribute('font-size') * m / l).toFixed(1)); } });
-    const couche = (html) => { const g = document.createElementNS(SVG, 'g'); g.innerHTML = propre(html, suffixe); return g; };
+    const couche = (html) => { const g = document.createElementNS(SVG, 'g'); g.innerHTML = html; return g; };
     function prepare(f) {
       forme = f; tel = f === 'portrait'; [W, H] = tel ? [480, 720] : [960, 540];
-      hote.innerHTML = propre(`<svg class="f-svg f-${id}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${Fm.defs || ''}<clipPath id="f-rideau"><rect x="-200" y="-200" width="${W + 400}" height="${H + 400}"/></clipPath></defs><g></g><g></g><g></g><g></g></svg>`, suffixe);
-      svg = hote.firstChild; [fondG, scenesG, dessusG, voixG] = [...svg.querySelectorAll(':scope>g')]; dit = ''; clip = svg.querySelector('clipPath[id^="f-rideau"]>rect'); scenes.clear();
-      const pose = (def, g) => { if (!def) return null; const s = def({ W, H, tel, duree: V.duree, V }); g.innerHTML = propre(s.html, suffixe); ajuste(g); return { s, ...lus(g), $: outils(g) }; };
+      hote.innerHTML = `<svg class="f-svg f-${id}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${Fm.defs || ''}<clipPath id="f-rideau"><rect x="-200" y="-200" width="${W + 400}" height="${H + 400}"/></clipPath></defs><g></g><g></g><g></g><g></g></svg>`;
+      svg = hote.firstChild; [fondG, scenesG, dessusG, voixG] = [...svg.querySelectorAll(':scope>g')]; dit = ''; clip = svg.querySelector('#f-rideau>rect'); scenes.clear();
+      const pose = (def, g) => { if (!def) return null; const s = def({ W, H, tel, duree: V.duree, V }); g.innerHTML = s.html; ajuste(g); return { s, ...lus(g), $: outils(g) }; };
       fond = pose(Fm.fond, fondG); dessus = pose(Fm.dessus, dessusG);
     }
     function scene(i) {
@@ -171,7 +169,7 @@ globalThis.FILM = (() => {
       const premiere = Math.min(...L.map((x) => x.a));
       if (L.length && premiere > debut + 0.3) for (const x of L) if (x.a < premiere + 0.1) for (const y of x.portes) if (+y.dataset.a > debut) y.dataset.a = debut.toFixed(2);
     }
-    function joue(sc, t, ta = t) {
+    function joue(sc, t) {
       if (sc.neuve) {
         Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g);
         /* Les pièces que le plan déplace lui-même sont d'abord mises à leur place de l'ouverture. */
@@ -179,7 +177,7 @@ globalThis.FILM = (() => {
         ouvreSur(sc);
       }
       for (const x of sc.fx) applique(x, t);
-      for (const x of sc.amb) continu(x, ta);
+      for (const x of sc.amb) continu(x, t);
       try { sc.s.tick?.(t, sc.$, sc.c); } catch (e) { console.error(id, sc.c.titre, e); sc.s.tick = null; }
     }
     /* Qui parle : sa bouche bouge. S'il n'est pas dans la scène, son médaillon entre, et reste tant qu'il enchaîne. */
@@ -195,8 +193,7 @@ globalThis.FILM = (() => {
       voixG.style.opacity = (cl(p * 2) * (1 - q)).toFixed(3); voixG.firstChild.firstChild.setAttribute('transform', `scale(${(0.5 + 0.5 * p).toFixed(3)})`);
       voixG.querySelector('.f-qui').classList.toggle('voix', !!x);
     }
-    /* « ta » : l'heure des mouvements continus, quand l'image est arrêtée sur « t » et que le reste doit continuer à vivre. */
-    function montre(t, k, f, ta = t) {
+    function montre(t, k, f) {
       if (f !== forme) prepare(f);
       const t0 = V.plans[k].t, d = Fm.dur || 0.9, p = k ? cl((t - t0) / d) : 1;
       const cur = scene(k), avant = p < 1 ? scene(k - 1) : null;
@@ -204,9 +201,9 @@ globalThis.FILM = (() => {
       if (scenesG.childNodes.length !== voulu.length || voulu.some((g, i) => scenesG.childNodes[i] !== g)) scenesG.replaceChildren(...voulu);
       for (const s of [avant, cur]) if (s) for (const a of ['transform', 'clip-path', 'opacity', 'style']) s.g.removeAttribute(a);
       if (avant) joue(avant, t0 - 0.01);
-      joue(cur, t, ta);
+      joue(cur, t);
       Fm.passage?.({ p, k, t, W, H, tel, avant: avant?.g, cur: cur.g, clip, $: dessus?.$ });
-      for (const couchee of [fond, dessus]) if (couchee) { for (const x of couchee.fx) applique(x, t); for (const x of couchee.amb) continu(x, ta); couchee.s.tick?.(t, couchee.$, { k, p, W, H, tel, V }); }
+      for (const couchee of [fond, dessus]) if (couchee) { for (const x of couchee.fx) applique(x, t); for (const x of couchee.amb) continu(x, t); couchee.s.tick?.(t, couchee.$, { k, p, W, H, tel, V }); }
       voix(t, k, cur);
       /* On ne garde que les voisines : les autres se refont au besoin. */
       for (const i of scenes.keys()) if (Math.abs(i - k) > 1) scenes.delete(i);

@@ -63,10 +63,9 @@ if (!part) {
       const mal = await p.evaluate(() => { const vus = (l) => l.filter((x) => x.getClientRects().length); document.querySelector('.volets button[data-v=detail]')?.click(); const pas = [];
         for (const bt of [...document.querySelectorAll('.menu>div button')]) { bt.click(); for (const s of vus([...document.querySelectorAll('.lecon .dg-scroll svg, .lecon .scene')])) { const c = s.closest('.dg-scroll, #film'), r = s.getBoundingClientRect(), q = c.getBoundingClientRect(); if (getComputedStyle(s).position === 'absolute' || r.top < q.top - 1 || r.bottom > q.bottom + 1 || (s.matches('.scene') && r.width < Math.min(280, q.width * 0.55))) pas.push(`${bt.title} : ${Math.round(r.width)}×${Math.round(r.height)} dans ${Math.round(q.width)}×${Math.round(q.height)}`); } } return pas; });
       if (mal.length) { bad++; console.log(w, id, 'schéma hors de son cadre', mal.slice(0, 3).join(' | ')); }
-      /* Le Détail porte le décor du film : la salle en fond, et en tête de partie une scène qui montre quelque chose. */
-      await p.evaluate(() => document.querySelectorAll('.menu>div button')[1].click()); const scene = p.locator('.scn:visible').first();
-      const joue = await scene.scrollIntoViewIfNeeded({ timeout: 4000 }).then(() => p.waitForTimeout(300)).then(() => scene.evaluate((s) => s.querySelectorAll('.f-svg text,.f-svg path').length > 5 && !!document.querySelector('.salle-fond svg'))).catch(() => false);
-      if (!joue) { bad++; console.log(w, id, 'Détail sans le décor ou sans la scène du film'); }
+      /* Le Détail porte le décor du film : la salle en fond. La vidéo, elle, n'y est pas recopiée. */
+      const decor = await p.evaluate(() => [!!document.querySelector('.salle-fond svg path, .salle-fond svg rect'), document.querySelectorAll('.lecon .f-svg').length]);
+      if (!decor[0] || decor[1]) { bad++; console.log(w, id, 'Détail : décor absent, ou scènes de la vidéo recopiées', decor.join()); }
     }
     await p.close();
   }

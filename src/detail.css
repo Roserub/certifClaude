@@ -2,14 +2,17 @@
    le haut, le mur, le sol et le filet de la salle. */
 .mod.salle{--sl-or:#ffd27a;--sl-nuit:color-mix(in srgb,var(--sl-m) 24%,#0e081f);--sl-carte:color-mix(in srgb,var(--sl-m) 42%,#130a28);--sl-filet:color-mix(in srgb,var(--sl-o) 72%,transparent);--sl-filet2:color-mix(in srgb,var(--sl-o) 34%,transparent)}
 .salle>.lecon,.salle>.cours{position:relative;isolation:isolate}
-.salle-fond{position:absolute;z-index:-1;top:-1.4rem;left:calc(50% - 50vw);width:100vw;height:min(94vh,780px);pointer-events:none;opacity:.46;-webkit-mask-image:linear-gradient(#000 48%,transparent);mask-image:linear-gradient(#000 48%,transparent)}
+.salle-fond{position:absolute;z-index:-1;top:-1.4rem;left:calc(50% - 50vw);width:100vw;height:min(94vh,780px);pointer-events:none;opacity:.46;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 46%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 46%,transparent)}
 .salle-fond svg{display:block;width:100%;height:100%}
+.salle .lecon .lien,.salle .lecon .ct,.salle .lecon .intro{text-shadow:0 1px 3px rgb(9 4 20/.9)}
+@media(max-width:700px){.salle-fond{opacity:.36}}
 
-/* Le menu des parties : des plaques, comme les titres du film. */
+/* Le menu des parties : des plaques, comme les titres du film. Sur PC, il laisse deviner la salle d'un bord à l'autre. */
 .salle .menu button{background:var(--sl-nuit);border-color:var(--sl-filet2)}.salle .menu button.vu{color:var(--sl-or)}.salle .menu button:hover{border-color:var(--sl-or)}.salle .menu button[aria-current]{background:var(--sl-or);border-color:var(--sl-or);color:#2b1040}.salle .menu>p{color:var(--ink)}
+@media(min-width:1100px){.salle .menu{background:none;border-image:linear-gradient(rgb(13 8 26/.9) 0 0) fill 0//0 100vw}}
 
 /* Le titre d'une partie : l'enseigne dorée du film. */
-.salle .cours.suivi section h2{position:relative;display:inline-flex;align-items:center;max-width:100%;margin:.15rem 0 1rem;padding:.65rem 1.7rem;border:3px solid var(--sl-or);border-radius:16px;background:linear-gradient(color-mix(in srgb,var(--sl-m) 45%,#1a0d30),#150a28);box-shadow:inset 0 0 0 3px #150a28,inset 0 0 0 4px color-mix(in srgb,var(--sl-or) 45%,transparent),0 10px 26px rgb(0 0 0/.4);color:var(--sl-or);text-wrap:balance}
+.salle .cours.suivi section h2{position:relative;display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin:.15rem 0 1rem;padding:.65rem 1.7rem;border:3px solid var(--sl-or);border-radius:16px;background:linear-gradient(color-mix(in srgb,var(--sl-m) 45%,#1a0d30),#150a28);box-shadow:inset 0 0 0 3px #150a28,inset 0 0 0 4px color-mix(in srgb,var(--sl-or) 45%,transparent),0 10px 26px rgb(0 0 0/.4);color:var(--sl-or);text-align:center;text-wrap:balance}
 .salle .cours.suivi section h2::before,.salle .cours.suivi section h2::after{content:"";position:absolute;top:50%;left:.75rem;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--sl-or)}.salle .cours.suivi section h2::after{left:auto;right:.75rem}
 .salle .cours.suivi section h2 .neon{display:none}
 .salle .etape{color:var(--sl-or)}.salle .lien{color:var(--ink)}
@@ -26,29 +29,10 @@
 .salle .cours pre.code{border:2px solid var(--sl-filet2)}
 .salle .cours .fold{background:var(--sl-nuit);border-color:var(--sl-filet2)}.salle .cours .fold:hover{border-color:var(--sl-or);color:var(--sl-or)}
 
-/* Les scènes du film, en tête de partie. */
-.scn{margin:.2rem 0 1.5rem;border:3px solid var(--sl-filet);outline:1px solid var(--sl-filet2);outline-offset:3px;border-radius:20px;overflow:hidden;background:var(--sl-nuit);box-shadow:0 18px 44px rgb(0 0 0/.45)}
-.scn-ecran{position:relative;aspect-ratio:16/9;overflow:hidden;cursor:pointer;background:var(--sl-nuit)}
-.scn-ecran .v-film svg{width:100%;height:100%}
-.scn figcaption{display:flex;align-items:center;gap:.4rem;padding:.35rem .5rem .35rem 1rem;background:#150a28;border-top:2px solid var(--sl-filet2)}
-.scn-t{flex:1;min-width:0;font-size:var(--t2);line-height:1.3;color:var(--sl-or)}
-.scn figcaption button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;flex:none;min-height:44px;min-width:44px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
-.scn figcaption svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.scn-points{display:inline-flex;flex:none}.scn figcaption .scn-points button{min-width:28px;width:28px}.scn-points i{display:block;width:20px;height:5px;border-radius:3px;overflow:hidden;background:rgb(255 255 255/.2)}.scn-points i::after{content:"";display:block;height:100%;background:var(--sl-or);transform:scaleX(var(--p,0));transform-origin:0 0}
-.scn figcaption .scn-voix{padding:0 .9rem 0 .7rem;border:1.5px solid var(--sl-filet);border-radius:999px;font-size:var(--t1);font-weight:700}.scn-voix svg{fill:currentColor!important;stroke:none!important}.scn-voix small{font-weight:400;color:var(--ink-2);font-variant-numeric:tabular-nums}.scn figcaption .scn-voix:hover{border-color:var(--sl-or);color:var(--sl-or)}
-@media(max-width:700px){.scn{margin-bottom:1.2rem;border-radius:16px}.scn figcaption{flex-wrap:wrap;justify-content:flex-end;padding:.4rem .5rem}.scn-t{flex-basis:100%;padding:.15rem .4rem 0}.scn-points{margin-right:auto}}
-@media(min-width:1100px){.cours section:not(.duo)>.scn{max-width:52rem}.duo.large>.cv>.scn{max-width:52rem}}
-
 /* « L'histoire » : le schéma en néon se joue dans la salle. */
 .scene.avec-salle{background:#0d0820;box-shadow:inset 0 0 0 2px var(--sl-filet2)}.scene>.f-salle{position:absolute;inset:0;width:100%;height:100%;opacity:.62}
 .avec-salle .sg p{border-radius:999px;background:rgb(16 8 32/.76);box-shadow:0 0 0 3px rgb(16 8 32/.76)}
 .salle .animee .sc-t{color:var(--sl-or)}
-
-@media print{.salle-fond,.scn{display:none!important}}
-/* La salle s'éteint aussi vers le haut, et le menu des parties la laisse deviner d'un bord à l'autre de l'écran. */
-.salle-fond{-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 46%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 46%,transparent)}
-.salle .cours.suivi section h2{justify-content:center;text-align:center}
-@media(min-width:1100px){.salle .menu{background:none;border-image:linear-gradient(rgb(13 8 26/.9) 0 0) fill 0//0 100vw}}
 .salle .animee .ecran{border-color:var(--sl-carte);box-shadow:inset 0 0 0 1.500px #0a0618,0 0 0 2px var(--sl-filet2)}.salle .animee .panneau>i{background:linear-gradient(90deg,var(--sl-carte),#140b29)}
-.salle .lecon .lien,.salle .lecon .ct,.salle .lecon .intro{text-shadow:0 1px 3px rgb(9 4 20/.9)}
-@media(max-width:700px){.salle-fond{opacity:.36}}
+
+@media print{.salle-fond{display:none!important}}

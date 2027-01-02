@@ -593,7 +593,7 @@ function moduleView(id, anchor) {
     suites: [[() => (lights(id).every(Boolean) ? 'Voir le bâtiment allumé' : 'Allume le bâtiment'), () => vers('questions')], ...(m.v ? [] : [['Explications', () => vers('detail')], ['Flashcards', () => vers('cartes')]])] }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
-  const salle = enSalle && !m.v ? DETAIL.monte(id, V, { mod: $('.mod', main), couleurs: m.c, parties: rooms, revoir: film && V.audio ? (t) => { film.aller(t); glisse($('#video')); } : null }) : null;
+  if (enSalle && !m.v) DETAIL.monte(id, V, { mod: $('.mod', main), couleurs: m.c });
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   /* Le toit de la façade est bien plus bas que l'écran d'arrivée : il se peint une fois la page affichée, sauf si l'on arrive droit sur les questions. */
@@ -608,7 +608,7 @@ function moduleView(id, anchor) {
     end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();
   peins(main); S.read[id] ??= Date.now(); reveal();
-  cleanup = () => { leave(); reel?.arrete(); salle?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
+  cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
   goAnchor = (k) => { if (k === 'qcm') return ouvre ? ouvre('questions') : $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return ouvre ? ouvre('cartes') : $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { ouvre?.('detail'); enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
 }
