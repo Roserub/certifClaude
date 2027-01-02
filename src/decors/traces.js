@@ -24,7 +24,7 @@
     return F(forme, U('nuit')) + lueur(`tr${k}-vl`, 190, 330, 170, 150, '#5f9dff', 0.45) + et + G(84, 40, motif())
       + L(`M${g(haut0)} ${haut0}L52 340M${d(haut0)} ${haut0}L332 340`, ENCRE, 15) + L(`M${g(haut0)} ${haut0}L52 340M${d(haut0)} ${haut0}L332 340`, U('fer'), 9) + L(`M${g(haut0) + 3} ${haut0}L55 340`, '#c8d6ff', 2, 'opacity=".55"')
       + R(34, 336, 316, 18, U('fer'), `rx="5" ${ct(3.5)}`) + fois(6, (i) => rond(58 + i * 54, 345, 3, '#c8d6ff', 'opacity=".7"'))
-      + F('M52 354H332L392 700H-40Z', U('jour'));
+      + F('M52 354H332L392 700H-8Z', U('jour'));
   }
   /* La grande lunette de laiton sur sa monture équatoriale, au sommet de son pilier. */
   function lunette() {
@@ -72,12 +72,12 @@
       + L('M-40 88Q800 58 1640 88', ENCRE, 9, 'opacity=".6"') + L('M-40 88Q800 58 1640 88', '#6a78b8', 4, 'opacity=".7"') + L('M-40 108Q800 76 1640 108', '#2a3672', 2)
       + R(0, 24, 1600, 18, U('fer'), ct(3)) + R(0, 26, 1600, 3, '#c8d6ff', 'opacity=".4"') + fois(27, (i) => rond(20 + i * 60, 34, 2.5, '#0b1030'))
       + lueur(`tr${k}-s1`, 1330, 150, 420, 120, '#5f9dff', 0.28) + lueur(`tr${k}-s2`, 250, 150, 380, 110, ROU, 0.2)
-      + G(716, 132, tabouret) + G(880, 150, lanterne);
+      + G(716, 78, tabouret) + G(880, 96, lanterne);
   }
   const art = () => ciel(couche('c', voute))
     + sol(couche('s', plancher))
     + gauche(couche('g', table))
     + droite(couche('d', () => fente() + lunette()))
     + haut(couche('h', () => lueur('trh-z', 270, 120, 200, 170, '#3a66d8', 0.35) + G(222, 12, fente(-60) + lunette(), 0.4) + G(16, 18, table(), 0.39)));
-  DECORS['traces'] = { art, gens: [], fond: 'linear-gradient(#04061a,#0b1236 34%,#161f50 calc(var(--pli) - 70px),#0b1030 calc(var(--pli) + 130px),#080b22)' };
+  DECORS['traces'] = { art, gens: [], fond: 'linear-gradient(#04061a,#0b1236 34%,#161f50 calc(var(--pli) - 110px),#0b1030 calc(var(--pli) + 90px),#080b22)' };
 })();
