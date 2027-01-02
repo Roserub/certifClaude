@@ -302,7 +302,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A language-learning platform grades written exercises with Claude, and an alert fires when the hourly count of failed gradings passes a fixed threshold. This term the alert fired many times, almost always on the evening before a deadline, when volume peaks and nothing is broken. When a change broke the grading of one exercise type, the alert fired within minutes; the on-call engineer opened it, closed it as another busy-evening alarm, and a teacher reported the problem hours later. Which change to monitoring would have shortened this incident the most?",
+   "stem": "A language-learning platform grades written exercises with Claude, and an alert fires when the hourly count of failed gradings passes a fixed threshold. This term the alert fired many times, almost always on the evening before a deadline, when volume peaks and nothing is broken. When a change broke the grading of one exercise type, with fewer failures than on a busy evening, the alert fired within minutes; the on-call engineer opened it, closed it as another busy-evening alarm, and a teacher reported the problem hours later. Which change to monitoring would have shortened this incident the most?",
    "options": [
     {
      "t": "Alert when several learners or teachers dispute a grade on the same day, so that a quality problem is caught through the people who notice it.",
@@ -322,7 +322,7 @@
     {
      "t": "Page a second engineer when an alert stays unopened for a few minutes, so that every alert gets a timely look from someone on duty.",
      "ok": false,
-     "why": "L'alerte a été ouverte en une minute, puis écartée. L'escalade répond à une alerte que personne ne regarde, pas à une alerte que plus personne ne croit."
+     "why": "L'alerte a bien été ouverte, puis écartée. L'escalade répond à une alerte que personne ne regarde, pas à une alerte que plus personne ne croit."
     }
    ],
    "takeaway": "Une alerte qui a sonné et qu'on a fermée n'est pas un manque de détection. Cherche ce qui la fait sonner pour rien, et corrige la mesure avant de toucher au seuil."
@@ -354,7 +354,7 @@
     {
      "t": "Run the agent at its usual effort and stop it at the limit with an apology to the customer, so that no compute is spent on late plans.",
      "ok": false,
-     "why": "Chaque exécution trop longue devient une demande perdue, alors qu'un plan de workflow, accepté le plus souvent, aurait pu être envoyé à temps."
+     "why": "Chaque exécution trop longue devient une demande perdue, alors qu'un plan de workflow, que certains clients acceptent, aurait pu être envoyé à temps."
     }
    ],
    "takeaway": "Un agent dont la durée varie a besoin d'un fallback prêt à l'heure limite. Si l'enjeu dépasse de loin le coût, lance aussi le chemin court."
@@ -888,7 +888,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "At a satellite-imagery company, Claude writes change reports and image captions, one model call per order. For each type, an alert fires when output tokens per order exceed a baseline measured last spring by a fixed margin. Three weeks ago both types moved to a new Claude model that had passed its evaluation. Since then the alert fires daily on change reports, in which reviewers find nothing wrong, and it stayed silent last Friday when a bug doubled the length of every caption. What should the team do?",
+   "stem": "At a satellite-imagery company, Claude writes change reports and image captions, one model call per order. For each type, an alert fires when output tokens per order exceed a baseline measured last spring by a fixed percentage. Three weeks ago both types moved to a new Claude model that had passed its evaluation. Since then the alert fires daily on change reports, in which reviewers find nothing wrong, and it stayed silent last Friday when a bug doubled the length of every caption. What should the team do?",
    "options": [
     {
      "t": "Widen the margin for both types until an ordinary change report no longer fires, so that the on-call engineer stops receiving daily false alerts.",
@@ -1378,7 +1378,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "An aircraft maintenance provider's assistant updates maintenance records on behalf of technicians. For each change it exchanges the technician's token for a new one issued in the technician's name, so that the records system applies that person's permissions, as the regulator requires, and copies the token's identity claims into its audit log. After a wrong change, the log names only the technician, who denies having made the change personally. Inspectors accept this audit log and no other. What should the provider change before the next dispute?",
+   "stem": "An aircraft maintenance provider's assistant updates maintenance records on behalf of technicians. For each change it exchanges the technician's token for a new one issued in the technician's name, so that the records system applies that person's permissions, as the regulator requires. The records system copies the token's identity claims into its own audit log. After a wrong change, that log names only the technician, who denies having made the change personally. Inspectors accept the records system's log and no other. What should the provider change before the next dispute?",
    "options": [
     {
      "t": "Request a delegation token that names the assistant as subject and the technician as actor, so that the agent identity comes first in the records system's log.",
@@ -1622,7 +1622,7 @@
     {
      "t": "Replace the default setting with an explicit list of fallback models, so that the server retries both failures on the model that passed the evals.",
      "ok": false,
-     "why": "Le server-side fallback ne se déclenche que sur un refusal, jamais sur une surcharge, et il ne relance pas un refusal reasoning_extraction, même avec une liste de modèles."
+     "why": "Le server-side fallback ne se déclenche que sur un refusal, jamais sur une surcharge, et un refusal reasoning_extraction vient du prompt : un autre modèle recevrait la même demande."
     },
     {
      "t": "Request a higher usage tier for the organization, so that there is more rate-limit headroom whenever the primary model is busy.",
@@ -2189,7 +2189,7 @@
      "why": "Aucun passage ne dit qu'une valeur manque : Claude citerait un passage sans rapport, ou la phrase resterait bloquée. Cette consigne aide quand la source existe et que la citation est oubliée."
     },
     {
-     "t": "Have Claude declare missing values in a separate uncertainty section and enforce citations on the rest, since an absence has no passage to cite.",
+     "t": "Have Claude declare missing values in a separate uncertainty section that may contain no value, and enforce citations on the rest, since an absence has no passage to cite.",
      "ok": true,
      "why": "Une absence ne peut pas être citée, donc elle sort du contrôle sans sortir de la réponse. Le technicien lit l'avertissement, et les valeurs inventées restent bloquées."
     }

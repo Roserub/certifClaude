@@ -155,9 +155,9 @@
      "why": "La même attaque peut échouer puis réussir, et l'expéditeur apprend de chaque refus. Répéter les scénarios et jouer l'attaquant adaptatif donne la mesure que la règle exige."
     },
     {
-     "t": "Approve the release, since the team has mapped the agent's risks to the OWASP Top 10 for LLM Applications and assigned a control to each category.",
+     "t": "Hold the release until each of the same emails is run many times, since repetition measures how often a non-deterministic agent gives way to an attack.",
      "ok": false,
-     "why": "Relier les risques aux catégories de l'OWASP nomme les failles et les contrôles prévus. Cela ne mesure pas si ces contrôles tiennent face à une attaque."
+     "why": "Répéter mesure bien l'aléa du modèle, mais sur un jeu fixe. Les réponses apprennent à l'expéditeur chaque refus : un attaquant reformule, et ce test ne le joue pas."
     },
     {
      "t": "Hold the release until a prompt injection classifier screens incoming email, since a filter in front of the agent makes further red-team runs unnecessary.",
@@ -251,9 +251,9 @@
      "why": "L'outil coupé net laisse une demande sans résultat, que l'agent risque de refaire. Le disque vide montre que les fichiers n'étaient gardés nulle part ailleurs."
     },
     {
-     "t": "Send SIGKILL while the model is generating a reply, then restart the agent on another node with an empty disk, since generation dominates the run time.",
+     "t": "Send SIGTERM during a tool call, then restart the agent on the same node with its disk, many times in a row, since a rare fault needs repetition to appear.",
      "ok": false,
-     "why": "Aucun outil ne tourne à cet instant : aucun effet ne reste en suspens. Ce test montrerait les fichiers perdus, pas la demande en double."
+     "why": "C'est le test mensuel, répété. Sur SIGTERM l'agent finit son outil et sauve, et le disque est toujours là : aucune des deux fautes ne peut apparaître, même après cent essais."
     },
     {
      "t": "Send SIGKILL during a tool call, then restart the agent on the same node with its disk, since the duplicate request is the costlier fault.",
@@ -408,7 +408,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A university library's research assistant must cite a source for every claim. A daily alert compares the share of answers without a citation with the average of the previous seven days and opens a ticket when the gap exceeds a margin set just above the ordinary day-to-day variation. It has never fired, yet over ten weeks that share has risen by several times the margin, in weekly steps far smaller than it. The team has changed neither the assistant nor its index. Which rule would have caught this quality drift without opening tickets on ordinary days?",
+   "stem": "A university library's research assistant must cite a source for every claim. A daily alert compares the share of answers without a citation with the average of the previous seven days and opens a ticket when the gap exceeds a margin set comfortably above the ordinary day-to-day variation. It has never fired, yet over the last year that share has risen by several times the margin, in weekly steps far smaller than it. The team has changed neither the assistant nor its index. Which rule would have caught this quality drift without opening tickets on ordinary days?",
    "options": [
     {
      "t": "Compare with a fixed baseline measured before the rise and keep the same margin, since a reference that does not move cannot absorb a slow drift.",
@@ -418,7 +418,7 @@
     {
      "t": "Keep the seven-day average and shrink the margin to a fraction of its current value, so that smaller daily gaps are enough to open a ticket.",
      "ok": false,
-     "why": "La marge est déjà juste au-dessus de la variation quotidienne : plus fine, elle ouvrirait des tickets les jours ordinaires."
+     "why": "Une marge réduite à une fraction passerait sous la variation quotidienne et ouvrirait des tickets les jours ordinaires, sans garantir de voir des marches encore plus petites."
     },
     {
      "t": "Compare with the average of the previous thirty days and keep the same margin, since a longer window smooths the noise better than seven days.",
@@ -714,7 +714,7 @@
      "why": "Ces cas ne montrent que les échecs actuels : un changement pourrait casser des recherches qui marchent sans que cela se voie. Ils servent ensuite de cas de non-régression."
     },
     {
-     "t": "Label a few hundred questions sampled from real users and compare the changes on them, since synthetic questions reuse the wording of their source passage.",
+     "t": "Label a few hundred questions sampled from real users and compare the three changes on them, so that the choice rests on the questions that the assistant receives.",
      "ok": true,
      "why": "L'écart entre le golden set et la relecture vient des questions écrites à partir des passages. Seules de vraies questions, avec les mots des contribuables, diront quel changement réduit les échecs."
     },
@@ -1148,7 +1148,7 @@
     {
      "t": "Replay the case a few dozen times and pass the release only with zero failures, since a mandatory legal notice tolerates no omission at all.",
      "ok": false,
-     "why": "À deux pour cent d'échec, le bon prompt rate au moins un essai dans plus d'une série sur deux. Le zéro défaut bloquerait la version acceptée."
+     "why": "À deux pour cent d'échec, le bon prompt rate au moins un essai dans environ une série sur deux. Le zéro défaut bloquerait la version acceptée."
     }
    ],
    "takeaway": "Un test de régression sur une panne intermittente se règle avec deux taux, celui de la mauvaise version et celui de la bonne. Choisis assez d'essais pour les séparer, puis place le seuil entre les deux."
@@ -1372,7 +1372,7 @@
     {
      "t": "Add the regulations of the new faculties to the index and keep the threshold, since unanswered questions show where the corpus has no passage.",
      "ok": false,
-     "why": "Dans la moitié des refus, le bon passage était déjà classé premier : aucun document ne manquait. Compléter le corpus traiterait l'autre moitié seulement."
+     "why": "Dans la moitié des refus, le bon passage était déjà classé premier : aucun document ne manquait. Pour l'autre moitié, aucun règlement ne contient la réponse : il n'y a rien à ajouter."
     }
    ],
    "takeaway": "Un seuil d'abstention appartient à un reranker et à un type de trafic. Quand l'un des deux change, règle-le à nouveau sur des questions avec et sans réponse."
@@ -1399,7 +1399,7 @@
     {
      "t": "Merge the sections into a handful of larger calls, since a report that waits for fewer replies is less exposed to a slow one.",
      "ok": false,
-     "why": "Chaque appel écrirait plusieurs sections à la suite : sa durée normale serait multipliée et dépasserait le délai, même sans appel lent."
+     "why": "Le risque baisse sans disparaître : même avec quelques appels par rapport, une part des rapports attend encore un appel lent, et cet appel porte alors plusieurs sections."
     },
     {
      "t": "Request shorter sections, so that every call writes fewer output tokens and even the slowest ones finish within the deadline of the report.",
@@ -1483,7 +1483,7 @@
    "stem": "A due-diligence firm runs an agent that researches companies for its analysts, who wait for each profile during client calls. The team's cost model multiplies the tokens in the usage data by their prices, yet the invoice per profile is three times that estimate. The agent uses the web search tool more than a dozen times per profile, and a review shows that most useful pages came from publishers whose archives the firm already licenses. The invoice must fall substantially. Which change should the team try first?",
    "options": [
     {
-     "t": "Filter the search results in code before they enter the context, so that each turn of the agent carries far fewer input tokens.",
+     "t": "Keep only the pages from licensed publishers and filter out the other search results in code, so that each turn of the agent carries far fewer input tokens.",
      "ok": false,
      "why": "Les tokens ne font qu'un tiers de la facture. Filtrer les résultats réduit cette part, mais chaque recherche reste facturée à l'unité."
     },
@@ -1512,7 +1512,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "An advertising platform's help assistant explains why an ad was refused. Many questions quote a policy code, and half of those still get a wrong answer although hybrid search was added last month. For a typical failure, the retrieval trace shows where the passage that defines the code stood at each stage:\n\n```text\nquery: \"why was my ad refused under AD-7731\"\nstage            rank_of_right_passage   passages_kept\nkeyword_search   1                       100\nvector_search    not found               100\nrank_fusion      47                      200\nreranker         not read                40 read, 8 kept\nsent_to_claude   absent                  8\n```\n\nWhich change should the team make?",
+   "stem": "An advertising platform's help assistant explains why an ad was refused. Many questions quote a policy code, and half of those still get a wrong answer although hybrid search was added last month. For a typical failure, the retrieval trace shows where the passage that defines the code stood at each stage:\n\n```text\nquery: \"why was my ad refused under AD-7731\"\nstage            rank_of_right_passage   passages_kept\nkeyword_search   1                       100\nvector_search    not found               100\nrank_fusion      47                      140\nreranker         not read                40 read, 8 kept\nsent_to_claude   absent                  8\n```\n\nWhich change should the team make?",
    "options": [
     {
      "t": "Send twenty passages to Claude after reranking instead of eight, because a relevant passage ranked just below the cutoff would then reach the prompt.",
@@ -1791,7 +1791,7 @@
      "why": "Les consignes n'ont été que légèrement allongées, et la consommation réelle est loin du quota. Le cache ne change pas la réservation faite pour la sortie."
     }
    ],
-   "takeaway": "Sur l'API Claude, seuls les tokens produits comptent. Sur bedrock-runtime, la longueur maximale demandée est réservée dès le départ : un plafond trop haut bloque des requêtes."
+   "takeaway": "Sur l'API Claude, la limite de sortie ne compte que les tokens produits. Sur bedrock-runtime, la longueur maximale demandée est réservée dès le départ : un plafond trop haut bloque des requêtes."
   },
   {
    "id": "d3-056",
@@ -1835,7 +1835,7 @@
    "stem": "A university plans to let an LLM-as-judge block unclear replies to applicants. To calibrate it, two admissions officers each reviewed the same set of replies, a third of them unclear, on a screen that shows the reply, the rubric and the judge's verdict, which the officer confirms or corrects. The judge's agreement with each officer is near perfect. In an earlier study with the same rubric, before the judge existed, the two officers' inter-rater reliability was substantial but clearly lower than that. What is the right next step?",
    "options": [
     {
-     "t": "Collect new human labels from both officers with the judge's verdict hidden, so that their labels measure its accuracy and not their deference to it.",
+     "t": "Collect new labels from both officers on a screen that shows only the reply and the rubric, then measure the judge's agreement with each of them again.",
      "ok": true,
      "why": "Les chargés d'admission ont vu le verdict avant de donner le leur et l'ont surtout confirmé. L'accord mesure leur confiance dans le juge, pas sa justesse."
     },
@@ -2002,7 +2002,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A genomics platform receives sample sheets every week from dozens of labs, and an agent maps the columns of each sheet to the platform's fields, using the lab's recent sheets as examples. It is almost always right, but an occasional wrong mapping swaps two numeric columns, which the format checks accept, even for a lab whose previous sheets were mapped correctly. A lab changes its layout about twice a year, and the one available technician can review only a handful of mappings a week. Which design should the team choose?",
+   "stem": "A genomics platform receives sample sheets every week from dozens of labs, and an agent maps the columns of each sheet to the platform's fields, using the lab's recent sheets as examples. It is almost always right, but an occasional wrong mapping swaps two numeric columns, which the format checks accept, even for a lab whose previous sheets were mapped correctly, and a second run on the same sheet often makes the same swap. A lab changes its layout about twice a year, and the one available technician can review only a handful of mappings a week. Which design should the team choose?",
    "options": [
     {
      "t": "Map each sheet in a fixed workflow with a single Claude call and validate the required columns, since one validated call is more predictable than an agent.",
@@ -2010,9 +2010,9 @@
      "why": "Claude redécide encore chaque feuille, et l'échange de deux colonnes numériques passe les contrôles de format comme aujourd'hui."
     },
     {
-     "t": "Map each sheet twice with the agent and send the disagreements to the technician, since two independent runs rarely make the same mistake.",
+     "t": "Map each sheet twice with the agent and send the disagreements to the technician, so that a mapping reaches the platform only when two runs agree.",
      "ok": false,
-     "why": "Le volume hebdomadaire produirait plus de désaccords que le technicien ne peut en relire, et le coût double pour une décision qui ne change presque jamais."
+     "why": "Une seconde exécution refait souvent le même échange : les deux versions sont d'accord et rien n'arrive au technicien. Le coût double pour une décision qui ne change presque jamais."
     },
     {
      "t": "Map each sheet with the agent and supply many more of the lab's past sheets as examples, so that the model sees the stable layout more often.",
@@ -2034,7 +2034,7 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A warehouse operator's agent checks the status of conveyors with parallel tool calls, then saves a routing script through a tool. Traces show two problems. Some saved scripts lack their last lines, and every response that wrote one stopped at the maximum output length, yet the agent harness executed the tool call anyway. Also, the model starts by checking several conveyors per response and drifts to one per response, while the harness returns each tool result in its own user message as soon as it arrives. Which changes fix these problems? Select TWO.",
+   "stem": "A warehouse operator's agent checks the status of conveyors with parallel tool calls, then saves a routing script through a tool. Traces show two problems. Some saved scripts lack their last lines, and every response that wrote one stopped at the maximum output length, yet the agent harness executed the tool call anyway. Also, although the system prompt asks for grouped checks, the model starts with several per response and drifts to one, while the harness returns each tool result in its own user message as soon as it arrives. Which changes fix these problems? Select TWO.",
    "options": [
     {
      "t": "Enable strict tool use on the save tool so that every script matches the input schema, since schema enforcement guarantees complete and valid tool arguments.",

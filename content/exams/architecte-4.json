@@ -19,7 +19,7 @@
     {
      "t": "Hallucination: the model fills a gap in its sources; require a quoted rule for every fee and allow the assistant to say that no rule applies.",
      "ok": true,
-     "why": "Le tarif n'est dans aucun passage et change à chaque relance : Claude comble un vide. Exiger une citation et l'autoriser à dire qu'aucune règle ne s'applique supprime l'invention."
+     "why": "Le tarif n'est dans aucun passage et change à chaque relance : Claude comble un vide. Exiger une citation et l'autoriser à dire qu'aucune règle ne s'applique réduit nettement ce risque."
     },
     {
      "t": "Prompt failure: a sample answer in the system prompt is being copied; replace the figures in its examples with placeholders and replay the failing requests.",
@@ -133,7 +133,7 @@
      "why": "Une note part dans le corps de la requête : elle ne contiendra plus que le texte de remplacement. Le CRM lit sa clé dans un en-tête, donc les réservations continuent."
     }
    ],
-   "takeaway": "Un secret ajouté à la sortie ne doit l'être que dans l'en-tête, et un accès ne s'arrête vraiment que si son token expire vite."
+   "takeaway": "Un secret ajouté à la sortie ne doit l'être que là où le service le lit, souvent l'en-tête. Un compte fermé ne perd vraiment l'accès que si ses tokens expirent vite ou sont révoqués."
   },
   {
    "id": "a4-005",
@@ -165,7 +165,7 @@
      "why": "Les plaintes viennent de ceux qui ont payé et les ventes de ceux qui n'ont pas de billet, quel que soit le sujet. Le compte reçu avec chaque message permet de les distinguer."
     }
    ],
-   "takeaway": "Une consigne trop large se corrige avec le critère qui sépare les bons cas des mauvais. Cherche-le dans ce que Claude reçoit déjà, pas dans le sujet de la question."
+   "takeaway": "Une consigne trop large se corrige avec le critère qui sépare les bons cas des mauvais. Cherche-le dans tout ce que Claude reçoit, pas seulement dans le sujet de la question."
   },
   {
    "id": "a4-006",
@@ -243,7 +243,7 @@
     {
      "t": "Route files with the box checked to an officer before the agent opens them, since a fact known in advance marks the spend that buys almost nothing.",
      "ok": true,
-     "why": "Ces quelques dossiers portent l'essentiel de la dépense, et un employé en refait déjà presque tous. La case les désigne avant le premier appel : la dépense inutile disparaît."
+     "why": "Ces quelques dossiers coûtent très cher, et un employé en refait déjà la plupart. La case les désigne avant le premier appel : la dépense inutile disparaît."
     },
     {
      "t": "Stop the agent at a spending cap for each file and pass unfinished files to an officer, since a cap bounds the cost of any heavy file.",
@@ -362,7 +362,7 @@
      "why": "Le budget ne couvre que Haiku à ce volume, et Haiku tient le seuil de qualité avec une marge stable. Le coût est la contrainte limitante, et la précision en plus ne vaut rien ici."
     }
    ],
-   "takeaway": "Nomme la contrainte limitante avant de comparer. Quand le seuil de qualité est tenu et que le coût plafonne, le plus petit tier conforme l'emporte."
+   "takeaway": "Nomme la contrainte limitante avant de comparer. Quand le seuil de qualité est tenu et que le budget est plafonné, le plus petit tier conforme l'emporte."
   },
   {
    "id": "a4-012",
@@ -472,7 +472,7 @@
     {
      "t": "Raise the contractual rate and grade a larger monthly sample, so that the measurement is precise enough to reveal wrong amounts sooner.",
      "ok": false,
-     "why": "Un taux global plus haut mélange toujours listes incomplètes et montants faux, et un échantillon plus grand mesure mieux sans rien empêcher. Ce serait utile si le doute portait sur la mesure."
+     "why": "Un taux global plus haut mélange toujours les montants faux et les autres erreurs, et un échantillon plus grand mesure mieux sans rien empêcher. Ce serait utile si le doute portait sur la mesure."
     },
     {
      "t": "Add a second, stricter rate to the draft SLA for replies that quote an amount, so that this error class has its own threshold.",
@@ -620,7 +620,7 @@
     {
      "t": "Tighten the venue report to a strict JSON schema with one status per stadium, so that the orchestrator receives a complete and well-formed answer.",
      "ok": false,
-     "why": "Le rapport respectait déjà son schéma, avec un statut par stade. Un schéma contrôle la forme, et c'est ici le contenu qui est faux."
+     "why": "Le rapport respectait déjà son schéma, donc il était bien formé. Un schéma contrôle la forme, et c'est ici le contenu qui est faux."
     },
     {
      "t": "Change the control flow to launch the referee subagent once the venue subagent has finished and pass it the venue list, since referees depend on venues.",
@@ -692,7 +692,7 @@
      "why": "Les deux modèles lisent le même texte et manquent les mêmes demandes. Les mettre à la suite n'apporte presque aucun cas nouveau."
     }
    ],
-   "takeaway": "Choisis une couche pour ce qu'elle attrape et que les autres manquent, pas pour son score seule. Deux contrôles qui lisent la même chose échouent ensemble."
+   "takeaway": "Choisis une couche pour ce qu'elle attrape et que les autres manquent, pas pour son score pris isolément. Deux contrôles qui lisent la même chose échouent ensemble."
   },
   {
    "id": "a4-022",
@@ -1153,7 +1153,7 @@
     {
      "t": "Score each report by its share of correct settings and compare the prompts report by report, since a finer metric extracts more from each scarce case.",
      "ok": true,
-     "why": "Un score partiel distingue un rapport presque juste d'un rapport très faux, et le technicien corrige bien réglage par réglage. On garde une valeur par rapport, donc des cas indépendants."
+     "why": "Un score partiel distingue un rapport presque juste d'un rapport très faux, et le technicien corrige bien réglage par réglage. On garde une seule valeur pour chaque rapport, donc des cas indépendants."
     },
     {
      "t": "Have technicians verify several times more reports and compare pass rates on all of them, since a small gap needs a much larger sample.",
@@ -1161,7 +1161,7 @@
      "why": "À une demi-journée par rapport, il faudrait des mois, et la réponse est due la semaine prochaine. Avec du temps, ajouter des cas serait le bon choix."
     }
    ],
-   "takeaway": "Quand les cas sont rares, prends une métrique plus fine avant d'en chercher d'autres, en gardant une valeur par cas."
+   "takeaway": "Quand les cas sont rares, prends une métrique plus fine avant de chercher d'autres cas, et garde une seule valeur par cas."
   },
   {
    "id": "a4-036",
@@ -1180,7 +1180,7 @@
     {
      "t": "Package the school-group guide as a Skill that Claude loads when a question needs it, so that it leaves the context of every other visitor.",
      "ok": true,
-     "why": "Le guide sert à une petite minorité de questions et occupe presque tout le prompt. En Skill, il quitte le contexte des autres visiteurs, et Claude ne le cite plus à tort."
+     "why": "Le guide est long et ne sert qu'à une petite minorité de questions. En Skill, il quitte le contexte des autres visiteurs, et Claude ne le cite plus à tort."
     },
     {
      "t": "Add a second cache breakpoint right after the booking record, so that the record is cached separately from the house rules and the guide.",
@@ -1621,7 +1621,7 @@
     {
      "t": "Move the two allow rules into the managed settings on the runner image, since the lock discards rules that come from any other source.",
      "ok": true,
-     "why": "Le verrou fait ignorer les règles `allow` venues d'ailleurs, ligne de commande comprise. En `dontAsk`, tout est alors refusé : les deux règles doivent vivre dans le fichier géré."
+     "why": "Le verrou fait ignorer les règles `allow` venues d'ailleurs, ligne de commande comprise. En `dontAsk`, les modifications et le build sont alors refusés : les deux règles doivent vivre dans le fichier géré."
     }
    ],
    "takeaway": "Quand seules les règles de permission gérées comptent, un job en `dontAsk` perd son allowlist et finit au vert sans rien faire : place l'allowlist dans les managed settings du runner."

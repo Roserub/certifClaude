@@ -32,7 +32,7 @@
      "why": "Le journal montre la Skill chargée à chaque essai, y compris pour les étiquettes fausses. Une meilleure description aide quand la Skill ne se déclenche pas."
     }
    ],
-   "takeaway": "Avant de distribuer un workflow, teste-le sur un autre poste puis dans un autre dépôt. Une règle restée dans le dépôt d'origine ne voyage que dans une Skill."
+   "takeaway": "Avant de distribuer un workflow, teste-le sur un autre poste puis dans un autre dépôt. Une règle restée dans les instructions du dépôt d'origine ne suit pas le plugin : écris-la dans la Skill."
   },
   {
    "id": "a3-002",
@@ -349,7 +349,7 @@
     {
      "t": "Load only the tools of the user's office when the conversation starts, since the account already identifies it and conversations stay within one office.",
      "ok": true,
-     "why": "Le compte donne le service avant le premier message, et aucune conversation n'en utilise deux. Claude choisit parmi un tiers des outils, sans recherche et sans jumeaux d'un autre service."
+     "why": "Le compte donne le service avant le premier message, et aucune conversation n'en utilise deux. Claude ne choisit que parmi les outils de ce service, sans recherche et sans jumeaux d'un autre service."
     },
     {
      "t": "Explain in the system prompt which office uses each tool, with an example for each look-alike pair, so that Claude can tell them apart.",
@@ -555,7 +555,7 @@
      "why": "Les conclusions du matin comptent encore, et une session vide les perdrait toutes. Repartir de zéro convient quand les tâches n'ont aucun lien entre elles."
     }
    ],
-   "takeaway": "La compaction prolonge une session en résumant les anciens tours. Pour passer d'une session à l'autre, il faut la memory tool, pas un résumé."
+   "takeaway": "La compaction prolonge une session en résumant les anciens tours. Pour passer d'une session à l'autre, il faut écrire hors du contexte, par exemple avec la memory tool."
   },
   {
    "id": "a3-018",
@@ -656,7 +656,7 @@
      "why": "Le prix baisserait de moitié, mais une personne attend devant l'écran et un lot peut prendre des heures. Le batch convient à un traitement différé."
     }
    ],
-   "takeaway": "Classe les étapes par coût, puis par durée : ce sont rarement les mêmes, ni celle qui fait le plus d'appels. Un levier par cible manquée."
+   "takeaway": "Classe les étapes par coût, puis par durée : la plus chère, la plus lente et celle qui fait le plus d'appels sont rarement la même. Choisis un levier par cible manquée."
   },
   {
    "id": "a3-021",
@@ -813,7 +813,7 @@
     {
      "t": "Compare each day with a fixed baseline measured before the rise at the current threshold, so that the slow increase accumulates against it.",
      "ok": true,
-     "why": "La référence ne bouge plus, donc la hausse s'additionne semaine après semaine. Le seuil est franchi après quelques semaines, bien au-dessus de la variation habituelle."
+     "why": "La référence ne bouge plus, donc la hausse s'additionne mois après mois. Elle finit par franchir le seuil, que la variation habituelle d'un jour à l'autre n'atteint pas."
     }
    ],
    "takeaway": "Une référence glissante absorbe une dérive lente. Mesure une baseline, garde-la fixe entre deux changements voulus, et compare-lui chaque jour."
@@ -1042,7 +1042,7 @@
     {
      "t": "A known-issues register listing each rule that works around a known problem, with the incident behind it, so that no safeguard is removed unknowingly.",
      "ok": true,
-     "why": "L'équipe voyait ce que la règle coûtait, pas ce qu'elle évitait, et ni le code ni l'eval ne le disaient. L'incident d'origine l'aurait fait garder la règle."
+     "why": "L'équipe voyait ce que la règle coûtait, pas ce qu'elle évitait, et ni le prompt ni l'eval ne le disaient. L'incident d'origine l'aurait fait garder la règle."
     },
     {
      "t": "A version history of the system prompt with the date and eval score of each version, so that the team sees what changed and when.",
@@ -1807,7 +1807,7 @@
      "why": "Des cas limites écrits à la main servent à trouver des pannes, pas à estimer un taux sur la distribution réelle des prêts. Ils complètent l'échantillon sans le remplacer."
     }
    ],
-   "takeaway": "Zéro échec sur n cas distincts borne le taux réel vers 3 divisé par n. Un gate sur un risque rare demande beaucoup de cas tirés de la distribution réelle."
+   "takeaway": "Zéro échec sur n cas distincts borne le taux réel à environ 3 divisé par n, avec 95 % de confiance. Un gate sur un risque rare demande beaucoup de cas tirés de la distribution réelle."
   },
   {
    "id": "a3-056",
@@ -1890,7 +1890,7 @@
     {
      "t": "Use high effort on every pass, since fewer pages return to the queue and the archive is finished in fewer nights than with a cheaper setting.",
      "ok": false,
-     "why": "L'effort haut coûte plus du double par passage pour un gain d'acceptation modeste, et le délai permet plusieurs passages. Ce choix vaudrait si chaque rejet coûtait cher."
+     "why": "L'effort haut coûte plus du double par passage. Or l'effort bas fait déjà accepter plus de la moitié des pages, donc l'effort haut ne peut pas doubler ce résultat. Ce choix vaudrait si chaque rejet coûtait cher."
     },
     {
      "t": "Use low effort on the first pass and send the rejected pages to a technician, since a person settles in one step what the model missed.",

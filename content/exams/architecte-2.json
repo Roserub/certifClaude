@@ -46,7 +46,7 @@
     {
      "t": "Move the generation of summaries to a smaller model after an eval on a sample of comments, since summarizing a short comment is a simple task.",
      "ok": false,
-     "why": "La génération pèse bien moins que le juge dans la facture, et un modèle plus petit peut dégrader ce que lisent les lecteurs. Ce levier viendrait si elle dominait."
+     "why": "La génération pèse bien moins que le juge dans la facture, et un modèle plus petit peut dégrader ce que lisent les lecteurs. Ce levier servirait si elle dominait."
     },
     {
      "t": "Replace the judge with the smaller model, since a weekly average tolerates more noise in individual grades than a per-summary score does.",
@@ -194,7 +194,7 @@
     {
      "t": "The injected supplier pages, since prompt injection cannot be fully eliminated and a single successful attack could place fraudulent bookings.",
      "ok": false,
-     "why": "L'injection fait peur, mais la validation de chaque réservation par le code a tenu pendant le red teaming. Classer par la nouveauté du risque serait une erreur."
+     "why": "L'injection fait peur, mais la validation de chaque réservation par le code a tenu pendant le red teaming : le risque résiduel est faible. Elle passerait devant sans ce contrôle testé."
     }
    ],
    "takeaway": "Classe sur le risque résiduel. Seul un contrôle en place et testé fait baisser l'exposition ; un contrôle prévu ne compte pas."
@@ -677,7 +677,7 @@
     {
      "t": "Use a Messages API loop for the chat and Claude Managed Agents with a cloud sandbox for the builder, since Anthropic then hosts the long-running sessions.",
      "ok": false,
-     "why": "Tentant pour une petite équipe, mais Claude Managed Agents garde l'historique des sessions côté serveur et n'est pas éligible à un accord de zero-data-retention."
+     "why": "Tentant pour une petite équipe, mais le service hébergé par Anthropic garde l'historique des sessions et n'est pas éligible à un accord de zero-data-retention."
     },
     {
      "t": "Use a Messages API loop for the chat and the self-hosted Agent SDK for the builder, since latency decides the first and data custody the second.",
@@ -796,7 +796,7 @@
      "why": "La fenêtre est loin d'être pleine : le problème est le bruit, pas la place. Une fenêtre plus grande aide quand la limite est vraiment atteinte."
     }
    ],
-   "takeaway": "Des résultats d'outils périmés s'effacent avec le context editing. La compaction résume tout, y compris ce qui devait rester mot pour mot."
+   "takeaway": "Des résultats d'outils périmés s'effacent avec le context editing. La compaction remplace les anciens tours par un résumé, y compris ce qui devait rester mot pour mot."
   },
   {
    "id": "a2-025",
@@ -875,7 +875,7 @@
     {
      "t": "An augmented-LLM pattern in which one call retrieves the glossary and the rubric; Claude decides the whole translation and editors judge the result.",
      "ok": false,
-     "why": "Un appel unique avec le glossaire et le rubric reste sous le seuil : les éditeurs referaient le texte. L'augmented LLM suffit quand un seul appel atteint l'objectif."
+     "why": "Un appel unique avec le glossaire et la rubric reste sous le seuil : les éditeurs referaient le texte. L'augmented LLM suffit quand un seul appel atteint l'objectif."
     },
     {
      "t": "A workflow that runs several drafts in parallel and keeps the one a judge prefers; code decides the number of drafts and Claude ranks them.",
@@ -890,7 +890,7 @@
     {
      "t": "A workflow in which one call translates and another critiques against the rubric, for two rounds at most; code bounds the loop and Claude writes both.",
      "ok": true,
-     "why": "Seule une critique séparée, appuyée sur le rubric, franchit le seuil au deuxième tour, et le troisième n'apporte rien. Le code borne donc la boucle à deux tours."
+     "why": "Seule une critique séparée, appuyée sur la rubric, franchit le seuil au deuxième tour, et le troisième n'apporte rien. Le code borne donc la boucle à deux tours."
     }
    ],
    "takeaway": "Si une critique séparée fait franchir le seuil, prends l'evaluator-optimizer, un workflow dont le code fixe la limite d'essais. Le meilleur de plusieurs brouillons ne suffit pas."
@@ -1175,7 +1175,7 @@
     {
      "t": "Check each model's data-retention requirement, since a model that is not eligible for zero-data-retention cannot satisfy the legal clause on passenger data.",
      "ok": true,
-     "why": "Certains modèles exigent une rétention de 30 jours, hors zero-data-retention. La clause juridique n'admet aucune conservation après la réponse, donc elle peut les écarter avant le moindre test."
+     "why": "Certains modèles imposent 30 jours de rétention, sauf si l'organisation est admise à les utiliser en zero-data-retention. Sans cette admission, la clause juridique les écarte avant tout test."
     },
     {
      "t": "Compare each model's price per token with the finance ceiling, since the lowest token price identifies the models that can stay under the cap.",
@@ -1583,9 +1583,9 @@
      "why": "C'est un classifier qui juge chaque action, pas l'ingénieure, et rien n'oblige à valider l'approche avant la première modification. Ce mode convient aux longues tâches déjà cadrées."
     },
     {
-     "t": "Start in plan mode, since nothing is edited during the investigation and the senior engineer rules on the approach before the refactoring starts.",
+     "t": "Start in plan mode, since Claude's file edits stay blocked during the investigation and the senior engineer rules on the approach before the refactoring starts.",
      "ok": true,
-     "why": "Le mode `plan` laisse Claude explorer sans rien modifier, puis soumet une proposition : la première modification attend l'accord de l'ingénieure sur l'approche, comme l'exige la conformité."
+     "why": "Le mode `plan` laisse Claude explorer en bloquant ses outils d'édition, puis soumet un plan : la refactorisation attend l'accord de l'ingénieure sur l'approche, comme l'exige la conformité."
     }
    ],
    "takeaway": "Pour un code inconnu dont l'approche doit être validée avant d'écrire, choisis le mode `plan`. Les autres modes règlent qui approuve chaque action, pas la démarche d'ensemble."
@@ -1920,7 +1920,7 @@
      "why": "Un masquage s'annule sans perte, donc Claude agit seul. Une fermeture laisse un dommage définitif : une personne en décide, et le volume le permet."
     }
    ],
-   "takeaway": "Une action est réversible si ses effets reviennent, pas seulement son état. Garde une personne sur les actions dont le dommage reste après l'annulation."
+   "takeaway": "Une action n'est réversible que si ses effets s'annulent, pas seulement son état. Garde une personne sur les actions dont le dommage reste après l'annulation."
   },
   {
    "id": "a2-059",
@@ -2307,7 +2307,7 @@
     {
      "t": "Sign now with a single rate for all languages, set a few points below the measured results, so that a safety margin covers the unmeasured ones.",
      "ok": false,
-     "why": "Les autres langues n'ont jamais été mesurées : la marge ne repose sur rien, et une pénalité suit un taux manqué. Un taux commun suppose que chaque langue est évaluée."
+     "why": "Les autres langues n'ont jamais été mesurées : la marge ne repose sur rien, et une pénalité suit un taux manqué. Un taux commun suppose que chaque langue soit évaluée."
     },
     {
      "t": "Evaluate the remaining languages before signing, then commit to a single rate that every language reaches, since the signature date leaves time for it.",

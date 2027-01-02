@@ -186,7 +186,7 @@
   {
    "t": "Treat it as prompt-framing bias and replace the vague criterion with observable repayment criteria, since an undefined standard lets stereotypes in.",
    "ok": true,
-   "why": "Référence saine, dossiers suffisants, identité sans effet : reste la consigne. « Sound borrower » n'est pas défini, et Claude y met un parcours atypique."
+   "why": "Référence saine, dossiers suffisants, identité sans effet : reste la consigne. « Sound borrower » n'est pas défini, et Claude compte un parcours atypique comme une faiblesse."
   }
  ],
  "takeaway": "Écarte les étiquettes, les données et l'identité avec une mesure pour chacune, puis lis les motifs donnés : un critère vague laisse entrer les stéréotypes."
@@ -349,7 +349,7 @@
    "why": "Les mêmes règles inventées reviennent à chaque essai, donc la constance serait bonne. Cette mesure sert quand la même question reçoit des réponses différentes."
   }
  ],
- "takeaway": "Une suite dont chaque question a sa réponse dans la base ne mesure pas la groundedness. Ajoute des questions hors base et vérifie chaque affirmation contre les passages."
+ "takeaway": "Si chaque question a sa réponse dans la base, la suite ne montre pas ce que l'assistant invente. Ajoute des questions hors base et vérifie chaque affirmation."
 },
 {
  "id": "a1-012",
@@ -373,7 +373,7 @@
   {
    "t": "Redact names and regional expressions from the transcripts before the call, since the model may be reacting to who is speaking rather than to the request.",
    "ok": false,
-   "why": "Échanger les noms ne dépasse pas le bruit, et les tournures régionales ne gênent pas sur le formulaire web. Bon remède si le test contrefactuel basculait."
+   "why": "Échanger les noms ne change rien au-delà du bruit, et les tournures régionales ne gênent pas sur le formulaire web. Bon remède si le test contrefactuel basculait."
   },
   {
    "t": "Have a third panel label the transcripts that Claude received, since an evaluation-design bias disappears when reference labels rest on the model's own input.",
@@ -1045,7 +1045,7 @@
   {
    "t": "Enforce the record with structured output instead of a prompt sentence, since a schema constrains the format of the response during generation.",
    "ok": true,
-   "why": "Le contenu est juste, mais une phrase précède le JSON malgré la consigne. Le structured output impose la forme pendant la génération."
+   "why": "Une phrase précède le JSON et l'outil rejette l'enregistrement : c'est un défaut de forme. Le structured output impose cette forme pendant la génération."
   }
  ],
  "takeaway": "Pour chaque motif d'échec, vérifie d'abord que l'information était dans le contexte, puis choisis la technique qui répond à ce motif et à lui seul."
@@ -1422,7 +1422,7 @@
   {
    "t": "Adopt Claude Managed Agents with a self-hosted sandbox in the insurer's containers; Anthropic operates the agent loop, and the insurer takes on only the sandbox workers.",
    "ok": false,
-   "why": "Claude Managed Agents n'est pas offert sur Vertex AI. Sur une surface opérée par Anthropic, la boucle et l'historique sortiraient de la seule surface approuvée."
+   "why": "Le service Managed Agents hébergé par Anthropic n'est pas offert sur Vertex AI. Même avec une sandbox chez l'assureur, la boucle et l'historique sortiraient de la seule surface approuvée."
   },
   {
    "t": "Replace the agent with a fixed workflow of Messages API calls and a checkpoint after each step; the insurer takes on a workflow definition instead of a loop.",
@@ -1440,7 +1440,7 @@
    "why": "Le moteur aiderait la reprise, pas la compaction ni l'édition de fichiers, que l'équipe continuerait de maintenir. Bon choix si les redémarrages étaient le seul problème."
   }
  ],
- "takeaway": "La surface imposée limite les runtimes : Claude Managed Agents n'existe pas sur Vertex AI. Pour un agent long avec fichiers, héberge l'Agent SDK et assume l'état des sessions."
+ "takeaway": "La surface imposée limite les runtimes : Managed Agents hébergé n'existe pas sur Vertex AI. Pour un agent long avec fichiers, héberge l'Agent SDK et assume l'état des sessions."
 },
 {
  "id": "a1-045",
@@ -1491,7 +1491,7 @@
   {
    "t": "Give the agent its own identity and name a person who answers for each change, so that reviewers no longer trust an author who read nothing.",
    "ok": true,
-   "why": "Les code owners lisent longuement, sauf quand l'ingénieure principale signe, et c'est l'agent qui signait à sa place. Avec un auteur vrai et une personne désignée, quelqu'un lit le changement."
+   "why": "Les code owners lisent longuement, sauf quand l'ingénieure principale signe, et l'agent signait à sa place. Avec le véritable auteur affiché et une personne désignée, quelqu'un lit le changement."
   },
   {
    "t": "Have an AI reviewer read each change first and pass its notes to the code owner, so that defects are flagged before the human looks.",
@@ -1607,7 +1607,7 @@
   {
    "t": "Run PII detection and redaction inside the network before the call and keep no lookup table, so that identifiers stay inside and summaries cannot be traced back.",
    "ok": true,
-   "why": "Les identifiants sont retirés avant l'appel, donc rien ne quitte le réseau, et sans table de correspondance personne ne peut remonter d'un résumé à un patient."
+   "why": "Les identifiants sont retirés avant l'appel, donc aucun ne quitte le réseau, et sans table de correspondance personne ne peut remonter d'un résumé à un patient."
   },
   {
    "t": "Sign a zero-data-retention arrangement with the provider, so that no prompt or response is stored once each response has been returned to the hospital.",
@@ -1657,7 +1657,7 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "At a bank, developers run Claude Code in default mode and approve every prompt. One developer's log shows tests, lint runs and file edits approved within a second each, followed by a command that emptied a table in a shared database another team was using. Her own team runs such deletions legitimately each quarter. Most of her prompts that day concerned routine actions inside her repository, and her colleagues' logs look the same. Which change most directly restores the prompt as a meaningful checkpoint?",
+ "stem": "At a bank, developers run Claude Code in Manual mode, the one called default in the settings, and approve every prompt. One developer's log shows tests, lint runs and file edits approved within a second each, followed by a command that emptied a table in a shared database another team was using. Her own team runs such deletions legitimately each quarter. Most of her prompts that day concerned routine actions inside her repository, and her colleagues' logs look the same. Which change most directly restores the prompt as a meaningful checkpoint?",
  "options": [
   {
    "t": "Add a deny rule for deletions on shared databases through managed settings, so that no developer session can repeat this incident on another team's data.",

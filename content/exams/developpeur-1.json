@@ -44,12 +44,12 @@
       "stem": "A telecom operator's billing agent reaches a remote MCP server through the MCP connector, with a tool allowlist that enables three tools by name and disables all the others. The server's owner then shipped a new version that renamed one of these tools. For a week the agent told customers it could not send invoice copies, while the logs showed no error, authentication succeeded, and the server still listed three tools for the agent's token. Which check would best prevent this class of incident?",
       "options": [
         {
-          "t": "Compare the allowlisted names with the server's tool list at startup and stop the deployment on any gap, so that a name the server dropped cannot pass.",
+          "t": "Compare the allowlisted names with the server's tool list at startup and on every server release, and raise an alert on any gap, so that a dropped name cannot pass.",
           "ok": true,
-          "why": "Le connector accepte sans erreur un nom d'outil que le serveur ne connaît plus : l'outil manque, et rien ne le dit. Seule cette comparaison au démarrage révèle l'écart avant les clients."
+          "why": "Le connector accepte sans erreur un nom d'outil que le serveur ne connaît plus : l'outil manque, et rien ne le dit. Seule cette comparaison des noms révèle l'écart avant les clients."
         },
         {
-          "t": "Diff the tool descriptions against the last reviewed copy on every server release, since a reworded description can change when Claude decides to select a tool.",
+          "t": "Diff the description text of the enabled tools against the last reviewed copy on every server release, since a reworded description can change when Claude selects a tool.",
           "ok": false,
           "why": "Une description modifiée change l'usage d'un outil que Claude reçoit. Ici l'outil renommé n'arrive plus du tout. Ce contrôle serait utile si Claude recevait l'outil et l'évitait."
         },
@@ -64,7 +64,7 @@
           "why": "L'authentification réussit et le serveur liste bien trois outils pour le token de l'agent. Ce contrôle serait le bon si les logs montraient des refus d'autorisation."
         }
       ],
-      "takeaway": "Un nom inconnu dans une allowlist d'outils ne produit aucune erreur : l'outil manque, et l'agent fait sans lui. Compare au démarrage les noms attendus à la liste reçue."
+      "takeaway": "Un nom inconnu dans une allowlist d'outils ne produit aucune erreur : l'outil manque, et l'agent fait sans lui. Compare les noms attendus à la liste reçue, au démarrage et à chaque version du serveur."
     },
     {
       "id": "d1-003",
@@ -238,7 +238,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A help-desk software vendor shows Claude's ticket summaries in its administration console. A customer ticket contained script markup, Claude's otherwise accurate summary reproduced it, and when an administrator opened the summary the script ran in her session and created an API key. Claude has no tools in this workflow. The team first filed the incident under Prompt Injection in the OWASP Top 10 for LLM Applications, but the security lead reclassified it as Improper Output Handling. Which correction follows from that classification and removes the cause?",
+      "stem": "A help-desk software vendor shows Claude's ticket summaries in its administration console. A customer ticket contained script markup, Claude's otherwise accurate summary reproduced it, and when an administrator opened the summary the script ran in her session and created an API key. Claude has no tools in this workflow. The team first filed the incident under Prompt Injection in the 2025 OWASP Top 10 for LLM Applications, but the security lead reclassified it as Improper Output Handling. Which correction follows from that classification and removes the cause?",
       "options": [
         {
           "t": "Screen each ticket with a prompt injection classifier before Claude reads it, since the hostile markup entered the system through untrusted ticket content.",
@@ -379,7 +379,7 @@
           "why": "Les limites par minute sont presque inutilisées : ralentir ne change rien. Le backoff soigne un rate limit passager, pas un plafond de dépense qui dure jusqu'au mois suivant."
         },
         {
-          "t": "Suspend the retries and have an administrator request a higher usage tier, since a spend cap keeps failing until access resumes.",
+          "t": "Suspend the retries and have an administrator request a higher usage tier, since every retry will fail until the cap is raised or the month ends.",
           "ok": true,
           "why": "Le code d'erreur et l'absence de retry-after désignent le plafond de dépense de l'usage tier. Réessayer est inutile : il faut un plafond plus haut, demandé par un administrateur."
         },
@@ -531,7 +531,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An industrial group governs Claude Code only through server-managed settings in its admin console, which security updates every week. On factory sites with unstable connections, an audit finds sessions that ran with no policy at all: each was the first launch on a new machine, and the policy fetch had failed. A device management tool prepares each new machine and then updates it monthly. Security now requires the current week's policy in every session, even if a site must stop work for a while. What should the team do?",
+      "stem": "An industrial group governs Claude Code only through server-managed settings in its admin console, which security updates every week. On factory sites with unstable connections, an audit finds sessions that ran with no policy at all: each was the first launch on a new machine that signs in with a token from an environment variable, and the policy fetch had failed. A device management tool prepares each new machine and then updates it monthly. Security now requires the current week's policy in every session, even if a site must stop work for a while. What should the team do?",
       "options": [
         {
           "t": "Deploy a copy of the policy as a managed settings file through device management, so that some policy is present before the first launch.",
@@ -551,7 +551,7 @@
         {
           "t": "Start Claude Code once on each new machine at headquarters, so that the policy is cached before the machine reaches a factory site.",
           "ok": false,
-          "why": "Le cache évite la session sans politique, mais par défaut une session démarre sur le cache si le téléchargement échoue. La politique de la semaine n'est pas garantie."
+          "why": "Le cache expire 24 heures après le dernier téléchargement réussi : la machine peut arriver sur site sans politique utilisable. Avant ce délai, une session démarre sur une copie qui n'est peut-être plus celle de la semaine."
         }
       ],
       "takeaway": "Une politique distante peut manquer au premier lancement. Le réglage qui rend le démarrage fail closed doit donc arriver par un canal local, comme le MDM."
@@ -839,7 +839,7 @@
         {
           "t": "Stop the agent, keep its diff, and resume the task with a more capable model, because a stronger model can reason its way past the failing test.",
           "ok": false,
-          "why": "Le test échoue avant toute modification, à cause de l'environnement. Un modèle plus capable ne peut pas faire apparaître un fichier absent du worktree."
+          "why": "Le test échoue à cause de l'environnement : il passe sur le même commit là où le fichier de données existe. Un modèle plus capable ne peut pas faire apparaître un fichier absent du worktree."
         },
         {
           "t": "Leave the agent running and steer it toward the code that writes invoices, so that it stops rerunning the test and starts changing the implementation.",
@@ -962,7 +962,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An accounts-payable outsourcer's invoice-extraction service has seen its failure rate more than double in a month. One engineer blames a newly onboarded customer, whose documents fail far more often than the rest, and another blames scanned documents, which also fail far more often than native files. The new customer sends most of the scans. When the two failure cohorts are crossed, that customer's native files fail about as often as its scans, while other customers' scans fail about as rarely as their native files. Where should the investigation go first?",
+      "stem": "An accounts-payable outsourcer's invoice-extraction service has seen its failure rate more than double in a month. One engineer blames a newly onboarded customer, whose documents fail far more often than the rest, and another blames scanned documents, which also fail far more often than native files. The new customer sends most of the scans. When the two failure cohorts are crossed, that customer's native files fail about as often as its scans, while other customers' scans fail about as rarely as their native files, at the same rate as last month. Where should the investigation go first?",
       "options": [
         {
           "t": "To the scanned documents of all customers, starting with image quality, since scans form the cohort with the most failures across the whole service.",
@@ -1282,7 +1282,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An online travel agency compares two prompt versions on production traffic. Version six completes fewer bookings than version five on the same mix of tasks, although both score the same on the offline eval set, and the team is about to roll it back. Its monitoring console groups results by prompt version and requested model. An engineer opens a failed version-six task and finds this model span:\n\n```text\nspan  anthropic.messages.create    kind=CLIENT  status=OK\n  gen_ai.operation.name          chat\n  gen_ai.request.model           claude-opus-5-6\n  gen_ai.response.model          claude-haiku-5-5\n  anthropic.message.stop_reason  end_turn\n  gen_ai.usage.input_tokens      6120\n  gen_ai.usage.output_tokens     410\n  app.prompt.version             v6\n```\n\nWhat should the team do before it judges version six?",
+      "stem": "An online travel agency compares two prompt versions on production traffic. Version six completes fewer bookings than version five on the same mix of tasks, although both score the same on the offline eval set, which ran on the requested model, and the team is about to roll it back. Its monitoring console groups results by prompt version and requested model. An engineer opens a failed version-six task and finds this model span:\n\n```text\nspan  anthropic.messages.create    kind=CLIENT  status=OK\n  gen_ai.operation.name          chat\n  gen_ai.request.model           claude-opus-5-6\n  gen_ai.response.model          claude-opus-4-8\n  anthropic.message.stop_reason  end_turn\n  gen_ai.usage.input_tokens      6120\n  gen_ai.usage.output_tokens     410\n  app.prompt.version             v6\n```\n\nWhat should the team do before it judges version six?",
       "options": [
         {
           "t": "Split the results of both versions by task type and language, since a shift in the traffic mix can lower an average without any change in the prompt.",
@@ -1300,7 +1300,7 @@
           "why": "L'eval hors ligne tourne sur le modèle demandé et donne déjà un score égal. Il ne dit pas quel modèle a répondu en production."
         },
         {
-          "t": "Break down the version-six results by the model that served each request, since this span shows another model answering than the one requested.",
+          "t": "Break down the results of both versions by the model that served each request, since this span shows another model answering than the one requested.",
           "ok": true,
           "why": "Dans le span, `gen_ai.response.model` diffère de `gen_ai.request.model` : un fallback a servi la requête. Il faut compter par modèle servi avant d'accuser le prompt."
         }
@@ -1410,7 +1410,7 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "A retail bank closes its books every night with parallel subagent dispatch: one worker reconciles each branch, saves its result under the branch identifier and emails any discrepancy to the branch manager, and a supervisor then writes the report. When a worker fails, the scheduler reruns that branch alone. The entries of the largest branches nearly fill a worker's context window; their workers fail often, and just as often when rerun, so reports are late and those managers receive the same discrepancy email several times. Which changes address these two problems? Select TWO.",
+      "stem": "A retail bank closes its books every night with parallel subagent dispatch: one worker reconciles each branch, saves its result under the branch identifier and emails any discrepancy to the branch manager, and a supervisor then writes the report. The email service drops any message whose idempotency key it has already received. When a worker fails, the scheduler reruns that branch alone. The entries of the largest branches nearly fill a worker's context window; their workers fail often, and just as often when rerun, so reports are late and those managers receive the same discrepancy email several times. Which changes address these two problems? Select TWO.",
       "options": [
         {
           "t": "Save each worker's result as soon as it completes and rerun only the branches without one, so that a failure does not restart the whole job.",
