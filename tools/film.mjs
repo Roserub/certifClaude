@@ -18,7 +18,7 @@ const V = typoTout(caler(id)), fin = (k) => V.plans[k + 1]?.t ?? V.duree, rideau
 if (quoi === 'reperes') {
   const F = fs.existsSync(`content/films/${id}.json`) ? JSON.parse(fs.readFileSync(`content/films/${id}.json`, 'utf8')) : {};
   V.plans.forEach((p, k) => {
-    console.log(`\n== ${p.titre}  (${p.t.toFixed(1)} → ${fin(k).toFixed(1)} s)${rideau(p) ? '  [rideaux : rien à dessiner]' : F[p.titre] ? '' : '  [pas encore de repères]'}`);
+    console.log(`\n== ${p.titre}  (${p.t.toFixed(1)} → ${fin(k).toFixed(1)} s)${rideau(p) ? '  [rideaux : rien à dessiner]' : p.k ? '' : '  [pas encore de repères]'}`);
     for (const [t, texte, role] of V.sous) if (t >= p.t - 0.2 && t < fin(k) - 0.2) console.log(`  ${t.toFixed(1).padStart(6)} ${role ? `[${role}] ` : ''}${texte}`);
     if (p.k) console.log('  repères :', Object.entries(p.k).map(([c, t]) => `${c} ${t.toFixed(1)}`).join(' · '));
     if (p.parle) console.log('  parlent :', p.parle.map(([a, b, q, r]) => `${r}${q === r ? '' : ` (perso '${q}')`} ${a.toFixed(1)}-${b.toFixed(1)}`).join(' · '));

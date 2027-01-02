@@ -14,6 +14,8 @@ Les deux premiers, validés par Corentin (« c'est excellent ») : `src/films/ga
 ## Tes deux fichiers par leçon
 - `content/films/<id>.json` : `{ "Titre exact du plan": { "nomDuRepere": "bout de phrase" , …}, … }`.
   Un repère est un court bout de phrase **du texte dit de ce plan** (mots entiers, accents et majuscules ignorés).
+  Avec `{dit|affiché}` dans le scénario, c’est la forme **dite** qui compte (les nombres sont écrits en lettres).
+  Les titres de plan peuvent avoir l’apostrophe droite ou courbe.
   Il devient une heure en secondes : `k.nomDuRepere`. « a|b » : le premier trouvé. Choisis des bouts courts et distinctifs.
   Tous les plans sauf les rideaux doivent y être. Le texte peut encore être retouché : cale tout sur des repères,
   jamais sur des secondes en dur (un décalage de ± 1 s autour d'un repère est permis).

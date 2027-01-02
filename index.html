@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="068fea12bcbf">
+<meta name="version" content="700d23ccf5d0">
 <meta name="donnees" content="m-deux-examens:7fb1bf35e06b m-intro:1c06d70ceaed m-modeles:f33fa2d56abb m-messages-api:dda38f0144ba m-tool-use:a108593472ec m-mcp-bases:61d278453041 m-claude-code-bases:da7c2449b10d m-sdk-managed-agents:72fb89037437 m-prompts:1f88d8c970c2 m-contexte-memoire:8ee21168a4ab m-prompt-caching:a66534902b68 m-decouverte-progressive:9bdfbfef34ff m-choix-modele-effort:dc219f99fc37 m-delegation:a568576f96bf m-patterns:5efe1097f400 m-multi-agents:965300b2fac3 m-surfaces-runtimes:4fd40df7369d m-architecture-valeur:f091c5c929f6 m-valeur:76e1d5478c4d m-connexions:eeab1464602f m-rag:89653abf950f m-ancrage:e4ef42c5284b m-outils-moindre-privilege:a138fc4c3425 m-identite-secrets:f158ca3b59aa m-fiabilite:92fea43d8169 m-execution-durable:ac116ba29d45 m-debit-capacite:7d3aa57cff79 m-latence:9642e11558d3 m-cout:caa21e75cb4a m-mcp-production:8f82341b9877 m-evals:a75fce0ae840 m-juge-llm:fc0f9ff6e549 m-experiences:07810e2b8b17 m-changements:e62336bbf62b m-migration-modele:160a17bf25df m-telemetrie:0ec4237feb64 m-monitoring:39f037b120de m-traces:e46b10243ee1 m-diagnostic:23277329d079 m-incidents:3eab64d40416 m-injection-menaces:c19a4749c3db m-garde-fous:3da65b523c00 m-hitl:c8eafc631ff7 m-risques:23605e9ee731 m-conformite:bce6e81b35e2 m-biais:0c6a2f88c44e m-exigences-sla:861466edeed0 m-adr:57395c3deb09 m-handoff:b51c1a5be75a m-config-entreprise:dcf78a798094 m-plugins-distribution:98d7935148ea m-flotte-parallele:1161f1634efc m-revue-responsabilite:371fe842b40f m-sans-surveillance:bda19f897867 examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:119b5b6591a1 sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -6398,7 +6398,7 @@ globalThis.FILM = (() => {
       const cur = scene(k), avant = p < 1 ? scene(k - 1) : null;
       const voulu = avant ? [avant.g, cur.g] : [cur.g];
       if (scenesG.childNodes.length !== voulu.length || voulu.some((g, i) => scenesG.childNodes[i] !== g)) scenesG.replaceChildren(...voulu);
-      for (const s of [avant, cur]) if (s) { s.g.removeAttribute('transform'); s.g.removeAttribute('clip-path'); }
+      for (const s of [avant, cur]) if (s) for (const a of ['transform', 'clip-path', 'opacity', 'style']) s.g.removeAttribute(a);
       if (avant) joue(avant, t0 - 0.01);
       joue(cur, t);
       Fm.passage?.({ p, k, t, W, H, tel, avant: avant?.g, cur: cur.g, clip, $: dessus?.$ });

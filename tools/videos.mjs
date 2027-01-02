@@ -73,6 +73,8 @@ function lecture(id, qui, dossier) {
   /* Le film sur mesure de la leçon (src/films/) : ses repères nommés deviennent des heures, comme ceux du scénario. */
   const film = fs.existsSync(`content/films/${id}.json`) ? JSON.parse(fs.readFileSync(`content/films/${id}.json`, 'utf8')) : null;
   const perdus = [];
+  /* Les titres de plan se comparent sans la typographie (apostrophes, espaces insécables). */
+  const nu = (x) => x.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'"), parTitre = Object.fromEntries(Object.entries(film || {}).map(([t, r]) => [nu(t), r]));
   const plans = V.plans.map((p, k) => {
     if (!p.dit.length) return { titre: p.titre, t: debut[k], blocs: [{ ...p.blocs[0], a: debut[k] }] };
     const de = phrases.find((x) => x.plan === k).de, a = de + phrases.filter((x) => x.plan === k).reduce((s, x) => s + x.n, 0);
@@ -85,13 +87,13 @@ function lecture(id, qui, dossier) {
     for (const b of blocs) if (b.t === 'tableau') for (const o of b.items) { const v = phrases.filter((x) => x.plan === k && x.qui === o.o).map((x) => x.voix); if (v.length) o.voix = v; }
     /* Le film : ses repères nommés, et qui parle quand. « a|b » : le premier repère que le texte contient. Un repère perdu (réplique
        réécrite) ne casse pas la construction : il suit le précédent d'une demi-seconde, et il est signalé (« perdus »). */
-    const R = film?.[p.titre]; let dernier = debut[k];
+    const R = parTitre[nu(p.titre)]; let dernier = debut[k];
     const auChoix = (c, r) => { for (const x of r.split('|')) { try { return (dernier = heure(x)); } catch { /* au suivant */ } } perdus.push(`« ${p.titre} » ${c} : « ${r} »`); return (dernier = sec(dernier + 0.5)); };
     const parle = film && phrases.filter((x) => x.plan === k && x.qui).map((x) => [...x.voix, x.qui, x.role]);
     return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs, ...(R && { k: Object.fromEntries(Object.entries(R).map(([c, r]) => [c, auChoix(c, r)])) }), ...(parle?.length && { parle }) };
   });
   /* Un titre de plan changé laisserait son film sans repères : on le dit tout de suite. */
-  const sansPlan = Object.keys(film || {}).filter((t) => !V.plans.some((p) => p.titre === t)); if (sansPlan.length) throw new Error(`film ${id} : plan(s) introuvable(s) « ${sansPlan.join(' », « ')} »`);
+  const sansPlan = Object.keys(film || {}).filter((t) => !V.plans.some((p) => nu(p.titre) === nu(t))); if (sansPlan.length) throw new Error(`film ${id} : plan(s) introuvable(s) « ${sansPlan.join(' », « ')} »`);
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
   if (id !== PALACE && !film && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, rang(lecon(id)), V.sans);
   return { ...(film && { film: id }), audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.flatMap((x) => x.st.map(([de, st]) => [sec(t[de] - 0.15), st, ...(x.role ? [x.role] : [])])), part, ...(perdus.length && { perdus }), ...(V.manque && { manque: V.manque.length }) };

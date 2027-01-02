@@ -161,7 +161,7 @@ globalThis.FILM = (() => {
       const cur = scene(k), avant = p < 1 ? scene(k - 1) : null;
       const voulu = avant ? [avant.g, cur.g] : [cur.g];
       if (scenesG.childNodes.length !== voulu.length || voulu.some((g, i) => scenesG.childNodes[i] !== g)) scenesG.replaceChildren(...voulu);
-      for (const s of [avant, cur]) if (s) { s.g.removeAttribute('transform'); s.g.removeAttribute('clip-path'); }
+      for (const s of [avant, cur]) if (s) for (const a of ['transform', 'clip-path', 'opacity', 'style']) s.g.removeAttribute(a);
       if (avant) joue(avant, t0 - 0.01);
       joue(cur, t);
       Fm.passage?.({ p, k, t, W, H, tel, avant: avant?.g, cur: cur.g, clip, $: dessus?.$ });
