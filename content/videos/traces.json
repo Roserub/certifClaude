@@ -52,7 +52,7 @@
    ],
    "dit": [
     "Au Raclette Palace, Virginie, la directrice, a un souci.",
-    "[virginie] Depuis trois semaines, des clients rappellent : leur remboursement n'est jamais arrivé.",
+    "[virginie] J'ai des clients qui rappellent depuis trois semaines. Leur remboursement n'est jamais arrivé.",
     "Albert, qui développe l'assistant, ouvre cinq conversations. Elles sont parfaites : polies, rapides, sans erreur. Et à la fin :",
     "[claude] Votre remboursement est lancé.",
     "L'assistant traite deux mille demandes par jour. Albert peut en lire cent. Et celles qu'il lit ont l'air réussies.",
@@ -492,7 +492,7 @@
    ],
    "dit": [
     "Maintenant, on peut compter. Les demandes simples passent par un chemin rapide, avec des consignes raccourcies. Et les trois quarts des échecs en viennent.",
-    "[albert] Coupable !",
+    "[albert] Ah, ben voilà. On a trouvé.",
     "Pas si vite. Plus de la moitié de toutes les demandes y passent aussi. Son taux d'échec : quinze pour cent, contre douze en moyenne.",
     "Il faut comparer le taux d'un groupe au taux de tout le monde. Ce rapport s'appelle le lift. Et un groupe de demandes qui partagent un trait, c'est une cohorte.",
     "Les remboursements ? Vingt-neuf pour cent. On brûle.",
@@ -564,7 +564,7 @@
    "titre": "Que réparer en premier ?",
    "mot": "Échecs évitables",
    "dit": [
-    "[virginie] Et c'est grave ?",
+    "[virginie] D'accord. Et c'est grave ?",
     "Albert répond par un nombre.",
     "Deux cents remboursements par jour prennent ce chemin, et échouent à soixante-deux pour cent, au lieu de six ailleurs. Donc cent dix échecs de trop, chaque jour : les échecs évitables.",
     "Et chacun coûte un quart d'heure à la réception.",
@@ -736,7 +736,7 @@
     "Albert sait où regarder. En comparant les deux chemins, il trouve : en raccourcissant les consignes, quelqu'un a coupé une phrase. « Crée le remboursement avant de le confirmer. »",
     "Il remet la phrase, sans jeter le chemin rapide : ses autres demandes vont bien.",
     "Puis il vérifie : deux cents remboursements tirés au hasard, après la correction. Zéro défaut.",
-    "[albert] Gagné !",
+    "[albert] C'est bon, c'est réglé.",
     "Presque. Zéro sur deux cents, ça veut dire moins d'un et demi pour cent. Pas zéro.",
     "Et pour que ça ne revienne pas, ces conversations deviennent des tests, rejoués à chaque changement. Et une alarme surveille les remboursements annoncés sans être créés."
    ],

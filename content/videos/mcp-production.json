@@ -39,7 +39,7 @@
    "mot": "Le problème",
    "dit": [
     "Albert a branché l'assistant du Raclette Palace sur le stock de fromages.",
-    "[albert] Sur mon ordinateur, ça marche depuis un mois.",
+    "[albert] Bah, sur mon ordinateur, ça marche depuis un mois.",
     "Le treize décembre, soir de la raclette party, toute la réception s'en sert en même temps. Et tout s'arrête.",
     "Le petit programme d'Albert n'avait jamais servi qu'à une seule personne : Albert.",
     "Alors, comment passe-t-on d'un bureau à tout un hôtel ?"
@@ -147,7 +147,7 @@
    "dit": [
     "Autre problème. Le stock est sur une machine de la cave, coupée d'internet. Claude, lui, est dehors.",
     "On pourrait percer une porte sur la rue.",
-    "[leon] Non. À une porte, tout le monde peut frapper.",
+    "[leon] Non. Si tu fais une porte, tout le monde peut frapper.",
     "Alors la cave creuse elle-même un passage, de l'intérieur vers l'extérieur. C'est un tunnel. Rien ne s'ouvre sur la rue."
    ],
    "blocs": [
@@ -261,7 +261,7 @@
    ],
    "dit": [
     "Albert utilise aussi le serveur d'un fournisseur de fromage. Un matin, ce fournisseur ajoute un outil : annuler toutes les commandes.",
-    "[albert] Je n'ai rien fait ! Et mon agent peut maintenant tout annuler.",
+    "[albert] J'ai touché à rien, moi. Et mon agent peut maintenant tout annuler.",
     "La parade, c'est l'allowlist : la liste des invités. Si ton nom n'est pas dessus, tu n'entres pas. Même si tu viens d'arriver, et que personne ne te connaît."
    ],
    "blocs": [

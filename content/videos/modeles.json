@@ -51,8 +51,8 @@
         "Albert doit les ranger dans trois cases : réservation, fromage, remboursement.",
         "Pour être tranquille, il prend le modèle le plus puissant, Fable.",
         "Une semaine plus tard, Léon entre avec la facture.",
-        "[leon] Plus de mille dollars, pour ranger des messages dans trois cases ?",
-        "[albert] J'ai pris le meilleur !"
+        "[leon] Attends, plus de mille dollars, pour ranger des messages dans trois cases ?",
+        "[albert] Bah, j'ai pris le meilleur."
       ],
       "blocs": [
         {
@@ -81,7 +81,7 @@
               "qui": "Albert",
               "cote": "d",
               "c": "turq",
-              "txt": "J'ai pris le meilleur !",
+              "txt": "Bah, j'ai pris le meilleur.",
               "a": "j ai"
             }
           ]
@@ -280,8 +280,8 @@
       ],
       "dit": [
         "L'agent tourne, jusqu'au lundi où Virginie appelle.",
-        "[virginie] Ton agent annonce l'ancien prix de la suite Reblochon. Le tarif a changé vendredi.",
-        "[albert] Facile. Je passe au modèle au-dessus.",
+        "[virginie] Ton agent donne encore l'ancien prix de la suite Reblochon. On a changé le tarif vendredi.",
+        "[albert] Pas de souci. Je passe au modèle au-dessus.",
         "Et Fable annonce l'ancien prix, lui aussi, dans un très joli paragraphe.",
         "Changer de camion ne met pas la carte à jour.",
         "Un modèle a appris le monde jusqu'à un certain jour, sa date de coupure, et il ignore la suite.",
@@ -308,7 +308,7 @@
               "qui": "Virginie",
               "cote": "g",
               "c": "turq",
-              "txt": "Non ! 990 € depuis vendredi.",
+              "txt": "Non, 990 € depuis vendredi.",
               "a": "Le tarif"
             },
             {
@@ -638,7 +638,7 @@
         "versions-snapshots-et-retraits"
       ],
       "dit": [
-        "[leon] Et si le modèle change dans notre dos ?",
+        "[leon] Et si le modèle change sans qu'on nous prévienne ?",
         "Albert ouvre sa configuration, et lui montre un identifiant sans aucune date.",
         "On dirait que ça veut dire : la dernière version.",
         "C'est l'inverse : c'est une plaque d'immatriculation.",
@@ -852,7 +852,7 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "[leon] Albert, je ne te demande plus quel est le meilleur modèle. Je te demande lequel a le droit de passer, et lequel suffit.",
+        "[leon] Albert, le meilleur modèle, je m'en fiche. Dis-moi lequel a le droit de passer, et lequel suffit.",
         "Retiens sa règle : filtre d'abord, note ensuite."
       ],
       "blocs": [

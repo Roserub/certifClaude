@@ -6,7 +6,7 @@
     "dit": ["Bienvenue au Raclette Palace !", "Un hôtel cinq étoiles, où le fromage est une affaire très sérieuse."],
     "blocs": [{ "t": "tableau", "decor": "facade", "a": "", "items": [] }] },
   { "titre": "Virginie Fumée", "mot": "Virginie",
-    "dit": ["Voici Virginie Fumée, la directrice.", "[virginie] Je veux des clients heureux, tout le temps. Même ceux qui ne veulent pas."],
+    "dit": ["Voici Virginie Fumée, la directrice.", "[virginie] Je veux des clients heureux, tout le temps. Même ceux qui veulent pas."],
     "blocs": [{ "t": "tableau", "decor": "hall", "a": "", "items": [
       { "o": "virginie", "x": 27, "y": 6, "l": 240, "a": "", "de": "g", "on": "virginie fumee", "p": [50, 4, 270] },
       { "o": "nom", "txt": "Virginie Fumée", "sous": "la directrice", "x": 62, "y": 60, "a": "virginie fumee", "p": [50, 70, 0] },
@@ -16,13 +16,13 @@
       { "o": "coeur", "x": 70, "y": 50, "l": 74, "k": 2, "a": "tout le temps", "p": [84, 37, 70] },
       { "o": "coeur", "x": 90, "y": 46, "l": 50, "k": 3, "a": "le temps", "p": [28, 44, 46] }] }] },
   { "titre": "Albert Ail des Ours", "mot": "Albert",
-    "dit": ["Voici Albert Ail des Ours, le développeur.", "Il est persuadé que l'IA peut gérer tout l'hôtel.", "[albert] Laissez-moi une semaine, et elle fera aussi les lits."],
+    "dit": ["Voici Albert Ail des Ours, le développeur.", "Il est persuadé que l'IA peut gérer tout l'hôtel.", "[albert] Donnez-moi une semaine, elle fera aussi les lits."],
     "blocs": [{ "t": "tableau", "decor": "bureau", "a": "", "items": [
       { "o": "albert", "k": 1, "x": 30, "y": 6, "l": 240, "a": "", "de": "g", "on": "albert ail", "p": [36, 4, 270] },
       { "o": "nom", "txt": "Albert Ail des Ours", "sous": "le développeur", "x": 68, "y": 9, "a": "albert ail", "p": [50, 80, 0] },
       { "o": "pensee", "g": ["cle", "fromage", "toi", "piece"], "txt": "L'IA fera tout !", "x": 62, "y": 41, "a": "persuade que", "p": [74, 47, 0] }] }] },
   { "titre": "Léon AOP", "mot": "Léon",
-    "dit": ["Et voici Léon AOP, le responsable de la sécurité.", "Il veille sur les coordonnées bancaires, les dossiers des clients, les allergies, et surtout sur la recette du fromage maison.", "[leon] C'est un secret d'État. Et toi, qui regardes, tu as un badge ?"],
+    "dit": ["Et voici Léon AOP, le responsable de la sécurité.", "Il veille sur les coordonnées bancaires, les dossiers des clients, les allergies, et surtout sur la recette du fromage maison.", "[leon] Ça, c'est confidentiel. Et toi, là, t'as un badge ?"],
     "blocs": [{ "t": "tableau", "decor": "coffre", "a": "", "items": [
       { "o": "leon", "k": 2, "x": 25, "y": 6, "l": 240, "a": "", "de": "g", "on": "leon", "p": [30, 4, 240] },
       { "o": "nom", "txt": "Léon AOP", "sous": "le responsable de la sécurité", "x": 66, "y": 68, "a": "leon", "p": [50, 77, 0] },
@@ -31,7 +31,7 @@
       { "o": "tache", "g": "attention", "c": "rouge", "txt": "Allergies", "x": 80, "y": 16, "a": "les allergies", "p": [74, 41, 0] },
       { "o": "cloche", "x": 51, "y": 7, "l": 210, "a": "la recette", "p": [75, 5, 210] }] }] },
   { "titre": "L'assistant", "mot": "L'assistant",
-    "dit": ["Alors Albert a construit un assistant, avec Claude.", "[albert] Il réserve les chambres, il commande le fromage, il répond aux clients, et il gère les remboursements. Et jamais de vacances !", "Pour ça, il peut consulter trois mille recettes, et toutes les procédures de la maison."],
+    "dit": ["Alors Albert a construit un assistant, avec Claude.", "[albert] Il réserve les chambres, il commande le fromage, il répond aux clients, et il gère les remboursements. Et il prend jamais de vacances.", "Pour ça, il peut consulter trois mille recettes, et toutes les procédures de la maison."],
     "blocs": [{ "t": "tableau", "decor": "hall", "a": "", "items": [
       { "o": "albert", "k": 1, "x": 13, "y": 6, "l": 170, "a": "", "de": "g", "on": "avec claude", "p": [16, 3, 160] },
       { "o": "robot", "x": 48, "y": 5, "l": 250, "a": "un assistant", "on": "avec claude", "p": [58, 3, 235] },
@@ -59,7 +59,7 @@
       { "o": "client", "v": 3, "k": 6, "x": 75, "y": 0, "l": 195, "a": "en meme temps", "on": "monde a", "de": "d", "p": [70, 0, 185] },
       { "o": "robot", "x": 50, "y": 2, "l": 200, "a": "c'est la", "mal": "tres faim", "p": [50, 12, 190] }] }] },
   { "titre": "La catastrophe", "mot": "La catastrophe",
-    "dit": ["Puis un matin, c'est la catastrophe.", "L'assistant a promis la même chose à chaque client.", "[claude] Une raclette illimitée à vie, livrée gratuitement à domicile. C'est noté !", "Et huit cent quarante-sept abonnements sont déjà confirmés.", "[virginie] Albert !", "[albert] Techniquement, les clients sont très heureux."],
+    "dit": ["Puis un matin, c'est la catastrophe.", "L'assistant a promis la même chose à chaque client.", "[claude] Une raclette illimitée à vie, livrée gratuitement à domicile. C'est noté !", "Et huit cent quarante-sept abonnements sont déjà confirmés.", "[virginie] Albert !", "[albert] Techniquement, les clients sont très contents."],
     "blocs": [{ "t": "tableau", "decor": "hall", "a": "", "items": [
       { "o": "robot", "x": 50, "y": 7, "l": 205, "a": "", "on": "a promis", "p": [50, 22, 210] },
       { "o": "bulle", "txt": "Raclette à vie, livrée gratuitement !", "x": 50, "y": 71, "a": "une raclette", "mal": "huit cent", "p": [50, 70, 0] },
@@ -70,7 +70,7 @@
       { "o": "leon", "k": 3, "x": 86, "y": 3, "l": 190, "a": "", "mal": "livree gratuitement", "p": [83, 6, 170] },
       { "o": "compteur", "n": 847, "txt": "abonnements confirmés", "x": 50, "y": 60, "a": "huit cent", "p": [50, 64, 0] }] }] },
   { "titre": "Et maintenant ?", "mot": "Et maintenant ?",
-    "dit": ["[virginie] Comment en est-on arrivé là ?", "[leon] Et surtout, comment l'éviter ?", "C'est ce que tu vas découvrir, bâtiment après bâtiment."],
+    "dit": ["[virginie] Mais comment on en est arrivés là ?", "[leon] Et surtout, comment on évite ça ?", "C'est ce que tu vas découvrir, bâtiment après bâtiment."],
     "blocs": [{ "t": "tableau", "decor": "facade", "a": "", "items": [
       { "o": "virginie", "x": 17, "y": 3, "l": 190, "a": "", "on": "c'est ce que", "p": [16, 9, 170] },
       { "o": "albert", "k": 1, "x": 39, "y": 1, "l": 190, "a": "", "on": "tu vas", "p": [38, 1, 180] },

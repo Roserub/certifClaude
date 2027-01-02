@@ -55,11 +55,11 @@
       "titre": "Mars 2028",
       "mot": "Le problème",
       "dit": [
-        "[client] Mon bon cadeau du Raclette Palace, il est valable jusqu'à quand ?",
+        "[client] Bonjour. Mon bon cadeau du Raclette Palace, il est valable jusqu'à quand ?",
         "[claude] Jusqu'en mars deux mille vingt-huit.",
         "C'est faux. C'est mars deux mille vingt-sept.",
-        "[virginie] Claude a encore inventé !",
-        "[albert] J'ajoute une consigne : vérifie bien les dates.",
+        "[virginie] Claude a encore inventé un truc.",
+        "[albert] Ok, j'ajoute une consigne : vérifie bien les dates.",
         "Le lendemain, même erreur. Le jour d'après, encore.",
         "Alors, quand la réponse est fausse, où est la vraie panne ?"
       ],
@@ -232,7 +232,7 @@
         "Il y a une question qui fait gagner des heures.",
         "Imprime exactement ce que Claude a reçu. Donne la feuille à Léon, qui connaît tout sur les bons cadeaux. Avec cette feuille seulement, est-ce qu'il est possible de répondre juste ?",
         "Si la feuille dit deux mille vingt-huit, Léon dira deux mille vingt-huit.",
-        "[leon] Moi, je lis ce qu'on me donne.",
+        "[leon] Moi, je lis ce qu'on me donne, hein.",
         "Alors ce n'est pas Claude.",
         "Si la feuille est complète et juste, et que Claude se trompe quand même, là, tu peux le regarder de travers."
       ],
@@ -320,7 +320,7 @@
       ],
       "dit": [
         "Albert corrige, il essaie une fois.",
-        "[albert] Ça marche ! Réparé !",
+        "[albert] Voilà, ça marche. C'est réparé.",
         "Pas si vite.",
         "Un robinet qui goutte une fois sur dix, tu le regardes cinq secondes, et tu ne vois rien. Tu as plus d'une chance sur deux de rater la goutte.",
         "Donc on rejoue la même demande trente fois, et on compte. Six ratés avant, zéro après. Là, tu commences à y croire.",
@@ -777,7 +777,7 @@
       ],
       "dit": [
         "Un client pose une question bizarre, et Claude refuse. C'est un refusal. Ensuite, le client change de sujet.",
-        "[client] Et la raclette, c'est à quelle heure ?",
+        "[client] Et sinon, la raclette, c'est à quelle heure ?",
         "Refusé aussi !",
         "Pourquoi ? La question bizarre est restée dans la conversation, et elle repart à chaque fois. Retire-la, et tout redevient normal.",
         "Autre confusion : la réponse n'est pas dans les documents. Le document manquait ? Ajoute-le. Il existait, et on ne l'a pas trouvé ? Répare la recherche. Claude l'avait, et il a dit autre chose ? Demande-lui de citer.",

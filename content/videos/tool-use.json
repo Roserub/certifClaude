@@ -56,7 +56,7 @@
     "Un client veut juste revoir ses commandes de fromage, et la conversation coûte quinze fois le prix habituel.",
     "Albert ouvre le journal : Claude a relancé la même recherche quarante fois.",
     "Et quarante fois, il a reçu la même réponse : erreur.",
-    "[albert] Il nous faut un modèle plus puissant.",
+    "[albert] Je pense qu'il nous faut un modèle plus puissant.",
     "Mais est-ce que le problème, c'est vraiment Claude ?"
    ],
    "blocs": [
@@ -426,11 +426,11 @@
    ],
    "dit": [
     "Léon passe en cuisine, et s'arrête devant un ticket : rembourser, avec un client et un montant.",
-    "[leon] C'est Claude qui remplit le client ? Et si un message piégé lui en souffle un autre ?",
+    "[leon] Attends, c'est Claude qui remplit le client ? Et si un message piégé lui en souffle un autre ?",
     "Albert retire cette case. Son code sait déjà qui est connecté, il ajoute le client lui-même.",
     "Il fixe aussi un plafond, et au-dessus, il faut l'accord d'un humain.",
-    "[albert] Mais il y a l'option strict, qui oblige à bien remplir les cases !",
-    "[leon] Un ticket impeccable, au nom du mauvais client, reste impeccable.",
+    "[albert] Oui, mais y a l'option strict, ça l'oblige à bien remplir les cases.",
+    "[leon] Un ticket bien rempli au nom du mauvais client, ça reste le mauvais client.",
     "Strict vérifie la forme, pas le droit.",
     "Et forcer Claude à prendre un outil précis ? Plusieurs modèles récents le refusent.",
     "Alors Albert le demande dans la consigne, et son code vérifie que l'outil a bien été appelé."

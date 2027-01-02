@@ -465,8 +465,8 @@
         "les-sorties-qu-on-oublie"
       ],
       "dit": [
-        "[albert] Mon agent ne peut rien envoyer. On est tranquilles !",
-        "[leon] Vraiment ?",
+        "[albert] Mon agent peut rien envoyer. Donc on est tranquilles.",
+        "[leon] T'es sûr ?",
         "Il affiche une image dans sa réponse. Pour la charger, l'écran appelle une adresse. Et dans l'adresse, il y a le nom du client. C'est parti.",
         "Il écrit un commentaire public. C'est parti aussi. Il cherche une phrase sur le web. Le moteur de recherche l'a lue.",
         "Une sortie, c'est tout ce qu'un inconnu peut voir de dehors. Même une lumière à la fenêtre.",
@@ -914,7 +914,7 @@
       "mot": "Taux d'attaque",
       "dit": [
         "Albert attaque cinquante fois.",
-        "[albert] Zéro réussite ! Le risque est donc nul !",
+        "[albert] Zéro sur cinquante. Donc y a plus de risque.",
         "Non. Avec cinquante essais, le vrai taux peut encore monter à six pour cent. Pour descendre à un pour cent, il faut environ trois cents essais sans échec.",
         "Et un pour cent, c'est peu ? Le voleur envoie deux cents mails. Il a quatre-vingt-sept chances sur cent de réussir au moins une fois.",
         "Voilà pourquoi un bon score ne remplace jamais une porte fermée."
@@ -974,7 +974,7 @@
         "aucun-de-ces-cadres-n-est-une-certification"
       ],
       "dit": [
-        "[virginie] Un gros client demande si nous sommes certifiés OWASP. Je réponds oui ?",
+        "[virginie] J'ai un gros client qui demande si on est certifiés OWASP. Je lui dis oui ?",
         "Surtout pas. Ça n'existe pas.",
         "OWASP publie la liste des dangers. Une pour les applications, une autre pour les agents. C'est le livre des maladies. L'injection y est numéro un.",
         "Le NIST AI RMF dit comment s'organiser : qui décide, où sont les risques, comment on mesure, comment on corrige. C'est le règlement de l'hôpital.",

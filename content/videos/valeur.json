@@ -56,9 +56,9 @@
       "mot": "Le problème",
       "dit": [
         "Au Raclette Palace, Virginie peut financer une seule amélioration de l'assistant cette année.",
-        "[albert] J'ai trois idées ! Un sommelier du fromage, ouvert jour et nuit, qui conseille chaque client. Un outil qui préremplit les dossiers des conseillers. Et une réponse instantanée au téléphone.",
+        "[albert] Moi, j'ai trois idées. Un sommelier du fromage, ouvert jour et nuit, qui conseille les clients. Un outil qui préremplit les dossiers des conseillers. Et une réponse instantanée au téléphone.",
         "La salle adore le sommelier. Albert aussi.",
-        "[virginie] Et l'hôtel, qu'est-ce qu'il y gagne ?"
+        "[virginie] Ok, et l'hôtel, il y gagne quoi ?"
       ],
       "blocs": [
         {
@@ -267,7 +267,7 @@
         "d-un-benefice-vague-a-un-resultat-mesurable"
       ],
       "dit": [
-        "[albert] Mon outil fera gagner du temps aux conseillers !",
+        "[albert] Mon outil, il va faire gagner du temps aux conseillers.",
         "[leon] Ils mettent combien de temps, aujourd'hui ?",
         "Silence. Personne n'a mesuré.",
         "Sans le chiffre d'avant, on ne prouvera jamais un gain. Ce chiffre de départ s'appelle la baseline.",
@@ -347,7 +347,7 @@
       ],
       "dit": [
         "Mais avant de peser, Virginie pose une barre.",
-        "[virginie] Pas plus de quinze mille euros par mois.",
+        "[virginie] Moi, je mets pas plus de quinze mille euros par mois.",
         "La réponse instantanée en coûte trente-huit mille. Elle ne monte même pas sur la balance. C'est le plafond : il ne classe pas, il élimine.",
         "Un délai promis au client, un SLA, joue le même rôle. Une option trop lente est barrée, même avec la meilleure note.",
         "Ensuite seulement, on pèse ce qui reste : ce que chaque réussite évite de travail, moins ce que l'option coûte. C'est la valeur nette.",
@@ -433,7 +433,7 @@
         "Avec l'outil, on descend sous trois euros.",
         "Avec le sommelier ? Il ne traite aucun dossier. Le coût monte à {quatre euros trente-cinq|4,35 €}.",
         "L'idée la plus brillante a perdu. Elle n'est pas mauvaise : elle sert un autre pilier, et ses huit mille conversations sont espérées, pas mesurées.",
-        "[virginie] Cette année, pas de sommelier, et pas de réponse instantanée.",
+        "[virginie] Donc cette année, pas de sommelier, et pas de réponse instantanée.",
         "Elle finit en disant ce qu'elle laisse."
       ],
       "blocs": [
@@ -509,8 +509,8 @@
       ],
       "dit": [
         "Albert chiffre alors son outil. Pour un euro investi, presque quatre de bénéfice : {trois cent quatre-vingts|380} pour cent de retour sur investissement, le ROI.",
-        "[leon] Tout le monde s'en servira dès le premier jour ? Le temps gagné servira vraiment à autre chose ? Et l'entretien, tu l'as compté ?",
-        "[albert] Je refais le calcul. Treize pour cent.",
+        "[leon] Et tout le monde va s'en servir dès le premier jour ? Le temps gagné, il sert vraiment à autre chose ? Et l'entretien, tu l'as compté ?",
+        "[albert] Ok, je refais le calcul. Treize pour cent.",
         "C'est moins beau, mais ça tient debout.",
         "Et il sait maintenant où ça casse : si un conseiller sur deux seulement s'en sert, le projet perd de l'argent. Chercher ce chiffre fragile, c'est l'analyse de sensibilité."
       ],

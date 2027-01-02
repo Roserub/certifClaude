@@ -61,8 +61,8 @@
     "Albert commence à les relier, un par un.",
     "Quatre fois dix : quarante branchements, chacun avec son format, son mot de passe et ses pannes.",
     "Au douzième, Léon passe la tête.",
-    "[leon] Et si on ajoute une cinquième application ?",
-    "[albert] Attends, je calcule. Dix de plus."
+    "[leon] Et si on rajoute une cinquième application ?",
+    "[albert] Attends, je compte. Dix de plus."
    ],
    "blocs": [
     {
@@ -424,7 +424,7 @@
     "Tout marche, alors Léon fait son test préféré.",
     "Il copie le numéro d'un panier, vu dans une autre conversation, et le donne à l'assistant.",
     "Le panier s'ouvre.",
-    "[leon] Ce n'est pas le mien. Je dis ça, je ne dis rien.",
+    "[leon] Ça, c'est pas le mien. Enfin, je dis ça, je dis rien.",
     "Un numéro désigne un panier, il ne prouve pas que ce panier est à toi. C'est un numéro de chambre, pas une clé.",
     "Donc, à chaque appel, le serveur compare le propriétaire du panier à la personne connectée.",
     "Tirer le numéro au hasard aide aussi, mais ça ne suffit pas : un numéro, ça se copie."
@@ -448,7 +448,7 @@
        "c": "orange",
        "txt": "Voici le panier de M. Martin.",
        "a": "Le panier s'ouvre",
-       "mal": "Ce n'est pas"
+       "mal": "c'est pas le"
       }
      ]
     },
@@ -789,7 +789,7 @@
    "dit": [
     "Un mois plus tard, la cinquième application arrive.",
     "Albert ajoute une seule pièce.",
-    "[albert] Et c'est branché !",
+    "[albert] Et voilà, c'est branché.",
     "Mais il a gardé le disjoncteur. Parce qu'une prise standard accepte aussi un appareil dangereux.",
     "Retiens la règle : MCP standardise le branchement, pas la confiance."
    ],

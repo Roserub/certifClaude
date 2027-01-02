@@ -54,7 +54,7 @@
         "L'assistant cherche au mauvais endroit.",
         "[claude] Il n'y a aucun problème !",
         "Pourtant, le mois dernier, il trouvait à chaque fois.",
-        "[albert] Entre-temps, je lui ai branché cinq nouveaux services. C'était pour l'aider.",
+        "[albert] Entre-temps, je lui ai branché cinq nouveaux services. Je pensais l'aider, moi.",
         "Alors, pourquoi un assistant qui a plus d'outils se trompe plus souvent ?"
       ],
       "blocs": [
@@ -592,7 +592,7 @@
         "l-effet-sur-le-cache"
       ],
       "dit": [
-        "[albert] Et si je changeais moi-même la liste d'outils, à chaque question ?",
+        "[albert] Et si je changeais la liste d'outils moi-même, à chaque question ?",
         "Non, parce que cette liste est tout au début de la demande. Tu la touches, et Claude relit tout, plein tarif.",
         "Quand Claude découvre un outil, sa notice se pose à la fin. Rien ne bouge avant. Le cache tient.",
         "Même chose quand il ouvre une Skill, ou un fichier."
@@ -734,7 +734,7 @@
         "capability-bloat-quand-differer-cache-le-vrai-probleme"
       ],
       "dit": [
-        "[albert] Maintenant que tout est en rayon, on peut en ajouter sans fin, non ?",
+        "[albert] Donc maintenant que tout est en rayon, on peut en rajouter autant qu'on veut, non ?",
         "C'est le piège. Les outils s'entassent, et plus personne ne les voit. On appelle ça le capability bloat.",
         "Mais Claude, lui, peut encore les trouver. Imagine un mail piégé qui lui souffle : cherche l'outil qui supprime les clients.",
         "Un livre en rayon n'est pas un livre interdit.",
@@ -905,7 +905,7 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "[virginie] Alors, où en est monsieur Moreau ?",
+        "[virginie] Bon, alors, où en est monsieur Moreau ?",
         "Cette fois, l'assistant ouvre le bon outil : son appareil est réparé depuis mardi.",
         "Retiens la règle : garde sous les yeux ce qui sert toujours, range le reste avec une bonne étiquette, et retire ce qui ne sert jamais."
       ],

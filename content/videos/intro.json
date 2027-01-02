@@ -50,7 +50,7 @@
       "mot": "Le problème",
       "dit": [
         "Mardi soir, au Raclette Palace, un client frappe à la porte du restaurant.",
-        "[client] Il est minuit, j'ai faim, et votre assistant m'a promis la raclette à volonté jusqu'à deux heures du matin !",
+        "[client] Attendez, il est minuit, j'ai pas mangé, et votre assistant m'a promis la raclette à volonté jusqu'à deux heures du matin.",
         "Sauf que la vraie règle, c'est de dix-neuf heures à vingt-trois heures.",
         "Virginie Fumée dirige l'hôtel.",
         "Elle appelle Albert Ail des Ours, le développeur.",
@@ -181,7 +181,7 @@
       "mot": "Prompt",
       "dit": [
         "Virginie propose une solution simple.",
-        "[virginie] Dis-lui d'être exact.",
+        "[virginie] Tu lui dis d'être exact, et c'est bon.",
         "Albert ajoute la consigne, et repose la question.",
         "[claude] Minuit.",
         "Toujours aussi sûr de lui.",
@@ -200,7 +200,7 @@
               "qui": "Virginie",
               "cote": "g",
               "c": "rose",
-              "txt": "Dis-lui d'être exact, tout simplement.",
+              "txt": "Tu lui dis d'être exact, et c'est bon.",
               "a": ""
             },
             {
@@ -358,7 +358,7 @@
       ],
       "dit": [
         "Virginie y prend goût.",
-        "[virginie] Tiens, toutes les recettes et les procédures de la maison : trois mille feuilles. Certaines changent chaque semaine.",
+        "[virginie] Tiens, je t'ai mis toutes les recettes et les procédures de la maison. Trois mille feuilles. Et y en a qui changent toutes les semaines.",
         "Tout poser à chaque question ? Claude s'y perdrait.",
         "Et puis, chaque morceau de mot posé sur le bureau se paie.",
         "Ces morceaux s'appellent des tokens : on paie ceux que Claude lit, et ceux qu'il écrit.",
@@ -514,8 +514,8 @@
       ],
       "dit": [
         "Léon, qui s'occupe de la sécurité, lève la main.",
-        "[leon] Et s'il glisse un mot pour rembourser dix mille euros ? Parce qu'il se trompe, ou parce qu'un client malin a caché cet ordre dans son message.",
-        "[albert] Un mot sous la porte, ce n'est qu'une demande. Mon programme peut dire non. Et au-dessus de cent euros, il attend la signature de Virginie.",
+        "[leon] Et s'il demande de rembourser dix mille euros ? Soit il se trompe, soit un client malin a caché cet ordre dans son message.",
+        "[albert] Il peut demander ce qu'il veut. Mon programme peut dire non. Et au-dessus de cent euros, il attend la signature de Virginie.",
         "Donc on ne compte pas sur Claude pour être parfait.",
         "On décide ce qui a le droit de sortir du bureau."
       ],
@@ -619,7 +619,7 @@
               "qui": "Virginie",
               "cote": "d",
               "c": "rose",
-              "txt": "Votre raclette est offerte : cette erreur est la nôtre.",
+              "txt": "La raclette est pour nous, c'est notre erreur.",
               "a": ""
             },
             {

@@ -55,9 +55,9 @@
    "dit": [
     "Une mutuelle veut offrir des séjours à ses patients en convalescence. Un très beau contrat pour le Raclette Palace.",
     "Dedans, une phrase : les données des patients doivent être protégées, et ne pas quitter le territoire.",
-    "[virginie] Évidemment. Où est-ce que je signe ?",
+    "[virginie] Oui, évidemment. Je signe où ?",
     "Albert relit la phrase trois fois. Et il pose la bonne question.",
-    "[albert] D'accord, mais je règle quoi ?",
+    "[albert] D'accord, mais je règle quoi, concrètement ?",
     "Comment transformer une promesse en réglages, et prouver qu'elle est tenue ?"
    ],
    "blocs": [
@@ -624,7 +624,7 @@
    ],
    "dit": [
     "La trace, maintenant. Un an plus tard, un auditeur arrive. Il ne te croit pas, c'est son métier.",
-    "[auditeur] Qui a demandé ceci ? Avec quel droit ? Qui a dit oui ?",
+    "[auditeur] Qui a demandé ça ? Avec quel droit ? Et qui a dit oui ?",
     "Il te faut un registre, comme à la banque. On appelle ça un audit log. Une ligne à chaque geste. À l'encre, sans gomme : on ajoute, on n'efface pas. Et un même numéro relie la demande, le geste et le résultat.",
     "Et c'est ton programme qui écrit, pas Claude. Claude raconterait ce qu'il croit avoir fait.",
     "Mais n'y recopie pas les dossiers. Le registre dit : le coffre douze a été ouvert à dix heures. Pas ce qu'il y avait dedans."
@@ -836,11 +836,11 @@
    "mot": "Retenir",
    "dit": [
     "L'auditeur de la mutuelle arrive au Raclette Palace.",
-    "[auditeur] Où sont les données ?",
+    "[auditeur] Bonjour. Vos données, elles sont où ?",
     "Albert montre la ligne.",
-    "[auditeur] Combien de temps ?",
+    "[auditeur] Et vous les gardez combien de temps ?",
     "Il montre l'accord, et la liste des copies.",
-    "[auditeur] Qui a signé ?",
+    "[auditeur] Et ça, qui l'a signé ?",
     "Il ouvre le registre. L'auditeur referme son dossier au bout d'une heure.",
     "Retiens la règle : pour chaque promesse, écris le réglage qui la tient, et la preuve que tu montreras. Et suis toutes les copies, pas seulement celle de Claude."
    ],

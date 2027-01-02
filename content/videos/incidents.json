@@ -55,7 +55,7 @@
    "mot": "Le problème",
    "dit": [
     "Quatorze heures. Albert ajoute une phrase aux consignes.",
-    "[albert] Sois plus généreux avec les clients mécontents. Ça ne peut pas faire de mal !",
+    "[albert] Sois plus généreux avec les clients mécontents. Voilà, ça peut pas faire de mal.",
     "Une demi-heure plus tard, l'assistant du Raclette Palace a trouvé une idée.",
     "[claude] Une raclette illimitée à vie, livrée gratuitement à domicile. C'est cadeau !",
     "Il l'a promise à tous les mécontents. {huit cent quarante-sept|847} abonnements sont déjà confirmés. Et il continue.",
@@ -266,7 +266,7 @@
    "titre": "Seulement 0,3 %",
    "mot": "Gravité réelle",
    "dit": [
-    "[albert] Ce n'est que {zéro virgule trois|0,3} pour cent des réponses !",
+    "[albert] Ça va, c'est {zéro virgule trois|0,3} pour cent des réponses.",
     "Multiplie. Sur deux cent mille conversations par jour, ça fait six cents personnes.",
     "Et demande ce que chacune a pu faire avec. Une faute d'orthographe, elle sourit. Une dose de médicament, une seule est déjà de trop.",
     "Le taux, fois le nombre, fois la gravité."
@@ -1180,7 +1180,7 @@
    "mot": "Rouvrir",
    "dit": [
     "On remet l'index d'hier, qui est complet. On vérifie sur trente conversations. Puis on rouvre, petit à petit.",
-    "[leon] Et demain, ça recommence ?",
+    "[leon] Et qu'est-ce qui me dit que demain, ça recommence pas ?",
     "Non. Une alerte toute simple : si la liste perd plus d'un document sur cent, on garde l'ancienne.",
     "Elle aurait sonné à dix-sept heures cinq. Le téléphone, lui, a sonné à dix-huit heures quarante."
    ],

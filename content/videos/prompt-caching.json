@@ -49,10 +49,10 @@
       "mot": "Le problème",
       "dit": [
         "Lundi matin, Virginie ouvre la facture de l'assistant.",
-        "[virginie] Ce que Claude lit coûte sept fois plus cher. Albert ?",
+        "[virginie] Ce que Claude lit nous coûte sept fois plus cher. Albert ?",
         "Même nombre de clients. Même modèle. Mêmes réponses, toujours aussi bonnes.",
         "Seule autre différence : l'assistant met trois fois plus de temps à commencer à répondre.",
-        "[albert] J'ai juste ajouté une petite ligne, pour suivre les conversations. Une seule !"
+        "[albert] J'ai juste ajouté une petite ligne, pour suivre les conversations. Une ligne, quoi."
       ],
       "blocs": [
         {
@@ -359,7 +359,7 @@
       "mot": "Cache partagé",
       "dit": [
         "Albert avait déjà fait une erreur du même genre. Son system prompt commençait par : tu parles à madame Dupont.",
-        "[albert] Quoi ? C'est poli.",
+        "[albert] Bah quoi ? C'est poli.",
         "Mais avec cinq mille clients, ça fait cinq mille livres différents. Personne ne profite du marque-page des autres.",
         "Il a mis le nom dans le message, tout à la fin. Et il n'y a plus qu'un seul livre, pour tout le monde.",
         "Pareil avec les options. Un bout de consigne pour les abonnés, un autre pour les professionnels : à quatre options, tu as déjà seize livres."
@@ -582,7 +582,7 @@
         "Écrit dans le cache : quarante mille tokens. Lu depuis le cache : zéro.",
         "Il pose donc un marque-page à chaque fois, et personne ne le reprend. Quelque chose change tout en haut.",
         "Il compare deux demandes, côte à côte. Et en première ligne, il voit : session, sept f trois a. Sur l'autre : session, neuf c un.",
-        "[albert] C'était ma petite ligne.",
+        "[albert] Ah. C'est ma petite ligne.",
         "Un numéro différent par conversation, collé en page un.",
         "Il la déplace derrière le marque-page. La facture retombe le jour même."
       ],

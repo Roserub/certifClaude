@@ -60,8 +60,8 @@
         "Au Raclette Palace, un agent relie chaque paiement à sa facture. Il se trompe rarement, et Albert en est très fier.",
         "Puis Léon ouvre deux dossiers. Même client, même montant.",
         "Pour le premier, l'agent a fait quatre étapes. Pour le second, onze.",
-        "[leon] Quatre étapes, onze étapes. Pourquoi ?",
-        "[albert] C'est une excellente question.",
+        "[leon] Là, quatre étapes. Là, onze étapes. Pourquoi ?",
+        "[albert] Alors ça, bonne question.",
         "Personne n'a choisi cette route. Alors, qui aurait dû la choisir ?"
       ],
       "blocs": [
@@ -239,7 +239,7 @@
         "Cette fois, c'est plus loin : il faut écrire les fiches des nouveaux fromages.",
         "Claude lit le document du fromager, et il en sort les chiffres. Puis il écrit la fiche. Une gare après l'autre : c'est le prompt chaining.",
         "Sauf qu'un jour, le poids manque. Et la fiche annonce fièrement une meule de zéro kilo.",
-        "[albert] Elle sera facile à livrer.",
+        "[albert] Au moins, elle sera facile à livrer.",
         "Albert place donc un contrôleur sur le quai : le poids est là ? Le prix aussi ? Sinon, le train s'arrête. Ce contrôle, c'est un gate, et c'est du simple code."
       ],
       "blocs": [

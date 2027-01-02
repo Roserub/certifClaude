@@ -814,7 +814,7 @@
       ],
       "dit": [
         "Et s'il faut réveiller Albert ? « Ça a échoué, regarde les journaux. »",
-        "[albert] Quels journaux ? Il est trois heures du matin !",
+        "[albert] Quels journaux ? Il est trois heures du matin, là.",
         "Un bon appel se lit en trente secondes. Voici la cause, et la preuve. Voici ce que j'ai écarté. Voici ce que j'ai déjà fait. Et voici la décision que j'attends de toi.",
         "Et s'il n'y a rien à décider maintenant ? Alors, laisse-le dormir."
       ],
@@ -1090,7 +1090,7 @@
       "mot": "Retenir",
       "dit": [
         "Sept heures. La mise à jour part. Virginie arrive.",
-        "[virginie] Il s'est passé quelque chose, cette nuit ?",
+        "[virginie] Il s'est passé un truc, cette nuit ?",
         "Albert lui tend le message. Il tient sur un écran de téléphone.",
         "Retiens la règle : une ronde précise, peu de clés, et un numéro à appeler."
       ],

@@ -48,7 +48,7 @@
       "mot": "Automation bias",
       "dit": [
         "Au Raclette Palace, Claude propose des remboursements, et une personne valide chacun d'eux.",
-        "[leon] Moi, je dors tranquille : un humain vérifie tout.",
+        "[leon] Moi, ça me va. Y a un humain qui vérifie tout.",
         "Puis un audit trouve des remboursements absurdes. Un client a été remboursé parce que son fromage faisait des fils. Tous validés.",
         "Virginie fait le calcul : deux mille demandes par jour, pour trois personnes. Quarante secondes par dossier.",
         "Personne ne vérifiait. On cliquait.",
@@ -98,7 +98,7 @@
         "pourquoi-raisonner-par-etape"
       ],
       "dit": [
-        "[virginie] Est-ce que Claude peut s'occuper des remboursements ?",
+        "[virginie] Les remboursements, Claude peut s'en occuper, ou pas ?",
         "La question est mauvaise.",
         "C'est comme demander si un apprenti conducteur peut conduire. Ça dépend du trajet.",
         "Le parking, oui. L'autoroute sous la neige, non.",
@@ -471,7 +471,7 @@
         "ce-qui-fait-redescendre"
       ],
       "dit": [
-        "[albert] Cinquante dossiers, zéro erreur ! On le laisse conduire seul ?",
+        "[albert] Cinquante dossiers, zéro erreur. On peut le laisser conduire seul, là, non ?",
         "Cinquante, ça rassure, mais à tort. Divise trois par le nombre de cas : trois sur cinquante, six pour cent. Le vrai taux d'erreur peut encore monter jusque-là.",
         "Avec trois cents dossiers sans erreur, on descend à un pour cent. C'est la règle des {trois sur n|3/n}.",
         "Et la preuve ne vaut que pour les trajets testés. Mille petits remboursements ne disent rien des clients professionnels.",
@@ -528,7 +528,7 @@
         "choisir-la-repartition-qui-rapporte-le-plus"
       ],
       "dit": [
-        "[leon] Et ça rapporte combien, tout ça ?",
+        "[leon] D'accord. Et ça nous rapporte combien, tout ça ?",
         "Prenons un exemple.",
         "Tout à la main, un dossier coûte onze euros, entre le temps passé et les erreurs.",
         "Claude tout seul, presque huit. Il est rapide, mais ses erreurs coûtent cher.",

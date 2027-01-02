@@ -52,7 +52,7 @@
     "Le Raclette Palace recrute des cuisiniers. Claude lit les candidatures et propose : à rencontrer, ou à écarter. Virginie décide.",
     "Des experts vérifient : Claude a raison huit fois sur dix. Tout le monde est content.",
     "Trois mois plus tard, Léon remarque une chose.",
-    "[leon] Les candidats formés à l'étranger, on ne les voit presque jamais.",
+    "[leon] C'est bizarre. Les candidats formés à l'étranger, on en voit quasiment jamais.",
     "Chaque refus, pris tout seul, avait l'air normal. Alors, comment savoir si la balance est juste pour tout le monde ?"
    ],
    "blocs": [
@@ -524,7 +524,7 @@
    ],
    "dit": [
     "On répare quoi ? L'équipe a des idées.",
-    "[albert] On écrit à Claude : sois équitable !",
+    "[albert] On écrit à Claude d'être équitable, non ?",
     "[virginie] Ou on prend un modèle plus puissant.",
     "Ou on cache les noms.",
     "Aucune ne rajoute la page manquante. Le modèle le plus puissant du monde lira le même tableau troué.",
@@ -670,7 +670,7 @@
     "choisir-une-metrique-d-equite"
    ],
    "dit": [
-    "[virginie] Maintenant, c'est juste ?",
+    "[virginie] Bon. Et maintenant, c'est juste ?",
     "Ça dépend de ce que tu appelles juste. Il y a trois réponses.",
     "Recevoir la même part de chaque groupe : la parité démographique. Donner la même chance à chaque bon candidat : l'égalité des chances. Ou pouvoir se fier autant à un oui, dans chaque groupe : la parité prédictive.",
     "La mauvaise nouvelle : si un groupe compte plus de bons candidats que l'autre, on ne peut pas avoir les trois. Ce n'est pas un défaut du modèle. C'est de l'arithmétique.",

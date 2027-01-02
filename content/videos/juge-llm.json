@@ -56,8 +56,8 @@
       "mot": "Le problème",
       "dit": [
         "Au Raclette Palace, l'assistant écrit cinq mille réponses par semaine.",
-        "[leon] Je ne peux pas tout relire. Et pourtant, j'aimerais.",
-        "[albert] On n'a qu'à demander à un autre modèle de les noter.",
+        "[leon] Je peux pas tout relire. Et crois-moi, j'aimerais bien.",
+        "[albert] On a qu'à demander à un autre modèle de les noter.",
         "Verdict : quatre-vingt-seize pour cent de bonnes réponses. Tout le monde est content.",
         "Un mois plus tard, Léon tombe sur des erreurs énormes. Le juge les avait toutes validées.",
         "Alors, peut-on faire confiance à un modèle qui note un autre modèle ?"
@@ -65,14 +65,14 @@
       "blocs": [
         {
           "t": "cartes",
-          "a": "on n",
+          "a": "on a qu",
           "items": [
             {
               "g": "claude",
               "c": "turq",
               "titre": "Le juge",
               "txt": "96 % de bonnes réponses",
-              "a": "on n"
+              "a": "on a qu"
             },
             {
               "g": "attention",
@@ -88,7 +88,7 @@
           "txt": "5 000 réponses par semaine",
           "c": "jaune",
           "a": "",
-          "fin": "on n"
+          "fin": "on a qu"
         },
         {
           "t": "gros",
@@ -750,8 +750,8 @@
       ],
       "dit": [
         "Avant de gronder le juge, une question gênante : est-ce que les deux experts sont d'accord entre eux ?",
-        "[leon] La réponse est polie.",
-        "[virginie] Polie ? Elle est froide !",
+        "[leon] Pour moi, la réponse est polie.",
+        "[virginie] Polie ? Elle est super froide.",
         "Si eux ne sont pas d'accord, le juge ne peut pas faire mieux.",
         "Et souvent, le problème, c'est le barème. Il est flou. On discute du cas, on ajoute l'exemple au barème, et on recommence."
       ],

@@ -41,7 +41,7 @@
       "dit": [
         "C'est le treize décembre, le jour de la raclette party au Raclette Palace. D'habitude, l'assistant reçoit douze demandes par minute. Ce matin, {cent vingt|120}.",
         "Les réponses arrivent en retard, puis plus du tout.",
-        "[albert] J'avais prévu le coup : j'achète plus de capacité chez Claude.",
+        "[albert] C'est bon, j'avais prévu le coup. J'achète plus de capacité chez Claude.",
         "Il paie. Il attend. Et rien ne change.",
         "Alors, qu'est-ce qui bloque ?"
       ],
@@ -496,7 +496,7 @@
       "mot": "Retenir",
       "dit": [
         "À la raclette party suivante, Albert n'achète rien.",
-        "[albert] Je recompte mes seaux, une semaine avant.",
+        "[albert] Ce coup-ci, je recompte mes seaux une semaine avant.",
         "Retiens la règle : avant d'acheter quoi que ce soit, trouve le seau le plus lent."
       ],
       "blocs": [

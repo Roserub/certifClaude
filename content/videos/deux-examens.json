@@ -6,11 +6,11 @@
   "termes": ["Architect Professional", "Developer Professional"],
   "plans": [
     { "titre": "Le cadre vide", "mot": "Le problème",
-      "dit": ["Au Raclette Palace, Virginie Fumée a acheté un cadre doré.", "[virginie] Albert, tu passes la certification Claude, et j'accroche ton diplôme à la réception.", "[albert] D'accord.", "[albert] Laquelle ?", "[virginie] Comment ça, laquelle ?"],
+      "dit": ["Au Raclette Palace, Virginie Fumée a acheté un cadre doré.", "[virginie] Albert, tu vas passer la certification Claude. Ton diplôme, je l'accroche à la réception.", "[albert] D'accord.", "[albert] Laquelle ?", "[virginie] Comment ça, laquelle ?"],
       "blocs": [
-        { "t": "gros", "a": "", "fin": "tu passes", "txt": "Un cadre doré. Rien dedans.", "c": "jaune" },
-        { "t": "fil", "a": "tu passes", "items": [
-          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Tu passes la certification Claude.", "a": "tu passes" },
+        { "t": "gros", "a": "", "fin": "tu vas passer", "txt": "Un cadre doré. Rien dedans.", "c": "jaune" },
+        { "t": "fil", "a": "tu vas passer", "items": [
+          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Tu vas passer la certification Claude.", "a": "tu vas passer" },
           { "qui": "Albert", "cote": "g", "c": "turq", "txt": "D'accord. Laquelle ?", "a": "Laquelle" },
           { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Comment ça, laquelle ?", "a": "Comment ça" }
         ] }
@@ -60,11 +60,11 @@
         ] }
       ] },
     { "titre": "La répétition", "mot": "Examens blancs",
-      "dit": ["[albert] C'est bon, je suis prêt. Je réserve l'examen tout de suite.", "[virginie] D'abord, un examen blanc.", "Le site en a pour chaque certification, au même format, avec des questions en anglais.", "Albert voit ses domaines faibles, et retourne dans les bons bâtiments."],
+      "dit": ["[albert] C'est bon, je me sens prêt. Je réserve l'examen.", "[virginie] Non, tu fais d'abord un examen blanc.", "Le site en a pour chaque certification, au même format, avec des questions en anglais.", "Albert voit ses domaines faibles, et retourne dans les bons bâtiments."],
       "blocs": [
         { "t": "fil", "a": "", "fin": "Le site en a", "items": [
-          { "qui": "Albert", "cote": "g", "c": "turq", "txt": "Je réserve !", "a": "" },
-          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "D'abord, un examen blanc.", "a": "d'abord un" }
+          { "qui": "Albert", "cote": "g", "c": "turq", "txt": "C'est bon, je réserve.", "a": "" },
+          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Non. D'abord, un examen blanc.", "a": "d'abord un" }
         ] },
         { "t": "terme", "a": "Le site en a", "txt": "Examen blanc", "sous": "70 questions, 120 minutes, en anglais", "c": "turq", "fin": "Albert voit" },
         { "t": "chaine", "a": "Albert voit", "items": [
@@ -73,7 +73,7 @@
         ] }
       ] },
     { "titre": "À toi", "mot": "Défi",
-      "dit": ["À toi, maintenant.", "Léon, le responsable de la sécurité, veut un diplôme, lui aussi.", "Son métier : décider qui peut ouvrir le coffre à recettes, et ce qu'on fait si le robot se trompe.", "[leon] Le code, je n'y touche pas. Je n'ai pas confiance.", "Quel examen ?", "Un : Developer Professional.", "Deux : Architect Professional.", "C'est la deux.", "Developer est tentant, parce qu'il y a un robot, mais Léon décide, il ne programme pas."],
+      "dit": ["À toi, maintenant.", "Léon, le responsable de la sécurité, veut un diplôme, lui aussi.", "Son métier : décider qui peut ouvrir le coffre à recettes, et ce qu'on fait si le robot se trompe.", "[leon] Moi, le code, j'y touche pas. J'ai pas confiance.", "Quel examen ?", "Un : Developer Professional.", "Deux : Architect Professional.", "C'est la deux.", "Developer est tentant, parce qu'il y a un robot, mais Léon décide, il ne programme pas."],
       "silences": { "Quel examen ?": 0.8, "Deux : Architect Professional.": 3.5 },
       "blocs": [
         { "t": "question", "a": "", "txt": "Léon décide qui ouvre le coffre et ce qu'on fait si le robot se trompe. Il ne code pas. Quel examen ?", "options": [

@@ -48,10 +48,10 @@
    "mot": "Le problème",
    "dit": [
     "Une cliente écrit au Raclette Palace.",
-    "[cliente] Ne m'envoyez plus de publicité. Oubliez-moi !",
+    "[cliente] Arrêtez de m'envoyer de la publicité. Oubliez-moi.",
     "L'assistant obéit. Il efface sa fiche. Ses factures, ses réservations, ses allergies, tout.",
-    "[virginie] Écris-le en majuscules dans les consignes : ne jamais supprimer.",
-    "[leon] Ça ne me rassure pas. L'outil est toujours là.",
+    "[virginie] Mets-le en majuscules dans les consignes : ne jamais supprimer.",
+    "[leon] Ça me rassure pas trop. L'outil est toujours là.",
     "Alors, comment empêcher un geste qu'il n'aurait jamais dû pouvoir faire ?"
    ],
    "blocs": [
@@ -63,7 +63,7 @@
        "qui": "La cliente",
        "cote": "g",
        "c": "turq",
-       "txt": "Plus de publicité, oubliez-moi.",
+       "txt": "Arrêtez la publicité. Oubliez-moi.",
        "a": ""
       },
       {
@@ -79,7 +79,7 @@
      "t": "gros",
      "txt": "« NE JAMAIS SUPPRIMER » suffit ?",
      "c": "jaune",
-     "a": "ecris le"
+     "a": "mets le"
     }
    ]
   },
@@ -628,7 +628,7 @@
     "un-acces-plus-econome-en-contexte"
    ],
    "dit": [
-    "[virginie] Et si on cachait les outils dans un catalogue ? Claude les cherche au besoin.",
+    "[virginie] Et si on cachait les outils dans un catalogue ? Claude les cherche quand il en a besoin.",
     "C'est la tool search.",
     "Bonne idée pour les tokens. Mais un outil caché, il peut le trouver. Et s'en servir.",
     "C'est ranger le passe-partout dans un tiroir. Le tiroir n'est pas fermé à clé.",

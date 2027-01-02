@@ -53,10 +53,10 @@
       "mot": "Le problème",
       "dit": [
         "Au Raclette Palace, Léon est au téléphone avec un client. L'assistant doit lui souffler la réponse. Une seconde, deux secondes, trois.",
-        "[client] Allô ?",
+        "[client] Allô ? Vous êtes là ?",
         "Le même jour, Virginie attend son rapport du mois.",
-        "[virginie] Quatre minutes. J'ai le temps d'aller faire la raclette moi-même.",
-        "[albert] Je vais activer le cache. Pour les deux !",
+        "[virginie] Quatre minutes. Franchement, j'ai le temps de me faire une raclette.",
+        "[albert] J'active le cache. Pour les deux, ça devrait le faire.",
         "Un seul des deux ira mieux.",
         "Alors, qu'est-ce qui prend du temps, au juste ?"
       ],
@@ -692,7 +692,7 @@
         "le-mode-d-appel"
       ],
       "dit": [
-        "[virginie] Et mon rapport de quatre minutes ?",
+        "[virginie] Et mon rapport qui met quatre minutes, on en parle ?",
         "Le meilleur moyen de le rendre plus rapide, c'est de ne plus attendre.",
         "À la boulangerie, on te donne un numéro, et on t'appelle. Tu peux aller faire autre chose. Ici : c'est noté, vous recevrez un message.",
         "Le client qui regarde l'écran veut voir les mots arriver. Le programme qui a besoin d'un oui ou d'un non attend une réponse courte. Et les mille résumés de la nuit, personne ne les attend : moitié prix, demain matin."

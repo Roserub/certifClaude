@@ -507,7 +507,7 @@
       ],
       "dit": [
         "Un remboursement de deux mille euros demande l'accord de Léon.",
-        "[leon] Je rentre dans deux jours. Ne touchez à rien.",
+        "[leon] Je suis pas là pendant deux jours. Vous touchez à rien.",
         "On ne laisse pas la console allumée. On sauvegarde, on éteint, et on reprend quand il répond.",
         "Mais en deux jours, le monde a bougé. Le client a peut-être changé ses dates, ou déjà été remboursé à la réception.",
         "Alors, avant d'agir, l'agent revérifie les faits. L'accord de Léon portait sur la situation de lundi."
@@ -531,7 +531,7 @@
               "nom": "Mercredi",
               "sous": "Léon dit oui",
               "sousA": "quand il",
-              "a": "Je rentre"
+              "a": "Je suis pas"
             },
             {
               "g": "loupe",

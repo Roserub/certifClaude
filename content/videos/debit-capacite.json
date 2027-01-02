@@ -51,7 +51,7 @@
       "dit": [
         "Le Raclette Palace prête maintenant son assistant à quarante chalets partenaires.",
         "Mardi, dix heures : tout le monde est bloqué. L'API répond {quatre cent vingt-neuf|429}, trop d'appels.",
-        "[albert] Trois cents requêtes par minute. La limite est à quatre mille. On en est très loin !",
+        "[albert] Mais on fait trois cents requêtes par minute. La limite est à quatre mille. On en est super loin.",
         "Alors, pourquoi ça bloque ?"
       ],
       "blocs": [
@@ -583,7 +583,7 @@
       "dit": [
         "Revenons à mardi, dix heures. Albert trouve enfin : un seul chalet est en train d'importer trente mille fiches.",
         "Un client, avec un chariot sans fin. Et trente-neuf autres derrière. On appelle ça un noisy neighbor, un voisin bruyant.",
-        "[albert] On demande un plus gros quota ?",
+        "[albert] Et si on demande un plus gros quota ?",
         "Il le remplirait aussi.",
         "La vraie réponse : une part garantie pour chacun. S'il reste de la place, on peut emprunter celle des autres. Dès qu'ils reviennent, on la rend.",
         "C'est ta gateway qui compte, et elle compte en tokens. Pas en clients."
@@ -664,7 +664,7 @@
         "ou-sont-posees-les-limites"
       ],
       "dit": [
-        "[albert] Et si on créait dix espaces de travail, pour avoir dix quotas ?",
+        "[albert] Sinon, on crée dix espaces de travail, et on a dix quotas, non ?",
         "Bien essayé. Mais la limite appartient à toute l'entreprise.",
         "Un workspace peut avoir un plafond. Il empêche de trop prendre. Il ne réserve rien à personne.",
         "Et il y a une autre limite, qu'on oublie : la dépense du mois. Si elle est atteinte, tout s'arrête. Et rappeler ne sert à rien."
