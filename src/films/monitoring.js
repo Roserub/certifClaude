@@ -457,4 +457,6 @@
   const dessus = ({ H }) => ({ html: `<g data-id="pass" opacity="0">${many(6, (i) => R(-18 * (i + 1), 0, 18, H, VERT, `opacity="${(0.2 * (1 - i / 6)).toFixed(3)}"`))}${R(-3, 0, 5, H, '#c8ffe0')}</g>` });
 
   FM.films.monitoring = { defs, fond, dessus, plans, passage, dur: 0.8 };
+  /* Les objets du film, repris par les schémas du « Détail » (src/schemas/monitoring.js). */
+  FM.objets.monitoring = { defs, U, INK, VERT, ROU, AM, BL, VI, PAP, GR, panneau, feuille, cadran, ang, radar, echo, avion, phare, lune, soleil };
 })();

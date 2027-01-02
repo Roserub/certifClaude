@@ -16,7 +16,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 - **Vidéos** : la position est gardée par leçon (« Reprendre à 3:12 »). Les noms du bandeau se touchent pour changer de partie ; au clavier, Page préc. et Page suiv.
 - **Clavier** : 1 à 9 répondent à la question à l'écran (Entrée valide un choix multiple) ; en ville, gauche, droite et Entrée ; sur une carte retournée, 1 et 2.
 - **Téléphone** : sous la vidéo d'une leçon, trois volets (Questions, ouvert à l'arrivée, puis Détail et Cartes), un seul affiché à la fois ; le détail se lit partie par partie, comme sur PC. Une carte retournée se pousse à droite (acquis) ou à gauche (à revoir).
-- **Détail d'une leçon** : la salle du film en fond et ses couleurs (`src/detail.js`, `src/detail.css`). Les scènes de la vidéo n'y sont pas recopiées : le détail doit montrer autre chose qu'elle. Après avoir changé la salle d'un film, `node tools/salles.mjs` refait `content/salles.json`.
+- **Détail d'une leçon** : la salle du film en fond et ses couleurs (`src/detail.js`, `src/detail.css`). Les scènes de la vidéo n'y sont pas recopiées : le détail doit montrer autre chose qu'elle. Une leçon peut redessiner ses schémas avec les objets de son film (`src/schemas/<id>.js`, pour l'instant « Supervision et SLO » seulement) : ses mots restent lus dans le schéma d'origine. Après avoir changé la salle d'un film, `node tools/salles.mjs` refait `content/salles.json`.
 - **Glossaire** : un mot souligné en pointillé dans une leçon s'ouvre au toucher.
 - **Recherche** (la loupe, ou Ctrl K) : d'abord la définition du glossaire, puis les leçons dont un titre répond, puis les passages du texte. Le mot entier passe avant un morceau de mot. Une définition choisie ouvre le glossaire sur ce terme.
 

@@ -587,13 +587,14 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   /* Le film de la leçon donne aussi son décor au « Détail » (detail.js). */
   const V = D.videos?.[id], enSalle = !!(V && m.c && FILM.a(id));
-  const reel = scene ? SCENE.monte($('#film'), scene, { salle: enSalle ? FILM.salle(id, V, ...(TEL.matches ? [480, 720] : [960, 540])) : null }) : null;
+  const habit = enSalle ? globalThis.SCHEMAS?.[id] : null;
+  const reel = scene ? SCENE.monte($('#film'), scene, { salle: enSalle ? FILM.salle(id, V, ...(TEL.matches ? [480, 720] : [960, 540])) : null, costume: habit?.scene }) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
   if (decorDe(id)) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
     suites: [[() => (lights(id).every(Boolean) ? 'Voir le bâtiment allumé' : 'Allume le bâtiment'), () => vers('questions')], ...(m.v ? [] : [['Explications', () => vers('detail')], ['Flashcards', () => vers('cartes')]])] }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
-  if (enSalle && !m.v) DETAIL.monte(id, V, { mod: $('.mod', main), couleurs: m.c });
+  if (enSalle && !m.v) { DETAIL.monte(id, V, { mod: $('.mod', main), couleurs: m.c }); DETAIL.habille(habit, { id, cours: $('.cours', main), portes: F.portes }); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   /* Le toit de la façade est bien plus bas que l'écran d'arrivée : il se peint une fois la page affichée, sauf si l'on arrive droit sur les questions. */

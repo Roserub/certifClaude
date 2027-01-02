@@ -213,5 +213,7 @@ globalThis.FILM = (() => {
     return { montre };
   }
 
-  return { films, monte, salle, a, O, n, cl, E, pr, lerp, des, R, C, EL, F, L, G, K, T, many, ct, IN, AMB, DRAW, perso, plaque, neon, chip, bulle, ok, ko, piece, esc };
+  const objets = {};
+
+  return { films, objets, monte, salle, a, O, n, cl, E, pr, lerp, des, R, C, EL, F, L, G, K, T, many, ct, IN, AMB, DRAW, perso, plaque, neon, chip, bulle, ok, ko, piece, esc };
 })();

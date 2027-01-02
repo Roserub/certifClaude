@@ -92,7 +92,8 @@ async function main() {
 
   const empreinte = (x) => createHash('sha1').update(x).digest('hex').slice(0, 12);
   /* Le dessin d'un film voyage avec sa leçon : la page reste légère, et rien n'est chargé pour les autres. */
-  const dessinDe = (n) => { const id = n === 'palace' ? PALACE : n.replace(/^m-/, ''), f = `src/films/${id}.js`; return (n === 'palace' || n.startsWith('m-')) && fs.existsSync(f) ? `(globalThis.FILM_ATTENTE??=[]).push(()=>{\n${typoJS(read(f))}\n});\n` : ''; };
+  /* Les schémas redessinés du « Détail » (src/schemas/) suivent le film, dont ils reprennent les objets. */
+  const dessinDe = (n) => { const id = n === 'palace' ? PALACE : n.replace(/^m-/, ''); return n === 'palace' || n.startsWith('m-') ? [`src/films/${id}.js`, `src/schemas/${id}.js`].filter((f) => fs.existsSync(f)).map((f) => `(globalThis.FILM_ATTENTE??=[]).push(()=>{\n${typoJS(read(f))}\n});\n`).join('') : ''; };
   /* Le décor d'une leçon aussi : les 54 réunis pesaient un tiers de la page (decorDe, src/decors.js, l’inscrit à la demande). */
   const decorsDe = fs.readdirSync('src/decors').filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
   for (const id of decorsDe) if (!paquets[`m-${id}`]) throw new Error(`src/decors/${id}.js : aucune leçon de ce nom`);

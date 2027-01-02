@@ -66,6 +66,9 @@ if (!part) {
       /* Le Détail porte le décor du film : la salle en fond. La vidéo, elle, n'y est pas recopiée. */
       const decor = await p.evaluate(() => [!!document.querySelector('.salle-fond svg path, .salle-fond svg rect'), document.querySelectorAll('.lecon .f-svg').length]);
       if (!decor[0] || decor[1]) { bad++; console.log(w, id, 'Détail : décor absent, ou scènes de la vidéo recopiées', decor.join()); }
+      /* Une leçon redessinée (src/schemas/) ne garde aucun ancien schéma : un dessin qui casse se verrait ici. */
+      if (fs.existsSync(`src/schemas/${id}.js`)) { const restes = await p.evaluate(() => [document.querySelectorAll('.cours figure.dg:not(.sch-fig)').length, [...document.querySelectorAll('.cours .voir')].filter((v) => !v.querySelector('.sch-voy, .sch-jau')).length, [...document.querySelectorAll('.animee .sg')].filter((x) => !x.querySelector('.obj')).length]);
+        if (restes.some(Boolean)) { bad++; console.log(w, id, 'schémas restés à l’ancien (figures, cartes, boîtes)', restes.join()); } }
     }
     await p.close();
   }
