@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="f0266bb61fdb">
+<meta name="version" content="cb7d695d4f2e">
 <meta name="donnees" content="m-deux-examens:cc6f23e8428b m-intro:967ffc712f3f m-modeles:9df48260c6c1 m-messages-api:ef458b7dbc99 m-tool-use:1b3faa715533 m-mcp-bases:e3416f2ff58a m-claude-code-bases:96872f64e747 m-sdk-managed-agents:5d85aa79c95f m-prompts:a34a24978022 m-contexte-memoire:34e0a1417b37 m-prompt-caching:19bfd2d1670e m-decouverte-progressive:cb57a411f38d m-choix-modele-effort:d5ead7ca9e12 m-delegation:e0c82812e169 m-patterns:86d5971b6055 m-multi-agents:d70f8afe98f6 m-surfaces-runtimes:c4e262d592f1 m-architecture-valeur:7f7ab5839b05 m-connexions:545b04668bb1 m-rag:96080bf4a8f0 m-ancrage:1f123edd3a03 m-outils-moindre-privilege:827f72322af6 m-identite-secrets:6d526d003b07 m-fiabilite:69309f7a2a27 m-execution-durable:46ccd1bac89f m-debit-capacite:8eaeaae3b9fc m-latence:b847e7dc333b m-cout:d3c90d148b17 m-mcp-production:042754be13d7 m-evals:e4b4ec5e85ba m-juge-llm:a58246c93353 m-experiences:08f0fad11e3d m-changements:fadbc6997e96 m-migration-modele:ee4c74d708f2 m-telemetrie:fd79c6d18d1a m-monitoring:75d3ec93da7e m-diagnostic:75528ff02ad0 m-incidents:faf776668b8d m-injection-menaces:688f0508496b m-garde-fous:cb132b3e8a25 m-hitl:69e2a56facd5 m-risques:5d363698abfe m-conformite:b0bb4fab0ba2 m-biais:435df4da76e1 m-exigences-sla:726acf639ef3 m-adr:a91b04fa30e1 m-handoff:52ec5a8cf32e m-config-entreprise:f021ad484514 m-plugins-distribution:1a1b8fbf4233 m-flotte-parallele:034a7c0527bc m-revue-responsabilite:b6e140249e8a m-sans-surveillance:80d8f9aad8d8 examens:f4ca29de4711 cartes:93aad40e8517 glossaire:487b0ff57e91 palace:76be866fb1ab sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -243,7 +243,7 @@ dialog{border:0;border-radius:18px;background:var(--surface);color:var(--ink);bo
 .dit{position:fixed;z-index:45;left:50%;bottom:calc(1.4rem + var(--bas,0px));translate:-50% 0;margin:0;background:#fff0e2;color:#2b1040;font-weight:600;line-height:1.3;padding:.7rem 1.1rem;border-radius:12px;max-width:min(26rem,calc(100vw - 2rem));opacity:0;transform:translateY(20px);transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.3,1);pointer-events:none}.dit.on{opacity:1;transform:none}
 
 /* Glossaire et fiches */
-.glo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:.7rem;align-items:start;margin-top:1.2rem}.glo details,.fis details{background:var(--surface);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}.glo summary{padding:.8rem 1rem;font-weight:700;font-size:var(--t3);line-height:1.25;min-height:48px}.glo summary i{display:block;font:400 var(--t2)/1.35 var(--f);color:var(--ink-2)}.glo details p{margin:0;padding:0 1rem 1rem;font-size:var(--t3)}.glo summary:hover{color:var(--lampe)}.glo details[open]{box-shadow:inset 0 0 0 1.5px var(--n)}
+.glo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:.7rem;align-items:start;margin-top:1.2rem}.glo details,.fis details{background:var(--surface);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}.glo summary{padding:.8rem 1rem;font-weight:700;font-size:var(--t3);line-height:1.25;min-height:48px}.glo summary i{display:block;font:400 var(--t2)/1.35 var(--f);color:var(--ink-2)}.glo details p{margin:0;padding:0 1rem 1rem;font-size:var(--t3)}.glo summary:hover{color:var(--lampe)}.glo details[open]{box-shadow:inset 0 0 0 1.5px var(--n)}.glo details.vise{background:var(--surface-2);box-shadow:inset 0 0 0 2.5px var(--lampe)}
 .fis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.8rem}.fis details[open]{grid-column:1/-1;background:none;box-shadow:none}.fis summary{display:flex;align-items:center;gap:.9rem;padding:.7rem 1rem;min-height:5rem;line-height:1.25}.fis summary .neon{width:3.4rem;height:3.4rem;flex:none}.fis summary:hover{color:var(--lampe)}
 
 /* Simulateurs */
@@ -5407,10 +5407,13 @@ function sheets(cible) {
   const z = $('#s', p); for (const part of D.parts) { const ms = part.modules.filter((m) => D.mods[m] && (inFilter(m) || m === cible)); if (!ms.length) continue; z.append(h(`<h2>${e(part.title)}</h2>`)); const g = h('<div class="fis"></div>').firstElementChild; z.append(g); for (const m of ms) { const s = $('.s-fiche', tpl('m-' + m)); if (!s) continue; $('h2', s).outerHTML = `<p style="margin-top:0"><a href="#/m/${m}">Entrer dans le bâtiment</a></p>`; s.style.margin = '.7rem 0 0'; const d = h(`<details data-p="${part.id}"><summary>${enseigne(m)}<b>${e(D.mods[m].t)}</b></summary></details>`).firstElementChild; d.append(s); g.append(d); if (m === cible) { d.open = true; requestAnimationFrame(() => d.scrollIntoView()); } } }
   const all = () => $$('details', z).forEach((d) => { d.open = true; }); addEventListener('beforeprint', all); cleanup = () => removeEventListener('beforeprint', all);
 }
-function glossary() {
+/* « vise » : le terme demandé par la recherche, ouvert et amené à l'écran dans la liste entière. */
+function glossary(vise) {
   const p = page(`<h1>Glossaire</h1><p class="lead">Le terme anglais de l’examen, son sens en français et le module qui l’explique.</p><p><input type="search" placeholder="Filtrer" aria-label="Filtrer le glossaire" style="width:100%"></p><div class="glo"></div>`, true); const dl = $('.glo', p);
-  const draw = (f = '') => { const l = D.glo.filter((g) => norm(g.term + ' ' + g.fr + ' ' + g.def).includes(norm(f))).sort((a, b) => a.term.localeCompare(b.term, 'fr')); dl.innerHTML = l.map((g) => `<details${D.mods[g.m] ? ` data-p="${D.mods[g.m].p}"` : ''}${l.length < 4 ? ' open' : ''}><summary>${e(g.term)}${g.fr && g.fr !== g.term ? ` <i>${e(g.fr)}</i>` : ''}</summary><p>${g.def}${D.mods[g.m] ? ` <a href="#/m/${g.m}">${e(D.mods[g.m].t)}</a>` : ''}</p></details>`).join('') || '<p>Aucun terme. Essaie la recherche complète avec Ctrl K.</p>'; };
+  const draw = (f = '') => { const l = D.glo.filter((g) => norm(g.term + ' ' + g.fr + ' ' + g.def).includes(norm(f))).sort((a, b) => a.term.localeCompare(b.term, 'fr')); dl.innerHTML = l.map((g) => `<details data-t="${e(g.term)}"${D.mods[g.m] ? ` data-p="${D.mods[g.m].p}"` : ''}${l.length < 4 ? ' open' : ''}><summary>${e(g.term)}${g.fr && g.fr !== g.term ? ` <i>${e(g.fr)}</i>` : ''}</summary><p>${g.def}${D.mods[g.m] ? ` <a href="#/m/${g.m}">${e(D.mods[g.m].t)}</a>` : ''}</p></details>`).join('') || '<p>Aucun terme. Essaie la recherche complète avec Ctrl K.</p>'; };
   $('input', p).oninput = (ev) => draw(ev.target.value); draw();
+  const d = vise && $$('details', dl).find((x) => x.dataset.t === vise);
+  if (d) { d.open = true; d.classList.add('vise'); requestAnimationFrame(() => d.scrollIntoView({ block: 'center' })); }
 }
 function staticPage(id) { const t = tpl('p-' + id); if (!t) return notFound(); const p = page(''); p.append(t); p.append(h(FOOT)); banner(p); }
 const notFound = () => page(`<div class="fin" style="padding-top:3rem">${signe('question', { c: 'rouge' })}<div><h1>Page introuvable</h1><p>Cette rue ne mène nulle part. <a href="#/">Revenir en ville</a></p></div></div>`);
@@ -5502,8 +5505,9 @@ function passage(d, cs) {
 /* « ailleurs » : une définition rangée hors du groupe Glossaire dit d'où elle vient. */
 const resultat = (d, cs, ailleurs) => {
   const lecon = D.mods[d.m], titre = marque(d.h, cs) + (d.g && d.fr && plat(d.fr) !== plat(d.h) ? ` <i>${marque(d.fr, cs)}</i>` : '');
-  const dessous = d.g ? `<small class="def">${marque(d.x, cs)}</small>${lecon ? `<small>${ailleurs ? 'Glossaire, expliqué' : 'Expliqué'} dans « ${e(lecon.t)} »</small>` : ''}` : `<small>${d.a ? e(lecon.t) : `Leçon, ${e(D.parts.find((p) => p.id === lecon.p)?.title || '')}`}</small>${d.x ? `<small class="ex">${passage(d, cs)}</small>` : ''}`;
-  return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}"><b>${titre}</b>${dessous}</a></li>`;
+  const dessous = d.g ? `${ailleurs ? '<small>Glossaire</small>' : ''}<small class="def">${marque(d.x, cs)}</small>` : `<small>${d.a ? e(lecon.t) : `Leçon, ${e(D.parts.find((p) => p.id === lecon.p)?.title || '')}`}</small>${d.x ? `<small class="ex">${passage(d, cs)}</small>` : ''}`;
+  /* Une définition ouvre le glossaire, pas la leçon : le lien vers la leçon y est. */
+  return `<li><a href="${d.g ? `#/glossaire/${encodeURIComponent(d.h)}` : `#/m/${d.m}${d.a ? '/' + d.a : ''}`}"><b>${titre}</b>${dessous}</a></li>`;
 };
 function search(q, deplie) {
   /* « l'ancrage » se cherche comme « ancrage ». */
@@ -5538,7 +5542,7 @@ addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.t
 dlg.addEventListener('keydown', (ev) => { const a = $$('a', sr); if (!a.length) return; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); a[cur]?.classList.remove('on'); cur = (cur + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length; a[cur].classList.add('on'); a[cur].scrollIntoView({ block: 'nearest' }); if (!cur) sr.scrollTop = 0; } if (ev.key === 'Enter') { ev.preventDefault(); a[cur].click(); } });
 /* Échap ferme du premier coup, même quand le champ est rempli. */
 si.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); dlg.close(); } });
-dlg.addEventListener('click', (ev) => { if (ev.target.closest('[data-plus]')) { ev.preventDefault(); search(si.value, true); return; } if (ev.target === dlg || ev.target.closest('a')) dlg.close(); });
+dlg.addEventListener('click', (ev) => { if (ev.target.closest('[data-plus]')) { ev.preventDefault(); search(si.value, true); return; } const a = ev.target.closest('a'); if (ev.target === dlg || a) dlg.close(); if (a?.hash.startsWith('#/glossaire/') && a.hash === location.hash) render(); });
 
 /* ---------- Routes ---------- */
 let cleanup = null;
@@ -5561,7 +5565,7 @@ function render() {
 }
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: () => glossary(r.slice(1).join("/")), progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | Claude City Certified` : 'Claude City Certified : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
