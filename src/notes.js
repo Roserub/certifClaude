@@ -34,7 +34,7 @@ globalThis.NOTES = (() => {
     suite.disabled = !rep.length; if (!film) { suite.hidden = true; ici.hidden = true; }
     let k = -1; const nomme = () => { if (rep.length) suite.textContent = k < 0 ? `▶ Répliques (${rep.length})` : `▶ Réplique ${k + 1} / ${rep.length}`; }; nomme();
     /* On part trois secondes avant, pour entendre la phrase qui l'amène ; les répliques d'un même échange comptent pour une. */
-    suite.onclick = () => { const t = film.ou(), n = rep.findIndex((r) => r - 3 > t + 0.5); k = n < 0 ? 0 : n; nomme(); film.joue(Math.max(0, rep[k] - 3)); };
+    suite.onclick = () => { const t = film.ou(), n = t < 1 ? 0 : rep.findIndex((r) => r - 3 > t + 0.5); k = n < 0 ? 0 : n; nomme(); film.joue(Math.max(0, rep[k] - 3)); };
     ici.onclick = () => { ecrit(`${com.value.trimEnd()}${com.value.trim() ? ' ; ' : ''}${mmss(film.ou())} `); com.focus(); com.setSelectionRange(com.value.length, com.value.length); };
     const montre = setInterval(() => { if (!z.isConnected) return clearInterval(montre); if (film) ici.textContent = `+ ${mmss(film.ou())}`; }, 500);
     z.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { const r = (R[id] ||= {}); if (r.v === b.dataset.v) delete r.v; else r.v = b.dataset.v; garde(); peint(); }));

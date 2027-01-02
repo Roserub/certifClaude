@@ -302,7 +302,7 @@ function palace() {
   cleanup = () => film.arrete(); noter(PALACE, film);
 }
 /* Aperçu « Dialogues » : la barre de notes, en bas de chaque leçon (notes.js). */
-const noter = (id, film) => NOTES.barre({ id, ordre: LIEUX, titre, lien, film, V: D.videos?.[id], ou: main });
+const noter = (id, film) => NOTES.barre({ id, ordre: LIEUX, titre, /* passer d'une leçon à l'autre ouvre les leçons, sans devoir allumer l'hôtel d'abord */ lien: (m) => { if (!S.hotel) { S.hotel = 1; save(); } return lien(m); }, film, V: D.videos?.[id], ou: main });
 
 /* ---------- Accueil ---------- */
 const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i]));
