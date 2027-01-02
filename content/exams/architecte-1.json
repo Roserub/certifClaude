@@ -1097,7 +1097,7 @@
    "why": "Les managed settings valent pour toutes les sessions du poste, donc aussi dans les dépôts des partenaires, où tout outillage ajouté est interdit. Bon choix pour un contrôle qui doit valoir partout."
   },
   {
-   "t": "Publish it as a plugin in an internal marketplace and enable it in the project settings of the operator's repositories, so that one release updates them all.",
+   "t": "Publish it as a plugin in an internal marketplace and enable it in the project settings of the operator's repositories, so that a fix ships once for all of them.",
    "ok": true,
    "why": "Un seul plugin réunit le hook, le subagent et la Skill, et un correctif se publie une fois. La portée projet le limite aux dépôts de l'opérateur, sans toucher ceux des partenaires."
   },

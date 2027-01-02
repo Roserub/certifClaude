@@ -2011,7 +2011,7 @@
    "stem": "At a rail operator, every station display asks Claude for a rewritten notice when train times change, and average usage is a small fraction of the rate limit. When a storm reschedules many trains, all displays send their request in the same second; most are rejected with a rate-limit error and the same retry-after delay, return together when it expires, and are rejected again in smaller waves. The ticketing assistant, which shares the limit, fails at the same moments. A notice may take two minutes to appear. Which rate-limit handling removes the cause?",
    "options": [
     {
-     "t": "Raise the maximum number of retries on each display while keeping the same delay, so that every notice is eventually accepted by the API.",
+     "t": "Raise the maximum number of retries on each display while keeping the same delay, so that every notice is accepted within the two minutes allowed.",
      "ok": false,
      "why": "Les derniers avis finiraient par passer, mais les vagues dureraient plus longtemps et toucheraient encore l'assistant de billetterie. Utile quand les échecs sont isolés."
     },
@@ -2021,7 +2021,7 @@
      "why": "Les retries seraient étalés, mais la première rafale partirait toujours à la même seconde et priverait encore la billetterie. Le jitter complète une file, il ne la remplace pas."
     },
     {
-     "t": "Route all notice requests through a shared queue that releases them at a steady rate under the limit, since notices can wait two minutes.",
+     "t": "Route all notice requests through a shared queue that releases them at a steady rate under the limit, so that a burst no longer reaches the API at once.",
      "ok": true,
      "why": "Ce sont les envois simultanés qui dépassent le rate limit, pas le volume. Une file commune les étale sur les deux minutes permises et laisse de la place à la billetterie."
     },

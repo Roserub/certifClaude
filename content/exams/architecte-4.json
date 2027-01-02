@@ -2017,7 +2017,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A software vendor wants an agent to open a pull request with dependency upgrades in each of its repositories every week. Security policy allows source code to reach Claude only through the company's Microsoft Foundry resource, under Azure identity and logging. Every repository already builds on hardened, ephemeral CI runners. The platform lead proposes Claude Managed Agents so that nobody has to own an agent loop. Which runtime should the architect recommend, and what does the team own as a result?",
+   "stem": "A software vendor wants an agent to open a pull request with dependency upgrades in each of its repositories every week. Security policy allows source code to reach Claude only through the company's Microsoft Foundry resource, under Azure identity and logging. Every repository already builds on hardened, ephemeral CI runners. The platform lead wants Anthropic to host the agent loop, but Claude Managed Agents is not offered through Foundry. Which runtime should the architect recommend, and what does the team own as a result?",
    "options": [
     {
      "t": "Use Claude Managed Agents with a self-hosted sandbox on the CI runners; Anthropic operates the agent loop, and the team owns only the sandbox workers.",

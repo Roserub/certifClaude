@@ -91,9 +91,9 @@
      "why": "Une consigne n'est pas une frontière : l'injection a justement détourné le modèle. Tant qu'il remplit l'identifiant, l'isolation dépend de son comportement."
     },
     {
-     "t": "Screen retrieved passages with a prompt-injection classifier and drop the flagged ones, since the cross-tenant read began with instructions planted in a product description.",
+     "t": "Build a separate vector index for each shop and have the search tool pick the index from the shop identifier it receives, so that shops never share storage.",
      "ok": false,
-     "why": "Le classifier réduit la fréquence des injections sans supprimer le mécanisme : le modèle choisit toujours le tenant, et une simple erreur suffirait à croiser les données."
+     "why": "Des index séparés cloisonnent le stockage, mais c'est encore le modèle qui désigne l'index à interroger : la même injection lirait l'index d'une autre boutique."
     }
    ],
    "takeaway": "L'isolation des tenants se fait par le code et les droits, à partir de la session authentifiée, jamais par un paramètre ou une consigne confiés au modèle."
@@ -1568,24 +1568,24 @@
    "stem": "A regional tax agency's team inherits a legacy calculation engine that nobody on the team has read, and a wrong edit would change citizens' tax bills. Developers want Claude Code to investigate the engine at length on its own before it suggests a refactoring. Compliance requires that a senior engineer accept the overall approach before any file changes, after which reviewing the resulting diff is enough. Sessions are interactive and run on developer laptops. Which permission mode should these sessions start in?",
    "options": [
     {
-     "t": "Start in default mode, since a prompt before each edit lets the engineer stop any single change that she does not understand.",
+     "t": "Start in default mode, since the engineer then approves each file edit herself and can stop the refactoring at any point she chooses.",
      "ok": false,
      "why": "Chaque modification serait approuvée une à une, sans que l'approche d'ensemble ait été vue avant la première. Ce mode convient à un travail sensible déjà cadré."
     },
     {
-     "t": "Start in acceptEdits mode, since edits are applied without prompts and the engineer can review the complete diff once the work is finished.",
+     "t": "Start in acceptEdits mode, since compliance only asks for a review of the resulting diff and the investigation should not be slowed by prompts.",
      "ok": false,
-     "why": "Les fichiers seraient modifiés avant tout accord, alors que l'ingénieure doit valider l'approche d'abord. Ce mode convient quand on relit le diff après coup."
+     "why": "Les fichiers seraient modifiés dès l'enquête, avant tout accord sur l'approche. Ce mode convient une fois la démarche validée, quand relire le diff suffit."
     },
     {
-     "t": "Start in auto mode, since a classifier reviews each action in the background and blocks the ones that it judges risky.",
+     "t": "Start in auto mode, since the investigation is long and a background safety check keeps it moving without asking the developer at every step.",
      "ok": false,
-     "why": "C'est un classifier qui juge chaque action, pas l'ingénieure, et rien n'impose de valider l'approche avant les modifications. Ce mode convient aux longues tâches déjà cadrées."
+     "why": "C'est un classifier qui juge chaque action, pas l'ingénieure, et rien n'oblige à valider l'approche avant la première modification. Ce mode convient aux longues tâches déjà cadrées."
     },
     {
-     "t": "Start in plan mode, since Claude researches the code and writes a proposal, and file edits stay blocked until it is approved.",
+     "t": "Start in plan mode, since nothing is edited during the investigation and the senior engineer rules on the approach before the refactoring starts.",
      "ok": true,
-     "why": "Le besoin est d'explorer puis de faire approuver une proposition d'ensemble avant toute modification : c'est le rôle du mode `plan`, qui retient les modifications jusqu'à l'accord."
+     "why": "Le mode `plan` laisse Claude explorer sans rien modifier, puis soumet une proposition : la première modification attend l'accord de l'ingénieure sur l'approche, comme l'exige la conformité."
     }
    ],
    "takeaway": "Pour un code inconnu dont l'approche doit être validée avant d'écrire, choisis le mode `plan`. Les autres modes règlent qui approuve chaque action, pas la démarche d'ensemble."
@@ -2196,7 +2196,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "An online marketplace handles suspicious listings with a Claude pipeline that extracts attributes, compares them with the brand catalog, decides whether to hide the listing, and writes a notice to the seller. A missed counterfeit ends in a costly settlement, while a genuine listing hidden by mistake costs a short support task. The team proposes a model change and shows that the candidate model detects more counterfeits on the comparison step. Which evaluation constitutes valid evidence for this decision?",
+   "stem": "An online marketplace handles suspicious listings with a Claude pipeline that extracts attributes, compares them with the brand catalog, decides whether to hide the listing, and writes a notice to the seller. A missed counterfeit ends in a costly settlement, while a genuine listing hidden by mistake costs a short support task. The team proposes a model change, shows that the candidate model detects more counterfeits on the comparison step, and keeps a labeled set of counterfeits confirmed in past settlements. Which evaluation constitutes valid evidence for this decision?",
    "options": [
     {
      "t": "Replay the comparison step with both models on the same listings and score recall, since that step is where the candidate model claims its gain.",
@@ -2204,9 +2204,9 @@
      "why": "Un changement de modèle peut modifier chaque étape, et le recall ignore les annonces honnêtes masquées. Cette eval ciblée convient à un changement de prompt sur cette seule étape."
     },
     {
-     "t": "Rerun each step's existing unit checks with the candidate model, since a model that passes every step in isolation will also pass the whole pipeline.",
+     "t": "Run the whole pipeline with both models on the set of confirmed counterfeits and score the cost of errors, since settled cases carry the most reliable labels.",
      "ok": false,
-     "why": "Réussir chaque étape isolément ne dit pas ce que donne la chaîne entière, où les erreurs se combinent. Ces contrôles servent à localiser une étape défaillante."
+     "why": "La chaîne entière est testée, mais sur des contrefaçons avérées seulement : aucune annonce honnête, donc aucune mesure des annonces masquées à tort, et un échantillon loin du trafic réel."
     },
     {
      "t": "Rely on the candidate model's published benchmark scores for classification and extraction, since public results rest on far larger samples than any internal set.",
