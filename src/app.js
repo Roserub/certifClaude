@@ -129,8 +129,8 @@ function drawSide() {
     <p class="seg-t" id="seg-chrono"><svg class="ecl" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h5.500L9.500 21.500 18 10.5h-5.500z"/></svg>Flash</p>
     <div class="seg lang" role="group" aria-labelledby="seg-chrono">${[[false, 'Chrono Flash', 'le temps serré'], [true, 'Chrono Chill', '+20 secondes']].map(([v, t, x]) => `<button data-chill="${+v}" aria-pressed="${!!S.chill === v}">${t}<small>${x}</small></button>`).join('')}</div></div>
     <h3 class="side-cours">Le cours</h3>
-    ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
-      return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary><span>${e(p.title)}</span><small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
+    ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length;
+      return `<details data-p="${p.id}"${open.has(p.id) ? ' open' : ''}><summary><span>${e(p.title)}</span><small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
   const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
@@ -143,7 +143,7 @@ const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
 /* Sur Android, le bouton retour ferme le menu au lieu de quitter la page (les fenêtres <dialog> le font déjà). */
 let veilleur = null;
 function closeMenu() { side.classList.remove('open'); plie(false); scrim?.remove(); scrim = null; veilleur?.destroy(); veilleur = null; }
-menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); side.scrollTop = 0; $('details [aria-current=page]', side)?.scrollIntoView({ block: 'center' }); if (window.CloseWatcher) { veilleur = new CloseWatcher(); veilleur.onclose = closeMenu; } }; });
+menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); $$('details', side).forEach((d) => { d.open = false; }); side.scrollTop = 0;if (window.CloseWatcher) { veilleur = new CloseWatcher(); veilleur.onclose = closeMenu; } }; });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeMenu(); });
 
 /* ---------- Question ---------- */
