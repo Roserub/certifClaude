@@ -2,7 +2,7 @@
 
 Écrit par `node tools/videos.mjs --plan`. Ne pas modifier à la main.
 
-**Images : 54 / 54. Voix : 52 / 54.** Toutes les images sont faites.
+**Images : 54 / 54. Voix : 54 / 54.** Toutes les images sont faites.
 
 ## Introduction
 
@@ -40,8 +40,8 @@
 | Workflow, agent ou Skill : choisir le patron (`patterns`) | fait | femme, fait | 8 min 12 |
 | Orchestrateur et subagents (`multi-agents`) | fait | homme, fait | 7 min 55 |
 | Choisir la surface et le runtime (`surfaces-runtimes`) | fait | femme, fait | 6 min 52 |
-| Évaluer une architecture : ce qui casse en premier (`architecture-valeur`) | fait | homme, fait | 8 min 35 |
-| Choisir par la valeur (`valeur`) | fait | femme, à faire | 6 min 45 (estimée) |
+| Évaluer une architecture : ce qui casse en premier (`architecture-valeur`) | fait | homme, fait | 4 min 60 |
+| Choisir par la valeur (`valeur`) | fait | femme, fait | 6 min 17 |
 
 ## Brancher outils et données
 
@@ -79,8 +79,8 @@
 | Leçon | Images | Voix | Durée |
 |---|---|---|---|
 | Télémétrie et instrumentation (`telemetrie`) | fait | femme, fait | 8 min 23 |
-| Supervision et SLO (`monitoring`) | fait | homme, fait | 9 min 03 |
-| Analyser des traces à grande échelle (`traces`) | fait | femme, à faire | 8 min 09 (estimée) |
+| Supervision et SLO (`monitoring`) | fait | homme, fait | 7 min 16 |
+| Analyser des traces à grande échelle (`traces`) | fait | femme, fait | 7 min 22 |
 | Diagnostiquer une panne complexe (`diagnostic`) | fait | femme, fait | 9 min 19 |
 | Réponse à incident et boucle d'apprentissage (`incidents`) | fait | homme, fait | 10 min 57 |
 
