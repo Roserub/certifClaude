@@ -2171,17 +2171,17 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Technicians of an elevator-maintenance company question equipment manuals through Claude. Since an invented setting damaged a motor, the code blocks any answer in which a sentence carries no citation, and opens a ticket instead. When an answer is silent about a value, technicians borrow the value of a similar model. Tickets now follow a third of the questions. In a review of blocked answers, most contained only an honest statement that the manual gives no value for this model, and a minority went on from such a statement to an invented value. What should the team change?",
+   "stem": "Technicians of an elevator-maintenance company question equipment manuals through Claude. Since an invented setting damaged a motor, the code blocks any answer in which a sentence carries no citation, and opens a ticket instead. When an answer is silent about a value, technicians borrow the value of a similar model. Tickets now follow a third of the questions. In a review of blocked answers, most contained only an honest statement that the manual gives no value for this model, and in a minority, the same sentence went on to give an invented value. What should the team change?",
    "options": [
     {
      "t": "Let an uncited sentence pass when it contains phrases such as no value, since those sentences are uncertainty declarations rather than factual claims.",
      "ok": false,
-     "why": "Les inventions suivent justement une phrase de ce type et contiennent ces mots : elles partiraient sans contrôle. Une telle règle convient à des textes à formulation fixe."
+     "why": "Les inventions se trouvent justement dans une phrase de ce type : elle contient ces mots et partirait sans contrôle. Une telle règle convient à des textes à formulation fixe."
     },
     {
      "t": "Strip every uncited sentence and send the rest of the answer, so that only claims grounded in the manuals ever reach the technician.",
      "ok": false,
-     "why": "Les inventions partiraient, mais aussi les phrases qui signalent un manque : le technicien prendrait alors la valeur d'un autre modèle. Ce tri convient quand une phrase retirée ne manque à personne."
+     "why": "Les inventions disparaîtraient, mais aussi les phrases qui signalent un manque : le technicien prendrait alors la valeur d'un autre modèle. Ce tri convient quand une phrase retirée ne manque à personne."
     },
     {
      "t": "Instruct Claude to attach a citation to every sentence, including those about a missing value, so that every honest answer passes the check.",
@@ -2189,7 +2189,7 @@
      "why": "Aucun passage ne dit qu'une valeur manque : Claude citerait un passage sans rapport, ou la phrase resterait bloquée. Cette consigne aide quand la source existe et que la citation est oubliée."
     },
     {
-     "t": "Have Claude declare missing values in a separate uncertainty section that may contain no value, and enforce citations on the rest, since an absence has no passage to cite.",
+     "t": "Have Claude declare missing values in a separate uncertainty section where no value is allowed, and enforce citations on the rest, since an absence has no passage to cite.",
      "ok": true,
      "why": "Une absence ne peut pas être citée, donc elle sort du contrôle sans sortir de la réponse. Le technicien lit l'avertissement, et les valeurs inventées restent bloquées."
     }

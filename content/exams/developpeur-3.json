@@ -243,7 +243,7 @@
     {
      "t": "Send SIGTERM during a tool call, then restart the agent on another node with an empty disk, since a node failure also loses the local files.",
      "ok": false,
-     "why": "Sur SIGTERM, l'agent finit son outil et sauve : la demande ne part jamais deux fois. Ce test vérifie un arrêt annoncé, comme une mise à jour de nœud."
+     "why": "Sur SIGTERM, l'agent finit son outil et sauvegarde : la demande ne part jamais deux fois. Ce test vérifie un arrêt annoncé, comme une mise à jour de nœud."
     },
     {
      "t": "Send SIGKILL during a tool call, then restart the agent on another node with an empty disk, since a node failure gives the process no warning.",
@@ -253,7 +253,7 @@
     {
      "t": "Send SIGTERM during a tool call, then restart the agent on the same node with its disk, many times in a row, since a rare fault needs repetition to appear.",
      "ok": false,
-     "why": "C'est le test mensuel, répété. Sur SIGTERM l'agent finit son outil et sauve, et le disque est toujours là : aucune des deux fautes ne peut apparaître, même après cent essais."
+     "why": "C'est le test mensuel, répété. Sur SIGTERM l'agent finit son outil et sauvegarde, et le disque est toujours là : aucune des deux fautes ne peut apparaître, même après cent essais."
     },
     {
      "t": "Send SIGKILL during a tool call, then restart the agent on the same node with its disk, since the duplicate request is the costlier fault.",
@@ -706,7 +706,7 @@
     {
      "t": "Compare the three changes on the existing golden set and ship the highest scorer, since a labelled set gives a repeatable measure of retrieval quality.",
      "ok": false,
-     "why": "Le golden set annonce presque aucun échec quand la relecture en trouve un cinquième : il ne voit pas les pannes à corriger. Cette comparaison vaudrait avec un set proche des vraies questions."
+     "why": "Le golden set n'annonce presque aucun échec, alors que la relecture en trouve dans un cinquième des conversations : il ne voit pas les pannes à corriger. Cette comparaison vaudrait avec un set proche des vraies questions."
     },
     {
      "t": "Label only the reviewed conversations where retrieval failed and compare the changes on them, since those cases show exactly what has to be fixed.",
@@ -1791,7 +1791,7 @@
      "why": "Les consignes n'ont été que légèrement allongées, et la consommation réelle est loin du quota. Le cache ne change pas la réservation faite pour la sortie."
     }
    ],
-   "takeaway": "Sur l'API Claude, la limite de sortie ne compte que les tokens produits. Sur bedrock-runtime, la longueur maximale demandée est réservée dès le départ : un plafond trop haut bloque des requêtes."
+   "takeaway": "Sur l'API Claude, le quota de sortie ne compte que les tokens produits. Sur bedrock-runtime, la longueur maximale demandée est réservée dès le départ : un plafond trop haut bloque des requêtes."
   },
   {
    "id": "d3-056",

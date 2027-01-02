@@ -1430,10 +1430,10 @@
         {
           "t": "Group each branch's discrepancies into one email per worker run, so that a manager receives a single message from a run instead of several.",
           "ok": false,
-          "why": "Les doublons viennent des relances, et chaque exécution enverrait encore son propre email. Ce regroupement aiderait si une seule exécution en envoyait plusieurs."
+          "why": "Les doublons viennent des relances, et chaque exécution enverrait encore son propre email. Ce regroupement aiderait si le problème était le nombre d'emails, pas leur répétition."
         },
         {
-          "t": "Attach an idempotency key built from the account and closing date to each email, so that a rerun worker cannot send the same message again.",
+          "t": "Attach an idempotency key built from the discrepant entry and the closing date to each email, so that a rerun worker cannot send the same message again.",
           "ok": true,
           "why": "Une relance retrouve la même clé et l'envoi est ignoré. Le doublon disparaît, même si le worker recommence tout son travail."
         }

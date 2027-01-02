@@ -1607,7 +1607,7 @@
   {
    "t": "Run PII detection and redaction inside the network before the call and keep no lookup table, so that identifiers stay inside and summaries cannot be traced back.",
    "ok": true,
-   "why": "Les identifiants sont retirés avant l'appel, donc aucun ne quitte le réseau, et sans table de correspondance personne ne peut remonter d'un résumé à un patient."
+   "why": "Les identifiants sont retirés avant l'appel, donc aucun ne quitte le réseau, et sans table de correspondance, plus rien ne relie un résumé à un patient."
   },
   {
    "t": "Sign a zero-data-retention arrangement with the provider, so that no prompt or response is stored once each response has been returned to the hospital.",

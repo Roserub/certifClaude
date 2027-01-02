@@ -782,7 +782,7 @@
         {"t": "The Claude Agent SDK on the foundation's machines with sessions persisted in a database, so that the maintainers control the loop and resume after restarts.", "ok": false, "why": "Techniquement possible, mais les bénévoles devraient opérer la boucle, le stockage des sessions et la reprise après redémarrage avec quelques heures par semaine."},
         {"t": "The Claude Agent SDK in hosted CI runners with sessions saved as build artifacts, since hosted runners need no maintenance and start on every report.", "ok": false, "why": "Les runners hébergés ne sont pas les machines ARM de la fondation, et une exécution qui attend jusqu'au lendemain y dépasse les durées habituelles."}
       ],
-      "takeaway": "Pour choisir un harness, demande où doivent tourner les outils, puis qui opère la boucle. Un self-hosted sandbox garde les outils chez toi et la boucle chez Anthropic."
+      "takeaway": "Pour choisir un harness, demande où doivent tourner les outils, puis qui opère la boucle. Une sandbox auto-hébergée garde les outils chez toi et la boucle chez Anthropic."
     }
   ]
 }
