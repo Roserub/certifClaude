@@ -1,0 +1,11 @@
+{
+  "L'hôtel": { "bienvenue": "Bienvenue", "palace": "Raclette Palace", "etoiles": "cinq étoiles", "fromage": "le fromage", "serieuse": "très sérieuse" },
+  "Virginie Fumée": { "voici": "Voici Virginie", "nom": "Fumée", "directrice": "la directrice", "veux": "Je veux", "heureux": "clients heureux", "temps": "tout le temps", "meme": "Même ceux" },
+  "Albert Ail des Ours": { "voici": "Voici Albert", "dev": "le développeur", "persuade": "persuadé", "ia": "que l'IA", "tout": "tout l'hôtel", "semaine": "une semaine", "lits": "les lits" },
+  "Léon AOP": { "voici": "Et voici Léon", "secu": "la sécurité", "veille": "Il veille", "banque": "coordonnées bancaires", "dossiers": "les dossiers", "allergies": "les allergies", "recette": "la recette", "conf": "confidentiel", "toi": "Et toi", "badge": "un badge" },
+  "L’assistant": { "alors": "Alors Albert", "assistant": "un assistant", "claude": "avec Claude", "reserve": "réserve les chambres", "commande": "commande le fromage", "repond": "répond aux clients", "rembourse": "les remboursements", "vacances": "vacances", "recettes": "trois mille", "procedures": "les procédures" },
+  "La règle": { "regle": "n'a qu'une règle", "volonte": "à volonté", "resto": "au restaurant", "heures": "dix-neuf heures", "fin": "vingt-trois" },
+  "La raclette party": { "date": "treize décembre", "party": "raclette party", "monde": "Tout le monde arrive", "meme": "en même temps", "faim": "très faim" },
+  "La catastrophe": { "matin": "Puis un matin", "catastrophe": "catastrophe", "promis": "a promis", "chaque": "chaque client", "raclette": "Une raclette", "vie": "à vie", "livree": "livrée", "domicile": "à domicile", "note": "C'est noté", "nombre": "huit cent", "confirmes": "confirmés", "albert": "Albert !", "technique": "Techniquement", "contents": "contents" },
+  "Et maintenant ?": { "comment": "Mais comment", "surtout": "surtout", "evite": "évite ça", "decouvrir": "découvrir", "batiment": "bâtiment après" }
+}
