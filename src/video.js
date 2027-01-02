@@ -199,6 +199,15 @@ globalThis.VIDEO = (() => {
     const revient = () => { if (document.hidden && muet) pause(); else if (!document.hidden && !son.paused) etat(); }; document.addEventListener('visibilitychange', revient);
 
     regle(vit); titres(sousTitres || muet); cadre(); montre(affiche); document.fonts?.ready.then(() => { if (!mort) defile(); }); st.textContent = ''; phrase = -2; heure(0);
+    /* Les sous-titres ne doivent rien déplacer : ce qu'ils ajoutent à la vidéo est repris sur la marge basse du décor.
+       On la mesure avec et sans (sur téléphone, l'image rétrécit aussi), dans la même image : rien ne clignote. */
+    const decor = el.closest('.decor');
+    if (decor) new ResizeObserver(() => {
+      if (document.fullscreenElement) return;
+      let ajout = 0;
+      if (!st.hidden) { const avec = el.getBoundingClientRect().height; st.hidden = true; cadre(); ajout = avec - el.getBoundingClientRect().height; st.hidden = false; cadre(); }
+      decor.style.setProperty('--st', ajout + 'px');
+    }).observe(el);
     if (reprise > 8 && reprise < fini - 15) {
       voulu = avant = reprise; montre(reprise); heure(reprise); go.querySelector('span').innerHTML = `Reprendre <b>${mmss(reprise)}</b>`;
       const zero = document.createElement('button'); zero.className = 'btn sm v-zero'; zero.textContent = 'Depuis le début'; go.after(zero);

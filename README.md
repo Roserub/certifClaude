@@ -17,6 +17,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 - **Clavier** : 1 à 9 répondent à la question à l'écran (Entrée valide un choix multiple) ; en ville, gauche, droite et Entrée ; sur une carte retournée, 1 et 2.
 - **Téléphone** : sous la vidéo d'une leçon, trois volets (Questions, ouvert à l'arrivée, puis Détail et Cartes), un seul affiché à la fois ; le détail se lit partie par partie, comme sur PC. Une carte retournée se pousse à droite (acquis) ou à gauche (à revoir).
 - **Glossaire** : un mot souligné en pointillé dans une leçon s'ouvre au toucher.
+- **Recherche** (la loupe, ou Ctrl K) : d'abord la définition du glossaire, puis les leçons dont un titre répond, puis les passages du texte. Le mot entier passe avant un morceau de mot.
 
 ## Modifier le cours
 
