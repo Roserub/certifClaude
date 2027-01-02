@@ -564,11 +564,13 @@ function moduleView(id, anchor) {
     (histoire || cours).before(boite); boite.append(...[histoire, cours].filter(Boolean));
     const titre = (x) => (x === histoire ? D.scenes[id].titre : ($('h2>span', x) || $('h2', x)).textContent);
     if (PC.matches) for (const x of fil) {
-      const v = $('.voir', x), vus = $$(':scope > .dg:not(.more), :scope > .lab', x); if (!v && !vus.length) continue;
+      const v = $('.voir', x), vus = $$(':scope > .dg:not(.suite), :scope > .lab', x); if (!v && !vus.length) continue;
       const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
+      /* Le cours entier passe sous les deux colonnes, sur toute leur largeur : serrés à droite, ses tableaux ne se liraient pas. */
+      const reste = h('<div class="suite-cours"></div>').firstElementChild; reste.append(...$$(':scope > .suite', x));
       d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
       if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
-      g.append(...vus); x.append(g, d); x.classList.add('duo');
+      g.append(...vus); x.append(g, d); if (reste.children.length) x.append(reste); x.classList.add('duo');
     }
     const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
     const serre = (d, l) => { const pc = $('svg:not(.tel)', d); return !!pc && l - 32 < pc.viewBox.baseVal.width * 0.92; };
@@ -576,12 +578,12 @@ function moduleView(id, anchor) {
       /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, passe en pleine largeur, le texte dessous. */
       if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth))) x.classList.add('large');
       /* Dans la colonne du texte, il prend son dessin étroit, celui du téléphone. */
-      $$('.ct .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } }); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+      $$('.ct .dg,.suite-cours .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } }); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
     vues.forEach((x, k) => { if (x === histoire && !TEL.matches) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : vers('questions')); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
   }
-  $('#tout').onclick = () => { S.mode = S.mode === 'txt' ? 'img' : 'txt'; save(); $$('.fold', body).forEach((f) => f.set(S.mode === 'txt')); enter(S.mode === 'txt' ? rooms[0] : null); };
+  $('#tout').onclick = () => { S.mode = S.mode === 'txt' ? 'img' : 'txt'; save(); enter(S.mode === 'txt' ? rooms[0] : null); };
   $$('.lab', main).forEach((l) => window.LABS[l.dataset.lab]?.(l));
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   /* Le film de la leçon donne aussi son décor au « Détail » (detail.js). */
@@ -609,7 +611,7 @@ function moduleView(id, anchor) {
   if (TEL.matches && !m.v) ouvre = volets();
   peins(main); S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
-  goAnchor = (k) => { if (k === 'qcm') return ouvre ? ouvre('questions') : $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return ouvre ? ouvre('cartes') : $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { ouvre?.('detail'); enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
+  goAnchor = (k) => { if (k === 'qcm') return ouvre ? ouvre('questions') : $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return ouvre ? ouvre('cartes') : $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { ouvre?.('detail'); enter(x); (document.getElementById(`${id}--${k}`) || x).scrollIntoView(); } };
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
 }
 /* Sur téléphone, la leçon tient en trois volets sous la vidéo, un seul à la fois : on arrive aux questions d'un toucher. */
@@ -635,11 +637,11 @@ async function glose(body, id) {
   if (!(await charger('glossaire')) || !body.isConnected) return;
   const dico = new Map(); for (const g of D.glo) if (g.m !== id) for (const k of g.term.split(/, | \(|\)/)) if (k.length > 2) dico.set(k.toLowerCase(), [k, g]);
   const re = new RegExp(`(?<![\\p{L}\\p{N}_./-])(${[...dico.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s?)(?![\\p{L}\\p{N}_/]|[-.]\\p{L})`, 'giu');
-  const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), textes = [], vus = [];
+  const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), textes = [], vus = new Map();
   while (w.nextNode()) if (!w.currentNode.parentElement.closest('h1,h2,h3,h4,a,button,code,pre,summary,svg,label,.dg,.lab,.q')) textes.push(w.currentNode);
   for (const n of textes) {
-    /* Une fois par partie, et encore une fois dans son texte replié, qui se lit à part. */
-    const ou = n.parentElement.closest('section'), pli = !!n.parentElement.closest('.more'), deja = ((vus[pli ? 1 : 0] ||= new Map()).get(ou) || vus[pli ? 1 : 0].set(ou, new Set()).get(ou));
+    /* Une fois par partie. */
+    const ou = n.parentElement.closest('section'), deja = vus.get(ou) || vus.set(ou, new Set()).get(ou);
     /* Un sigle doit être écrit comme au glossaire : « RAG » oui, « rag » non. Le mot entre parenthèses compte aussi : ZDR, TTFT. */
     const la = [...n.data.matchAll(re)].filter((m) => { const [k, g] = dico.get(m[1].toLowerCase()); if (deja.has(g) || (k === k.toUpperCase() && m[1] !== k)) return false; deja.add(g); return true; });
     for (const m of la.reverse()) {
@@ -705,20 +707,14 @@ function voir(V) {
   return el;
 }
 
-/* Habille le cours : enseignes, cartes, détail replié, schémas en mouvement. */
+/* Habille le cours : enseignes, cartes, schémas en mouvement. */
 let DGIO = null;
 function dress(id, F) {
   const body = $('#body');
   $$('h2[id]', body).forEach((x) => { const v = (F.portes || {})[x.id.split('--')[1]]?.dessin || REST[x.id.split('--')[1]]?.[0]; if (v && signe(v)) { const s = document.createElement('span'); s.append(...x.childNodes); x.append(h(signe(v)), s); x.classList.add('hv'); } });
-  for (const sec of $$('section', body)) { if (/s-(minute|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); const garde = V.schema && $('.dg', sec); hid.push(...[...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab'))); }
-    for (const x of V ? [] : [...sec.children]) { if (/^H[234]$/.test(x.tagName)) { lead = 0; open = false; continue; } const pic = x.matches('.dg,.lab,.box.key,.box.trap,.box.case,.box.example'); if (pic) { open = false; continue; }
-      if (!lead || open) { lead++; open = x.tagName === 'P' && /[:\u00a0 ]:$|:$/.test(x.textContent.trim()); continue; } hid.push(x); }
-    const words = hid.reduce((n, x) => n + x.textContent.split(/\s+/).length, 0), lire = hid.filter((x) => !x.matches('.dg')).reduce((n, x) => n + (x.textContent.match(/\S+/g)?.length || 0), 0);
-    /* Rien ou presque à lire : pas de bouton, ce qui existe reste affiché. */
-    if (V ? lire < 40 : words < 45) continue; hid.forEach((x) => x.classList.add('more'));
-    const b = document.createElement('button'); b.className = 'fold'; const set = (o) => { hid.forEach((x) => { x.hidden = !o; }); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Replier le détail' : `${V ? 'En plus : texte complet' : 'Lire le détail'} (${Math.max(1, Math.round(words / 180))} min)`; }; b.onclick = () => { set(b.getAttribute('aria-expanded') !== 'true'); }; b.set = set;
-    /* Le bouton précède le texte qu'il ouvre : posé après, le texte se dépliait au-dessus, hors de l'écran du téléphone. */
-    hid[0].before(b); set(S.mode === 'txt'); }
+  /* La carte à toucher résume la partie, et le cours entier (« suite ») vient avec : rien à déplier. */
+  for (const sec of $$('section', body)) { if (/s-(minute|traps)/.test(sec.className)) continue; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (!V) continue;
+    t.after(voir(V)); const garde = V.schema && $('.dg', sec); [...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab')).forEach((x) => x.classList.add('suite')); }
   $$('.dg', main).forEach(move);
 }
 /* Un tableau, un code ou un schéma ne prend le focus que s'il défile vraiment. La taille change aussi à l'ouverture d'une porte ou d'un détail. */

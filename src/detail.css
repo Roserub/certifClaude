@@ -1,10 +1,9 @@
 /* Le « Détail » d'une leçon porte la salle de son film (detail.js). --sl-h, --sl-m, --sl-s, --sl-o viennent de content/salles.json :
    le haut, le mur, le sol et le filet de la salle. */
 .mod.salle{--sl-or:#ffd27a;--sl-nuit:color-mix(in srgb,var(--sl-m) 24%,#0e081f);--sl-carte:color-mix(in srgb,var(--sl-m) 42%,#130a28);--sl-filet:color-mix(in srgb,var(--sl-o) 72%,transparent);--sl-filet2:color-mix(in srgb,var(--sl-o) 34%,transparent)}
-.salle>.lecon,.salle>.cours{position:relative;isolation:isolate}
-.salle>.retourne{position:relative;isolation:isolate}
-/* La salle suit la lecture : elle tient tout le Détail, le dessin reste à l'écran pendant qu'on descend. */
-.salle-fond{position:absolute;z-index:-1;top:-1.4rem;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(transparent,#000 5rem,#000 calc(100% - 7rem),transparent);mask-image:linear-gradient(transparent,#000 5rem,#000 calc(100% - 7rem),transparent)}
+.salle{position:relative;isolation:isolate}.salle>.lecon,.salle>.cours,.salle>.retourne{position:relative}
+/* La salle suit la lecture : d'un seul tenant du Détail aux cartes (detail.js la mesure), le dessin reste à l'écran pendant qu'on descend. */
+.salle-fond{position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(transparent,#000 5rem,#000 calc(100% - 7rem),transparent);mask-image:linear-gradient(transparent,#000 5rem,#000 calc(100% - 7rem),transparent)}
 .salle-fond svg{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;max-height:100%}
 @media(max-width:700px){.salle-fond{opacity:.42}}
 
@@ -21,7 +20,8 @@
 .salle .s-traps li{margin:0;padding:.85rem 1rem .85rem 1.1rem;border-left:6px solid #ff6f88;border-radius:6px 16px 16px 6px;background:var(--sl-papier);color:var(--ink);line-height:1.55}.salle .s-traps li strong{color:var(--sl-or)}
 
 /* Les cartes à retourner : les plaques du film devant, la feuille claire au dos. */
-.salle .retourne h2{display:table;max-width:100%;margin-inline:auto;padding:.6rem 1.4rem;border:3px solid var(--sl-or);border-radius:16px;background:linear-gradient(color-mix(in srgb,var(--sl-m) 45%,#1a0d30),#150a28);box-shadow:inset 0 0 0 3px #150a28,0 10px 26px rgb(0 0 0/.4);color:var(--sl-or);text-align:center;text-wrap:balance}
+/* Le récapitulatif vient après un temps, sous un titre plus petit que ceux des parties : il ne doit pas prendre l'œil. */
+.salle:not(.a-volets)>.retourne{margin-top:4.5rem}.salle .retourne h2{display:table;max-width:100%;margin-inline:auto;padding:.35rem 1rem;border-radius:999px;background:var(--sl-papier);font-size:var(--t4);line-height:1.35;color:var(--sl-or);text-align:center;text-wrap:balance}
 .salle .flip .f1{position:relative;background:linear-gradient(var(--sl-carte),var(--sl-nuit));border:3px solid var(--sl-filet);box-shadow:inset 0 0 0 3px #150a28,inset 0 0 0 4px var(--sl-filet2),0 14px 30px rgb(0 0 0/.35)}
 .salle .flip .f1::after{content:"";position:absolute;top:.7rem;right:.7rem;width:.75rem;height:.75rem;border-radius:50%;background:#2a3563;box-shadow:0 0 0 2px #05020d}.salle .flip.vu .f1{border-color:var(--sl-or)}.salle .flip.vu .f1::after{background:#5dffad;box-shadow:0 0 0 2px #05020d,0 0 10px 2px #5dffad}
 .salle .flip .f1 .neon{box-sizing:border-box;padding:.65rem;border:3px solid var(--sl-or);border-radius:50%;background:var(--sl-nuit)}.salle .flip .f1 .sch-d{width:6.2rem;height:6.2rem}
@@ -48,7 +48,8 @@
 .salle .cours .lab{background:var(--sl-carte);box-shadow:inset 0 0 0 2px var(--sl-filet2)}
 .salle .cours .tw{padding:.35rem .6rem;border-radius:16px;background:var(--sl-nuit);box-shadow:inset 0 0 0 2px var(--sl-filet2)}.salle .cours .tw th{color:var(--sl-or)}
 .salle .cours pre.code{border:2px solid var(--sl-filet2)}
-.salle .cours .fold{background:var(--sl-nuit);border-color:var(--sl-filet2)}.salle .cours .fold:hover{border-color:var(--sl-or);color:var(--sl-or)}
+/* Le cours entier, sous la carte : une colonne large, calme à lire. */
+.duo>.suite-cours{grid-column:1/-1;width:100%;max-width:54rem;min-width:0;margin:1.6rem auto 0}
 
 /* « L'histoire » : le schéma en néon se joue dans la salle. */
 .scene.avec-salle{background:#0d0820;box-shadow:inset 0 0 0 2px var(--sl-filet2)}.scene>.f-salle{position:absolute;inset:0;width:100%;height:100%;opacity:.62}

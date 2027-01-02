@@ -5,11 +5,17 @@ globalThis.DETAIL = (() => {
   function monte(id, V, { mod, couleurs }) {
     const { h, m, s, o } = couleurs; for (const [k, v] of Object.entries({ h, m, s, o })) mod.style.setProperty(`--sl-${k}`, v);
     mod.classList.add('salle');
-    /* La salle derrière le Détail et derrière les cartes. Chacune a ses dégradés : un volet caché emporte les siens. */
-    const zones = [mod.querySelector(':scope > .lecon') || mod.querySelector(':scope > .cours'), mod.querySelector(':scope > .retourne')];
-    zones.forEach((zone, i) => { if (!zone) return; const salle = FILM.salle(id, V, ...TAILLE[innerWidth < 700 ? 'portrait' : 'paysage'], `s${i}`); if (!salle) return;
-      const fond = document.createElement('div'); fond.className = 'salle-fond'; fond.setAttribute('aria-hidden', 'true'); fond.append(salle); zone.prepend(fond); });
-    for (const x of mod.querySelectorAll('.cours section')) papier(x);
+    for (const x of mod.querySelectorAll('.cours section, .suite-cours')) papier(x);
+    decor(id, V, mod);
+  }
+  /* Une seule salle, tendue du haut du Détail au bas des cartes : posée deux fois, elle se coupait au milieu. */
+  function decor(id, V, mod) {
+    const salle = FILM.salle(id, V, ...TAILLE[innerWidth < 700 ? 'portrait' : 'paysage']); if (!salle) return;
+    const fond = document.createElement('div'); fond.className = 'salle-fond'; fond.setAttribute('aria-hidden', 'true'); fond.append(salle); mod.append(fond);
+    const zones = [...mod.querySelectorAll(':scope > .lecon, :scope > .cours, :scope > .retourne')];
+    const cale = () => { const vues = zones.filter((z) => z.offsetHeight); fond.hidden = !vues.length; if (!vues.length) return;
+      const haut = Math.min(...vues.map((z) => z.offsetTop)) - 22, bas = Math.max(...vues.map((z) => z.offsetTop + z.offsetHeight)); fond.style.top = `${haut}px`; fond.style.height = `${bas - haut}px`; };
+    const suit = new ResizeObserver(cale); for (const z of zones) suit.observe(z); suit.observe(mod); cale();
   }
   /* Le texte qui se suit se pose sur un même papier : sur le décor, il se lisait mal. */
   function papier(bloc) {
