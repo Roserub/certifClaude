@@ -66,6 +66,8 @@ function lecture(id, qui, dossier) {
   if (part < 0.8) throw new Error(`vidéo ${id} : la voix ne suit pas le texte (${Math.round(part * 100)} % des mots retrouvés)`);
   const sec = (x) => Math.round(Math.max(0, x) * 100) / 100;
   const debut = V.plans.map((p, k) => { if (!k) return 0; /* Des rideaux sans réplique se ferment juste après le dernier mot. */ if (!p.dit.length) return sec(t.at(-1) + 0.9); const de = phrases.find((x) => x.plan === k).de; /* Les rideaux ont le temps de se fermer avant la réplique. */ return sec(p.blocs[0].t === 'rideau' ? Math.max(t[de - 1] + 0.9, t[de] - 3) : t[de] - 0.35); });
+  /* Le film sur mesure de la leçon (src/films/) : ses repères nommés deviennent des heures, comme ceux du scénario. */
+  const film = fs.existsSync(`content/films/${id}.json`) ? JSON.parse(fs.readFileSync(`content/films/${id}.json`, 'utf8')) : null;
   const plans = V.plans.map((p, k) => {
     if (!p.dit.length) return { titre: p.titre, t: debut[k], blocs: [{ ...p.blocs[0], a: debut[k] }] };
     const de = phrases.find((x) => x.plan === k).de, a = de + phrases.filter((x) => x.plan === k).reduce((s, x) => s + x.n, 0);
@@ -74,11 +76,14 @@ function lecture(id, qui, dossier) {
     /* Une phrase seule à l'écran reste au centre : les images qui la suivent ne prennent leur place qu'à l'arrivée de leur premier élément. */
     const blocs = cale(p.blocs); if (blocs[0].t === 'rideau') blocs[0].txt = ecrit(p.dit[0]).replace(/\.$/, ''); for (const q of blocs) if (q.t === 'gros' && q.fin != null) blocs.filter((b) => ['cartes', 'rang', 'chaine', 'code'].includes(b.t) && (b.a ?? debut[k]) < q.fin).forEach((b) => { b.a = Math.max(b.a ?? 0, Math.min(...b.items.map((x) => x.a ?? b.a ?? debut[k]))); });
     for (const b of blocs) if (b.t === 'terme') b.a = sec(Math.max(debut[k], Math.min(b.a ?? debut[k], Math.min(b.fin ?? Infinity, debut[k + 1] ?? M.duree) - TERME)));
-    return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs };
+    const R = film?.[p.titre];
+    return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs, ...(R && { k: Object.fromEntries(Object.entries(R).map(([c, r]) => [c, heure(r)])) }) };
   });
+  /* Un titre de plan changé laisserait son film sans repères : on le dit tout de suite. */
+  const perdus = Object.keys(film || {}).filter((t) => !V.plans.some((p) => p.titre === t)); if (perdus.length) throw new Error(`film ${id} : plan(s) introuvable(s) « ${perdus.join(' », « ')} »`);
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
-  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, rang(lecon(id)), V.sans);
-  return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.flatMap((x) => x.st.map(([de, st]) => [sec(t[de] - 0.15), st])), part, ...(V.manque && { manque: V.manque.length }) };
+  if (id !== PALACE && !film && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, rang(lecon(id)), V.sans);
+  return { ...(film && { film: id }), audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.flatMap((x) => x.st.map(([de, st]) => [sec(t[de] - 0.15), st])), part, ...(V.manque && { manque: V.manque.length }) };
 }
 
 export const videos = () => Object.fromEntries((fs.existsSync('content/videos') ? fs.readdirSync('content/videos') : []).filter((f) => /^[a-z0-9-]+\.json$/.test(f)).map((f) => f.slice(0, -5)).map((id) => [id, caler(id)]));

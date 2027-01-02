@@ -86,8 +86,10 @@ globalThis.VIDEO = (() => {
 
   function monte(el, V, { mur, vitesse = 1, choisit, volume = 1, choisitVol, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo', reprise = 0, retient } = {}) {
     const fini = V.duree, affiche = V.plans[1] ? V.plans[1].t - 0.05 : fini;
+    /* Un film sur mesure (films.js) remplace les images du scénario, sauf les rideaux de fin. */
+    const FM = V.film && globalThis.FILM?.films[V.film] ? V.film : null, rideau = (p) => p.blocs[0].t === 'rideau';
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
-      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<button type="button" tabindex="-1" data-t="${p.t}">${e(p.mot)}</button>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`).join('')}</div>
+      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${FM ? '<div class="v-film" aria-hidden="true"></div>' : ''}${!FM && V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<button type="button" tabindex="-1" data-t="${p.t}">${e(p.mot)}</button>`).join('')}</div></div>` : ''}${V.plans.map((p) => (FM && !rideau(p) ? '<div class="v-plan"></div>' : `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`)).join('')}</div>
         <button class="v-go"><i>${ICO.joue}</i><span>${e(titre)} <b>${mmss(fini)}</b></span></button>
         <div class="v-apres" hidden>${suites.length ? `<button class="btn pri v-une" data-suite="0">${ICO.lampe}<span></span></button>` : ''}<div class="v-autres">${suites.slice(1).map(([nom], k) => `<button class="btn" data-suite="${k + 1}">${e(nom)}</button>`).join('')}<button class="btn" data-v="revoir">Revoir</button></div></div></div>
       <p class="v-msg" role="status" hidden></p><p class="v-st"></p>
@@ -103,6 +105,8 @@ globalThis.VIDEO = (() => {
     plans.forEach((p, k) => { const q = p.n.nextElementSibling, V1 = V.plans[k]; p.qui = q?.classList.contains('v-qui') ? q : null; p.souci = V1.souci || [];
       p.acteurs = p.qui ? [...p.qui.children].map((x) => ({ x, de: +x.dataset.de, fin: +x.dataset.fin, dits: x.dataset.dits ? x.dataset.dits.split(' ').map(Number) : [] })) : [];
       p.gestes = [...new Set(p.pieces.filter((x) => !x.x.closest('.v-gros')).map((x) => x.a))]; p.legers = V1.blocs.map(ecrit); });
+    const film = FM ? globalThis.FILM.monte($('.v-film'), FM, V) : null; let dernier = null;
+    if (film) vp.dataset.film = FM;
     let cur = -1, phrase = -2, image = 0, pret = null, url = null, vit = VITESSES.includes(vitesse) ? vitesse : 1, voulu = 0, verrou = null, mort = false, forme = '';
 
     /* L'image à l'instant t. Sous les rideaux, le dernier plan reste en place. */
@@ -112,6 +116,7 @@ globalThis.VIDEO = (() => {
       if (k !== cur) { const f = V.plans[Math.min(k, N_PLANS - 1)].fond; fonds.forEach((x) => x.classList.toggle('la', x.dataset.decor === f)); plans.forEach((p, i) => p.qui?.classList.toggle('la', i === k || (k === N_PLANS && i === k - 1))); cur = k; plans.forEach((p, i) => p.n.classList.toggle('la', i === k || (k === N_PLANS && i === k - 1))); chap.textContent = k < N_PLANS ? `${k + 1} / ${N_PLANS} · ${V.plans[k].titre}` : ''; defile(); }
       if (k === N_PLANS) image1(plans[k - 1], V.plans[k].t - 0.02);
       image1(plans[k], t);
+      dernier = t; if (film && forme) film.montre(k === N_PLANS ? V.plans[k].t - 0.02 : t, Math.min(k, N_PLANS - 1), forme);
       let s = -1; while (V.sous[s + 1] && V.sous[s + 1][0] <= t) s++;
       if (s !== phrase) { phrase = s; st.textContent = s < 0 ? '' : V.sous[s][1]; }
     }
@@ -151,7 +156,7 @@ globalThis.VIDEO = (() => {
       if (mort) return; const plein = document.fullscreenElement === vp, larg = plein ? vp.clientWidth : ecran.clientWidth; if (!larg) return;
       const haut = plein ? vp.clientHeight - st.offsetHeight - $('.v-barre').offsetHeight : Infinity, f = (plein ? larg / haut < 0.95 : larg < 600) ? 'portrait' : 'paysage', [W, H] = TAILLE[f], z = Math.min(larg / W, plein ? haut / H : f === 'portrait' ? Math.max(360, innerHeight - (st.hidden ? 250 : 332)) / H : /* Téléphone en paysage : l'image et ses commandes tiennent ensemble à l'écran. */ innerHeight < 500 ? Math.max(200, innerHeight - (st.hidden ? 76 : 140)) / H : Infinity);
       toile.style.width = W + 'px'; toile.style.height = H + 'px'; toile.style.transform = `translateX(${(larg - W * z) / 2}px) scale(${z})`; toile.style.setProperty('--v-marge', (larg - W * z) / 2 / z + 'px'); ecran.style.height = H * z + 'px';
-      if (f !== forme) { forme = f; vp.dataset.forme = f; defile(); cv.width = W * 2; cv.height = H * 2; mur?.(cv, { W, H, sol: H * 0.88, T: 80, B: {}, tel: f === 'portrait' }, 2); }
+      if (f !== forme) { forme = f; vp.dataset.forme = f; defile(); cv.width = W * 2; cv.height = H * 2; mur?.(cv, { W, H, sol: H * 0.88, T: 80, B: {}, tel: f === 'portrait' }, 2); if (film && dernier != null) montre(dernier); }
     }
     const ro = new ResizeObserver(cadre); ro.observe(ecran); ro.observe(vp);
 

@@ -1,0 +1,150 @@
+/* Films sur mesure (src/films/) : des leçons en vidéo dessinées en SVG dans la direction artistique de leur page.
+   Comme le lecteur (video.js), rien n'est filmé : à chaque instant, l'image est recalculée à partir de l'heure du son.
+   Les heures viennent de repères nommés (content/films/<id>.json), résolus par tools/videos.mjs : si le texte dit change,
+   seuls ces bouts de phrase sont à replacer. Les scènes sont rangées par titre de plan.
+   Un élément animé porte data-fx (son entrée, à l'heure data-a ; il sort à data-z) ou data-amb (son mouvement continu). */
+globalThis.FILM = (() => {
+  const O = '#1a0b2e', SVG = 'http://www.w3.org/2000/svg';
+  const n = (v) => Math.round(v * 10) / 10;
+  const esc = (s) => String(s).replace(/ (?=[:;?!»%€$])|(?<=«) |(?<=\d) (?=\d{3})/g, '\u00a0').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const E = {
+    lin: (x) => x, out: (x) => 1 - (1 - x) ** 3, in: (x) => x ** 3,
+    io: (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2),
+    back: (x) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2,
+    bounce: (x) => { const k = 7.5625, d = 2.75; if (x < 1 / d) return k * x * x; if (x < 2 / d) return k * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return k * (x -= 2.25 / d) * x + 0.9375; return k * (x -= 2.625 / d) * x + 0.984375; },
+  };
+  /* Avancement de 0 à 1 entre l'heure a et a + d. */
+  const pr = (t, a, d = 0.6, f = E.out) => f(cl((t - a) / d));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const des = (g) => () => (g = (g * 16807) % 2147483647) / 2147483647;
+
+  /* ---------- Les formes ---------- */
+  const R = (x, y, l, h, f, p = '') => `<rect x="${n(x)}" y="${n(y)}" width="${n(Math.max(0, l))}" height="${n(Math.max(0, h))}" fill="${f}" ${p}/>`;
+  const C = (x, y, r, f, p = '') => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(Math.max(0, r))}" fill="${f}" ${p}/>`;
+  const EL = (x, y, rx, ry, f, p = '') => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${f}" ${p}/>`;
+  const F = (d, f, p = '') => `<path d="${d}" fill="${f}" ${p}/>`;
+  const L = (d, c, e, p = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" ${p}/>`;
+  const G = (x, y, corps, p = '') => `<g transform="translate(${n(x)} ${n(y)})" ${p}>${corps}</g>`;
+  const K = (x, y, s, corps, rot = 0) => `<g transform="translate(${n(x)} ${n(y)})${rot ? ` rotate(${n(rot)})` : ''} scale(${s})">${corps}</g>`;
+  const many = (q, f) => Array.from({ length: q }, (_, i) => f(i)).join('');
+  const ct = (e = 3) => `stroke="${O}" stroke-width="${e}" stroke-linejoin="round"`;
+  /* Du texte ; « | » passe à la ligne. « max » : largeur à ne pas dépasser, le corps est réduit s'il le faut. */
+  const T = (x, y, txt, o = {}) => {
+    const { s = 22, f = '#fff', w = 800, a = 'middle', lh = 1.2, max, p = '' } = o;
+    return String(txt).split('|').map((l, i) => `<text x="${n(x)}" y="${n(y + i * s * lh)}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="${a}"${max ? ` data-max="${max}"` : ''} ${p}>${esc(l)}</text>`).join('');
+  };
+
+  /* ---------- Les mouvements ---------- */
+  /* Un élément qui entre à l'heure a : dessiné autour de (0,0), posé en (x,y). */
+  const IN = (x, y, a, corps, fx = 'pop', o = {}) => `<g transform="translate(${n(x)} ${n(y)})"><g data-fx="${fx}" data-a="${a}"${o.d ? ` data-d="${o.d}"` : ''}${o.z != null ? ` data-z="${o.z}"` : ''}>${corps}</g></g>`;
+  /* Un mouvement continu : bob (monte et descend), sway (balance), pulse, flick (clignote), spin, dash (pointillés qui courent), drift. */
+  const AMB = (kind, m, p, corps, ph = 0) => `<g data-amb="${kind}" data-m="${m}" data-p="${p}" data-ph="${ph}">${corps}</g>`;
+  /* Un trait qui se dessine entre a et a + d. */
+  const DRAW = (d, c, e, a, dur = 1, p = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" data-fx="draw" data-a="${a}" data-d="${dur}" ${p}/>`;
+
+  function applique(el, t) {
+    const { fx } = el.dataset, a = +el.dataset.a, d = +el.dataset.d || 0.55, z = el.dataset.z == null ? Infinity : +el.dataset.z;
+    const p = cl((t - a) / d), q = cl((t - z) / 0.35);
+    let tr = '', op = p > 0 ? 1 : 0;
+    switch (fx) {
+      case 'pop': tr = `scale(${(0.35 + 0.65 * E.back(p)).toFixed(3)})`; op = cl(p * 2.5); break;
+      case 'rise': tr = `translate(0 ${n((1 - E.out(p)) * 34)})`; op = cl(p * 2); break;
+      case 'drop': tr = `translate(0 ${n(-(1 - E.bounce(p)) * 190)})`; op = cl(p * 5); break;
+      case 'gauche': tr = `translate(${n(-(1 - E.out(p)) * 520)} 0)`; break;
+      case 'droite': tr = `translate(${n((1 - E.out(p)) * 520)} 0)`; break;
+      case 'haut': tr = `translate(0 ${n(-(1 - E.out(p)) * 420)})`; break;
+      case 'fade': op = p; break;
+      case 'stamp': tr = `scale(${(1 + 1.5 * (1 - E.out(p))).toFixed(3)})`; op = cl(p * 1.6); break;
+      case 'etire': tr = `scale(${E.out(p).toFixed(3)} 1)`; break;
+      case 'leve': tr = `scale(1 ${E.back(p).toFixed(3)})`; break;
+      case 'draw': el.style.strokeDashoffset = (1 - E.io(p)).toFixed(4); break;
+      default: break;
+    }
+    if (fx !== 'draw') el.setAttribute('transform', tr);
+    el.style.opacity = (op * (1 - q)).toFixed(3);
+  }
+  function continu(el, t) {
+    const { amb } = el.dataset, m = +el.dataset.m, per = +el.dataset.p || 2, v = (t / per + +el.dataset.ph) * Math.PI * 2;
+    if (amb === 'bob') el.setAttribute('transform', `translate(0 ${n(Math.sin(v) * m)})`);
+    else if (amb === 'sway') el.setAttribute('transform', `rotate(${n(Math.sin(v) * m)})`);
+    else if (amb === 'pulse') el.setAttribute('transform', `scale(${(1 + Math.sin(v) * m).toFixed(3)})`);
+    else if (amb === 'flick') el.style.opacity = (1 - m * Math.max(0, Math.sin(v) * Math.sin(v * 2.7))).toFixed(3);
+    else if (amb === 'spin') el.setAttribute('transform', `rotate(${n((t * m) % 360)})`);
+    else if (amb === 'dash') el.style.strokeDashoffset = n(-t * m);
+    else if (amb === 'drift') el.setAttribute('transform', `translate(${n((((t * m + +el.dataset.ph * per) % per) + per) % per - per / 2)} 0)`);
+  }
+
+  /* ---------- Les pièces communes ---------- */
+  /* Un personnage du Raclette Palace (tableau.js), les pieds en (0,0). */
+  const perso = (qui, h, o = {}) => { const w = (h * 2) / 3; return globalThis.TABLEAU.QUI[qui](o).replace('<svg class="', `<svg x="${n(-w / 2)}" y="${n(-h)}" width="${n(w)}" height="${n(h)}" class="`); };
+  /* Son nom sur une plaque. */
+  const plaque = (nom, role, s = 19) => { const txt = role ? `${nom}, ${role}` : nom, l = txt.length * s * 0.52 + 24; return R(-l / 2, -s * 0.95, l, s * 1.5, '#1b0d38', `rx="9" stroke="#ffc83d" stroke-width="2"`) + T(0, s * 0.18, txt, { s, w: 700, f: '#ecdcf5', max: l - 14 }); };
+  /* Un texte en néon. */
+  const neon = (x, y, txt, s, c, o = {}) => T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.3)}" stroke-linejoin="round" opacity=".28"` }) + T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.12)}" stroke-linejoin="round"` }) + T(x, y, txt, { ...o, s, f: '#fffdf6' });
+  /* Une étiquette arrondie, centrée. */
+  const chip = (txt, c, s = 20, o = {}) => { const lignes = String(txt).split('|'), l = o.l || Math.max(...lignes.map((x) => x.length)) * s * 0.54 + 30, h = lignes.length * s * 1.18 + s * 0.7; return R(-l / 2, -h / 2, l, h, o.fond || '#160a30', `rx="${o.rx ?? Math.min(h / 2, 20)}" stroke="${c}" stroke-width="3"`) + T(0, -h / 2 + s * 1.28, txt, { s, f: o.f || '#fff', w: o.w || 750, max: l - 18 }); };
+  /* Une bulle de dialogue : le bec en (0,0), le corps au-dessus. « cote » : g ou d. */
+  const bulle = (txt, c, cote = 'g', s = 20, o = {}) => {
+    const lignes = String(txt).split('|'), l = o.l || Math.max(...lignes.map((x) => x.length)) * s * 0.53 + 30, h = lignes.length * s * 1.18 + s * 0.9, x = cote === 'g' ? -l * 0.2 : -l * 0.8, bas = -18;
+    return F(`M${x + 14} ${bas - h}H${x + l - 14}q14 0 14 14V${bas - 14}q0 14-14 14H${cote === 'g' ? 20 : 12}L0 0L${cote === 'g' ? -2 : -20} ${bas}H${x + 14}q-14 0-14-14V${bas - h + 14}q0-14 14-14z`, o.fond || '#fff6e6', `stroke="${c}" stroke-width="3.5" stroke-linejoin="round"`)
+      + T(x + l / 2, bas - h + s * 1.25, txt, { s, f: o.f || '#241040', w: 750, max: l - 20 });
+  };
+  /* Coche verte et croix rouge, comme sur le tableau de la page. */
+  const ok = (r = 20) => C(0, 0, r, '#2faa6a', ct(3)) + L(`M${-r * 0.45} ${r * 0.02}l${r * 0.33} ${r * 0.34} ${r * 0.6}-${r * 0.68}`, '#fff', r * 0.24);
+  const ko = (r = 20) => C(0, 0, r, '#e83e5c', ct(3)) + L(`M${-r * 0.4} ${-r * 0.4}l${r * 0.8} ${r * 0.8}m0 ${-r * 0.8}l${-r * 0.8} ${r * 0.8}`, '#fff', r * 0.24);
+  /* Une pièce d'or. */
+  const piece = (r = 14) => C(0, 0, r, '#ffc83d', ct(2.5)) + C(0, 0, r * 0.66, 'none', 'stroke="#c98a16" stroke-width="2"') + T(0, r * 0.4, '€', { s: r * 1.15, f: '#7a4a08', w: 900 });
+
+  const films = {};
+
+  /* ---------- Le lecteur de films ---------- */
+  function monte(hote, id, V) {
+    const Fm = films[id];
+    let forme = null, W, H, tel, svg, fondG, scenesG, dessusG, clip, fond = null, dessus = null;
+    const scenes = new Map(), lus = (g) => ({ fx: [...g.querySelectorAll('[data-fx]')], amb: [...g.querySelectorAll('[data-amb]')] });
+    const ctx = (i) => { const p = V.plans[i]; return { i, k: p.k || {}, blocs: p.blocs, titre: p.titre, t0: p.t, t1: V.plans[i + 1]?.t ?? V.duree, W, H, tel, duree: V.duree, V }; };
+    const outils = (g) => { const cache = {}; return (nom) => (cache[nom] ??= g.querySelector(`[data-id="${nom}"]`)); };
+    const ajuste = (g) => g.querySelectorAll('text[data-max]').forEach((x) => { const l = x.getComputedTextLength?.() || 0, m = +x.dataset.max; if (l > m) { x.setAttribute('font-size', (+x.getAttribute('font-size') * m / l).toFixed(1)); } });
+    const couche = (html) => { const g = document.createElementNS(SVG, 'g'); g.innerHTML = html; return g; };
+    function prepare(f) {
+      forme = f; tel = f === 'portrait'; [W, H] = tel ? [480, 720] : [960, 540];
+      hote.innerHTML = `<svg class="f-svg f-${id}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${Fm.defs || ''}<clipPath id="f-rideau"><rect x="-200" y="-200" width="${W + 400}" height="${H + 400}"/></clipPath></defs><g></g><g></g><g></g></svg>`;
+      svg = hote.firstChild; [fondG, scenesG, dessusG] = [...svg.querySelectorAll(':scope>g')]; clip = svg.querySelector('#f-rideau>rect'); scenes.clear();
+      const pose = (def, g) => { if (!def) return null; const s = def({ W, H, tel, duree: V.duree, V }); g.innerHTML = s.html; ajuste(g); return { s, ...lus(g), $: outils(g) }; };
+      fond = pose(Fm.fond, fondG); dessus = pose(Fm.dessus, dessusG);
+    }
+    function scene(i) {
+      if (!scenes.has(i)) {
+        const c = ctx(i), def = Fm.plans[c.titre], s = def ? def(c) : { html: '' }, g = couche(s.html);
+        scenes.set(i, { g, s, c, neuve: true });
+      }
+      return scenes.get(i);
+    }
+    function joue(sc, t) {
+      if (sc.neuve) { Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g); }
+      for (const x of sc.fx) applique(x, t);
+      for (const x of sc.amb) continu(x, t);
+      sc.s.tick?.(t, sc.$, sc.c);
+    }
+    function montre(t, k, f) {
+      if (f !== forme) prepare(f);
+      const t0 = V.plans[k].t, d = Fm.dur || 0.9, p = k ? cl((t - t0) / d) : 1;
+      const cur = scene(k), avant = p < 1 ? scene(k - 1) : null;
+      const voulu = avant ? [avant.g, cur.g] : [cur.g];
+      if (scenesG.childNodes.length !== voulu.length || voulu.some((g, i) => scenesG.childNodes[i] !== g)) scenesG.replaceChildren(...voulu);
+      for (const s of [avant, cur]) if (s) { s.g.removeAttribute('transform'); s.g.removeAttribute('clip-path'); }
+      if (avant) joue(avant, t0 - 0.01);
+      joue(cur, t);
+      Fm.passage?.({ p, k, t, W, H, tel, avant: avant?.g, cur: cur.g, clip, $: dessus?.$ });
+      for (const couchee of [fond, dessus]) if (couchee) { for (const x of couchee.fx) applique(x, t); for (const x of couchee.amb) continu(x, t); couchee.s.tick?.(t, couchee.$, { k, p, W, H, tel, V }); }
+      /* On ne garde que les voisines : les autres se refont au besoin. */
+      for (const i of scenes.keys()) if (Math.abs(i - k) > 1) scenes.delete(i);
+    }
+    /* Les polices arrivées, les textes trop larges se remesurent. */
+    document.fonts?.ready.then(() => { scenes.clear(); forme = null; });
+    return { montre };
+  }
+
+  return { films, monte, O, n, cl, E, pr, lerp, des, R, C, EL, F, L, G, K, T, many, ct, IN, AMB, DRAW, perso, plaque, neon, chip, bulle, ok, ko, piece, esc };
+})();

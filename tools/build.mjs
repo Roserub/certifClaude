@@ -33,7 +33,7 @@ export function css() {
     face('JetBrains Mono Variable', `${J}-latin-wght-normal.woff2`, '100 800'),
     /* Flèches, ≤ ≥ ≠ ≈ √ ✓, exposants et traits d'arborescence, puis les lettres grecques (δ, κ, μ) : sans eux, chaque appareil prend sa propre police. */
     face('Mona Sans Variable', `${N}-variable/mona-sans/files/mona-sans-extra-wght-normal.woff2`, '200 900', SIGNES), face('JetBrains Mono Variable', `${J}-extra-wght-normal.woff2`, '100 800', SIGNES), face('JetBrains Mono Variable', `${J}-greek-wght-normal.woff2`, '100 800', 'unicode-range:U+0370-03FF;'),
-    read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'), read('src/video.css'), read('src/tableau.css'), read('src/decors.css'),
+    read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'), read('src/video.css'), read('src/tableau.css'), read('src/decors.css'), read('src/films.css'),
   ].join('\n');
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
@@ -95,7 +95,7 @@ async function main() {
   for (const [n, x] of Object.entries(sources)) if (!fs.existsSync(`donnees/${n}.js`) || read(`donnees/${n}.js`) !== x) fs.writeFileSync(`donnees/${n}.js`, x);
   const liste = Object.entries(sources).map(([n, x]) => `${n}:${empreinte(x)}`).join(' ');
 
-  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'decors-ancien', ...fs.readdirSync('src/decors').filter((f) => f.endsWith('.js')).sort().map((f) => 'decors/' + f.slice(0, -3)), 'choix', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
+  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'decors-ancien', ...fs.readdirSync('src/decors').filter((f) => f.endsWith('.js')).sort().map((f) => 'decors/' + f.slice(0, -3)), 'choix', 'films', ...fs.readdirSync('src/films').filter((f) => f.endsWith('.js')).sort().map((f) => 'films/' + f.slice(0, -3)), 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
   const page = (dedans) => read('src/index.html').replace('/*LANCEMENT*/', () => read('src/lancement.js')).replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
     .replace('/*JS*/', () => JS.map((f) => typoJS(read(`src/${f}.js`))).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
