@@ -1,16 +1,12 @@
 {
-  "question": "Quand dix fois plus de monde arrive, qu'est-ce qui casse en premier, et où mettre l'argent ?",
-  "retenir": "Trouve le seau le plus lent, écarte ce qui est interdit, puis compte ce que ça rapporte.",
+  "question": "Quand dix fois plus de monde arrive, qu'est-ce qui casse en premier ?",
+  "retenir": "Avant d'acheter quoi que ce soit, trouve le seau le plus lent.",
   "metaphore": "Une chaîne de seaux contre un incendie : le plus lent fixe le débit de tous.",
   "termes": [
     "bottleneck",
     "loi de Little",
     "confused deputy",
-    "feedback",
-    "SLA",
-    "valeur nette",
-    "ROI",
-    "pilote"
+    "feedback"
   ],
   "notions": {
     "expliquees": [
@@ -22,16 +18,12 @@
       "loi de Little et outil lent",
       "confused deputy, et ce qui change quand on ouvre le système",
       "une boucle de feedback qui ferme, et celle qui s'empoisonne",
-      "le coût d'entretien",
-      "le levier du décideur",
-      "filtrer par les contraintes, puis maximiser la valeur nette",
-      "un ROI défendable et son point sensible",
-      "un pilote avec un critère d'arrêt"
+      "le coût d'entretien"
     ],
     "renvoyees": {
       "debit-capacite": "le calcul de capacité en détail",
       "cout": "le prix d'une demande",
-      "adr": "écrire la décision et passer la main"
+      "valeur": "choisir l'option qui rapporte le plus"
     },
     "fiche": [
       "tableau charge, maintenance, accès",
@@ -39,10 +31,7 @@
       "ramp limit et plafond mensuel",
       "hypothèses du calcul de capacité",
       "retries qui triplent les appels",
-      "les quatre changements de confiance",
-      "les cinq leviers et leurs mesures",
-      "détail du ROI sur un an",
-      "valeur d'une date"
+      "les quatre changements de confiance"
     ]
   },
   "plans": [
@@ -459,445 +448,6 @@
       ]
     },
     {
-      "titre": "Barrer, puis choisir",
-      "mot": "Valeur nette",
-      "couvre": [
-        "choisir-par-la-valeur",
-        "filtrer-puis-maximiser"
-      ],
-      "dit": [
-        "La chaîne tient. Virginie demande maintenant laquelle construire pour la suite. Elle promet une réponse en dix secondes. Cette promesse, c'est le SLA.",
-        "Un appel simple règle six demandes sur dix, en deux secondes.",
-        "Un workflow, huit sur dix, en six secondes.",
-        "Un agent, presque neuf sur dix, mais en dix-neuf secondes.",
-        "Albert veut l'agent, parce qu'il réussit le mieux. Mais il ne tient pas la promesse. Il est barré, même avec une très bonne note.",
-        "Ensuite seulement, on compte ce que chacun rapporte : chaque réussite évite un travail à la main, moins ce qu'elle a coûté. C'est la valeur nette.",
-        "Le workflow gagne. L'appel simple est moins cher, mais il laisse trop de travail aux gens."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Une promesse : dix secondes",
-          "c": "jaune",
-          "a": "",
-          "fin": "Un appel simple"
-        },
-        {
-          "t": "cartes",
-          "a": "Un appel simple",
-          "items": [
-            {
-              "g": "eclair",
-              "c": "violet",
-              "titre": "Appel simple",
-              "txt": "62 % réussis, 2 s",
-              "a": "Un appel simple"
-            },
-            {
-              "g": "regle",
-              "c": "turq",
-              "titre": "Workflow",
-              "txt": "81 % réussis, 6 s",
-              "a": "Un workflow huit"
-            },
-            {
-              "g": "croix",
-              "c": "rose",
-              "titre": "Agent",
-              "txt": "88 % réussis, 19 s : trop lent",
-              "a": "Un agent presque"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "SLA",
-          "sous": "la promesse : moins de 10 secondes",
-          "c": "jaune",
-          "a": "c'est le SLA",
-          "fin": "C'est la valeur"
-        },
-        {
-          "t": "terme",
-          "txt": "Valeur nette",
-          "sous": "ce que ça évite, moins ce que ça coûte",
-          "c": "turq",
-          "a": "C'est la valeur"
-        }
-      ]
-    },
-    {
-      "titre": "Ce que le chef achète",
-      "mot": "Levier du décideur",
-      "couvre": [
-        "trouver-le-levier-du-decideur"
-      ],
-      "dit": [
-        "Au fait, rapporter quoi ? Ça dépend de qui décide.",
-        "Un dossier passe de trente à vingt minutes. Pour la comptable, c'est de l'efficacité : le même travail, pour moins d'argent.",
-        "Pour la responsable du service client, c'est de la productivité : la même équipe, et plus de dossiers.",
-        "Et relire tous les contrats, quand on n'en lisait que deux sur cent, c'est autre chose : une transformation. On fait ce qui était impossible.",
-        "Écoute la phrase de celui qui signe. Elle te dit quel chiffre lui montrer."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Pour la comptable",
-          "items": [
-            {
-              "g": "piece",
-              "c": "jaune",
-              "titre": "Efficacité",
-              "txt": "Le même travail, moins cher",
-              "a": "Pour la comptable"
-            },
-            {
-              "g": "courbe",
-              "c": "turq",
-              "titre": "Productivité",
-              "txt": "La même équipe, plus de dossiers",
-              "a": "Pour la responsable"
-            },
-            {
-              "g": "etoile",
-              "c": "violet",
-              "titre": "Transformation",
-              "txt": "Ce qui était impossible",
-              "a": "Et relire tous"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "30 minutes, puis 20 : qui y gagne ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Pour la comptable"
-        },
-        {
-          "t": "pastilles",
-          "a": "Écoute la phrase",
-          "items": [
-            {
-              "txt": "Écoute la phrase de celui qui signe",
-              "c": "jaune",
-              "a": "Écoute la phrase"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Le beau dossier",
-      "mot": "ROI",
-      "couvre": [
-        "un-roi-qui-resiste-aux-questions"
-      ],
-      "dit": [
-        "Albert présente son dossier. Pour un euro investi, presque quatre de bénéfice. {trois cent quatre-vingts|380} pour cent de retour sur investissement, le ROI.",
-        "Léon pose trois questions. Tout le monde s'en servira dès le premier jour ? Le temps gagné servira vraiment à autre chose ? Et l'entretien, il est où ?",
-        "Albert refait le calcul. Treize pour cent.",
-        "C'est moins beau, mais ça tient debout.",
-        "Et surtout, il sait où est le point fragile : si un employé sur deux seulement s'en sert, le projet perd de l'argent."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "",
-          "large": true,
-          "titre": "ROI, première année (exemple)",
-          "items": [
-            {
-              "nom": "Rêvé",
-              "c": "rose",
-              "v": 100,
-              "txt": "380 %",
-              "a": ""
-            },
-            {
-              "nom": "Solide",
-              "c": "turq",
-              "v": 4,
-              "txt": "13 %",
-              "a": "Treize pour cent"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "Tout le monde",
-          "items": [
-            {
-              "txt": "Qui s'en sert ?",
-              "c": "jaune",
-              "a": "Tout le monde"
-            },
-            {
-              "txt": "Le temps gagné sert à quoi ?",
-              "c": "violet",
-              "a": "Le temps gagné"
-            },
-            {
-              "txt": "Et l'entretien ?",
-              "c": "rose",
-              "a": "Et l'entretien"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Un petit feu d'abord",
-      "mot": "Pilote",
-      "couvre": [
-        "pilote-ou-grand-projet"
-      ],
-      "dit": [
-        "Alors on n'équipe pas toute l'entreprise d'un coup. On commence par un pilote : deux cents personnes, huit semaines.",
-        "Et avant de démarrer, on écrit deux chiffres.",
-        "Plus de la moitié s'en sert à la fin ? On étend.",
-        "Moins de trois sur dix à la cinquième semaine ? On arrête.",
-        "Le deuxième chiffre est celui qu'on oublie. Sans lui, un pilote moyen continue pendant des années, parce que personne n'ose l'éteindre."
-      ],
-      "blocs": [
-        {
-          "t": "terme",
-          "txt": "Pilote",
-          "sous": "200 personnes, 8 semaines",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "cartes",
-          "a": "Plus de la",
-          "items": [
-            {
-              "g": "ok",
-              "c": "turq",
-              "titre": "On étend",
-              "txt": "55 % s'en servent, semaine 8",
-              "a": "Plus de la"
-            },
-            {
-              "g": "pause",
-              "c": "rose",
-              "titre": "On arrête",
-              "txt": "Moins de 30 %, semaine 5",
-              "a": "Moins de trois"
-            }
-          ]
-        }
-      ],
-      "qui": [
-        "albert"
-      ]
-    },
-    {
-      "titre": "Le devis du séminaire",
-      "mot": "Cas complet",
-      "couvre": [
-        "cas-complet-concevoir-de-bout-en-bout"
-      ],
-      "dit": [
-        "Essayons pour de vrai. Des entreprises écrivent à l'hôtel pour un séminaire. Trois cents mails par jour. Virginie veut une réponse en deux minutes. Et elle prévient : un devis envoyé nous engage.",
-        "D'abord, qui fait quoi ? Le mail est écrit n'importe comment, par un humain. Claude le lit.",
-        "Le prix, lui, n'a qu'une seule bonne réponse. Le code le calcule.",
-        "Et l'envoi ? Jusqu'à cinq mille euros, il part seul. Au-dessus, une personne relit."
-      ],
-      "blocs": [
-        {
-          "t": "mail",
-          "a": "",
-          "fin": "D'abord qui fait",
-          "de": "Demande de séminaire",
-          "lignes": [
-            {
-              "txt": "« On serait 40, ou 45, début mars, deux sans lactose… »",
-              "a": ""
-            },
-            {
-              "txt": "Réponse en 2 minutes au plus",
-              "a": "Virginie veut une"
-            },
-            {
-              "txt": "Un devis envoyé engage l’hôtel",
-              "a": "un devis envoyé"
-            }
-          ]
-        },
-        {
-          "t": "chaine",
-          "a": "D'abord qui fait",
-          "items": [
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Lire le mail",
-              "sous": "Claude",
-              "a": "Claude le lit"
-            },
-            {
-              "g": "code",
-              "c": "turq",
-              "nom": "Calculer",
-              "sous": "le code",
-              "a": "Le code le"
-            },
-            {
-              "g": "toi",
-              "c": "violet",
-              "nom": "Relire",
-              "sous": "au-dessus de 5 000 €",
-              "a": "Au dessus une"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "D'abord qui fait",
-          "items": [
-            {
-              "txt": "Qui fait quoi ?",
-              "c": "jaune",
-              "a": "D'abord qui fait"
-            }
-          ]
-        }
-      ],
-      "decor": "hall",
-      "qui": [
-        "virginie",
-        "client"
-      ]
-    },
-    {
-      "titre": "Quatre montages",
-      "mot": "Quatre montages",
-      "dit": [
-        "Albert essaie quatre montages, sur deux cents anciens mails. Un seul appel à Claude réussit cinquante-cinq demandes sur cent. Des étapes fixes, un workflow : quatre-vingt-huit. Un agent libre : quatre-vingt-onze. Trois agents : quatre-vingt-douze.",
-        "On prend le meilleur ? Regarde d'abord la montre. L'agent met trois minutes, les trois agents quatre. La limite est à deux. Éliminés.",
-        "Reste le workflow. Et même sans la limite, il gagnait. L'agent coûte quatre fois plus cher, pour trois points de mieux."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Lequel choisir ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Un seul appel"
-        },
-        {
-          "t": "cartes",
-          "a": "Un seul appel",
-          "items": [
-            {
-              "g": "feuille",
-              "c": "violet",
-              "titre": "55 sur 100",
-              "txt": "Un appel, 6 s",
-              "a": "Un seul appel",
-              "barre": "Reste le workflow"
-            },
-            {
-              "g": "ok",
-              "c": "turq",
-              "titre": "88 sur 100",
-              "txt": "Workflow, 25 s",
-              "a": "Des étapes fixes"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "titre": "91 sur 100",
-              "txt": "Agent, 3 min",
-              "a": "Un agent libre",
-              "barre": "L'agent met trois"
-            },
-            {
-              "g": "ruche",
-              "c": "rose",
-              "titre": "92 sur 100",
-              "txt": "3 agents, 4 min",
-              "a": "Trois agents quatre",
-              "barre": "les trois agents quatre"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "La limite est",
-          "items": [
-            {
-              "txt": "D'abord l'interdit, ensuite le prix",
-              "c": "jaune",
-              "a": "La limite est"
-            }
-          ]
-        }
-      ],
-      "decor": "bureau",
-      "qui": [
-        "albert"
-      ]
-    },
-    {
-      "titre": "Lundi, neuf heures",
-      "mot": "Le goulot",
-      "dit": [
-        "Qu'est-ce qui casse en premier ? Le lundi à neuf heures, soixante mails arrivent d'un coup. Presque vingt demandent une relecture. Une personne en relit dix par heure.",
-        "Voilà le seau le plus lent. Ce n'est pas Claude. C'est la relecture.",
-        "Un modèle plus rapide n'y changerait rien. Il faut deux personnes le lundi matin, ou relever le seuil. Et ça, c'est à Virginie de le signer."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Presque vingt demandent",
-          "large": true,
-          "titre": "Lundi, de 9 h à 10 h",
-          "items": [
-            {
-              "nom": "À relire",
-              "c": "rose",
-              "v": 100,
-              "txt": "19",
-              "a": "Presque vingt demandent"
-            },
-            {
-              "nom": "Relus",
-              "c": "turq",
-              "v": 53,
-              "txt": "10",
-              "a": "Une personne en"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Qu’est-ce qui casse en premier ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Presque vingt demandent"
-        },
-        {
-          "t": "pastilles",
-          "a": "Voilà le seau",
-          "items": [
-            {
-              "txt": "Le plus lent : la relecture",
-              "c": "jaune",
-              "a": "Voilà le seau"
-            },
-            {
-              "txt": "Deux personnes, ou un seuil plus haut",
-              "c": "violet",
-              "a": "Il faut deux"
-            }
-          ]
-        }
-      ],
-      "decor": "reunion"
-    },
-    {
       "titre": "À toi",
       "mot": "Défi",
       "couvre": [
@@ -946,7 +496,7 @@
       "mot": "Retenir",
       "dit": [
         "À la raclette party suivante, Albert n'achète rien. Il recompte ses seaux la semaine d'avant.",
-        "Retiens la règle : trouve le seau le plus lent, écarte ce qui est interdit, puis compte ce que ça rapporte."
+        "Retiens la règle : avant d'acheter quoi que ce soit, trouve le seau le plus lent."
       ],
       "blocs": [
         {
@@ -971,7 +521,7 @@
         {
           "t": "gros",
           "cls": "titre",
-          "txt": "Trouve le seau le plus lent, écarte l'interdit, compte ce que ça rapporte",
+          "txt": "Avant d'acheter quoi que ce soit, trouve le seau le plus lent",
           "c": "jaune",
           "a": "Retiens la"
         }
@@ -984,7 +534,7 @@
         "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
         "Le maillon Claude, et le nombre de seaux qu'il peut porter.",
         "Le prix de chaque seau.",
-        "Et la décision de Virginie, à écrire pour ceux qui viendront après."
+        "Et ce que chaque chaîne rapporte, pour choisir laquelle construire."
       ],
       "blocs": [
         {
@@ -1014,12 +564,12 @@
               "a": "Le prix de"
             },
             {
-              "g": "plume",
+              "g": "balance",
               "c": "turq",
-              "vers": "adr",
-              "titre": "Écrire une décision : l'ADR",
-              "quoi": "La décision de Virginie",
-              "a": "Et la décision"
+              "vers": "valeur",
+              "titre": "Choisir par la valeur",
+              "quoi": "Ce que chaque chaîne rapporte",
+              "a": "Et ce que"
             }
           ]
         }

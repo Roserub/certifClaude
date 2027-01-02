@@ -118,7 +118,7 @@
   "suites": [
    "hitl",
    "patterns",
-   "architecture-valeur"
+   "valeur"
   ],
   "notions": [
    "critères de délégation",
@@ -169,17 +169,32 @@
   ]
  },
  "architecture-valeur": {
-  "quand": "trouver le composant qui casse en premier, et ce qui rapporte",
+  "quand": "trouver le composant qui casse en premier",
   "image": "une chaîne de seaux contre un incendie : le plus lent fixe le débit de tous",
   "suites": [
    "debit-capacite",
-   "adr",
-   "cout"
+   "cout",
+   "valeur"
   ],
   "notions": [
-   "ROI",
    "goulot de la chaîne",
+   "contrôle d'accès dans la chaîne",
    "maintenance"
+  ]
+ },
+ "valeur": {
+  "quand": "choisir, entre plusieurs options, celle qui rapporte le plus à celui qui paie",
+  "image": "une balance : ce que ça coûte sur un plateau, ce que ça rapporte sur l'autre",
+  "suites": [
+   "architecture-valeur",
+   "cout",
+   "adr"
+  ],
+  "notions": [
+   "valeur nette",
+   "plafond de coût ou de SLA",
+   "résultat mesurable",
+   "pilote"
   ]
  },
  "execution-durable": {
