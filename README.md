@@ -8,7 +8,7 @@ Site indépendant, sans lien avec Anthropic. Les questions sont originales : auc
 
 Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghyselinck](https://www.linkedin.com/in/corentin-ghyselinck).
 
-**Tu reprends le projet ?** Lis [REPRISE.md](REPRISE.md) : ce qui n'est que sur le PC de Corentin (dont l'outil des voix), les tests et les décisions déjà prises.
+**Tu reprends le projet ?** Lis [REPRISE.md](REPRISE.md) : ce qui n'est pas dans le dépôt (dont l'outil des voix), les tests et les décisions déjà prises.
 
 ## Réviser avec le site
 
@@ -59,7 +59,7 @@ npm test        # contrôle, construction, puis test de toutes les pages dans Ch
 
 Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). Les autres instruments des touches viennent de FluidR3_GM ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). Des extraits de Kevin MacLeod (incompetech.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) passent à l'entraînement. La boucle de piano des QCM est générée par IA avec [Soundza](https://soundza.com/). Détails dans `src/sons/SOURCES.md`.
 
-**Les sons sont tirés selon la note que Corentin leur a donnée** (`e`, dans `src/sound.js`) : dans un même rôle, un 5 sur 5 sort 60 fois sur 100, un 4 sur 5 38 fois, un 3 sur 5 deux fois. Un son noté 1 ou 2 est supprimé. Les notes se donnent sur `sons.html`. `tools/sound.mjs` vérifie les proportions et les fichiers.
+**Les sons sont tirés selon leur note** (`e`, dans `src/sound.js`) : dans un même rôle, un 5 sur 5 sort 60 fois sur 100, un 4 sur 5 38 fois, un 3 sur 5 deux fois. Un son noté 1 ou 2 est supprimé. Les notes se donnent sur `sons.html`. `tools/sound.mjs` vérifie les proportions et les fichiers.
 
 ## Ajouter une leçon en vidéo
 
@@ -76,13 +76,13 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Expliquer, pas énumérer.** Une idée par plan, avec un exemple concret, une image de la vie courante et un schéma (`porte`, `boucle`, `trajets`, `notes`, `mail`…). Jamais de liste de termes lue à la suite. Dans l'introduction, un terme qui a sa propre leçon plus loin attend cette leçon. `node tools/videos.mjs` signale les listes trop rapides.
 
-**La fin est toujours la même** : le plan « La suite », les rideaux qui se ferment en trois secondes sur quelques cordes pincées (bloc `rideau`, `videos/rideau.mp3`), une réplique de Corentin (`content/videos/repliques.donnees.json`), écrite sur les rideaux et jamais dite par la voix, dans les leçons qui se passent au Raclette Palace et rien dans les autres, puis un seul grand choix au milieu, « Allume le bâtiment » (il descend aux questions), avec Explications, Flashcards et Revoir en petit dessous. Aucun ne fait sortir de la leçon.
+**La fin est toujours la même** : le plan « La suite », les rideaux qui se ferment en trois secondes sur quelques cordes pincées (bloc `rideau`, `videos/rideau.mp3`), une réplique (`content/videos/repliques.donnees.json`), écrite sur les rideaux et jamais dite par la voix, dans les leçons qui se passent au Raclette Palace et rien dans les autres, puis un seul grand choix au milieu, « Allume le bâtiment » (il descend aux questions), avec Explications, Flashcards et Revoir en petit dessous. Aucun ne fait sortir de la leçon.
 
 **L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant la leçon des deux examens (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel, montré par une souris dessinée : « Celui-là en premier » (`montreHotel`). Il ne compte pas dans la progression. Elle s'ouvre, dans le décor du hall, sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Derrière ses deux fenêtres du rez-de-chaussée, deux clients font une raclette, en ombres (`TABLEE`) ; leur fromage doré a sa propre teinte (`DORE`), à reconnaître aussi dans `ville.js`. Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup. Tant qu'elle est éteinte, le bouton du bas de page est « Allumer le palace » (il remonte à la question) et non « Retour au menu ».
 
 **Les personnages des vidéos** sont ceux dont la voix parle, et ils bougent (`tools/casting.mjs`, réglages dans `SPECIFICATIONS.md`, section 7).
 
-**Chaque leçon a son bâtiment**, choisi par Corentin et dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux quartiers, la rue s’ouvre sur un espace (`src/espaces.js` : rivière, parc, marché, port, camping, étang, alpage, plage, terrain de basket), qui s’allume avec le quartier qu’il termine. Le ciel suit la progression : nuit jusque vers 20 %, plein crépuscule à 100 %. À partir de 50 %, un bouton lune permet de garder la nuit (`S.nuit`), et une annonce le dit une fois. La taille de chaque bâtiment est dans la table à la fin de `batiments-lecons.js` ; celle de l'hôtel, le plus grand, est avec son dessin dans `batiments.js` (`e`).
+**Chaque leçon a son bâtiment**, dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux quartiers, la rue s’ouvre sur un espace (`src/espaces.js` : rivière, parc, marché, port, camping, étang, alpage, plage, terrain de basket), qui s’allume avec le quartier qu’il termine. Le ciel suit la progression : nuit jusque vers 20 %, plein crépuscule à 100 %. À partir de 50 %, un bouton lune permet de garder la nuit (`S.nuit`), et une annonce le dit une fois. La taille de chaque bâtiment est dans la table à la fin de `batiments-lecons.js` ; celle de l'hôtel, le plus grand, est avec son dessin dans `batiments.js` (`e`).
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. La nuit, un bâtiment sur deux environ garde quand même un tout petit point de lumière, pour donner envie d'aller voir : les yeux du chat, la balise du phare, les points de la grande roue, la partie bleue de l'aéroport. La liste est à la fin de `batiments-lecons.js`. Elle reste minuscule et n'est pas sur tous : un bâtiment gagné doit toujours se voir bien davantage.
 
@@ -96,7 +96,7 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Chaque leçon a ses fenêtres de QCM** : la façade à côté des questions est le haut de son bâtiment, avec une forme de fenêtre, un mur et des objets à elle, un par question, cachés tant qu'elle n'est pas réussie (`src/facade.js`, dessins dans `src/vignettes.js`). Une nouvelle leçon doit y avoir sa ligne : `npm run check -- --all` le vérifie.
 
-**Chaque leçon a son décor** (`src/decors.js` et `src/decors-*.js`, `src/decors.css`) : derrière le titre et la vidéo, une scène tirée de son bâtiment, affiché en grand. « gens » n'y met que les personnages que la leçon présente pour la première fois. Le décor ne bouge pas, mais la vidéo posée dedans garde ses animations : une règle `animation:none` ne doit viser que `.d-art` et `.d-gens`. La page de l'hôtel garde son hall et ses hôtes (`ambiance` dans `src/app.js`).
+**Chaque leçon a son décor** (un dessin par leçon dans `src/decors/`, la trousse dans `src/decors.js`, la mise en page dans `src/decors.css`) : une scène qui donne l'ambiance de son bâtiment, sans le redessiner. Elle remplit tout l'écran à l'arrivée ; la vidéo est une zone interdite et rien d'important ne va dessous. « gens » n'y met que les personnages que la leçon présente pour la première fois. Le décor ne bouge jamais, même quand on affiche les sous-titres (`--st`, mesuré par `src/video.js`), mais la vidéo posée dedans garde ses animations : une règle `animation:none` ne doit viser que `.d-art` et `.d-gens`. Pas de classe ni d'id en « ad- » : les bloqueurs de publicité les masquent, et la construction du site les refuse. Pour vérifier un dessin : `node tools/decors-cache.mjs <leçon> --vues=<dossier>`. La page de l'hôtel garde son hall et ses hôtes, en plein écran aussi (`ambiance` dans `src/app.js`, `.ambiance.plein` dans `src/tableau.css`).
 
 **Les essais** restent en local (voir `.gitignore`). Ils sont dans `content/videos/exemples/` et `videos/exemples/`. `node tools/exemples.mjs` écrit `exemples-lecons.html`, qui montre les versions successives de deux leçons, selon [`SPECIFICATIONS.md`](content/videos/SPECIFICATIONS.md).
 
@@ -104,22 +104,13 @@ Sans voix, la vidéo se lit déjà : la durée est estimée et les sous-titres s
 
 **Les voix**
 
-Un narrateur, le même partout (`homme`), et les personnages de l'hôtel. Dans `dit`, une phrase qui commence par `[albert] ` est dite par ce personnage ; sans balise, c'est le narrateur. Les balises possibles sont dans `VOIX` (`tools/videos.mjs`) : `virginie`, `albert`, `leon`, `claude`, `client`, `cliente`, `voleur`, `chef`, `auditeur`, `juriste`. Un personnage ne parle que s'il apporte quelque chose, une blague ou une meilleure compréhension : une leçon peut n'avoir que le narrateur. Les définitions et les termes d'examen restent au narrateur. Celui qui parle est mis à l'écran tout seul, éclairé, et nommé dans les sous-titres ; `node tools/videos.mjs` le vérifie. Toutes les voix d'une leçon sont mêlées dans un seul fichier. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota. L'outil est sur le PC de Corentin : [REPRISE.md](REPRISE.md) explique comment s'en servir. L'adresse de chaque voix porte l'empreinte du fichier, pour qu'un téléphone ne rejoue pas une ancienne version.
+Un narrateur, le même partout (`homme`), et les personnages de l'hôtel. Dans `dit`, une phrase qui commence par `[albert] ` est dite par ce personnage ; sans balise, c'est le narrateur. Les balises possibles sont dans `VOIX` (`tools/videos.mjs`) : `virginie`, `albert`, `leon`, `claude`, `client`, `cliente`, `voleur`, `chef`, `auditeur`, `juriste`. Un personnage ne parle que s'il apporte quelque chose, une blague ou une meilleure compréhension : une leçon peut n'avoir que le narrateur. Les définitions et les termes d'examen restent au narrateur. Celui qui parle est mis à l'écran tout seul, éclairé, et nommé dans les sous-titres ; `node tools/videos.mjs` le vérifie. Toutes les voix d'une leçon sont mêlées dans un seul fichier. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota. L'outil n'est pas dans le dépôt : [REPRISE.md](REPRISE.md) explique comment s'en servir. L'adresse de chaque voix porte l'empreinte du fichier, pour qu'un téléphone ne rejoue pas une ancienne version.
 
 1. `node tools/videos.mjs --texte <id>` donne le texte à lire.
 2. Range l'audio dans `videos/<id>-homme.mp3` et l'heure de chaque mot dans `content/videos/<id>-homme.mots.json`. `python3 tools/transcrire.py <id>-homme` calcule ces heures si tu ne les as pas. Les images se recalent toutes seules.
 3. `node tools/videos.mjs --plan` vérifie que la voix suit le texte, puis `npm run build`. Le crédit est en bas de page (`FOOT` dans `src/app.js`).
 
 `npm test` a besoin de Playwright. Si Playwright est installé globalement, indique son dossier dans `NODE_PATH`. `node tools/smoke.mjs 0/4` ne teste qu'une page sur quatre : quatre parts lancées ensemble couvrent tout, plus vite.
-
-## À faire
-
-Les quatre points que Corentin avait notés :
-
-- [x] **Décor en haut de chaque leçon** : chacune a le sien, tiré de son bâtiment. À ajuster au cas par cas.
-- [ ] **Personnages des vidéos** : laissés tels quels ; Corentin les retirera au cas par cas.
-- [x] **Relief des bâtiments** : un flanc du côté du soleil sur leurs volumes (`flanc`, `src/batiments.js`).
-- [x] **Chargement** : la page passe de 10 Mo à 1 Mo, le reste arrive à la demande (`donnees/`), et les musiques ne sont plus prises d'avance sur forfait mobile.
 
 ## Licence
 

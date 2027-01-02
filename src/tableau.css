@@ -91,6 +91,16 @@
 .a-reunion{--b:#26224a;--s1:#46295a;--s2:#301c40;--f:180 150 255;--m:repeating-linear-gradient(90deg,#2d2a56 0 38px,#343162 38px 76px)}
 .ambiance .lead{color:#ecdcf5}
 @media print{.ambiance{background:none}.a-mur,.a-bas{display:none!important}}
+/* Le Raclette Palace : comme les leçons, le hall remplit tout l'écran à l'arrivée et la suite de la page commence dessous. La vidéo grandit avec l'écran,
+   les côtés aussi (--z), et les sous-titres ne déplacent rien (--st, posé par video.js). */
+.ambiance.plein{--plein:calc(100svh - var(--haut));--film:max(760px,min(calc((var(--plein) - 380px)*16/9),calc(100vw - 1300px),1500px));--z:1;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;min-height:var(--plein);box-sizing:border-box;padding-bottom:max(0px,calc(90px - var(--st,0px)));
+  background-size:100% 9px,100% 34rem,100% calc(120px*var(--z)),100% calc(120px*var(--z)),100% 110px,auto,auto,auto;background-position:0 0,0 0,0 100%,0 100%,0 calc(100% - 120px*var(--z)),0 0,0 0,0 0}
+.ambiance.plein>.video{max-width:var(--film)}
+.plein .a-cote{top:auto;height:calc(100%/var(--z));width:calc((50% - var(--film)/2 - 16px)/var(--z));scale:var(--z)}.plein .a-cote.g{transform-origin:0 100%}.plein .a-cote.d{transform-origin:100% 100%}
+@media(min-width:2300px) and (min-height:1100px){.ambiance.plein{--z:1.35}}
+@container ambiance (max-width:1262px){.ambiance.plein>.a-bas{margin-bottom:-40px}}
+@media(max-width:1262px){.ambiance.plein{padding-bottom:max(0px,calc(170px - var(--st,0px)))}}
 /* Dans une leçon, la page est une grille : la pièce la traverse d'un bord à l'autre. */
 .mod>.ambiance{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}.mod>.ambiance>.tete{padding-top:2.2rem;padding-bottom:0}
 .meubles .a-bas .piece{width:min(30%,180px)}

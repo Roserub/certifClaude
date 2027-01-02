@@ -49,7 +49,7 @@ Une vidéo répond à **une seule question**, formulée comme une vraie personne
 5. **Le cas d'examen.** Une situation courte, un silence pour laisser réfléchir, puis la réponse et le raisonnement.
 6. **La phrase à retenir.** Une seule, assez simple pour être répétée le lendemain.
 7. **Pour aller plus loin.** Un encart d'une quinzaine de secondes : les leçons qui prolongent ce qu'on a croisé, trois au plus. C'est le seul endroit où l'on cite d'autres leçons (voir la section 5).
-8. **La fin commune.** Les rideaux se ferment et une des répliques de Corentin s'écrit dessus (« Affine ton savoir », « Racle ton potentiel »…, dans `repliques.donnees.json`). La voix ne la dit pas, puis les boutons apparaissent. Dans une leçon sans Raclette Palace, rien ne s'écrit.
+8. **La fin commune.** Les rideaux se ferment et une des répliques s'écrit dessus (« Affine ton savoir », « Racle ton potentiel »…, dans `repliques.donnees.json`). La voix ne la dit pas, puis les boutons apparaissent. Dans une leçon sans Raclette Palace, rien ne s'écrit.
 
 **Durée :** 3 à 7 minutes, soit environ 450 à 1 000 mots. Mieux vaut une minute de plus qu'une explication bâclée. Si une idée n'a pas la place d'être expliquée, ne la cite pas en vitesse : voir la section 5.
 
@@ -59,7 +59,7 @@ Une vidéo répond à **une seule question**, formulée comme une vraie personne
 
 Toutes les vidéos se passent dans la même entreprise fictive. Le spectateur connaît déjà le décor, et un rappel devient un souvenir (« la facture d'Albert ») au lieu d'une définition.
 
-**Raclette Palace** est un hôtel 5 étoiles où le fromage est une affaire très sérieuse. La raclette se mange au restaurant, à volonté, de 19 h à 23 h : il n'y a pas d'appareil dans les chambres. L'entreprise, ses personnages et ses répliques ont été choisis par Corentin : on ne les change pas sans lui.
+**Raclette Palace** est un hôtel 5 étoiles où le fromage est une affaire très sérieuse. La raclette se mange au restaurant, à volonté, de 19 h à 23 h : il n'y a pas d'appareil dans les chambres. L'entreprise, ses personnages et ses répliques ont été choisis par l'auteur : on ne les change pas sans son accord.
 
 **L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant l'introduction (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, chaque leçon affiche un renvoi vers l'hôtel (fonction `dabord`). Il ne compte pas dans la progression. Elle s'ouvre, dans un décor de hall (`AMBIANCES` de `src/app.js`, prévu pour d'autres leçons), sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup. Une vidéo ne présente donc plus l'hôtel : elle rappelle seulement le rôle d'un personnage en deux mots.
 
