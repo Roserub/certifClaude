@@ -1,15 +1,15 @@
 /* L'ADR : le grand registre ouvert sur son lutrin (options, décision, compromis), le meuble à fiches où l'ancienne fiche barrée reste à côté de la nouvelle, les volumes numérotés. */
 (() => {
   const { ciel, sol, gauche, droite, haut, des, rond, R, F, L, G, T, fois, ENCRE } = DKIT;
-  const U = (n) => `url(#ad-${n})`;
-  const lg = (n, c, x2 = 0, y2 = 1) => `<linearGradient id="ad-${n}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map((s, i) => `<stop offset="${(i / (c.length - 1)).toFixed(2)}" stop-color="${s}"/>`).join('')}</linearGradient>`;
-  const rg = (n, c, o) => `<radialGradient id="ad-${n}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+  const U = (n) => `url(#reg-${n})`;
+  const lg = (n, c, x2 = 0, y2 = 1) => `<linearGradient id="reg-${n}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map((s, i) => `<stop offset="${(i / (c.length - 1)).toFixed(2)}" stop-color="${s}"/>`).join('')}</linearGradient>`;
+  const rg = (n, c, o) => `<radialGradient id="reg-${n}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
   const E = (x, y, rx, ry, f, p = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${p}/>`;
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.ad-d){overflow:visible}.ad-po,.ad-tb{display:none}@media(max-width:700px){.ad-pc,.ad-nt{display:none}.ad-tb{display:inline}}</style>';
-  const K_ = (c, s) => `<g class="ad-${c}">${s}</g>`;
+  const CSS = '<style>svg:has(>.reg-d){overflow:visible}.reg-po,.reg-tb{display:none}@media(max-width:700px){.reg-pc,.reg-nt{display:none}.reg-tb{display:inline}}</style>';
+  const K_ = (c, s) => `<g class="reg-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('cire', ['#ee5a58', '#b01c34', '#650a1c'], 1, 1)}${lg('soie', ['#7a5ac8', '#4a2e8c', '#281660'], 1, 0)}${lg('penne', ['#fffaf0', '#d8c8e8', '#9a84b8'], 1, 1)}${lg('verre', ['#8fb8d8', '#31507a', '#14203e'])}${lg('chene', ['#c88a4e', '#85502a', '#43220f'], 1, 1)}${lg('fil', ['#5c3016', '#a86c3a', '#6a3a1c'], 1, 0)}${lg('laiton', ['#ffeaa8', '#cf962f', '#6e4212'], 1, 1)}${lg('page', ['#fffaea', '#efdfb8'], 1, 0)}${lg('pageb', ['#e2cd9e', '#fffaea'], 1, 0)}${lg('cuir', ['#b0386a', '#6e1a48', '#3a0a28'], 1, 1)}${lg('cuirv', ['#6a54b8', '#2e2068'], 1, 1)}${lg('vert', ['#b8ffd9', '#2f9b6f', '#0d4a38'])}${lg('mur', ['#1f4a3c', '#0b2019'])}${rg('l', '#ffe2a0', .38)}</defs>`;
   const txt = (x, y, l, c = '#6f5c46', h = 6) => R(x, y, l, h, c, `rx="${h / 2}" opacity=".75"`);
