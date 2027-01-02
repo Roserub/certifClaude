@@ -205,7 +205,9 @@
       ],
       "dit": [
         "Le kit arrive dans la deuxième cuisine. Et c'est raté. Pourquoi ?",
-        "Parce que la fiche disait : prends le sel. Chez le chef, il est dans le tiroir de gauche. Ici, il n'y a pas de tiroir.",
+        "Parce que la fiche disait : prends le sel.",
+        "[chef] Il est dans le tiroir de gauche. Tout le monde sait ça !",
+        "Sauf qu'ici, il n'y a pas de tiroir.",
         "Un script rangé dans le dossier d'Albert. Son mot de passe à lui. Un outil installé seulement sur sa machine. Ça, au moins, ça se voit : il y a une erreur.",
         "Le pire ne dit rien.",
         "[albert] Ah, oui. Chez nous, tout le monde sait que les tables provisoires ne comptent pas.",

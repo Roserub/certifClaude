@@ -53,7 +53,8 @@
    "dit": [
     "Au Raclette Palace, Virginie, la directrice, a un souci.",
     "[virginie] Depuis trois semaines, des clients rappellent : leur remboursement n'est jamais arrivé.",
-    "Albert, qui développe l'assistant, ouvre cinq conversations. Elles sont parfaites : polies, rapides, sans erreur. Et à la fin : « Votre remboursement est lancé. »",
+    "Albert, qui développe l'assistant, ouvre cinq conversations. Elles sont parfaites : polies, rapides, sans erreur. Et à la fin :",
+    "[claude] Votre remboursement est lancé.",
     "L'assistant traite deux mille demandes par jour. Albert peut en lire cent. Et celles qu'il lit ont l'air réussies.",
     "Alors, comment trouver un problème qu'aucune conversation ne montre ?"
    ],

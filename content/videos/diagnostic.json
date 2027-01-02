@@ -55,7 +55,9 @@
       "titre": "Mars 2028",
       "mot": "Le problème",
       "dit": [
-        "Un client du Raclette Palace demande jusqu'à quand son bon cadeau est valable. L'assistant répond : mars deux mille vingt-huit. C'est faux. C'est mars deux mille vingt-sept.",
+        "[client] Mon bon cadeau du Raclette Palace, il est valable jusqu'à quand ?",
+        "[claude] Jusqu'en mars deux mille vingt-huit.",
+        "C'est faux. C'est mars deux mille vingt-sept.",
         "[virginie] Claude a encore inventé !",
         "[albert] J'ajoute une consigne : vérifie bien les dates.",
         "Le lendemain, même erreur. Le jour d'après, encore.",
@@ -64,14 +66,14 @@
       "blocs": [
         {
           "t": "fil",
-          "a": "L'assistant répond mars",
+          "a": "Jusqu'en mars deux",
           "items": [
             {
               "qui": "Assistant",
               "cote": "g",
               "c": "rose",
               "txt": "Valable jusqu'en mars 2028",
-              "a": "L'assistant répond mars"
+              "a": "Jusqu'en mars deux"
             },
             {
               "qui": "Albert",
@@ -94,7 +96,7 @@
           "txt": "Jusqu'à quand ?",
           "c": "jaune",
           "a": "",
-          "fin": "L'assistant répond mars"
+          "fin": "Jusqu'en mars deux"
         },
         {
           "t": "gros",
@@ -774,7 +776,9 @@
         "le-refusal-et-l-ancrage-rate"
       ],
       "dit": [
-        "Un client pose une question bizarre, et Claude refuse. C'est un refusal. Ensuite, le client demande juste l'heure de la raclette. Refusé aussi !",
+        "Un client pose une question bizarre, et Claude refuse. C'est un refusal. Ensuite, le client change de sujet.",
+        "[client] Et la raclette, c'est à quelle heure ?",
+        "Refusé aussi !",
         "Pourquoi ? La question bizarre est restée dans la conversation, et elle repart à chaque fois. Retire-la, et tout redevient normal.",
         "Autre confusion : la réponse n'est pas dans les documents. Le document manquait ? Ajoute-le. Il existait, et on ne l'a pas trouvé ? Répare la recherche. Claude l'avait, et il a dit autre chose ? Demande-lui de citer.",
         "Trois pannes, trois réparations. Et aucune ne se règle en écrivant « fais attention »."

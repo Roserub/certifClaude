@@ -338,4 +338,4 @@
 .v-qui:has(.voix) .v-acteur:not(.voix)>svg{filter:brightness(.62) saturate(.8)}.v-acteur>svg{transition:filter .3s}
 .vp:not(.joue) .piece.voix *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.piece.voix *{animation:none!important}}
-.v-st b{font-weight:800}.v-st .de-virginie{color:#ff8ab8}.v-st .de-albert{color:#7fe0ae}.v-st .de-leon{color:#a9b6ff}
+.v-st b{font-weight:800}.v-st .de-virginie{color:#ff8ab8}.v-st .de-albert{color:#7fe0ae}.v-st .de-leon{color:#a9b6ff}.v-st .de-claude{color:#ff9f7a}.v-st .de-client,.v-st .de-cliente{color:#7fdcef}.v-st .de-voleur{color:#ff7d8f}.v-st .de-chef,.v-st .de-auditeur,.v-st .de-juriste{color:#ffd978}

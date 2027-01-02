@@ -59,7 +59,7 @@
       { "o": "client", "v": 3, "k": 6, "x": 75, "y": 0, "l": 195, "a": "en meme temps", "on": "monde a", "de": "d", "p": [70, 0, 185] },
       { "o": "robot", "x": 50, "y": 2, "l": 200, "a": "c'est la", "mal": "tres faim", "p": [50, 12, 190] }] }] },
   { "titre": "La catastrophe", "mot": "La catastrophe",
-    "dit": ["Puis un matin, c'est la catastrophe.", "L'assistant a promis à chaque client une raclette illimitée à vie, livrée gratuitement à domicile.", "Et huit cent quarante-sept abonnements sont déjà confirmés.", "[virginie] Albert !", "[albert] Techniquement, les clients sont très heureux."],
+    "dit": ["Puis un matin, c'est la catastrophe.", "L'assistant a promis la même chose à chaque client.", "[claude] Une raclette illimitée à vie, livrée gratuitement à domicile. C'est noté !", "Et huit cent quarante-sept abonnements sont déjà confirmés.", "[virginie] Albert !", "[albert] Techniquement, les clients sont très heureux."],
     "blocs": [{ "t": "tableau", "decor": "hall", "a": "", "items": [
       { "o": "robot", "x": 50, "y": 7, "l": 205, "a": "", "on": "a promis", "p": [50, 22, 210] },
       { "o": "bulle", "txt": "Raclette à vie, livrée gratuitement !", "x": 50, "y": 71, "a": "une raclette", "mal": "huit cent", "p": [50, 70, 0] },

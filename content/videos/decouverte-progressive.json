@@ -51,7 +51,8 @@
       ],
       "dit": [
         "[virginie] Où en est le problème de raclette de monsieur Moreau ?",
-        "L'assistant cherche au mauvais endroit. Il répond qu'il n'y a aucun problème.",
+        "L'assistant cherche au mauvais endroit.",
+        "[claude] Il n'y a aucun problème !",
         "Pourtant, le mois dernier, il trouvait à chaque fois.",
         "[albert] Entre-temps, je lui ai branché cinq nouveaux services. C'était pour l'aider.",
         "Alors, pourquoi un assistant qui a plus d'outils se trompe plus souvent ?"
@@ -80,7 +81,7 @@
               "cote": "d",
               "c": "rose",
               "txt": "Aucun problème trouvé.",
-              "a": "Il répond qu'il"
+              "a": "Il n'y a"
             }
           ]
         },
@@ -652,7 +653,8 @@
       ],
       "dit": [
         "[leon] Fais un avoir pour ce client.",
-        "Deux jours plus tard, voilà ce que Léon demande. L'assistant répond : je ne sais pas faire.",
+        "Voilà ce que Léon demande, deux jours plus tard.",
+        "[claude] Je ne sais pas faire.",
         "L'outil existe. Mais sa notice dit note de crédit. Personne, à la réception, ne dit note de crédit.",
         "Et rien ne sonne. Une recherche vide, ce n'est pas une panne. C'est un échec silencieux.",
         "Alors Albert teste. Cinquante vraies demandes, l'outil attendu pour chacune, et il compte : combien de fois sort-il dans les résultats ? C'est le recall.",
@@ -676,7 +678,7 @@
               "cote": "d",
               "c": "rose",
               "txt": "Je ne sais pas faire.",
-              "a": "L'assistant répond je"
+              "a": "Je ne sais"
             }
           ]
         },

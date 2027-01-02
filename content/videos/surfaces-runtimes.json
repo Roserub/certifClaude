@@ -269,7 +269,8 @@
         "residence-retention-garde-a-chaque-question-son-controle"
       ],
       "dit": [
-        "Le juriste de l'assureur appelle. Il demande : nos données restent bien en Europe ?",
+        "Le juriste de l'assureur appelle.",
+        "[juriste] Nos données restent bien en Europe ?",
         "Virginie sourit, parce qu'il vient de poser quatre questions d'un coup.",
         "Où passe le train ? Autrement dit, où la réponse est calculée.",
         "Où sont rangées les données ?",

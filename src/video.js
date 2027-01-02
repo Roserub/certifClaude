@@ -84,6 +84,8 @@ globalThis.VIDEO = (() => {
     load() {} removeAttribute() {}
   }
 
+  /* Le nom de chaque voix dans les sous-titres. */
+  const DIT = { virginie: 'Virginie', albert: 'Albert', leon: 'Léon', claude: 'Claude', client: 'Le client', cliente: 'La cliente', voleur: 'L’inconnu', chef: 'Le chef', auditeur: 'L’auditeur', juriste: 'Le juriste' };
   function monte(el, V, { mur, vitesse = 1, choisit, volume = 1, choisitVol, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo', reprise = 0, retient } = {}) {
     const fini = V.duree, affiche = V.plans[1] ? V.plans[1].t - 0.05 : fini;
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
@@ -116,7 +118,7 @@ globalThis.VIDEO = (() => {
       image1(plans[k], t);
       for (const p of parleurs) p.x.classList.toggle('voix', p.v.some(([a, b]) => t >= a && t < b));
       let s = -1; while (V.sous[s + 1] && V.sous[s + 1][0] <= t) s++;
-      if (s !== phrase) { phrase = s; const q = s < 0 ? null : V.sous[s]; st.textContent = q ? q[1] : ''; if (q?.[2]) { const b = document.createElement('b'); b.className = 'de-' + q[2]; b.textContent = T.NOMS[q[2]][0].split(' ')[0] + ' : '; st.prepend(b); } }
+      if (s !== phrase) { phrase = s; const q = s < 0 ? null : V.sous[s]; st.textContent = q ? q[1] : ''; if (q?.[2]) { const b = document.createElement('b'); b.className = 'de-' + q[2]; b.textContent = DIT[q[2]] + ' : '; st.prepend(b); } }
     }
     /* L'en-tête : un mot par partie, la bande glisse pour garder au centre celui de la partie en cours. */
     const bande = $('.v-mots>div'), motsT = bande ? [...bande.children] : [];
@@ -216,7 +218,7 @@ globalThis.VIDEO = (() => {
       const zero = document.createElement('button'); zero.className = 'btn sm v-zero'; zero.textContent = 'Depuis le début'; go.after(zero);
       zero.onclick = () => { voulu = avant = 0; zero.remove(); retient?.(0); vers(0); lit(); }; go.addEventListener('click', () => zero.remove(), { once: true }); pp.addEventListener('click', () => zero.remove(), { once: true });
     }
-    return { pause, va: vers, arrete() { marque(); mort = true; pause(); drap?.pause(); cancelAnimationFrame(image); ro.disconnect(); document.removeEventListener('fullscreenchange', change); document.removeEventListener('visibilitychange', revient); verrou?.release().catch(() => {}); son.removeAttribute('src'); son.load(); if (url) URL.revokeObjectURL(url); } };
+    return { pause, va: vers, /* pour la barre de notes */ ou: () => (son.src ? son.currentTime : voulu), joue: (t) => { vers(t); if (son.paused) lit(); }, arrete() { marque(); mort = true; pause(); drap?.pause(); cancelAnimationFrame(image); ro.disconnect(); document.removeEventListener('fullscreenchange', change); document.removeEventListener('visibilitychange', revient); verrou?.release().catch(() => {}); son.removeAttribute('src'); son.load(); if (url) URL.revokeObjectURL(url); } };
   }
   return { monte };
 })();

@@ -47,7 +47,8 @@
    "titre": "La fiche effacée",
    "mot": "Le problème",
    "dit": [
-    "Une cliente écrit au Raclette Palace : ne m'envoyez plus de publicité, oubliez-moi.",
+    "Une cliente écrit au Raclette Palace.",
+    "[cliente] Ne m'envoyez plus de publicité. Oubliez-moi !",
     "L'assistant obéit. Il efface sa fiche. Ses factures, ses réservations, ses allergies, tout.",
     "[virginie] Écris-le en majuscules dans les consignes : ne jamais supprimer.",
     "[leon] Ça ne me rassure pas. L'outil est toujours là.",
@@ -769,7 +770,9 @@
    "titre": "À retenir",
    "mot": "Retenir",
    "dit": [
-    "Un autre client écrit : oubliez-moi. Cette fois, l'assistant répond : j'ai transmis votre demande à Virginie. Il ne peut rien faire d'autre.",
+    "Un autre client écrit : oubliez-moi.",
+    "[claude] J'ai transmis votre demande à Virginie.",
+    "Cette fois, l'assistant ne peut rien faire d'autre.",
     "Retiens la règle : retire ce qui ne sert pas, réduis ce qui est trop large, remplace ce qui ouvre tout."
    ],
    "blocs": [

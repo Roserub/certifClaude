@@ -56,7 +56,8 @@
         "Virginie, la directrice du Raclette Palace, dîne à Lyon avec un client. Elle interroge l'assistant.",
         "[virginie] Quel est le plafond pour un repas ?",
         "Il répond : trente-cinq euros. Sûr de lui.",
-        "Ce chiffre n'existe nulle part. Il l'a inventé.",
+        "[claude] Trente-cinq euros.",
+        "Il est sûr de lui.",
         "[albert] On n'a qu'à prendre un modèle plus puissant.",
         "Ça ne changera rien. Il manque une page. Alors, comment lui donner la bonne, parmi des milliers ?"
       ],
@@ -85,7 +86,7 @@
               "c": "rose",
               "txt": "35 euros.",
               "a": "Il répond trente",
-              "mal": "Ce chiffre n'existe"
+              "mal": "trente cinq euros il"
             }
           ]
         },
@@ -974,7 +975,8 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "Virginie repose sa question une dernière fois. L'assistant répond : avec un client, soixante euros. Et il montre la page.",
+        "Virginie repose sa question une dernière fois.",
+        "[claude] Avec un client, soixante euros. Et voici la page.",
         "[virginie] Parfait. On prendra le dessert.",
         "Retiens la règle : avant de changer d'élève, vérifie les pages qu'on lui donne. Filtre les droits dans ton code. Et prévois de dire : non trouvé."
       ],

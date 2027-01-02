@@ -52,7 +52,8 @@
       "titre": "C'est lent",
       "mot": "Le problème",
       "dit": [
-        "Au Raclette Palace, Léon est au téléphone avec un client. L'assistant doit lui souffler la réponse. Une seconde, deux secondes, trois. Le client dit : allô ?",
+        "Au Raclette Palace, Léon est au téléphone avec un client. L'assistant doit lui souffler la réponse. Une seconde, deux secondes, trois.",
+        "[client] Allô ?",
         "Le même jour, Virginie attend son rapport du mois.",
         "[virginie] Quatre minutes. J'ai le temps d'aller faire la raclette moi-même.",
         "[albert] Je vais activer le cache. Pour les deux !",

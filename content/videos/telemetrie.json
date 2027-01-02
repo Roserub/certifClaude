@@ -55,7 +55,8 @@
       "titre": "Tout est vert",
       "mot": "Le problème",
       "dit": [
-        "Une cliente du Raclette Palace appelle, furieuse. L'assistant lui avait promis une livraison mardi. On est jeudi.",
+        "Une cliente du Raclette Palace appelle, furieuse.",
+        "[cliente] Votre assistant m'avait promis une livraison mardi. On est jeudi !",
         "Albert ouvre son tableau de bord.",
         "[albert] Tout est vert ! Aucune erreur. Réponse en quatorze secondes.",
         "Et pourtant, ce jour-là, l'agent a cherché trois fois le mauvais numéro de commande. Puis il a inventé la date.",
@@ -712,7 +713,8 @@
         "le-raisonnement"
       ],
       "dit": [
-        "Un client affirme : votre assistant m'a promis soixante jours de retour. Aujourd'hui, le règlement dit trente.",
+        "[client] Votre assistant m'a promis soixante jours de retour !",
+        "Aujourd'hui, le règlement dit trente.",
         "Mais que disait-il ce jour-là ? Il faut avoir noté quelle page Claude a reçue, et dans quelle version. Sinon, personne ne peut trancher.",
         "Et ses pensées ? Tu n'as qu'un résumé, et souvent rien du tout. C'est un indice, pas une preuve.",
         "La preuve, c'est ce qu'il a reçu, et ce qu'il a fait."
