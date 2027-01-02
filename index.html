@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1b85ab6167f5">
+<meta name="version" content="88c983db8482">
 <meta name="donnees" content="m-deux-examens:aabbaccb23f0 m-intro:2a6ff34a1451 m-modeles:d702abe37e92 m-messages-api:f7bf3bf3141b m-tool-use:b83c46b51b21 m-mcp-bases:9633691bf559 m-claude-code-bases:ae1f66b37d37 m-sdk-managed-agents:787a604eb178 m-prompts:4de70068c4e3 m-contexte-memoire:fb3522b79f2d m-prompt-caching:581f84aa5366 m-decouverte-progressive:e433a3c835b2 m-choix-modele-effort:6bfabaf51a73 m-delegation:b86d0650a238 m-patterns:2c5a8523968a m-multi-agents:4b6c71e74acd m-surfaces-runtimes:7ef171c18424 m-architecture-valeur:01a239ae98a0 m-valeur:76e1d5478c4d m-connexions:eeab1464602f m-rag:89653abf950f m-ancrage:e4ef42c5284b m-outils-moindre-privilege:a138fc4c3425 m-identite-secrets:f158ca3b59aa m-fiabilite:92fea43d8169 m-execution-durable:ac116ba29d45 m-debit-capacite:7d3aa57cff79 m-latence:9642e11558d3 m-cout:caa21e75cb4a m-mcp-production:8f82341b9877 m-evals:a75fce0ae840 m-juge-llm:fc0f9ff6e549 m-experiences:07810e2b8b17 m-changements:e62336bbf62b m-migration-modele:97bca9dd7703 m-telemetrie:0ec4237feb64 m-monitoring:39f037b120de m-traces:e46b10243ee1 m-diagnostic:23277329d079 m-incidents:3eab64d40416 m-injection-menaces:c19a4749c3db m-garde-fous:bcb9564f6419 m-hitl:c8eafc631ff7 m-risques:23605e9ee731 m-conformite:bce6e81b35e2 m-biais:0c6a2f88c44e m-exigences-sla:861466edeed0 m-adr:57395c3deb09 m-handoff:b51c1a5be75a m-config-entreprise:dcf78a798094 m-plugins-distribution:98d7935148ea m-flotte-parallele:1161f1634efc m-revue-responsabilite:371fe842b40f m-sans-surveillance:bda19f897867 examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:119b5b6591a1 sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -345,7 +345,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .pied{justify-content:flex-end}.pied .btn{flex:0 1 auto}
 }
 /* Les quartiers : les enseignes des bâtiments de la ville, toujours en couleur ; elles brillent quand une fenêtre est allumée. */
-.bati{display:block;flex:none;width:calc(var(--l)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);max-width:none;margin:calc(-30px*var(--z)) calc(-30px*var(--z)) 0}.bati.noir{filter:brightness(.72) saturate(.75)}.quartiers summary .rangee{--z:.24;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.7rem;margin-top:.8rem}.quartiers summary .mini{grid-row:1/3}
+.bati{display:block;flex:none;width:calc(var(--l)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);max-width:none;margin:calc(-30px*var(--z)) calc(-30px*var(--z)) 0}.bati.noir{filter:brightness(.72) saturate(.75)}img[data-bati]{transition:opacity .2s}img[data-bati]:not([src]){opacity:0}.quartiers summary .rangee{--z:.24;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.7rem;margin-top:.8rem}.quartiers summary .mini{grid-row:1/3}
 /* Sur PC, tout est 10 % plus grand : les tailles sont en rem, le texte suit. Le téléphone ne change pas. */
 @media screen and (min-width:1100px){html{font-size:110%}}
 
@@ -6605,8 +6605,8 @@ globalThis.BATIMENTS = (() => {
     else if (seuil) peins(lisse(clair, 0.1, 0.24), 0.44 + 0.4 * clair); /* le bord d'une lumière, sauf sur un panneau noir */
     p[i] = 255 * C[0]; p[i + 1] = 255 * C[1]; p[i + 2] = 255 * C[2]; p[i + 3] = 255 * m;
   }
-  function photo(plan, courant = 1, k = 2.2) {
-    const cle = [plan, courant, k].join(); if (faites[cle]) return faites[cle];
+  /* La toile développée, pas encore encodée. */
+  function developpe(plan, courant, k) {
     const { l, h } = PLANS[plan], W = Math.round((l + 2 * MARGE) * k), H = Math.round((h + MARGE) * k), toile = (w, x) => Object.assign(document.createElement('canvas'), { width: w, height: x }), [ca, ce] = [toile(W, H), toile(W, H)], a = ca.getContext('2d', { willReadFrequently: true }), e = ce.getContext('2d', { willReadFrequently: true });
     let g = 4242; e.fillRect(0, 0, W, H); a.scale(k, k); e.scale(k, k); peint(a, e, { plan, x: MARGE, cote: 1 }, h + MARGE, () => (g = (g * 16807) % 2147483647) / 2147483647);
     const da = a.getImageData(0, 0, W, H), de = e.getImageData(0, 0, W, H).data, p = da.data, feu = new ImageData(W, H), q = feu.data, sombre = courant < COURANT;
@@ -6617,9 +6617,19 @@ globalThis.BATIMENTS = (() => {
     /* Éteint, un trait sombre le détache du décor, comme les autres objets dessinés. */
     if (sombre) { const c = toile(W, H), y = c.getContext('2d'); y.drawImage(ca, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#150a2c'; y.fillRect(0, 0, W, H); for (let w = 0; w < 12; w++) x.drawImage(c, Math.cos(w * Math.PI / 6) * 2 * k, Math.sin(w * Math.PI / 6) * 2 * k); }
     x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }
-    return (faites[cle] = { url: o.toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
+    return o;
   }
-  return { PLANS, peint, photo };
+  function photo(plan, courant = 1, k = 2.2) {
+    const cle = [plan, courant, k].join(), { l, h } = PLANS[plan];
+    return (faites[cle] ||= { url: developpe(plan, courant, k).toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
+  }
+  /* Les vignettes des listes : l'encodage se fait à côté (toBlob), il pesait les deux tiers du temps de peinture. « prete » donne l'adresse d'une vignette déjà faite. */
+  const petites = {}, demandes = {}, prete = (plan, courant, k) => petites[[plan, courant, k].join()];
+  function vignette(plan, courant, k) {
+    const cle = [plan, courant, k].join();
+    return (demandes[cle] ||= new Promise((ok) => developpe(plan, courant, k).toBlob((b) => ok((petites[cle] = URL.createObjectURL(b))), 'image/webp', 0.92)));
+  }
+  return { PLANS, peint, photo, vignette, prete };
 })();
 
 /* Le bâtiment de chaque leçon, choisi par Corentin. La trousse (KIT) sert aussi aux propositions de batiments-essais.js, qui restent en local.
@@ -8557,12 +8567,15 @@ const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ espace: true, q: m
 /* Un bâtiment vaut la part de ses fenêtres allumées. Sans bonne réponse, il reste noir, enseigne comprise : ouvrir une leçon n'allume rien. « veille » : les rares lumières voulues la nuit (batiments-lecons.js). */
 const part = (m) => { if (m === PALACE) return S.hotel ? 1 : 0; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, BATIMENTS.PLANS[LECONS_BAT[m]]?.veille || 0); }, niveaux = () => LIEUX.map(part);
 /* Le bâtiment d'une leçon en petit, avec les lumières gagnées. Tous à la même échelle ; la place du halo déborde sur les voisins. */
-/* La photo n'est peinte que lorsqu'elle approche de l'écran, et par petites fournées : cinquante d'un coup figeaient le téléphone plusieurs secondes. */
-const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" style="--l:${l + 2 * k};--h:${haut + k}">`; };
+/* Les photos sont toutes peintes dès que la page est là, par petites fournées dans l'ordre de la page (cinquante d'un coup figeaient le téléphone plusieurs secondes). N'attendre que l'approche de l'écran les faisait surgir pendant le défilement. */
+const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" decoding="sync" style="--l:${l + 2 * k};--h:${haut + k}">`; };
 const aPeindre = []; let peintre = 0;
-const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 12) { const x = aPeindre.shift(); if (x.isConnected) x.src = BATIMENTS.photo(LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75).url; } peintre = aPeindre.length ? setTimeout(peindre, 30) : 0; };
-const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); aPeindre.push(x.target); } if (aPeindre.length && !peintre) peintre = setTimeout(peindre, 0); }, { rootMargin: '300px 100px' });
-const peins = (zone) => $$('img[data-bati]:not([src])', zone).forEach((x) => OEIL.observe(x));
+const cliche = (x) => [LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75];
+const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 8) { const x = aPeindre.shift(); if (x.isConnected) BATIMENTS.vignette(...cliche(x)).then((u) => { x.src = u; }); } peintre = aPeindre.length ? setTimeout(peindre, 16) : 0; };
+/* Celle qu'on approche en défilant passe devant les autres. */
+const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); const i = aPeindre.indexOf(x.target); if (i > 0) aPeindre.unshift(...aPeindre.splice(i, 1)); } }, { rootMargin: '300px 100px' });
+/* Déjà peintes, elles se posent tout de suite. Les autres attendent un instant : la page et la ville passent d'abord. */
+const peins = (zone) => { for (const x of $$('img[data-bati]:not([src])', zone)) { const u = BATIMENTS.prete(...cliche(x)); if (u) x.src = u; else { aPeindre.push(x); OEIL.observe(x); } } peintre ||= setTimeout(peindre, 200); };
 let CITE = null, accueil = null;
 /* Tant que l'hôtel est éteint, toucher une leçon ne l'ouvre pas : la caméra glisse jusqu'à l'hôtel, une souris dessinée va dessus et l'étiquette dit « Celui-là en premier ». « envoi » : une leçon demandée depuis une autre page, qui ramène d'abord ici. */
 let montreHotel = null, envoi = false, souris = null;
@@ -8719,7 +8732,7 @@ const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] }
 function plusLoin(id) {
   const blocs = (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs), cites = blocs.flatMap((b) => (b.t === 'plusloin' ? b.items.map((x) => x.vers) : b.t === 'renvoi' ? [b.vers] : []));
   const l = [...new Set(cites)].filter((m) => m !== id && D.mods[m] && LECONS_BAT[m]); if (!l.length) return '';
-  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt=""></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
+  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt="" decoding="sync"></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
 }
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
