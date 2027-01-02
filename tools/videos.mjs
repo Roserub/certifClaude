@@ -44,7 +44,7 @@ function estime(V) {
   return { duree: Math.round((h + 1.2) * 100) / 100, mots: mm };
 }
 
-/* Le narrateur a la même voix partout, « homme », en attendant celle de Corentin ; les trois personnages sont mêlés à son enregistrement. */
+/* Le narrateur a la même voix partout, « homme » ; les personnages sont mêlés à son enregistrement. Sans voix, les heures sont estimées. */
 const ordre = () => JSON.parse(fs.readFileSync('content/parts.json', 'utf8')).flatMap((p) => p.modules);
 /* Les leçons ajoutées après le tournage ne comptent pas dans la numérotation : le rang d'une leçon choisit le décor et les personnages de sa vidéo, qui ne doivent pas bouger. Une leçon ajoutée reçoit ici un rang à elle. */
 const HORS_TOURNAGE = { 'deux-examens': 0, traces: 7, valeur: 3 }, tournees = () => ordre().filter((id) => !(id in HORS_TOURNAGE)), rang = (id) => HORS_TOURNAGE[id] ?? Math.max(0, tournees().indexOf(id));
