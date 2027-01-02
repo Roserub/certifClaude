@@ -105,9 +105,10 @@ const INSTALL = (() => {
       <div class="pc-fen"><p>${logo}<span>Claude City Certified</span>${vides(3)}</p><img src="icons/ecran-large.jpg" alt="" loading="lazy"></div>
       <p class="pc-barre">${vides(2)}${logo}${vides(2)}</p></div><b></b></div>
     <div class="tel"><div class="tel-grille">${vides(3)}<span>${logo}<small>Claude City</small></span>${vides(3)}</div><p class="tel-dock">${vides(3)}</p></div></div>`;
-  const bouton = '<button class="btn pri" data-installer>Installer sur cet appareil</button>';
+  /* Sous le bouton, de quoi rassurer avant d'installer : le code se lit. */
+  const bouton = '<div class="inst-acte"><button class="btn pri" data-installer>Installer sur cet appareil</button><a class="inst-code" href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.400.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.200-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.200-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.013 8.013 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></svg><span>Open source : le code est sur GitHub</span></a></div>';
   return {
-    section: () => (FRAMED ? '' : `<section class="installe" data-inst${cache()} aria-labelledby="inst-t"><h2 id="inst-t">Installer en tant qu'application</h2><p>L'icône sur ton écran d'accueil ou dans ta barre des tâches, la ville en plein écran, et le cours qui s'ouvre même sans réseau.</p>${ecrans()}${bouton}</section>`),
+    section: () => (FRAMED ? '' : `<section class="installe" data-inst${cache()} aria-labelledby="inst-t"><h2 id="inst-t">Installer en tant qu'application</h2><p>L'icône sur ton écran d'accueil ou dans ta barre des tâches, et la ville en plein écran. Sans réseau, tu gardes les leçons écrites, les questions et les vidéos déjà regardées.</p>${ecrans()}${bouton}</section>`),
     carte: () => (FRAMED ? '' : `<section class="inst-menu" data-inst${cache()}><h3>Installer en tant qu'application</h3>${ecrans()}${bouton}</section>`),
   };
 })();
