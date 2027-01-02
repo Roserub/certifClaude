@@ -40,7 +40,8 @@
    "dit": [
     "Trois heures du matin. Le téléphone de Léon sonne. L'assistant du Raclette Palace refuse la moitié des questions.",
     "Albert l'a construit. Et Albert est en montagne, sans réseau.",
-    "Léon ouvre le dossier qu'il a laissé. Une seule ligne : tout fonctionne bien.",
+    "Léon ouvre le dossier qu'il a laissé.",
+    "[leon] Une seule ligne : tout fonctionne bien. Super. Merci, Albert.",
     "Que faut-il laisser à celui qui prend la suite ?"
    ],
    "blocs": [
@@ -530,6 +531,8 @@
    "dit": [
     "Dernière étape. Albert envoie le dossier, Léon signe. C'est fini ? Une signature n'a jamais appris à tenir une barre.",
     "Avant de partir, il s'assoit, et il ne touche plus à rien. C'est Léon qui revient en arrière. Lui qui lance les tests. Lui qui change la clé.",
+    "[albert] Je peux quand même appuyer sur un bouton ?",
+    "[leon] Non.",
     "À chaque fois que Léon hésite, on complète le dossier.",
     "Le relais est passé le jour où Albert s'ennuie."
    ],

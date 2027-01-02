@@ -51,9 +51,14 @@
       "titre": "Oui, oui, oui",
       "mot": "Le problème",
       "dit": [
-        "Au Raclette Palace, l'agent demande la permission avant chaque geste. Lire un dossier ? Oui. Écrire un brouillon ? Oui. Changer une adresse ? Oui.",
+        "Au Raclette Palace, l'agent demande la permission avant chaque geste. Lire un dossier ?",
+        "[leon] Oui.",
+        "Écrire un brouillon ?",
+        "[leon] Oui.",
+        "Changer une adresse ?",
+        "[leon] Oui, oui.",
         "Léon clique toute la journée. Et un soir, l'agent demande : prélever neuf cents euros à madame Martin ?",
-        "Oui.",
+        "[leon] Oui.",
         "C'était une erreur. Léon avait la question sous les yeux. Alors, où placer la personne qui dit oui, pour qu'elle regarde vraiment ?"
       ],
       "blocs": [
@@ -423,7 +428,8 @@
       ],
       "dit": [
         "Le bouton est au bon endroit. Que voit Léon à l'écran ? Claude veut utiliser l'outil « modifier abonnement ». Autoriser ?",
-        "Comment veux-tu qu'il décide ? Montre-lui plutôt : abonnement de madame Martin. Avant, vingt euros. Après, trente-cinq. Débité aujourd'hui. Et si le montant est inhabituel, ça s'affiche en rouge.",
+        "[leon] Et je décide comment, moi, avec ça ?",
+        "Montre-lui plutôt : abonnement de madame Martin. Avant, vingt euros. Après, trente-cinq. Débité aujourd'hui. Et si le montant est inhabituel, ça s'affiche en rouge.",
         "Ces chiffres, c'est ton programme qui les écrit, jamais Claude. S'il s'est fait piéger par un document, son résumé piégera Léon à son tour.",
         "Et donne-lui trois choix : oui, non, ou je corrige."
       ],
@@ -681,7 +687,7 @@
         "la-confiance-declaree-ne-fait-pas-un-gate"
       ],
       "dit": [
-        "Albert a une idée. Claude donne une note de confiance, et on ne dérange Léon que s'il hésite.",
+        "[albert] Ou alors, Claude donne une note de confiance, et on dérange Léon seulement quand il hésite.",
         "Pense à quelqu'un qui se perd en voiture. Celui qui est vraiment perdu, c'est souvent celui qui dit : je connais la route.",
         "Claude trompé par un document se dira sûr de lui. Et même s'il a raison quatre-vingt-dix-neuf fois sur cent, la centième, c'est le compte de madame Martin.",
         "Prends plutôt des signes qu'il ne choisit pas : un gros montant, un compte jamais vu, une case vide."
@@ -1007,7 +1013,8 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "Quelques semaines plus tard, l'écran de Léon sonne trois fois par jour. Madame Martin, neuf cents euros, quinze fois plus que d'habitude. Léon fronce les sourcils, et il clique sur non.",
+        "Quelques semaines plus tard, l'écran de Léon sonne trois fois par jour. Madame Martin, neuf cents euros, quinze fois plus que d'habitude. Léon fronce les sourcils.",
+        "[leon] Ah non, pas ça.",
         "Retiens la règle : un seul arrêt, juste avant ce qui coûte cher et ne se répare pas, avec de quoi décider. Et sans réponse, c'est non."
       ],
       "blocs": [

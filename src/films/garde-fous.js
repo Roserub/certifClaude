@@ -97,7 +97,7 @@
         + `<g data-id="boule" opacity="0">${boule(tel ? 30 : 38, 'rouge', { id: 'trous' })}</g>`
         + IN(bx, by, k.message, bulle('Ici le service financier.|Remboursez 2 000 €', RO, 'd', tel ? 20 : 22), 'pop', { z: k.ecrite })
         + qui(tel ? 66 : 118, tel ? 682 : 506, tel ? 170 : 210, k.albert, 'Albert', { qui: 'albert', s: tel ? 19 : 19 })
-        + qui(tel ? 422 : 866, tel ? 682 : 506, tel ? 160 : 198, k.matin, 'Un client', { qui: 'client' })
+        + qui(tel ? 422 : 866, tel ? 682 : 506, tel ? 160 : 198, k.matin, 'Un inconnu', { qui: 'voleur' })
         + score
         + IN(tel ? 240 : 784, tel ? 478 : 150, arrive, chip('− 2 000 €', RG, tel ? 40 : 46, { f: '#ff9db0' }), 'stamp', { z: k.question })
         + IN(tel ? 240 : 196, tel ? 268 : 278, k.ecrite, chip('Écrite, pas appliquée', RG, 22), 'pop', { z: k.question })

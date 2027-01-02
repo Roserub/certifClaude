@@ -62,8 +62,8 @@
         "Un auditeur passe, et il trouve deux problèmes.",
         "L'agent a exécuté un script caché dans le code d'un restaurant.",
         "Et les conversations de deux restaurants sont rangées dans le même dossier.",
-        "Albert n'y comprend rien : j'avais limité l'agent à la lecture !",
-        "Léon, lui, pose une autre question : cet agent, qui le fait tourner, au juste ?"
+        "[albert] Je comprends pas, je l'avais limité à la lecture.",
+        "[leon] Et cet agent, qui le fait tourner, au fait ?"
       ],
       "blocs": [
         {
@@ -92,21 +92,21 @@
         },
         {
           "t": "fil",
-          "a": "albert n",
+          "a": "je comprends",
           "items": [
             {
               "qui": "Albert",
               "cote": "d",
               "c": "turq",
-              "txt": "Je l'avais limité à la lecture !",
-              "a": "albert n"
+              "txt": "Je l'avais limité à la lecture.",
+              "a": "je comprends"
             },
             {
               "qui": "Léon",
               "cote": "g",
               "c": "rose",
               "txt": "Et qui le fait tourner ?",
-              "a": "leon lui"
+              "a": "et cet"
             }
           ]
         }
@@ -267,7 +267,7 @@
         "permissions-et-hooks-dans-le-sdk"
       ],
       "dit": [
-        "Mais tu ne voyais rien passer ? demande Léon.",
+        "[leon] Mais t'as rien vu passer ?",
         "Albert avait branché {can use tool|canUseTool}, une fonction qui le prévient quand l'agent demande un accord.",
         "Sauf que c'est une sonnette. Elle ne sonne que pour les visiteurs que personne n'a encore approuvés.",
         "Ceux qui ont déjà la clé entrent sans bruit.",
@@ -399,7 +399,7 @@
         "managed-agents"
       ],
       "dit": [
-        "Léon en a assez du ménage. Et si on allait à l'hôtel ?",
+        "[leon] Moi, j'en ai marre de faire le ménage. Et si on allait à l'hôtel ?",
         "Avec Managed Agents, tu décris ton agent une seule fois : son modèle, ses consignes, ses outils.",
         "Ensuite, pour chaque restaurant, tu ouvres une session. C'est une chambre, avec son propre conteneur.",
         "L'erreur classique, c'est de recréer l'agent à chaque demande.",
@@ -636,7 +636,8 @@
         "limites-et-statut"
       ],
       "dit": [
-        "Alors, tout le monde à l'hôtel ? Pas si vite.",
+        "[albert] Bon bah, tout le monde à l'hôtel, alors ?",
+        "Pas si vite.",
         "L'hôtel tient un registre. L'historique reste chez Anthropic jusqu'à ce que tu l'effaces.",
         "Pour un client qui interdit toute conservation, c'est éliminé.",
         "Il y a une option qui trompe : {self hosted|self_hosted}. On croit que tout revient à la maison.",

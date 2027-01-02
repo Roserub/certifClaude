@@ -48,11 +48,16 @@
       "titre": "Trois réponses",
       "mot": "Le problème",
       "dit": [
-        "Un client écrit au Raclette Palace : mon fromage est en retard, je fais quoi ?",
-        "L'assistant répond : pouvez-vous me donner votre numéro de commande ?",
-        "Le lendemain, même message, et il répond : il arrivera jeudi. Jeudi, sorti de nulle part.",
-        "Le jour d'après : contactez le transporteur.",
-        "Virginie montre les trois à Albert. Laquelle est la bonne ?"
+        "Un client écrit au Raclette Palace.",
+        "[client] Mon fromage est en retard, je fais quoi ?",
+        "[claude] Pouvez-vous me donner votre numéro de commande ?",
+        "Le lendemain, même message.",
+        "[claude] Il arrivera jeudi.",
+        "Jeudi, sorti de nulle part.",
+        "Et le jour d'après :",
+        "[claude] Contactez le transporteur.",
+        "Virginie montre les trois à Albert.",
+        "[virginie] Bon, et c'est laquelle, la bonne ?"
       ],
       "blocs": [
         {
@@ -71,7 +76,7 @@
               "cote": "d",
               "c": "orange",
               "txt": "Votre numéro de commande ?",
-              "a": "L'assistant répond pouvez"
+              "a": "pouvez vous"
             },
             {
               "qui": "Mardi",
@@ -278,7 +283,10 @@
       ],
       "dit": [
         "Un soir, l'assistant promet un remboursement qu'il n'aurait pas dû. Albert écrit, en majuscules : ne parle jamais de remboursement.",
-        "Plus aucune promesse. Mais un client demande : où en est mon remboursement ? Et l'assistant refuse de répondre.",
+        "[albert] Voilà, c'est réglé.",
+        "Plus aucune promesse.",
+        "[client] Et mon remboursement, il en est où ?",
+        "Et l'assistant refuse de répondre.",
         "Albert a interdit le mot. Le problème, c'était la décision.",
         "La bonne ligne passe ailleurs : tu peux expliquer la règle, tu peux dire où en est le dossier. Accorder, c'est la réception.",
         "Et comme un prompt oriente sans jamais garantir, on lui retire aussi l'outil qui rembourse."

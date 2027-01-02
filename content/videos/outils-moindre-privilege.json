@@ -47,10 +47,11 @@
    "titre": "La fiche effacée",
    "mot": "Le problème",
    "dit": [
-    "Une cliente écrit au Raclette Palace : ne m'envoyez plus de publicité, oubliez-moi.",
+    "Une cliente écrit au Raclette Palace.",
+    "[cliente] Arrêtez de m'envoyer de la publicité. Oubliez-moi.",
     "L'assistant obéit. Il efface sa fiche. Ses factures, ses réservations, ses allergies, tout.",
-    "Virginie propose d'écrire en majuscules dans les consignes : ne jamais supprimer.",
-    "Léon n'est pas rassuré. L'outil est toujours là.",
+    "[virginie] Mets-le en majuscules dans les consignes : ne jamais supprimer.",
+    "[leon] Ça me rassure pas trop. L'outil est toujours là.",
     "Alors, comment empêcher un geste qu'il n'aurait jamais dû pouvoir faire ?"
    ],
    "blocs": [
@@ -62,7 +63,7 @@
        "qui": "La cliente",
        "cote": "g",
        "c": "turq",
-       "txt": "Plus de publicité, oubliez-moi.",
+       "txt": "Arrêtez la publicité. Oubliez-moi.",
        "a": ""
       },
       {
@@ -78,7 +79,7 @@
      "t": "gros",
      "txt": "« NE JAMAIS SUPPRIMER » suffit ?",
      "c": "jaune",
-     "a": "virginie propose"
+     "a": "mets le"
     }
    ]
   },
@@ -627,7 +628,8 @@
     "un-acces-plus-econome-en-contexte"
    ],
    "dit": [
-    "Virginie propose autre chose : on cache les outils dans un catalogue, et Claude les cherche au besoin. C'est la tool search.",
+    "[virginie] Et si on cachait les outils dans un catalogue ? Claude les cherche quand il en a besoin.",
+    "C'est la tool search.",
     "Bonne idée pour les tokens. Mais un outil caché, il peut le trouver. Et s'en servir.",
     "C'est ranger le passe-partout dans un tiroir. Le tiroir n'est pas fermé à clé.",
     "Demande-toi toujours : est-ce que j'ai gagné de la place, ou est-ce que j'ai retiré un pouvoir ?"
@@ -768,7 +770,9 @@
    "titre": "À retenir",
    "mot": "Retenir",
    "dit": [
-    "Un autre client écrit : oubliez-moi. Cette fois, l'assistant répond : j'ai transmis votre demande à Virginie. Il ne peut rien faire d'autre.",
+    "Un autre client écrit : oubliez-moi.",
+    "[claude] J'ai transmis votre demande à Virginie.",
+    "Cette fois, l'assistant ne peut rien faire d'autre.",
     "Retiens la règle : retire ce qui ne sert pas, réduis ce qui est trop large, remplace ce qui ouvre tout."
    ],
    "blocs": [

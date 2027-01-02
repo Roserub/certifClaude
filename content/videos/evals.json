@@ -55,8 +55,9 @@
       "titre": "Ça a l'air bien",
       "mot": "Le problème",
       "dit": [
-        "Vendredi soir, au Raclette Palace, Albert change une phrase dans les consignes de l'assistant. Il essaie trois questions. Ça a l'air bien. Il met en ligne.",
-        "Lundi, Virginie a quarante mails de clients furieux. L'assistant leur a écrit : votre remboursement est fait. Et rien n'est parti.",
+        "Vendredi soir, au Raclette Palace, Albert change une phrase dans les consignes de l'assistant. Il essaie trois questions.",
+        "[albert] Ça a l'air bien. Allez, je mets en ligne. Bon week-end.",
+        "[virginie] Lundi matin, j'ai quarante mails de clients furieux. L'assistant leur a écrit que le remboursement était fait. Sauf que rien n'est parti.",
         "Trois questions, ce n'est pas un test. C'est une impression.",
         "Alors, comment savoir qu'un système est prêt, avant que les clients le découvrent ?"
       ],
@@ -77,7 +78,7 @@
               "c": "rose",
               "titre": "Lundi",
               "txt": "40 clients furieux",
-              "a": "lundi virginie"
+              "a": "lundi matin"
             }
           ]
         },
@@ -370,7 +371,7 @@
       "titre": "La belle moyenne",
       "mot": "Tranches",
       "dit": [
-        "Résultat : quatre-vingt-quatorze pour cent. On fête ça ?",
+        "[albert] Quatre-vingt-quatorze pour cent. C'est bon, ça, non ?",
         "Regarde par groupe. Les cas simples : quatre-vingt-dix-huit. Les cas tordus : quatre-vingts. Les cas graves, avec un blessé : soixante-dix.",
         "Les cas graves sont rares, donc la moyenne les cache. Et ce sont eux qui comptent.",
         "Un groupe comme ça s'appelle une tranche. Publie toujours la note de chaque tranche, à côté de la moyenne."

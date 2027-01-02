@@ -51,20 +51,22 @@
       "dit": [
         "Lundi matin. Deux mille cent clients du Raclette Palace ont reçu une facture fausse.",
         "Un agent avait corrigé un arrondi. Les contrôles automatiques étaient verts. Un développeur avait cliqué sur « approuver ».",
-        "Virginie demande : qui a validé ? Silence. Puis quelqu'un répond : l'{i a|IA} et la {C I|CI}.",
+        "[virginie] Qui a validé ça ?",
+        "Silence.",
+        "[albert] Euh, l'{i a|IA} et la {C I|CI}.",
         "Quand une machine écrit le code, qui en répond ?"
       ],
       "blocs": [
         {
           "t": "fil",
-          "a": "virginie demande",
+          "a": "qui a",
           "items": [
             {
               "qui": "Virginie",
               "cote": "g",
               "c": "jaune",
               "txt": "Qui a validé ?",
-              "a": "virginie demande"
+              "a": "qui a"
             },
             {
               "qui": "Quelqu'un",
@@ -80,7 +82,7 @@
           "txt": "2 100 factures fausses",
           "c": "rose",
           "a": "",
-          "fin": "virginie demande"
+          "fin": "qui a"
         },
         {
           "t": "terme",

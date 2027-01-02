@@ -205,9 +205,13 @@
       ],
       "dit": [
         "Le kit arrive dans la deuxième cuisine. Et c'est raté. Pourquoi ?",
-        "Parce que la fiche disait : prends le sel. Chez le chef, il est dans le tiroir de gauche. Ici, il n'y a pas de tiroir.",
+        "Parce que la fiche disait : prends le sel.",
+        "[chef] Bah, il est dans le tiroir de gauche. Tout le monde sait ça.",
+        "Sauf qu'ici, il n'y a pas de tiroir.",
         "Un script rangé dans le dossier d'Albert. Son mot de passe à lui. Un outil installé seulement sur sa machine. Ça, au moins, ça se voit : il y a une erreur.",
-        "Le pire ne dit rien. Chez nous, tout le monde sait que les tables provisoires ne comptent pas. Le plat est raté, mais il a l'air bon.",
+        "Le pire ne dit rien.",
+        "[albert] Ah, oui. Chez nous, tout le monde sait que les tables provisoires, ça compte pas.",
+        "Le plat est raté, mais il a l'air bon.",
         "Le remède : essaie le kit sur un poste neuf, chez quelqu'un d'autre. Chaque question qu'il te pose est un sel oublié."
       ],
       "blocs": [
@@ -476,6 +480,7 @@
       ],
       "dit": [
         "Albert corrige une faille. Il publie. Une semaine après, personne n'a la correction.",
+        "[albert] J'ai appuyé sur publier, pourtant.",
         "Il a changé le contenu, mais pas l'étiquette. Elle dit toujours : un point trois. Et Claude Code se dit : un point trois, je l'ai déjà.",
         "Change le numéro de version à chaque publication. Et vérifie que les mises à jour automatiques sont allumées : pour un catalogue interne, elles sont souvent coupées.",
         "À l'inverse, pour le kit d'un inconnu, tu veux que rien ne bouge. Un nom de version peut être collé sur une autre boîte. L'empreinte exacte du contenu, non. Fige celle-là."

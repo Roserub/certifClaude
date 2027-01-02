@@ -1,4 +1,5 @@
 /* Films sur mesure (src/films/) : des leçons en vidéo dessinées en SVG dans la direction artistique de leur page.
+   La page ne porte que ce moteur : le dessin d'un film arrive avec sa leçon (donnees/m-<id>.js), où le build le range dans FILM_ATTENTE.
    Comme le lecteur (video.js), rien n'est filmé : à chaque instant, l'image est recalculée à partir de l'heure du son.
    Les heures viennent de repères nommés (content/films/<id>.json), résolus par tools/videos.mjs : si le texte dit change,
    seuls ces bouts de phrase sont à replacer. Les scènes sont rangées par titre de plan.
@@ -76,8 +77,8 @@ globalThis.FILM = (() => {
   }
 
   /* ---------- Les pièces communes ---------- */
-  /* Un personnage du Raclette Palace (tableau.js), les pieds en (0,0). */
-  const perso = (qui, h, o = {}) => { const w = (h * 2) / 3; return globalThis.TABLEAU.QUI[qui](o).replace('<svg class="', `<svg x="${n(-w / 2)}" y="${n(-h)}" width="${n(w)}" height="${n(h)}" class="`); };
+  /* Un personnage du Raclette Palace (tableau.js), les pieds en (0,0). Quand il parle (plan.parle), sa bouche bouge. */
+  const perso = (qui, h, o = {}) => { const w = (h * 2) / 3; return `<g class="f-qui" data-qui="${qui}">${globalThis.TABLEAU.QUI[qui](o).replace('<svg class="', `<svg x="${n(-w / 2)}" y="${n(-h)}" width="${n(w)}" height="${n(h)}" class="`)}</g>`; };
   /* Son nom sur une plaque. */
   const plaque = (nom, role, s = 19) => { const txt = role ? `${nom}, ${role}` : nom, l = txt.length * s * 0.52 + 24; return R(-l / 2, -s * 0.95, l, s * 1.5, '#1b0d38', `rx="9" stroke="#ffc83d" stroke-width="2"`) + T(0, s * 0.18, txt, { s, w: 700, f: '#ecdcf5', max: l - 14 }); };
   /* Un texte en néon. */
@@ -96,12 +97,25 @@ globalThis.FILM = (() => {
   /* Une pièce d'or. */
   const piece = (r = 14) => C(0, 0, r, '#ffc83d', ct(2.5)) + C(0, 0, r * 0.66, 'none', 'stroke="#c98a16" stroke-width="2"') + T(0, r * 0.4, '€', { s: r * 1.15, f: '#7a4a08', w: 900 });
 
+  /* Celui qui parle sans être dessiné dans la scène paraît dans un médaillon, en bas à gauche : cette place reste libre pendant les répliques. */
+  const VOIX = { virginie: ['Virginie', '#ff8ab8'], albert: ['Albert', '#7fe0ae'], leon: ['Léon', '#a9b6ff'], claude: ['Claude', '#ff9f7a'], client: ['Le client', '#7fdcef'], cliente: ['La cliente', '#7fdcef'], voleur: ['L’inconnu', '#ff7d8f'], chef: ['Le chef', '#ffd978'], auditeur: ['L’auditeur', '#ffd978'], juriste: ['Le juriste', '#ffd978'] };
+  const medaillon = (qui, role) => { const [nom, c] = VOIX[role] || [role, '#fff'], h = 168;
+    return C(0, 0, 54, '#1b0d38', `stroke="${c}" stroke-width="4"`) + `<clipPath id="f-meda"><circle r="52"/></clipPath><g clip-path="url(#f-meda)">${G(0, h * 0.66, perso(qui, h))}</g>` + G(0, 62, chip(nom, c, 19, { fond: '#1b0d38', f: c })); };
+  /* Est-il à l'écran : ni effacé, ni sorti du cadre. */
+  const visible = (el, haut, cadre) => { for (let e = el; e && e !== haut; e = e.parentNode) if (+(e.style?.opacity || 1) < 0.5) return false; const b = el.getBoundingClientRect(); if (!b.width) return false; const l = Math.min(b.right, cadre.right) - Math.max(b.left, cadre.left), h = Math.min(b.bottom, cadre.bottom) - Math.max(b.top, cadre.top); return l > b.width * 0.6 && h > b.height * 0.5; };
+
   const films = {};
+  /* Les dessins arrivés avec leurs leçons, montés à la première demande. Un film qui casse laisse les autres entiers. */
+  const arrivees = () => { while (globalThis.FILM_ATTENTE?.length) { try { globalThis.FILM_ATTENTE.shift()(); } catch (e) { console.error(e); } } };
+  const a = (id) => { arrivees(); return !!films[id]; };
 
   /* ---------- Le lecteur de films ---------- */
   function monte(hote, id, V) {
+    arrivees();
     const Fm = films[id];
-    let forme = null, W, H, tel, svg, fondG, scenesG, dessusG, clip, fond = null, dessus = null;
+    let forme = null, W, H, tel, svg, fondG, scenesG, dessusG, voixG, clip, fond = null, dessus = null, dit = '';
+    /* Les titres se comparent sans la typographie (espaces insécables, apostrophes). */
+    const nu = (t) => t.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'"), parTitre = Object.fromEntries(Object.entries(Fm.plans).map(([t, f]) => [nu(t), f])), scene_de = (t) => parTitre[nu(t)];
     const scenes = new Map(), lus = (g) => ({ fx: [...g.querySelectorAll('[data-fx]')], amb: [...g.querySelectorAll('[data-amb]')] });
     const ctx = (i) => { const p = V.plans[i]; return { i, k: p.k || {}, blocs: p.blocs, titre: p.titre, t0: p.t, t1: V.plans[i + 1]?.t ?? V.duree, W, H, tel, duree: V.duree, V }; };
     const outils = (g) => { const cache = {}; return (nom) => (cache[nom] ??= g.querySelector(`[data-id="${nom}"]`)); };
@@ -109,14 +123,15 @@ globalThis.FILM = (() => {
     const couche = (html) => { const g = document.createElementNS(SVG, 'g'); g.innerHTML = html; return g; };
     function prepare(f) {
       forme = f; tel = f === 'portrait'; [W, H] = tel ? [480, 720] : [960, 540];
-      hote.innerHTML = `<svg class="f-svg f-${id}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${Fm.defs || ''}<clipPath id="f-rideau"><rect x="-200" y="-200" width="${W + 400}" height="${H + 400}"/></clipPath></defs><g></g><g></g><g></g></svg>`;
-      svg = hote.firstChild; [fondG, scenesG, dessusG] = [...svg.querySelectorAll(':scope>g')]; clip = svg.querySelector('#f-rideau>rect'); scenes.clear();
+      hote.innerHTML = `<svg class="f-svg f-${id}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><defs>${Fm.defs || ''}<clipPath id="f-rideau"><rect x="-200" y="-200" width="${W + 400}" height="${H + 400}"/></clipPath></defs><g></g><g></g><g></g><g></g></svg>`;
+      svg = hote.firstChild; [fondG, scenesG, dessusG, voixG] = [...svg.querySelectorAll(':scope>g')]; dit = ''; clip = svg.querySelector('#f-rideau>rect'); scenes.clear();
       const pose = (def, g) => { if (!def) return null; const s = def({ W, H, tel, duree: V.duree, V }); g.innerHTML = s.html; ajuste(g); return { s, ...lus(g), $: outils(g) }; };
       fond = pose(Fm.fond, fondG); dessus = pose(Fm.dessus, dessusG);
     }
     function scene(i) {
       if (!scenes.has(i)) {
-        const c = ctx(i), def = Fm.plans[c.titre], s = def ? def(c) : { html: '' }, g = couche(s.html);
+        const c = ctx(i), def = scene_de(c.titre); let s = { html: '' }; try { if (def) s = def(c); else if (c.blocs[0].t !== 'rideau') console.error(id, 'plan sans scène :', c.titre); } catch (e) { console.error(id, c.titre, e); }
+        const g = couche(s.html);
         scenes.set(i, { g, s, c, neuve: true });
       }
       return scenes.get(i);
@@ -125,7 +140,20 @@ globalThis.FILM = (() => {
       if (sc.neuve) { Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g); }
       for (const x of sc.fx) applique(x, t);
       for (const x of sc.amb) continu(x, t);
-      sc.s.tick?.(t, sc.$, sc.c);
+      try { sc.s.tick?.(t, sc.$, sc.c); } catch (e) { console.error(id, sc.c.titre, e); sc.s.tick = null; }
+    }
+    /* Qui parle : sa bouche bouge. S'il n'est pas dans la scène, son médaillon entre, et reste tant qu'il enchaîne. */
+    function voix(t, k, sc) {
+      const L = V.plans[k].parle || [], x = L.find(([de, fin]) => t >= de && t < fin);
+      for (const el of sc.g.querySelectorAll('.f-qui')) el.classList.toggle('voix', !!x && el.dataset.qui === x[2]);
+      let groupe = null;
+      for (const [de, fin, qui, role] of L) { if (groupe && groupe.role === role && de - groupe.fin < 1.2) groupe.fin = fin; else { if (groupe && t < groupe.fin + 0.3) break; if (de > t) break; groupe = { de, fin, qui, role }; } }
+      const parle = groupe && t >= groupe.de + 0.5 && t < groupe.fin + 0.3 && ![...sc.g.querySelectorAll(`.f-qui[data-qui="${groupe.qui}"]`)].some((el) => visible(el, sc.g, svg.getBoundingClientRect()));
+      if (!parle) { voixG.style.opacity = 0; return; }
+      if (dit !== groupe.role) { dit = groupe.role; voixG.innerHTML = `<g transform="translate(${tel ? 70 : 82} ${tel ? 636 : 454})"><g>${medaillon(groupe.qui, groupe.role)}</g></g>`; ajuste(voixG); }
+      const p = pr(t, groupe.de + 0.5, 0.35, E.back), q = cl((t - groupe.fin) / 0.3);
+      voixG.style.opacity = (cl(p * 2) * (1 - q)).toFixed(3); voixG.firstChild.firstChild.setAttribute('transform', `scale(${(0.5 + 0.5 * p).toFixed(3)})`);
+      voixG.querySelector('.f-qui').classList.toggle('voix', !!x);
     }
     function montre(t, k, f) {
       if (f !== forme) prepare(f);
@@ -138,6 +166,7 @@ globalThis.FILM = (() => {
       joue(cur, t);
       Fm.passage?.({ p, k, t, W, H, tel, avant: avant?.g, cur: cur.g, clip, $: dessus?.$ });
       for (const couchee of [fond, dessus]) if (couchee) { for (const x of couchee.fx) applique(x, t); for (const x of couchee.amb) continu(x, t); couchee.s.tick?.(t, couchee.$, { k, p, W, H, tel, V }); }
+      voix(t, k, cur);
       /* On ne garde que les voisines : les autres se refont au besoin. */
       for (const i of scenes.keys()) if (Math.abs(i - k) > 1) scenes.delete(i);
     }
@@ -146,5 +175,5 @@ globalThis.FILM = (() => {
     return { montre };
   }
 
-  return { films, monte, O, n, cl, E, pr, lerp, des, R, C, EL, F, L, G, K, T, many, ct, IN, AMB, DRAW, perso, plaque, neon, chip, bulle, ok, ko, piece, esc };
+  return { films, monte, a, O, n, cl, E, pr, lerp, des, R, C, EL, F, L, G, K, T, many, ct, IN, AMB, DRAW, perso, plaque, neon, chip, bulle, ok, ko, piece, esc };
 })();

@@ -32,7 +32,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/exams/` | Examens blancs |
 | `content/chaines.json` | Chaînes à savoir par cœur (ordre des permissions, du cache, d'un flux…), affichées sous la correction des questions qui les citent |
 | `content/pages/` | Page « L'examen en clair » |
-| `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json` ou `<id>-femme.mots.json`) ; les voix sont dans `videos/` |
+| `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json`) ; les voix sont dans `videos/` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/named.json` | Ce que chaque objectif officiel nomme (Vertex AI, permission modes, OWASP…) : `check.mjs --all` vérifie qu'un examen blanc l'emploie au moins une fois |
 | `content/terms.json` | Vocabulaire imposé |
@@ -104,10 +104,10 @@ Sans voix, la vidéo se lit déjà : la durée est estimée et les sous-titres s
 
 **Les voix**
 
-Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour la première leçon, une femme pour la deuxième, et ainsi de suite. `AVANCEMENT.md` dit qui lit quoi. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota. L'outil n'est pas dans le dépôt : [REPRISE.md](REPRISE.md) explique comment s'en servir. L'adresse de chaque voix porte l'empreinte du fichier, pour qu'un téléphone ne rejoue pas une ancienne version.
+Un narrateur, le même partout (`homme`), et les personnages de l'hôtel. Dans `dit`, une phrase qui commence par `[albert] ` est dite par ce personnage ; sans balise, c'est le narrateur. Les balises possibles sont dans `VOIX` (`tools/videos.mjs`) : `virginie`, `albert`, `leon`, `claude`, `client`, `cliente`, `voleur`, `chef`, `auditeur`, `juriste`. Un personnage ne parle que s'il apporte quelque chose, une blague ou une meilleure compréhension : une leçon peut n'avoir que le narrateur. Les définitions et les termes d'examen restent au narrateur. Celui qui parle est mis à l'écran tout seul, éclairé, et nommé dans les sous-titres ; `node tools/videos.mjs` le vérifie. Toutes les voix d'une leçon sont mêlées dans un seul fichier. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota. L'outil n'est pas dans le dépôt : [REPRISE.md](REPRISE.md) explique comment s'en servir. L'adresse de chaque voix porte l'empreinte du fichier, pour qu'un téléphone ne rejoue pas une ancienne version.
 
 1. `node tools/videos.mjs --texte <id>` donne le texte à lire.
-2. Range l'audio dans `videos/<id>-<voix>.mp3` et l'heure de chaque mot dans `content/videos/<id>-<voix>.mots.json`, où `<voix>` est `homme` ou `femme`. `python3 tools/transcrire.py <id>-<voix>` calcule ces heures si tu ne les as pas. Les images se recalent toutes seules.
+2. Range l'audio dans `videos/<id>-homme.mp3` et l'heure de chaque mot dans `content/videos/<id>-homme.mots.json`. `python3 tools/transcrire.py <id>-homme` calcule ces heures si tu ne les as pas. Les images se recalent toutes seules.
 3. `node tools/videos.mjs --plan` vérifie que la voix suit le texte, puis `npm run build`. Le crédit est en bas de page (`FOOT` dans `src/app.js`).
 
 `npm test` a besoin de Playwright. Si Playwright est installé globalement, indique son dossier dans `NODE_PATH`. `node tools/smoke.mjs 0/4` ne teste qu'une page sur quatre : quatre parts lancées ensemble couvrent tout, plus vite.

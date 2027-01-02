@@ -41,7 +41,7 @@
       "dit": [
         "C'est le treize décembre, le jour de la raclette party au Raclette Palace. D'habitude, l'assistant reçoit douze demandes par minute. Ce matin, {cent vingt|120}.",
         "Les réponses arrivent en retard, puis plus du tout.",
-        "Albert a prévu le coup : il achète plus de capacité chez Claude.",
+        "[albert] C'est bon, j'avais prévu le coup. J'achète plus de capacité chez Claude.",
         "Il paie. Il attend. Et rien ne change.",
         "Alors, qu'est-ce qui bloque ?"
       ],
@@ -495,7 +495,8 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "À la raclette party suivante, Albert n'achète rien. Il recompte ses seaux la semaine d'avant.",
+        "À la raclette party suivante, Albert n'achète rien.",
+        "[albert] Ce coup-ci, je recompte mes seaux une semaine avant.",
         "Retiens la règle : avant d'acheter quoi que ce soit, trouve le seau le plus lent."
       ],
       "blocs": [
@@ -514,7 +515,7 @@
               "g": "jauge",
               "c": "turq",
               "nom": "On recompte",
-              "a": "Il recompte ses"
+              "a": "Je recompte mes"
             }
           ]
         },

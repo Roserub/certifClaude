@@ -55,29 +55,32 @@
       "titre": "Mars 2028",
       "mot": "Le problème",
       "dit": [
-        "Un client du Raclette Palace demande jusqu'à quand son bon cadeau est valable. L'assistant répond : mars deux mille vingt-huit. C'est faux. C'est mars deux mille vingt-sept.",
-        "Claude a encore inventé, dit Virginie. Albert ajoute une consigne : vérifie bien les dates.",
+        "[client] Bonjour. Mon bon cadeau du Raclette Palace, il est valable jusqu'à quand ?",
+        "[claude] Jusqu'en mars deux mille vingt-huit.",
+        "C'est faux. C'est mars deux mille vingt-sept.",
+        "[virginie] Claude a encore inventé un truc.",
+        "[albert] Ok, j'ajoute une consigne : vérifie bien les dates.",
         "Le lendemain, même erreur. Le jour d'après, encore.",
         "Alors, quand la réponse est fausse, où est la vraie panne ?"
       ],
       "blocs": [
         {
           "t": "fil",
-          "a": "L'assistant répond mars",
+          "a": "Jusqu'en mars deux",
           "items": [
             {
               "qui": "Assistant",
               "cote": "g",
               "c": "rose",
               "txt": "Valable jusqu'en mars 2028",
-              "a": "L'assistant répond mars"
+              "a": "Jusqu'en mars deux"
             },
             {
               "qui": "Albert",
               "cote": "d",
               "c": "turq",
               "txt": "Consigne : « vérifie bien les dates »",
-              "a": "albert ajoute"
+              "a": "J'ajoute une"
             },
             {
               "qui": "Assistant",
@@ -93,7 +96,7 @@
           "txt": "Jusqu'à quand ?",
           "c": "jaune",
           "a": "",
-          "fin": "L'assistant répond mars"
+          "fin": "Jusqu'en mars deux"
         },
         {
           "t": "gros",
@@ -228,7 +231,9 @@
       "dit": [
         "Il y a une question qui fait gagner des heures.",
         "Imprime exactement ce que Claude a reçu. Donne la feuille à Léon, qui connaît tout sur les bons cadeaux. Avec cette feuille seulement, est-ce qu'il est possible de répondre juste ?",
-        "Si la feuille dit deux mille vingt-huit, Léon dira deux mille vingt-huit. Alors ce n'est pas Claude.",
+        "Si la feuille dit deux mille vingt-huit, Léon dira deux mille vingt-huit.",
+        "[leon] Moi, je lis ce qu'on me donne, hein.",
+        "Alors ce n'est pas Claude.",
         "Si la feuille est complète et juste, et que Claude se trompe quand même, là, tu peux le regarder de travers."
       ],
       "blocs": [
@@ -314,7 +319,9 @@
         "2-mesurer-un-taux-pas-un-exemple"
       ],
       "dit": [
-        "Albert corrige, il essaie une fois, ça marche. Réparé ? Pas si vite.",
+        "Albert corrige, il essaie une fois.",
+        "[albert] Voilà, ça marche. C'est réparé.",
+        "Pas si vite.",
         "Un robinet qui goutte une fois sur dix, tu le regardes cinq secondes, et tu ne vois rien. Tu as plus d'une chance sur deux de rater la goutte.",
         "Donc on rejoue la même demande trente fois, et on compte. Six ratés avant, zéro après. Là, tu commences à y croire.",
         "Trente essais sans raté, ça veut dire : au pire, une fois sur dix. Pour être plus sûr, il en faut cent."
@@ -769,7 +776,9 @@
         "le-refusal-et-l-ancrage-rate"
       ],
       "dit": [
-        "Un client pose une question bizarre, et Claude refuse. C'est un refusal. Ensuite, le client demande juste l'heure de la raclette. Refusé aussi !",
+        "Un client pose une question bizarre, et Claude refuse. C'est un refusal. Ensuite, le client change de sujet.",
+        "[client] Et sinon, la raclette, c'est à quelle heure ?",
+        "Refusé aussi !",
         "Pourquoi ? La question bizarre est restée dans la conversation, et elle repart à chaque fois. Retire-la, et tout redevient normal.",
         "Autre confusion : la réponse n'est pas dans les documents. Le document manquait ? Ajoute-le. Il existait, et on ne l'a pas trouvé ? Répare la recherche. Claude l'avait, et il a dit autre chose ? Demande-lui de citer.",
         "Trois pannes, trois réparations. Et aucune ne se règle en écrivant « fais attention »."
@@ -849,20 +858,22 @@
       "dit": [
         "Dans une longue conversation, une erreur du début devient une vérité à la fin. Lue une fois, recopiée, résumée.",
         "Et le résumé automatique, la compaction, peut aussi perdre une règle en route. Compare toujours avec les premiers messages.",
-        "Avec plusieurs agents, c'est le téléphone arabe. Virginie demande : les fromages fumés vendus en France. Le chef transmet : les fromages vendus. L'agent travaille très bien, sur la mauvaise question.",
+        "Avec plusieurs agents, c'est le téléphone arabe.",
+        "[virginie] Je veux les fromages fumés vendus en France.",
+        "Le chef transmet : les fromages vendus. L'agent travaille très bien, sur la mauvaise question.",
         "Donc avant de gronder un agent, lis la consigne qu'on lui a donnée."
       ],
       "blocs": [
         {
           "t": "chaine",
-          "a": "virginie demande",
+          "a": "Je veux les",
           "items": [
             {
               "g": "toi",
               "c": "turq",
               "nom": "Virginie",
               "sous": "fumés, en France",
-              "a": "virginie demande"
+              "a": "Je veux les"
             },
             {
               "g": "claude",
@@ -885,7 +896,7 @@
           "txt": "L'erreur devient une vérité",
           "c": "jaune",
           "a": "",
-          "fin": "virginie demande"
+          "fin": "Je veux les"
         },
         {
           "t": "terme",
@@ -893,7 +904,7 @@
           "sous": "le résumé automatique",
           "c": "jaune",
           "a": "la compaction peut",
-          "fin": "virginie demande"
+          "fin": "Je veux les"
         }
       ],
       "nomme": {

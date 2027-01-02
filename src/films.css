@@ -8,3 +8,7 @@
 .vp:not(.joue) .v-film *{animation-play-state:paused!important}
 .vp[data-film] .v-pluie{display:none}
 @media(prefers-reduced-motion:reduce){.v-film *{animation:none!important}}
+/* Qui parle, dans un film : la bouche bouge (v-bouche : video.css), et s'arrête avec la lecture. */
+.f-qui.voix :is(.b-ok,.b-mal){transform-box:fill-box;transform-origin:50% 0;animation:v-bouche .34s ease-in-out infinite alternate}
+.vp:not(.joue) .f-qui.voix *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.f-qui.voix *{animation:none!important}}

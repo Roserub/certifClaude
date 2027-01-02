@@ -59,7 +59,7 @@
         "Un matin, le site est en panne.",
         "Albert remonte le fil : l'agent a envoyé son travail directement sur main, la branche de production.",
         "Pourtant, c'était écrit dans ses consignes, en majuscules : ne jamais toucher à main.",
-        "Alors, pourquoi il l'a fait ?"
+        "[albert] Je l'avais mis en majuscules, pourtant. Pourquoi il l'a fait quand même ?"
       ],
       "blocs": [
         {
@@ -96,7 +96,7 @@
               "txt": "NE JAMAIS toucher à main",
               "c": "rose",
               "a": "Pourtant",
-              "barre": "Alors pourquoi"
+              "barre": "Pourquoi il l'a"
             }
           ]
         }
@@ -185,7 +185,7 @@
         "Pour empêcher, il faut un gardien. Il a trois listes.",
         "Deny : interdit. Ask : demande d'abord. Allow : tu peux passer.",
         "Il les lit toujours dans cet ordre, et il s'arrête à la première qui répond.",
-        "Albert se croit malin. Il interdit tout {a w s|AWS}, sauf une petite commande qui ne fait que lister des fichiers.",
+        "[albert] Bon, j'interdis tout {a w s|AWS}, sauf une petite commande qui fait juste lister des fichiers.",
         "Et la petite commande est bloquée, elle aussi.",
         "Son exception était sur la liste allow. Le gardien ne l'a jamais lue : il s'est arrêté à deny.",
         "Ce n'est pas la règle la plus précise qui gagne, c'est la première liste."
@@ -228,12 +228,12 @@
         },
         {
           "t": "code",
-          "a": "Il interdit tout",
+          "a": "j'interdis tout",
           "items": [
             {
               "txt": "deny   aws *",
               "c": "rose",
-              "a": "Il interdit tout"
+              "a": "j'interdis tout"
             },
             {
               "txt": "allow  aws s3 ls",
@@ -386,7 +386,8 @@
         "{Don't ask|dontAsk} a l'air permissif. C'est l'inverse : ne me demande pas, refuse. Claude lit le dossier et fait ce qui est prévu d'avance, rien d'autre.",
         "Et {bypass permissions|bypassPermissions} ouvre presque tout.",
         "Voilà notre panne ! Un soir, une installation était refusée, et quelqu'un a activé ce mode pour que ça passe.",
-        "C'est passé. Main aussi.",
+        "[albert] Ah, c'est passé.",
+        "Oui. Main aussi.",
         "Même dans ce mode, une ligne sur la liste deny aurait encore bloqué. Il n'y en avait pas : il n'y avait qu'un panneau."
       ],
       "blocs": [

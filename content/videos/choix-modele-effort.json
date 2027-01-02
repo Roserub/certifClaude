@@ -51,7 +51,8 @@
       "mot": "Le problème",
       "dit": [
         "Au Raclette Palace, Claude lit les demandes de remboursement. Dix mille par mois.",
-        "Albert a trouvé un modèle dix fois moins cher. La facture passe de deux cents dollars à vingt. Virginie est ravie.",
+        "[albert] Je nous ai trouvé un modèle dix fois moins cher.",
+        "La facture passe de deux cents dollars à vingt. Virginie est ravie.",
         "Un mois plus tard, le service client demande un renfort. Il croule sous les dossiers à refaire.",
         "Le petit modèle se trompait une fois sur dix. Et chaque erreur, une personne la reprend à la main.",
         "Alors, combien a coûté l'économie ?"
@@ -297,7 +298,8 @@
       "dit": [
         "Avant de changer de cuisinier, il y a plus simple. Demande au même de prendre son temps.",
         "Ce bouton existe : c'est l'effort. Tout en bas, low, il va droit au but. Plus haut, il réfléchit davantage, et il utilise plus ses outils.",
-        "Alors, on le met à fond ? Regarde les devis.",
+        "[albert] Alors on le met à fond, du coup ?",
+        "Regarde d'abord les devis.",
         "Si une erreur coûte un dollar, le réglage le moins cher est low. Pas la peine de polir.",
         "Si elle coûte huit dollars, c'est high qui gagne.",
         "Et à cinquante dollars l'erreur, il faut monter encore, à {x high|xhigh}.",
@@ -564,8 +566,9 @@
       "titre": "Un seul, bien réglé",
       "mot": "Routing",
       "dit": [
-        "Du coup, Albert dessine une cuisine de six modèles, avec un chef qui répartit.",
-        "Léon l'arrête : est-ce que ça bat un seul modèle, bien réglé ? C'est toujours la première comparaison à faire.",
+        "[albert] J'ai imaginé une cuisine avec six modèles, et un chef qui répartit le boulot.",
+        "[leon] D'accord. Et c'est mieux qu'un seul modèle bien réglé ?",
+        "C'est toujours la première comparaison à faire.",
         "Le meilleur partage est souvent le plus bête. Une porte pour les réservations, une porte pour les allergies. C'est le routing.",
         "La page qui résume un ticket appelle Haiku. Celle qui analyse une panne appelle Opus. Personne ne devine rien, puisque la porte le dit déjà."
       ],
@@ -682,7 +685,8 @@
         "plafonner-un-agent"
       ],
       "dit": [
-        "Léon veut une garantie : jamais plus de deux mille tokens par réponse. Albert met l'effort au minimum.",
+        "[leon] Moi, je veux une garantie. Jamais plus de deux mille tokens par réponse.",
+        "Albert met l'effort au minimum.",
         "Le lendemain, un dossier compliqué en a pris trois mille.",
         "Dire à quelqu'un, fais vite, ce n'est pas lui fixer une limite. L'effort est une tendance.",
         "On peut lui montrer un compteur qui descend : c'est le task budget. Il ralentit de lui-même, le plus souvent. Mais ça reste une indication.",
@@ -853,7 +857,8 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "Virginie a repris le grand modèle pour les remboursements. La facture est plus haute, et elle dépense moins.",
+        "Virginie a repris le grand modèle pour les remboursements.",
+        "[virginie] Donc là, la facture est plus haute, et je dépense moins. D'accord.",
         "Retiens la règle : barre ce qui dépasse une limite, puis compare le prix du travail réussi, pas celui de l'essai."
       ],
       "blocs": [
@@ -872,7 +877,7 @@
               "g": "courbe",
               "c": "turq",
               "nom": "Dépense plus basse",
-              "a": "et elle dépense"
+              "a": "et je dépense"
             }
           ]
         },

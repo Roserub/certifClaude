@@ -300,8 +300,10 @@ function palace() {
   ambiance('hall', [['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
   const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[() => (S.hotel ? "Voir l'hôtel allumé" : "Allume l'hôtel"), versZone], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
   $('.ambiance', main).classList.add('plein');
-  cleanup = () => film.arrete();
+  cleanup = () => film.arrete(); noter(PALACE, film);
 }
+/* Aperçu « Dialogues » : la barre de notes, en bas de chaque leçon (notes.js). */
+const noter = (id, film) => PILOTE || NOTES.barre({ id, ordre: LIEUX, titre, /* passer d'une leçon à l'autre ouvre les leçons, sans devoir allumer l'hôtel d'abord */ lien: (m) => { if (!S.hotel) { S.hotel = 1; save(); } return lien(m); }, film, V: D.videos?.[id], ou: main });
 
 /* ---------- Accueil ---------- */
 const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i]));
@@ -559,6 +561,7 @@ function moduleView(id, anchor) {
     end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();
   peins(main); S.read[id] ??= Date.now(); reveal();
+  noter(id, film);
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
   goAnchor = (k) => { if (k === 'qcm') return ouvre ? ouvre('questions') : $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return ouvre ? ouvre('cartes') : $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { ouvre?.('detail'); enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
