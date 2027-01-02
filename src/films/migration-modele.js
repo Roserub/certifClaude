@@ -470,7 +470,7 @@
         + IN(W / 2, tel ? 96 : 96, k.baseline - 0.4, terme('Baseline', 'ta référence de coût et de longueur', AM, tel ? 420 : 440), 'stamp', { z: k.grave - 0.5 })
         + IN(tel ? 380 : 880, tel ? 500 : 354, k.alertes, K(0, 0, 0.8, F('M-34 30C-20 20-30-26 0-30C30-26 20 20 34 30z', U('or'), ct(3.5)) + C(0, 40, 8, U('or'), ct(3))) + G(tel ? -60 : -90, tel ? 58 : 60, pastille('sinon, vieilles alertes', RG, 19)), 'pop', { z: k.grave - 0.3 })
         + IN(W / 2, tel ? 96 : 96, k.retrait - 0.2, pastille(tel ? 'Retrait annoncé : rester|n’est plus un choix' : 'Retrait annoncé : rester n’est plus un choix', RG, 27), 'stamp')
-        + IN(tel ? 120 : 680, y(0) + (tel ? 34 : 0), k.retrait, L(`M${tel ? -96 : -180} 0H${tel ? 336 : 180}`, RG, 9) + G(tel ? 340 : 190, 0, ko(24)), 'etire'),
+        + IN(tel ? 120 : 680, y(0) + (tel ? 34 : 0), k.retrait, L(`M${tel ? -96 : -180} 0H${tel ? 336 : 180}`, RG, 9), 'etire') + IN(tel ? 450 : 870, y(0) + (tel ? 34 : 0), k.retrait + 0.4, ko(24), 'stamp'),
     };
   };
 
