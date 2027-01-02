@@ -1,7 +1,8 @@
 {
 "adr-01": 8, "adr-02": 8, "adr-03": 12, "adr-05": 12, "adr-10": 12, "adr-11": 5, "adr-13": 8, "adr-14": 12,
 "ancrage-02": 12, "ancrage-03": 8, "ancrage-04": 8, "ancrage-05": 12, "ancrage-08": 8, "ancrage-09": 20,
-"archi-01": 27, "archi-02": 12, "archi-04": 8, "archi-05": 18, "archi-07": 27, "archi-13": 8,
+"archi-01": 27, "archi-02": 12, "archi-04": 8, "archi-05": 18, "archi-07": 27, "archi-13": 8, "archi-18": 8,
+"valeur-01": 18, "valeur-02": 8, "valeur-03": 14, "valeur-04": 18, "valeur-05": 8,
 "biais-01": 8, "biais-02": 12, "biais-03": 16, "biais-04": 8, "biais-05": 12, "biais-06": 12, "biais-09": 16,
 "mcpp-03": 8, "mcpp-05": 8, "mcpp-06": 12, "mcpp-16": 12, "mcpp-17": 8,
 "choix-01": 8, "choix-03": 8, "choix-04": 18, "choix-07": 8, "choix-08": 12, "choix-09": 12,
