@@ -38,6 +38,15 @@ if (!part) {
   }
   await p.close();
 }
+/* Installer en application : la section de l'accueil et la carte du menu n'apparaissent que si le navigateur le permet, et partent une fois l'application installée. */
+if (!part) {
+  const p = await b.newPage(); await p.goto(url); await p.waitForSelector('section.installe', { state: 'attached' });
+  const vus = () => p.$$eval('[data-inst]', (l) => l.filter((x) => getComputedStyle(x).display !== 'none').length);
+  const avant = await vus(); await p.evaluate(() => { const x = new Event('beforeinstallprompt'); x.prompt = () => {}; x.userChoice = Promise.resolve({}); dispatchEvent(x); });
+  const pendant = await vus(); await p.evaluate(() => dispatchEvent(new Event('appinstalled')));
+  if ([avant, pendant, await vus()].join() !== '0,2,0') { bad++; console.log('installation : blocs affichés avant, pendant, après', avant, pendant, await vus()); }
+  await p.close();
+}
 /* La correction d'un examen blanc arrive repliée : la question ne se construit qu'à l'ouverture. */
 if (!part) {
   const p = await b.newPage(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', JSON.stringify({ v: 1, hotel: 1, exams: [{ id: 'architecte-1', t: Date.now(), g: 0, n: 70, a: {}, used: 60, seed: 1 }] })));
