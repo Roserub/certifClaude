@@ -645,7 +645,7 @@
   "term": "Failure cohort",
   "fr": "cohorte d'échecs",
   "def": "Groupe d'échecs qui partagent un trait, comme un tenant, un outil ou une version. Il révèle une cause systémique.",
-  "m": "monitoring"
+  "m": "traces"
  },
  {
   "term": "Fairness metrics",
@@ -897,7 +897,7 @@
   "term": "Lift",
   "fr": "facteur de sur-représentation",
   "def": "Taux d'échec d'une cohorte divisé par le taux d'échec global. À 3, la cohorte échoue trois fois plus que la moyenne.",
-  "m": "monitoring"
+  "m": "traces"
  },
  {
   "term": "LLM-as-judge",
@@ -1533,7 +1533,7 @@
   "term": "Tail sampling",
   "fr": "échantillonnage après coup",
   "def": "Décider de garder une trace une fois terminée, pour conserver les erreurs et les cas lents.",
-  "m": "monitoring"
+  "m": "traces"
  },
  {
   "term": "Taint tracking",
