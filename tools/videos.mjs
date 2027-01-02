@@ -77,7 +77,9 @@ function lecture(id, qui, dossier) {
     const blocs = cale(p.blocs); if (blocs[0].t === 'rideau') blocs[0].txt = ecrit(p.dit[0]).replace(/\.$/, ''); for (const q of blocs) if (q.t === 'gros' && q.fin != null) blocs.filter((b) => ['cartes', 'rang', 'chaine', 'code'].includes(b.t) && (b.a ?? debut[k]) < q.fin).forEach((b) => { b.a = Math.max(b.a ?? 0, Math.min(...b.items.map((x) => x.a ?? b.a ?? debut[k]))); });
     for (const b of blocs) if (b.t === 'terme') b.a = sec(Math.max(debut[k], Math.min(b.a ?? debut[k], Math.min(b.fin ?? Infinity, debut[k + 1] ?? M.duree) - TERME)));
     const R = film?.[p.titre];
-    return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs, ...(R && { k: Object.fromEntries(Object.entries(R).map(([c, r]) => [c, heure(r)])) }) };
+    /* « a|b » : le premier repère que le texte contient, pour qu'un film suive une réplique réécrite. */
+    const auChoix = (r) => { const L = r.split('|'); for (const x of L.slice(0, -1)) { try { return heure(x); } catch { /* au suivant */ } } return heure(L.at(-1)); };
+    return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs, ...(R && { k: Object.fromEntries(Object.entries(R).map(([c, r]) => [c, auChoix(r)])) }) };
   });
   /* Un titre de plan changé laisserait son film sans repères : on le dit tout de suite. */
   const perdus = Object.keys(film || {}).filter((t) => !V.plans.some((p) => p.titre === t)); if (perdus.length) throw new Error(`film ${id} : plan(s) introuvable(s) « ${perdus.join(' », « ')} »`);
