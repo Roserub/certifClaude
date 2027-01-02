@@ -158,8 +158,8 @@ globalThis.BATIMENTS = (() => {
     else if (seuil) peins(lisse(clair, 0.1, 0.24), 0.44 + 0.4 * clair); /* le bord d'une lumière, sauf sur un panneau noir */
     p[i] = 255 * C[0]; p[i + 1] = 255 * C[1]; p[i + 2] = 255 * C[2]; p[i + 3] = 255 * m;
   }
-  function photo(plan, courant = 1, k = 2.2) {
-    const cle = [plan, courant, k].join(); if (faites[cle]) return faites[cle];
+  /* La toile développée, pas encore encodée. */
+  function developpe(plan, courant, k) {
     const { l, h } = PLANS[plan], W = Math.round((l + 2 * MARGE) * k), H = Math.round((h + MARGE) * k), toile = (w, x) => Object.assign(document.createElement('canvas'), { width: w, height: x }), [ca, ce] = [toile(W, H), toile(W, H)], a = ca.getContext('2d', { willReadFrequently: true }), e = ce.getContext('2d', { willReadFrequently: true });
     let g = 4242; e.fillRect(0, 0, W, H); a.scale(k, k); e.scale(k, k); peint(a, e, { plan, x: MARGE, cote: 1 }, h + MARGE, () => (g = (g * 16807) % 2147483647) / 2147483647);
     const da = a.getImageData(0, 0, W, H), de = e.getImageData(0, 0, W, H).data, p = da.data, feu = new ImageData(W, H), q = feu.data, sombre = courant < COURANT;
@@ -170,7 +170,17 @@ globalThis.BATIMENTS = (() => {
     /* Éteint, un trait sombre le détache du décor, comme les autres objets dessinés. */
     if (sombre) { const c = toile(W, H), y = c.getContext('2d'); y.drawImage(ca, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#150a2c'; y.fillRect(0, 0, W, H); for (let w = 0; w < 12; w++) x.drawImage(c, Math.cos(w * Math.PI / 6) * 2 * k, Math.sin(w * Math.PI / 6) * 2 * k); }
     x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }
-    return (faites[cle] = { url: o.toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
+    return o;
   }
-  return { PLANS, peint, photo };
+  function photo(plan, courant = 1, k = 2.2) {
+    const cle = [plan, courant, k].join(), { l, h } = PLANS[plan];
+    return (faites[cle] ||= { url: developpe(plan, courant, k).toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
+  }
+  /* Les vignettes des listes : l'encodage se fait à côté (toBlob), il pesait les deux tiers du temps de peinture. « prete » donne l'adresse d'une vignette déjà faite. */
+  const petites = {}, demandes = {}, prete = (plan, courant, k) => petites[[plan, courant, k].join()];
+  function vignette(plan, courant, k) {
+    const cle = [plan, courant, k].join();
+    return (demandes[cle] ||= new Promise((ok) => developpe(plan, courant, k).toBlob((b) => ok((petites[cle] = URL.createObjectURL(b))), 'image/webp', 0.92)));
+  }
+  return { PLANS, peint, photo, vignette, prete };
 })();

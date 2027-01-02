@@ -91,6 +91,28 @@ const DRAPEAUX = Object.fromEntries(Object.entries({
 }).map(([k, d]) => [k, `<svg class="drapeau" viewBox="0 0 60 40" aria-hidden="true">${d}</svg>`]));
 const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${DRAPEAUX[k]}${t}<small>${x}</small></button>`).join('')}</div>`;
 const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
+/* ---------- Installer en application ---------- */
+/* Une section à part sur l'accueil et une carte dans le menu, avec ce que ça donne sur un PC et sur un téléphone. Rien ne s'affiche tant que le navigateur
+   n'a pas dit que l'installation est possible, ni une fois l'application installée. */
+const INSTALL = (() => {
+  let ev = null; const possible = () => !!ev && !matchMedia('(display-mode:standalone)').matches, cache = () => (possible() ? '' : ' hidden');
+  const peint = () => $$('[data-inst]').forEach((x) => { x.hidden = !possible(); });
+  addEventListener('beforeinstallprompt', (x) => { x.preventDefault(); ev = x; peint(); }); addEventListener('appinstalled', () => { ev = null; peint(); dit('Installée. La ville tient dans ta poche.'); });
+  /* Un refus ne masque rien si le navigateur repropose aussitôt : la demande utilisée est lâchée avant d'attendre la réponse, la nouvelle la remplace. */
+  document.addEventListener('click', async (x) => { if (!ev || !x.target.closest('[data-installer]')) return; const demande = ev; ev = null; demande.prompt(); await demande.userChoice; peint(); });
+  const logo = '<img src="icons/icone-192.png" alt="">', vides = (n) => '<i></i>'.repeat(n);
+  const ecrans = () => `<div class="ecrans" aria-hidden="true"><div class="pc"><div class="pc-ecran">
+      <div class="pc-fen"><p>${logo}<span>Claude City Certified</span>${vides(3)}</p><img src="icons/ecran-large.jpg" alt="" loading="lazy"></div>
+      <p class="pc-barre">${vides(2)}${logo}${vides(2)}</p></div><b></b></div>
+    <div class="tel"><div class="tel-grille">${vides(3)}<span>${logo}<small>Claude City</small></span>${vides(3)}</div><p class="tel-dock">${vides(3)}</p></div></div>`;
+  /* Sous le bouton, de quoi rassurer avant d'installer : le code se lit. */
+  const bouton = '<div class="inst-acte"><button class="btn pri" data-installer>Installer sur cet appareil</button><a class="inst-code" href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.400.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.200-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.200-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.013 8.013 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></svg><span>Open source : le code est sur GitHub</span></a></div>';
+  return {
+    section: () => (FRAMED ? '' : `<section class="installe" data-inst${cache()} aria-labelledby="inst-t"><h2 id="inst-t">Installer en tant qu'application</h2><p>L'icône sur ton écran d'accueil ou dans ta barre des tâches, et la ville en plein écran. Sans réseau, tu gardes les leçons écrites, les questions et les vidéos déjà regardées.</p>${ecrans()}${bouton}</section>`),
+    carte: () => (FRAMED ? '' : `<section class="inst-menu" data-inst${cache()}><h3>Installer en tant qu'application</h3>${ecrans()}${bouton}</section>`),
+  };
+})();
+
 /* ---------- Menu ---------- */
 /* Le menu ne répète pas les gros boutons de l'accueil (séance, examens, cartes, fiches) : il garde la progression, le programme, le glossaire (la barre du haut le cache sur téléphone et sur les écrans étroits) et les réglages, puis le cours, bien à part. */
 const ENTREES = [['progression', 'Ma progression', 'Exporter, importer', 'M8 4v13M4 13l4 4 4-4M16 20V7M12 11l4-4 4 4'], ['programme', 'Programme officiel', 'Les objectifs des examens', 'M11 6h9M11 12h9M11 18h9M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17'], ['glossaire', 'Glossaire', "Les mots de l'examen", 'M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5C17 4.5 14 4.8 12 6.5zM12 6.5V20']];
@@ -98,6 +120,7 @@ function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<div class="side-tete"><h2>Menu</h2><button class="btn sm" data-ferme>Fermer</button></div>
     <div class="reglages">${ENTREES.map(([k, t, d, trait]) => `<a class="nl rang" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${trait}"/></svg><span>${t}<small>${d}</small></span></a>`).join('')}
+    ${INSTALL.carte()}
     ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}
     <p class="seg-t" id="seg-exam">Examen préparé</p>
     <div class="seg" role="group" aria-labelledby="seg-exam">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
@@ -113,7 +136,7 @@ side.addEventListener('click', (ev) => {
   const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
   const c = ev.target.closest('[data-chill]'); if (c) { S.chill = c.dataset.chill === '1'; save(); drawSide(); return; }
   const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (route()[0] === 'programme') history.replaceState(null, '', '#/programme'); if (['', 'fiches', 'programme'].includes(route()[0]) || route().join('/') === 'flashcards') render(); return; }
-  if (ev.target.closest('a,[data-ferme]')) closeMenu();
+  if (ev.target.closest('a,[data-ferme],[data-installer]')) closeMenu();
 });
 const menus = $$('[data-menu]'); let scrim;
 const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
@@ -323,12 +346,15 @@ const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ espace: true, q: m
 /* Un bâtiment vaut la part de ses fenêtres allumées. Sans bonne réponse, il reste noir, enseigne comprise : ouvrir une leçon n'allume rien. « veille » : les rares lumières voulues la nuit (batiments-lecons.js). */
 const part = (m) => { if (m === PALACE) return S.hotel ? 1 : 0; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, BATIMENTS.PLANS[LECONS_BAT[m]]?.veille || 0); }, niveaux = () => LIEUX.map(part);
 /* Le bâtiment d'une leçon en petit, avec les lumières gagnées. Tous à la même échelle ; la place du halo déborde sur les voisins. */
-/* La photo n'est peinte que lorsqu'elle approche de l'écran, et par petites fournées : cinquante d'un coup figeaient le téléphone plusieurs secondes. */
-const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" style="--l:${l + 2 * k};--h:${haut + k}">`; };
+/* Les photos sont toutes peintes dès que la page est là, par petites fournées dans l'ordre de la page (cinquante d'un coup figeaient le téléphone plusieurs secondes). N'attendre que l'approche de l'écran les faisait surgir pendant le défilement. */
+const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" decoding="sync" style="--l:${l + 2 * k};--h:${haut + k}">`; };
 const aPeindre = []; let peintre = 0;
-const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 12) { const x = aPeindre.shift(); if (x.isConnected) x.src = BATIMENTS.photo(LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75).url; } peintre = aPeindre.length ? setTimeout(peindre, 30) : 0; };
-const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); aPeindre.push(x.target); } if (aPeindre.length && !peintre) peintre = setTimeout(peindre, 0); }, { rootMargin: '300px 100px' });
-const peins = (zone) => $$('img[data-bati]:not([src])', zone).forEach((x) => OEIL.observe(x));
+const cliche = (x) => [LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75];
+const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 8) { const x = aPeindre.shift(); if (x.isConnected) BATIMENTS.vignette(...cliche(x)).then((u) => { x.src = u; }); } peintre = aPeindre.length ? setTimeout(peindre, 16) : 0; };
+/* Celle qu'on approche en défilant passe devant les autres. */
+const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); const i = aPeindre.indexOf(x.target); if (i > 0) aPeindre.unshift(...aPeindre.splice(i, 1)); } }, { rootMargin: '300px 100px' });
+/* Déjà peintes, elles se posent tout de suite. Les autres attendent un instant : la page et la ville passent d'abord. */
+const peins = (zone) => { for (const x of $$('img[data-bati]:not([src])', zone)) { const u = BATIMENTS.prete(...cliche(x)); if (u) x.src = u; else { aPeindre.push(x); OEIL.observe(x); } } peintre ||= setTimeout(peindre, 200); };
 let CITE = null, accueil = null;
 /* Tant que l'hôtel est éteint, toucher une leçon ne l'ouvre pas : la caméra glisse jusqu'à l'hôtel, une souris dessinée va dessus et l'étiquette dit « Celui-là en premier ». « envoi » : une leçon demandée depuis une autre page, qui ramène d'abord ici. */
 let montreHotel = null, envoi = false, souris = null;
@@ -382,9 +408,10 @@ function home() {
       <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard acquise', 'flashcards acquises')} sur ${cartes.length}</span></a>
       <a class="jouet" href="#/examens-blancs">${signe('sablier', { c: 'turq' })}<b>Examen blanc</b><span>${S.exams.length ? `Meilleur score : ${pct(Math.max(...S.exams.map((r) => r.g / r.n)))}` : '70 questions, 120 minutes, en anglais'}</span></a>
       ${[['examen', 'boussole', 'orange', "L'examen en clair", 'Le format, le seuil et tes deux heures'], ['fiches', 'liste', 'turq', 'Fiches de révision', 'Une par leçon, à relire la veille'], ['glossaire', 'livre', 'violet', 'Glossaire', "Les mots de l'examen, expliqués"]].map(([k, n, c, t, d]) => `<a class="jouet" href="#/${k}">${signe(n, { c })}<b>${t}</b><span>${d}</span></a>`).join('')}</div></div>
+    ${INSTALL.section()}
     <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="rangee" aria-hidden="true">${ms.map(batisse).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${batisse(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
-    <h2>Ta progression</h2><p>${GARDEE}</p><div id="prog"></div>${INSTALL.bouton()}${FOOT}`;
-    $('#prog', bas).replaceWith(blocProgression(() => accueil())); INSTALL.branche($('#inst', bas)); peins(bas);
+    <h2>Ta progression</h2><p>${GARDEE}</p><div id="prog"></div>${FOOT}`;
+    $('#prog', bas).replaceWith(blocProgression(() => accueil())); peins(bas);
   }
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
   secteur(); reveal(); let parti = false;
@@ -485,7 +512,7 @@ const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] }
 function plusLoin(id) {
   const blocs = (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs), cites = blocs.flatMap((b) => (b.t === 'plusloin' ? b.items.map((x) => x.vers) : b.t === 'renvoi' ? [b.vers] : []));
   const l = [...new Set(cites)].filter((m) => m !== id && D.mods[m] && LECONS_BAT[m]); if (!l.length) return '';
-  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt=""></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
+  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt="" decoding="sync"></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
 }
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
@@ -999,12 +1026,6 @@ if (!calm()) setInterval(() => {
   if (document.hidden) return; const a = $$('.eteint:not(:disabled)', main).filter((x) => { const b = x.getBoundingClientRect(); return b.width && b.top > 40 && b.bottom < innerHeight; });
   if (a.length) { const x = pick(a); x.classList.add('clin'); setTimeout(() => x.classList.remove('clin'), 1100); }
 }, 1700);
-/* Installation sur le téléphone : le navigateur prévient quand elle est possible. */
-const INSTALL = (() => {
-  let ev = null; const posee = () => matchMedia('(display-mode:standalone)').matches, peint = (b) => { if (b) b.hidden = !ev || posee(); };
-  addEventListener('beforeinstallprompt', (x) => { x.preventDefault(); ev = x; peint($('#inst')); }); addEventListener('appinstalled', () => { ev = null; peint($('#inst')); dit('Installée. La ville tient dans ta poche.'); });
-  return { bouton: () => (FRAMED ? '' : '<p id="inst" hidden><button class="btn">Installer sur cet appareil</button></p>'), branche(b) { if (!b) return; peint(b); $('button', b).onclick = async () => { ev?.prompt(); await ev?.userChoice; ev = null; peint(b); }; } };
-})();
 if (!FRAMED && isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* hors connexion indisponible, le site marche quand même */ }));
   /* Les musiques d'avance, pour le hors-ligne, mais jamais sur le forfait mobile ni en économie de données. */

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="9d578a37fda1">
+<meta name="version" content="fb91f6c7e442">
 <meta name="donnees" content="m-deux-examens:7fb1bf35e06b m-intro:1c06d70ceaed m-modeles:f33fa2d56abb m-messages-api:dda38f0144ba m-tool-use:a108593472ec m-mcp-bases:61d278453041 m-claude-code-bases:da7c2449b10d m-sdk-managed-agents:72fb89037437 m-prompts:1f88d8c970c2 m-contexte-memoire:8ee21168a4ab m-prompt-caching:a66534902b68 m-decouverte-progressive:9bdfbfef34ff m-choix-modele-effort:dc219f99fc37 m-delegation:a568576f96bf m-patterns:5efe1097f400 m-multi-agents:965300b2fac3 m-surfaces-runtimes:4fd40df7369d m-architecture-valeur:f091c5c929f6 m-valeur:d687ac727445 m-connexions:8b1a4cbe2d2c m-rag:35426c2e35d1 m-ancrage:c963168c5955 m-outils-moindre-privilege:d009dabbe631 m-identite-secrets:6bffaad4df58 m-fiabilite:1218a4c9a53f m-execution-durable:fbd228c555f9 m-debit-capacite:19d674128bba m-latence:32a7648740f0 m-cout:65eb5f00150d m-mcp-production:91d5189f2038 m-evals:f7b96c673806 m-juge-llm:96878fef593a m-experiences:8c478f424f7a m-changements:3e7b20592a2d m-migration-modele:160a17bf25df m-telemetrie:36efdffe5106 m-monitoring:f67a76bb44b5 m-traces:7c6609fcd863 m-diagnostic:76fbdbe9c000 m-incidents:99bc241d5006 m-injection-menaces:044c1a193ef9 m-garde-fous:3da65b523c00 m-hitl:6c85348b0bdc m-risques:188a232522eb m-conformite:add88a15cacb m-biais:fea723ab9325 m-exigences-sla:797b849490db m-adr:2da229e6794a m-handoff:8a4ed8330aeb m-config-entreprise:6932225dec6d m-plugins-distribution:bdc88e20502b m-flotte-parallele:da91169f8205 m-revue-responsabilite:e37fd1ac5a22 m-sans-surveillance:5b1170b92a0e examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:19c00daadeef sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -71,7 +71,7 @@ th,td{text-align:left;vertical-align:top;padding:.65rem .9rem .65rem 0;border-bo
 .top{position:sticky;top:0;z-index:20;height:calc(var(--haut) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--g) 0;display:flex;align-items:center;gap:.35rem;background:var(--bg);transition:background-color .3s}
 .top::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--rose) 18%,var(--orange) 50%,var(--violet) 82%,transparent);opacity:calc(.25 + var(--lum)*.6)}
 .accueil .top{position:fixed;inset:0 0 auto}.accueil .top:not(.pose){background:none}.accueil .top:not(.pose)::after{display:none}
-.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-stretch:112%;font-size:var(--t4);text-decoration:none;margin-right:1rem;white-space:nowrap}.brand svg{width:28px;height:28px}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-stretch:112%;font-size:var(--t4);text-decoration:none;margin-right:1rem;white-space:nowrap}.brand .marque{width:40px;height:40px;flex:none}.brand span{line-height:1;font-size:var(--t3);color:var(--ink);text-shadow:0 0 12px rgb(255 95 162/.65)}.brand small{display:block;margin-top:3px;font-size:var(--t1);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--jaune);text-shadow:0 0 10px rgb(255 176 46/.6)}
 .liens{display:flex;gap:.2rem}.liens a,.top .btn{white-space:nowrap}.liens a{text-decoration:none;font-weight:600;padding:.55rem .75rem;border-radius:10px}.liens a:hover{background:rgb(180 146 255/.14)}.liens a[aria-current=page]{color:var(--lampe)}.accueil .top:not(.pose) .liens a{text-shadow:0 1px 6px #1a0b2e,0 0 2px #1a0b2e}.grow{flex:1}
 /* .btn impose un display : sans cette règle, « hidden » ne cache pas un bouton. */
 .btn[hidden],.b[hidden]{display:none}
@@ -262,6 +262,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 #sound-slot{position:relative;display:inline-flex}.son-dit{position:absolute;top:calc(100% + .4rem);left:50%;translate:-50% -.4rem;white-space:nowrap;background:#fff0e2;color:#2b1040;font-size:var(--t2);font-weight:600;line-height:1;padding:.55rem .8rem;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s}.son-dit.la{opacity:1;translate:-50% 0}
 
 @media(max-width:1340px){.liens a{padding:.55rem .5rem}}
+@media(max-width:1440px){.brand{gap:.4rem;margin-right:.4rem}.brand .marque{width:36px;height:36px}}
 /* Barre du haut : aucun bouton ne sort de l'écran ni ne s'écrase, quels que soient le compteur et la série. Les liens sans place passent à la ligne, hors de vue : « Menu » les garde tous. */
 .top>.brand,.top>.score,.top>.btn,.top>#sound-slot,.top .ic{flex:none}
 @media(min-width:1001px){.top>.grow{display:none}.top>.liens{flex:1;min-width:0;flex-wrap:wrap;align-content:flex-start;row-gap:16px;height:44px;overflow:clip;overflow-clip-margin:6px}}
@@ -281,11 +282,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .cours>.between{margin-bottom:1.1rem}.cours>.between h2{margin-bottom:.4rem}
   .s-fiche,.box.case{padding-left:1.05rem;padding-right:1.05rem}.sit-n .btn{flex:1}.jeu-d{width:100vw;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
 }
-/* Sous 1536, le nom passe sur deux lignes : les liens de l'en-tête gardent leur place. */
-@media(max-width:1535px){.brand span{width:min-content;white-space:normal;line-height:1;font-size:var(--t2)}}
-@media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand svg{width:24px;height:24px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
+@media(max-width:1535px){.brand span{font-size:var(--t2)}}
+@media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand .marque{width:36px;height:36px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
 /* Les quatre boutons et le score doivent tenir à côté du nom sur 360 de large. */
-@media(max-width:380px){.brand span{font-size:var(--t1)}.top .ic{width:38px}}
+@media(max-width:380px){.brand{gap:.3rem}.brand .marque{width:32px;height:32px}.brand span{font-size:var(--t1)}.brand small{letter-spacing:0;font-stretch:100%}.top .ic{width:38px}}
 @media(max-width:345px){.brand span{display:none}}
 /* Flashcards sur un téléphone tenu debout : la carte et ses deux boutons se posent en bas, sous le pouce. */
 @media(max-width:700px) and (min-height:500px){
@@ -345,13 +345,28 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .pied{justify-content:flex-end}.pied .btn{flex:0 1 auto}
 }
 /* Les quartiers : les enseignes des bâtiments de la ville, toujours en couleur ; elles brillent quand une fenêtre est allumée. */
-.bati{display:block;flex:none;width:calc(var(--l)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);max-width:none;margin:calc(-30px*var(--z)) calc(-30px*var(--z)) 0}.bati.noir{filter:brightness(.72) saturate(.75)}.quartiers summary .rangee{--z:.24;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.7rem;margin-top:.8rem}.quartiers summary .mini{grid-row:1/3}
+.bati{display:block;flex:none;width:calc(var(--l)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);max-width:none;margin:calc(-30px*var(--z)) calc(-30px*var(--z)) 0}.bati.noir{filter:brightness(.72) saturate(.75)}img[data-bati]{transition:opacity .2s}img[data-bati]:not([src]){opacity:0}.quartiers summary .rangee{--z:.24;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.7rem;margin-top:.8rem}.quartiers summary .mini{grid-row:1/3}
 /* Sur PC, tout est 10 % plus grand : les tailles sont en rem, le texte suit. Le téléphone ne change pas. */
 @media screen and (min-width:1100px){html{font-size:110%}}
 
 /* La nuit au choix : l'interrupteur du menu et l'annonce, une fois. */
 .side .nuit-m{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem .6rem;border:0;border-radius:9px;background:none;color:inherit;font:inherit;text-align:left;min-height:52px;cursor:pointer}.side .nuit-m:hover{background:var(--surface-2)}.side .nuit-m small{display:block;color:var(--ink-2);font-size:var(--t1)}.nuit-m i{position:relative;flex:none;width:46px;height:26px;border-radius:13px;background:#4a3270;transition:background .2s}.nuit-m i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.nuit-m[aria-checked=true] i{background:var(--violet)}.nuit-m[aria-checked=true] i::after{transform:translateX(20px)}
 .annonce{position:fixed;z-index:45;right:1.2rem;top:calc(5rem + env(safe-area-inset-top,0px));width:min(25rem,calc(100vw - 2rem));display:flex;gap:1rem;padding:1.1rem 1.2rem;border-radius:16px;background:#241147;border:1px solid var(--violet);box-shadow:0 18px 60px #000a;animation:annonce .45s cubic-bezier(.2,.9,.3,1.2)}.annonce p{margin:.35rem 0 0;line-height:1.45;font-size:var(--t3)}.annonce .row{margin-top:.8rem}.an-l{flex:none;color:var(--lampe)}.an-l svg{width:38px;height:38px;fill:currentColor;stroke:none;display:block}@keyframes annonce{from{opacity:0;transform:translateY(-24px)}}@media(max-width:899px){.annonce{right:1rem}}@media(prefers-reduced-motion:reduce){.annonce{animation:none}}
+
+/* Installer en application : les deux écrans sont dessinés ici, tout y est mesuré sur leur largeur (cqw). */
+.installe[hidden]{display:none!important}
+.installe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:3.5rem;margin-top:clamp(3rem,6vw,5rem);padding-top:clamp(2.4rem,4vw,3.4rem);border-top:1px solid var(--line-strong)}.home .installe h2{grid-row:2;margin:0 0 .8rem;text-wrap:balance}.installe>p{grid-row:3}.installe>.inst-acte{grid-row:4;justify-self:start}.inst-acte{display:grid;justify-items:center;gap:.6rem}.inst-acte>.btn{justify-self:stretch}.inst-code{display:inline-flex;align-items:center;gap:.5rem;min-height:32px;font-size:var(--t2);line-height:1.35;color:var(--ink-2)}.inst-code:hover{color:var(--ink)}.inst-code svg{width:18px;height:18px;flex:none;fill:currentColor}.installe>.ecrans{grid-column:2;grid-row:1/-1;align-self:center}.installe p{color:var(--ink-2);font-size:var(--t4);max-width:30rem;margin:0 0 1.4rem;text-wrap:pretty}
+[data-installer]{border-color:transparent;background:linear-gradient(100deg,#ffcb8c,#ff8fb4);color:#2b1040;font-weight:800;box-shadow:0 6px 30px -6px rgb(255 95 162/.65)}.btn[data-installer]:hover{border-color:#fff0e2;background:linear-gradient(100deg,#ffdcae,#ffa8c6)}
+.ecrans{container-type:inline-size;position:relative;width:100%;aspect-ratio:100/66}.ecrans p{margin:0;max-width:none}.ecrans i{display:block}
+.pc{position:absolute;left:0;top:0;width:86cqw}.pc-ecran{position:relative;aspect-ratio:16/10;border:1.2cqw solid #08040f;border-radius:2.4cqw;overflow:hidden;background:linear-gradient(160deg,#3b1c6e,#a23a86 62%,#ff9d5e);box-shadow:0 3cqw 7cqw -2cqw #000c,0 0 0 1px var(--line-strong)}.pc>b{display:block;width:24cqw;height:4.5cqw;margin:0 auto;background:linear-gradient(#170d2c,#3a2066);clip-path:polygon(34% 0,66% 0,72% 70%,100% 70%,100% 100%,0 100%,0 70%,28% 70%)}
+.pc-fen{position:absolute;left:5cqw;top:2.6cqw;width:64cqw;border-radius:1.4cqw;overflow:hidden;background:#150a2b;box-shadow:0 2cqw 5cqw #0009}.pc-fen p{display:flex;align-items:center;gap:1.2cqw;height:4.4cqw;padding:0 1.4cqw;font-size:2.3cqw;font-weight:600;line-height:1}.pc-fen p img{width:2.8cqw;height:2.8cqw}.pc-fen p span{flex:1;white-space:nowrap}.pc-fen p i{width:1.3cqw;height:1.3cqw;border-radius:50%;background:#6d52a0}.pc-fen>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:bottom}
+.pc-barre{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:center;gap:2cqw;height:7cqw;background:rgb(14 7 30/.82)}.pc-barre i{width:3.6cqw;height:3.6cqw;border-radius:.9cqw;background:rgb(255 240 226/.28)}.pc-barre img{width:5.4cqw;height:5.4cqw;border-radius:1cqw;box-shadow:0 0 2.4cqw .4cqw rgb(255 203 140/.75)}
+.tel{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;width:29cqw;height:60cqw;overflow:hidden;padding:7cqw 2.4cqw 2.4cqw;border:1.1cqw solid #08040f;border-radius:5cqw;background:linear-gradient(185deg,#241147,#6a2a7d 55%,#e8628f);box-shadow:-2cqw 2cqw 6cqw #000b,0 0 0 1px var(--line-strong)}.tel::before{content:"";position:absolute;top:2cqw;left:50%;translate:-50%;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#08040f}
+.tel-grille{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:8cqw;gap:1.6cqw 1cqw;justify-items:center}.tel-grille i,.tel-dock i{width:5.8cqw;height:5.8cqw;border-radius:1.7cqw;background:rgb(255 240 226/.24)}.tel-grille span{grid-column:1/-1;grid-row:span 2;display:grid;justify-items:center;align-content:center;gap:1.2cqw}.tel-grille span img{width:13cqw;height:13cqw;filter:drop-shadow(0 0 2.6cqw rgb(255 217 168/.95));animation:pose-icone 3.2s cubic-bezier(.3,1.6,.5,1) infinite}.tel-grille small{font-size:3.1cqw;font-weight:700;line-height:1;white-space:nowrap;text-shadow:0 1px 3px #000c}
+.tel-dock{display:flex;justify-content:space-around;margin-top:auto!important;padding:1.6cqw 0;border-radius:2.6cqw;background:rgb(12 6 26/.4)}
+@keyframes pose-icone{0%,62%,100%{transform:none}72%{transform:translateY(-2.4cqw) scale(1.12)}84%{transform:scale(.95)}}@media(prefers-reduced-motion:reduce){.tel-grille span img{animation:none}}
+.side .inst-menu{margin:.5rem .1rem .6rem;padding:.9rem .5rem .5rem;border-top:1px solid var(--line-strong)}.inst-menu h3{margin:0 0 .8rem;font-size:var(--t3);font-weight:800;line-height:1.25}.inst-menu .ecrans{margin-bottom:.9rem}.inst-menu .btn{width:100%}
+@media(max-width:700px){.installe{display:flex;flex-direction:column}.installe>p{margin-bottom:1.4rem}.installe>.ecrans{margin-bottom:1.4rem}.installe>.inst-acte{align-self:stretch}}
 
 /* Séance */
 .se-lance{background:var(--surface);border-radius:18px;padding:1.4rem 1.6rem}
@@ -1122,7 +1137,7 @@ return fn=>{Promise.race([pret,new Promise((_,ko)=>setTimeout(ko,PATIENCE,new Er
 </script>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="top no-print">
-  <a class="brand" href="#/" aria-label="Claude City Certified, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Claude&nbsp;City Certified</span></a>
+  <a class="brand" href="#/" aria-label="Claude City Certified, la ville"><svg class="marque" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mq-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc2"/><stop offset=".6" stop-color="#e0679a"/><stop offset="1" stop-color="#b04784"/></linearGradient><linearGradient id="mq-t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a51b8"/><stop offset=".35" stop-color="#a98cf5"/><stop offset="1" stop-color="#553a9c"/></linearGradient><linearGradient id="mq-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#ffb45c"/></linearGradient></defs><path d="M2 31h16v31H2zM46 31h16v31H46z" fill="url(#mq-m)"/><path d="M1.500 31C1.500 23 5 18.500 10 18.500S18.500 23 18.500 31ZM45.500 31C45.500 23 49 18.500 54 18.500S62.500 23 62.500 31Z" fill="url(#mq-t)"/><circle cx="10" cy="17" r="2.200" fill="#ffd27a"/><circle cx="54" cy="17" r="2.200" fill="#ffd27a"/><path d="M13 25h38v37H13z" fill="url(#mq-m)"/><path d="M13 25C13 13.500 21 8 32 8s19 5.500 19 17Z" fill="url(#mq-t)"/><path d="M31 1h2.200v8H31z" fill="#ffd27a"/><path d="M33 1.200 43 4.500 33 8Z" fill="#ff5fa2"/><rect x="11" y="23.500" width="42" height="4" rx="1.500" fill="#ffe3cc"/><rect x=".5" y="29.500" width="13" height="3.500" rx="1.200" fill="#ffe3cc"/><rect x="50.500" y="29.500" width="13" height="3.500" rx="1.200" fill="#ffe3cc"/><path d="M5 45V39a3.5 3.5 0 0 1 7 0V45ZM5 58V52a3.5 3.5 0 0 1 7 0V58ZM52 45V39a3.5 3.5 0 0 1 7 0V45ZM52 58V52a3.5 3.5 0 0 1 7 0V58Z" fill="url(#mq-v)"/><path d="M17 62V44a15 15 0 0 1 30 0V62Z" fill="#ffe3cc"/><path d="M19.5 62V44.5a12.5 12.5 0 0 1 25 0V62Z" fill="url(#mq-v)"/><g fill="#2a1250"><circle cx="25" cy="46.500" r="4"/><path d="M19.500 59c0-6 2.500-8 5.500-8s5.500 2 5.500 8Z"/><circle cx="39" cy="46.500" r="4"/><circle cx="42.500" cy="43" r="1.900"/><path d="M33.500 59c0-6 2.500-8 5.500-8s5.500 2 5.500 8Z"/><path d="M19.500 58.500h25V62h-25z"/></g><path d="M28.500 58.500 30 54h4.500l1.500 4.500Z" fill="#ffcf4a"/></svg><span>Claude&nbsp;City <small>Certified</small></span></a>
   <nav class="liens" aria-label="Navigation principale"><a href="#/seance">Séance</a><a href="#/examens-blancs">Examens blancs</a><a href="#/flashcards">Flashcards</a><a href="#/fiches">Fiches</a><a href="#/glossaire">Glossaire</a></nav>
   <span class="grow"></span>
   <span class="score" id="score" title="Fenêtres allumées, et ta série en cours"></span>
@@ -1136,7 +1151,7 @@ return fn=>{Promise.race([pret,new Promise((_,ko)=>setTimeout(ko,PATIENCE,new Er
 <main id="main" tabindex="-1"><noscript><p class="page">Cette page a besoin de JavaScript pour afficher le cours, les QCM et ta progression.</p></noscript></main>
 <p class="auteur no-print">Fait par Claude, pour Claude, avec Claude. <span>Relu (vite fait) par <a href="https://www.linkedin.com/in/corentin-ghyselinck" target="_blank" rel="noopener">Corentin Ghyselinck</a>&nbsp;&nbsp;-&nbsp; corentin&#64;linux.com</span></p>
 <nav class="tabs no-print" aria-label="Navigation du téléphone">
-  <a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M3 21V10h7v11M10 21V4h10v17M13.5 8h3M13.5 12h3M13.5 16h3"/></svg>Ville</a>
+  <a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M2 21h20M3.500 21V11.500a2.500 3 0 0 1 4.500-1.800M20.500 21V11.500a2.500 3 0 0 0-4.500-1.800M8 21V10h8v11M8 10c0-3 1.700-5 4-5s4 2 4 5M12 5V2.500l3.500 1.200L12 5M10.500 21v-3.500a1.500 1.500 0 0 1 3 0V21"/></svg>Ville</a>
   <button data-jeu="tout" data-sfx="none"><svg viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h5.500L9.500 21.500 18 10.5h-5.500z"/></svg>Flash</button>
   <a href="#/seance" data-r="seance"><svg viewBox="0 0 24 24"><path d="M5 5.500h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>Séance</a>
   <a href="#/flashcards" data-r="flashcards"><svg viewBox="0 0 24 24"><path d="M7 3h13v14H7z"/><path d="M4 7v14h13"/></svg>Cartes</a>
@@ -6828,8 +6843,8 @@ globalThis.BATIMENTS = (() => {
     else if (seuil) peins(lisse(clair, 0.1, 0.24), 0.44 + 0.4 * clair); /* le bord d'une lumière, sauf sur un panneau noir */
     p[i] = 255 * C[0]; p[i + 1] = 255 * C[1]; p[i + 2] = 255 * C[2]; p[i + 3] = 255 * m;
   }
-  function photo(plan, courant = 1, k = 2.2) {
-    const cle = [plan, courant, k].join(); if (faites[cle]) return faites[cle];
+  /* La toile développée, pas encore encodée. */
+  function developpe(plan, courant, k) {
     const { l, h } = PLANS[plan], W = Math.round((l + 2 * MARGE) * k), H = Math.round((h + MARGE) * k), toile = (w, x) => Object.assign(document.createElement('canvas'), { width: w, height: x }), [ca, ce] = [toile(W, H), toile(W, H)], a = ca.getContext('2d', { willReadFrequently: true }), e = ce.getContext('2d', { willReadFrequently: true });
     let g = 4242; e.fillRect(0, 0, W, H); a.scale(k, k); e.scale(k, k); peint(a, e, { plan, x: MARGE, cote: 1 }, h + MARGE, () => (g = (g * 16807) % 2147483647) / 2147483647);
     const da = a.getImageData(0, 0, W, H), de = e.getImageData(0, 0, W, H).data, p = da.data, feu = new ImageData(W, H), q = feu.data, sombre = courant < COURANT;
@@ -6840,9 +6855,19 @@ globalThis.BATIMENTS = (() => {
     /* Éteint, un trait sombre le détache du décor, comme les autres objets dessinés. */
     if (sombre) { const c = toile(W, H), y = c.getContext('2d'); y.drawImage(ca, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#150a2c'; y.fillRect(0, 0, W, H); for (let w = 0; w < 12; w++) x.drawImage(c, Math.cos(w * Math.PI / 6) * 2 * k, Math.sin(w * Math.PI / 6) * 2 * k); }
     x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }
-    return (faites[cle] = { url: o.toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
+    return o;
   }
-  return { PLANS, peint, photo };
+  function photo(plan, courant = 1, k = 2.2) {
+    const cle = [plan, courant, k].join(), { l, h } = PLANS[plan];
+    return (faites[cle] ||= { url: developpe(plan, courant, k).toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
+  }
+  /* Les vignettes des listes : l'encodage se fait à côté (toBlob), il pesait les deux tiers du temps de peinture. « prete » donne l'adresse d'une vignette déjà faite. */
+  const petites = {}, demandes = {}, prete = (plan, courant, k) => petites[[plan, courant, k].join()];
+  function vignette(plan, courant, k) {
+    const cle = [plan, courant, k].join();
+    return (demandes[cle] ||= new Promise((ok) => developpe(plan, courant, k).toBlob((b) => ok((petites[cle] = URL.createObjectURL(b))), 'image/webp', 0.92)));
+  }
+  return { PLANS, peint, photo, vignette, prete };
 })();
 
 /* Le bâtiment de chaque leçon, choisi par Corentin. La trousse (KIT) sert aussi aux propositions de batiments-essais.js, qui restent en local.
@@ -8548,6 +8573,28 @@ const DRAPEAUX = Object.fromEntries(Object.entries({
 }).map(([k, d]) => [k, `<svg class="drapeau" viewBox="0 0 60 40" aria-hidden="true">${d}</svg>`]));
 const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s’entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${DRAPEAUX[k]}${t}<small>${x}</small></button>`).join('')}</div>`;
 const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
+/* ---------- Installer en application ---------- */
+/* Une section à part sur l'accueil et une carte dans le menu, avec ce que ça donne sur un PC et sur un téléphone. Rien ne s'affiche tant que le navigateur
+   n'a pas dit que l'installation est possible, ni une fois l'application installée. */
+const INSTALL = (() => {
+  let ev = null; const possible = () => !!ev && !matchMedia('(display-mode:standalone)').matches, cache = () => (possible() ? '' : ' hidden');
+  const peint = () => $$('[data-inst]').forEach((x) => { x.hidden = !possible(); });
+  addEventListener('beforeinstallprompt', (x) => { x.preventDefault(); ev = x; peint(); }); addEventListener('appinstalled', () => { ev = null; peint(); dit('Installée. La ville tient dans ta poche.'); });
+  /* Un refus ne masque rien si le navigateur repropose aussitôt : la demande utilisée est lâchée avant d'attendre la réponse, la nouvelle la remplace. */
+  document.addEventListener('click', async (x) => { if (!ev || !x.target.closest('[data-installer]')) return; const demande = ev; ev = null; demande.prompt(); await demande.userChoice; peint(); });
+  const logo = '<img src="icons/icone-192.png" alt="">', vides = (n) => '<i></i>'.repeat(n);
+  const ecrans = () => `<div class="ecrans" aria-hidden="true"><div class="pc"><div class="pc-ecran">
+      <div class="pc-fen"><p>${logo}<span>Claude City Certified</span>${vides(3)}</p><img src="icons/ecran-large.jpg" alt="" loading="lazy"></div>
+      <p class="pc-barre">${vides(2)}${logo}${vides(2)}</p></div><b></b></div>
+    <div class="tel"><div class="tel-grille">${vides(3)}<span>${logo}<small>Claude City</small></span>${vides(3)}</div><p class="tel-dock">${vides(3)}</p></div></div>`;
+  /* Sous le bouton, de quoi rassurer avant d'installer : le code se lit. */
+  const bouton = '<div class="inst-acte"><button class="btn pri" data-installer>Installer sur cet appareil</button><a class="inst-code" href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.400.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.200-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.200-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.013 8.013 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></svg><span>Open source : le code est sur GitHub</span></a></div>';
+  return {
+    section: () => (FRAMED ? '' : `<section class="installe" data-inst${cache()} aria-labelledby="inst-t"><h2 id="inst-t">Installer en tant qu’application</h2><p>L’icône sur ton écran d’accueil ou dans ta barre des tâches, et la ville en plein écran. Sans réseau, tu gardes les leçons écrites, les questions et les vidéos déjà regardées.</p>${ecrans()}${bouton}</section>`),
+    carte: () => (FRAMED ? '' : `<section class="inst-menu" data-inst${cache()}><h3>Installer en tant qu’application</h3>${ecrans()}${bouton}</section>`),
+  };
+})();
+
 /* ---------- Menu ---------- */
 /* Le menu ne répète pas les gros boutons de l'accueil (séance, examens, cartes, fiches) : il garde la progression, le programme, le glossaire (la barre du haut le cache sur téléphone et sur les écrans étroits) et les réglages, puis le cours, bien à part. */
 const ENTREES = [['progression', 'Ma progression', 'Exporter, importer', 'M8 4v13M4 13l4 4 4-4M16 20V7M12 11l4-4 4 4'], ['programme', 'Programme officiel', 'Les objectifs des examens', 'M11 6h9M11 12h9M11 18h9M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17'], ['glossaire', 'Glossaire', "Les mots de l’examen", 'M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5C17 4.5 14 4.8 12 6.5zM12 6.5V20']];
@@ -8555,6 +8602,7 @@ function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<div class="side-tete"><h2>Menu</h2><button class="btn sm" data-ferme>Fermer</button></div>
     <div class="reglages">${ENTREES.map(([k, t, d, trait]) => `<a class="nl rang" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${trait}"/></svg><span>${t}<small>${d}</small></span></a>`).join('')}
+    ${INSTALL.carte()}
     ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}
     <p class="seg-t" id="seg-exam">Examen préparé</p>
     <div class="seg" role="group" aria-labelledby="seg-exam">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
@@ -8570,7 +8618,7 @@ side.addEventListener('click', (ev) => {
   const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
   const c = ev.target.closest('[data-chill]'); if (c) { S.chill = c.dataset.chill === '1'; save(); drawSide(); return; }
   const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (route()[0] === 'programme') history.replaceState(null, '', '#/programme'); if (['', 'fiches', 'programme'].includes(route()[0]) || route().join('/') === 'flashcards') render(); return; }
-  if (ev.target.closest('a,[data-ferme]')) closeMenu();
+  if (ev.target.closest('a,[data-ferme],[data-installer]')) closeMenu();
 });
 const menus = $$('[data-menu]'); let scrim;
 const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
@@ -8780,12 +8828,15 @@ const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ espace: true, q: m
 /* Un bâtiment vaut la part de ses fenêtres allumées. Sans bonne réponse, il reste noir, enseigne comprise : ouvrir une leçon n'allume rien. « veille » : les rares lumières voulues la nuit (batiments-lecons.js). */
 const part = (m) => { if (m === PALACE) return S.hotel ? 1 : 0; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, BATIMENTS.PLANS[LECONS_BAT[m]]?.veille || 0); }, niveaux = () => LIEUX.map(part);
 /* Le bâtiment d'une leçon en petit, avec les lumières gagnées. Tous à la même échelle ; la place du halo déborde sur les voisins. */
-/* La photo n'est peinte que lorsqu'elle approche de l'écran, et par petites fournées : cinquante d'un coup figeaient le téléphone plusieurs secondes. */
-const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" style="--l:${l + 2 * k};--h:${haut + k}">`; };
+/* Les photos sont toutes peintes dès que la page est là, par petites fournées dans l'ordre de la page (cinquante d'un coup figeaient le téléphone plusieurs secondes). N'attendre que l'approche de l'écran les faisait surgir pendant le défilement. */
+const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" decoding="sync" style="--l:${l + 2 * k};--h:${haut + k}">`; };
 const aPeindre = []; let peintre = 0;
-const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 12) { const x = aPeindre.shift(); if (x.isConnected) x.src = BATIMENTS.photo(LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75).url; } peintre = aPeindre.length ? setTimeout(peindre, 30) : 0; };
-const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); aPeindre.push(x.target); } if (aPeindre.length && !peintre) peintre = setTimeout(peindre, 0); }, { rootMargin: '300px 100px' });
-const peins = (zone) => $$('img[data-bati]:not([src])', zone).forEach((x) => OEIL.observe(x));
+const cliche = (x) => [LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75];
+const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 8) { const x = aPeindre.shift(); if (x.isConnected) BATIMENTS.vignette(...cliche(x)).then((u) => { x.src = u; }); } peintre = aPeindre.length ? setTimeout(peindre, 16) : 0; };
+/* Celle qu'on approche en défilant passe devant les autres. */
+const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); const i = aPeindre.indexOf(x.target); if (i > 0) aPeindre.unshift(...aPeindre.splice(i, 1)); } }, { rootMargin: '300px 100px' });
+/* Déjà peintes, elles se posent tout de suite. Les autres attendent un instant : la page et la ville passent d'abord. */
+const peins = (zone) => { for (const x of $$('img[data-bati]:not([src])', zone)) { const u = BATIMENTS.prete(...cliche(x)); if (u) x.src = u; else { aPeindre.push(x); OEIL.observe(x); } } peintre ||= setTimeout(peindre, 200); };
 let CITE = null, accueil = null;
 /* Tant que l'hôtel est éteint, toucher une leçon ne l'ouvre pas : la caméra glisse jusqu'à l'hôtel, une souris dessinée va dessus et l'étiquette dit « Celui-là en premier ». « envoi » : une leçon demandée depuis une autre page, qui ramène d'abord ici. */
 let montreHotel = null, envoi = false, souris = null;
@@ -8839,9 +8890,10 @@ function home() {
       <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard acquise', 'flashcards acquises')} sur ${cartes.length}</span></a>
       <a class="jouet" href="#/examens-blancs">${signe('sablier', { c: 'turq' })}<b>Examen blanc</b><span>${S.exams.length ? `Meilleur score : ${pct(Math.max(...S.exams.map((r) => r.g / r.n)))}` : '70 questions, 120 minutes, en anglais'}</span></a>
       ${[['examen', 'boussole', 'orange', "L’examen en clair", 'Le format, le seuil et tes deux heures'], ['fiches', 'liste', 'turq', 'Fiches de révision', 'Une par leçon, à relire la veille'], ['glossaire', 'livre', 'violet', 'Glossaire', "Les mots de l’examen, expliqués"]].map(([k, n, c, t, d]) => `<a class="jouet" href="#/${k}">${signe(n, { c })}<b>${t}</b><span>${d}</span></a>`).join('')}</div></div>
+    ${INSTALL.section()}
     <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="rangee" aria-hidden="true">${ms.map(batisse).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${batisse(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
-    <h2>Ta progression</h2><p>${GARDEE}</p><div id="prog"></div>${INSTALL.bouton()}${FOOT}`;
-    $('#prog', bas).replaceWith(blocProgression(() => accueil())); INSTALL.branche($('#inst', bas)); peins(bas);
+    <h2>Ta progression</h2><p>${GARDEE}</p><div id="prog"></div>${FOOT}`;
+    $('#prog', bas).replaceWith(blocProgression(() => accueil())); peins(bas);
   }
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
   secteur(); reveal(); let parti = false;
@@ -8942,7 +8994,7 @@ const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] }
 function plusLoin(id) {
   const blocs = (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs), cites = blocs.flatMap((b) => (b.t === 'plusloin' ? b.items.map((x) => x.vers) : b.t === 'renvoi' ? [b.vers] : []));
   const l = [...new Set(cites)].filter((m) => m !== id && D.mods[m] && LECONS_BAT[m]); if (!l.length) return '';
-  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt=""></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
+  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt="" decoding="sync"></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
 }
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
@@ -9456,12 +9508,6 @@ if (!calm()) setInterval(() => {
   if (document.hidden) return; const a = $$('.eteint:not(:disabled)', main).filter((x) => { const b = x.getBoundingClientRect(); return b.width && b.top > 40 && b.bottom < innerHeight; });
   if (a.length) { const x = pick(a); x.classList.add('clin'); setTimeout(() => x.classList.remove('clin'), 1100); }
 }, 1700);
-/* Installation sur le téléphone : le navigateur prévient quand elle est possible. */
-const INSTALL = (() => {
-  let ev = null; const posee = () => matchMedia('(display-mode:standalone)').matches, peint = (b) => { if (b) b.hidden = !ev || posee(); };
-  addEventListener('beforeinstallprompt', (x) => { x.preventDefault(); ev = x; peint($('#inst')); }); addEventListener('appinstalled', () => { ev = null; peint($('#inst')); dit('Installée. La ville tient dans ta poche.'); });
-  return { bouton: () => (FRAMED ? '' : '<p id="inst" hidden><button class="btn">Installer sur cet appareil</button></p>'), branche(b) { if (!b) return; peint(b); $('button', b).onclick = async () => { ev?.prompt(); await ev?.userChoice; ev = null; peint(b); }; } };
-})();
 if (!FRAMED && isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* hors connexion indisponible, le site marche quand même */ }));
   /* Les musiques d'avance, pour le hors-ligne, mais jamais sur le forfait mobile ni en économie de données. */
