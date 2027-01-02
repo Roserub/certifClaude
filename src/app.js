@@ -921,10 +921,13 @@ function sheets(cible) {
   const z = $('#s', p); for (const part of D.parts) { const ms = part.modules.filter((m) => D.mods[m] && (inFilter(m) || m === cible)); if (!ms.length) continue; z.append(h(`<h2>${e(part.title)}</h2>`)); const g = h('<div class="fis"></div>').firstElementChild; z.append(g); for (const m of ms) { const s = $('.s-fiche', tpl('m-' + m)); if (!s) continue; $('h2', s).outerHTML = `<p style="margin-top:0"><a href="#/m/${m}">Entrer dans le bâtiment</a></p>`; s.style.margin = '.7rem 0 0'; const d = h(`<details data-p="${part.id}"><summary>${enseigne(m)}<b>${e(D.mods[m].t)}</b></summary></details>`).firstElementChild; d.append(s); g.append(d); if (m === cible) { d.open = true; requestAnimationFrame(() => d.scrollIntoView()); } } }
   const all = () => $$('details', z).forEach((d) => { d.open = true; }); addEventListener('beforeprint', all); cleanup = () => removeEventListener('beforeprint', all);
 }
-function glossary() {
+/* « vise » : le terme demandé par la recherche, ouvert et amené à l'écran dans la liste entière. */
+function glossary(vise) {
   const p = page(`<h1>Glossaire</h1><p class="lead">Le terme anglais de l'examen, son sens en français et le module qui l'explique.</p><p><input type="search" placeholder="Filtrer" aria-label="Filtrer le glossaire" style="width:100%"></p><div class="glo"></div>`, true); const dl = $('.glo', p);
-  const draw = (f = '') => { const l = D.glo.filter((g) => norm(g.term + ' ' + g.fr + ' ' + g.def).includes(norm(f))).sort((a, b) => a.term.localeCompare(b.term, 'fr')); dl.innerHTML = l.map((g) => `<details${D.mods[g.m] ? ` data-p="${D.mods[g.m].p}"` : ''}${l.length < 4 ? ' open' : ''}><summary>${e(g.term)}${g.fr && g.fr !== g.term ? ` <i>${e(g.fr)}</i>` : ''}</summary><p>${g.def}${D.mods[g.m] ? ` <a href="#/m/${g.m}">${e(D.mods[g.m].t)}</a>` : ''}</p></details>`).join('') || '<p>Aucun terme. Essaie la recherche complète avec Ctrl K.</p>'; };
+  const draw = (f = '') => { const l = D.glo.filter((g) => norm(g.term + ' ' + g.fr + ' ' + g.def).includes(norm(f))).sort((a, b) => a.term.localeCompare(b.term, 'fr')); dl.innerHTML = l.map((g) => `<details data-t="${e(g.term)}"${D.mods[g.m] ? ` data-p="${D.mods[g.m].p}"` : ''}${l.length < 4 ? ' open' : ''}><summary>${e(g.term)}${g.fr && g.fr !== g.term ? ` <i>${e(g.fr)}</i>` : ''}</summary><p>${g.def}${D.mods[g.m] ? ` <a href="#/m/${g.m}">${e(D.mods[g.m].t)}</a>` : ''}</p></details>`).join('') || '<p>Aucun terme. Essaie la recherche complète avec Ctrl K.</p>'; };
   $('input', p).oninput = (ev) => draw(ev.target.value); draw();
+  const d = vise && $$('details', dl).find((x) => x.dataset.t === vise);
+  if (d) { d.open = true; d.classList.add('vise'); requestAnimationFrame(() => d.scrollIntoView({ block: 'center' })); }
 }
 function staticPage(id) { const t = tpl('p-' + id); if (!t) return notFound(); const p = page(''); p.append(t); p.append(h(FOOT)); banner(p); }
 const notFound = () => page(`<div class="fin" style="padding-top:3rem">${signe('question', { c: 'rouge' })}<div><h1>Page introuvable</h1><p>Cette rue ne mène nulle part. <a href="#/">Revenir en ville</a></p></div></div>`);
@@ -1016,8 +1019,9 @@ function passage(d, cs) {
 /* « ailleurs » : une définition rangée hors du groupe Glossaire dit d'où elle vient. */
 const resultat = (d, cs, ailleurs) => {
   const lecon = D.mods[d.m], titre = marque(d.h, cs) + (d.g && d.fr && plat(d.fr) !== plat(d.h) ? ` <i>${marque(d.fr, cs)}</i>` : '');
-  const dessous = d.g ? `<small class="def">${marque(d.x, cs)}</small>${lecon ? `<small>${ailleurs ? 'Glossaire, expliqué' : 'Expliqué'} dans « ${e(lecon.t)} »</small>` : ''}` : `<small>${d.a ? e(lecon.t) : `Leçon, ${e(D.parts.find((p) => p.id === lecon.p)?.title || '')}`}</small>${d.x ? `<small class="ex">${passage(d, cs)}</small>` : ''}`;
-  return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}"><b>${titre}</b>${dessous}</a></li>`;
+  const dessous = d.g ? `${ailleurs ? '<small>Glossaire</small>' : ''}<small class="def">${marque(d.x, cs)}</small>` : `<small>${d.a ? e(lecon.t) : `Leçon, ${e(D.parts.find((p) => p.id === lecon.p)?.title || '')}`}</small>${d.x ? `<small class="ex">${passage(d, cs)}</small>` : ''}`;
+  /* Une définition ouvre le glossaire, pas la leçon : le lien vers la leçon y est. */
+  return `<li><a href="${d.g ? `#/glossaire/${encodeURIComponent(d.h)}` : `#/m/${d.m}${d.a ? '/' + d.a : ''}`}"><b>${titre}</b>${dessous}</a></li>`;
 };
 function search(q, deplie) {
   /* « l'ancrage » se cherche comme « ancrage ». */
@@ -1052,7 +1056,7 @@ addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.t
 dlg.addEventListener('keydown', (ev) => { const a = $$('a', sr); if (!a.length) return; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); a[cur]?.classList.remove('on'); cur = (cur + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length; a[cur].classList.add('on'); a[cur].scrollIntoView({ block: 'nearest' }); if (!cur) sr.scrollTop = 0; } if (ev.key === 'Enter') { ev.preventDefault(); a[cur].click(); } });
 /* Échap ferme du premier coup, même quand le champ est rempli. */
 si.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); dlg.close(); } });
-dlg.addEventListener('click', (ev) => { if (ev.target.closest('[data-plus]')) { ev.preventDefault(); search(si.value, true); return; } if (ev.target === dlg || ev.target.closest('a')) dlg.close(); });
+dlg.addEventListener('click', (ev) => { if (ev.target.closest('[data-plus]')) { ev.preventDefault(); search(si.value, true); return; } const a = ev.target.closest('a'); if (ev.target === dlg || a) dlg.close(); if (a?.hash.startsWith('#/glossaire/') && a.hash === location.hash) render(); });
 
 /* ---------- Routes ---------- */
 let cleanup = null;
@@ -1075,7 +1079,7 @@ function render() {
 }
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: () => glossary(r.slice(1).join("/")), progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | Claude City Certified` : 'Claude City Certified : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
