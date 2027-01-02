@@ -858,12 +858,12 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A wind-farm operator's agent analyzes turbine data with code that Claude writes. Its architecture decision record notes that a group contract binds the operator to one cloud platform, selects a larger Claude model because a smaller one scored below the quality floor, and accepts as a trade-off the upkeep of a team-built sandbox, since that platform offers no hosted code execution. The record reopens the decision if quality falls below it or cost per analysis exceeds a ceiling; prompt releases already pass an eval gate. Which events should be added as review triggers? Select TWO.",
+   "stem": "A wind-farm operator's agent analyzes turbine data with code that Claude writes. Its architecture decision record notes that a group contract binds the operator to one cloud platform, selects a larger Claude model because a smaller one scored below the quality floor, and accepts as a trade-off the upkeep of a team-built sandbox, since that platform offers no hosted code execution. The record reopens the decision if quality falls below that floor or cost per analysis exceeds a ceiling; prompt releases already pass an eval gate. Which events should be added as review triggers? Select TWO.",
    "options": [
     {
      "t": "The team changes the system prompt, since a new prompt version can shift the agent's behavior away from what the record measured.",
      "ok": false,
-     "why": "Un changement de prompt passe déjà par l'eval gate, et une dérive serait vue par le seuil de qualité hebdomadaire. Ce déclencheur ferait doublon."
+     "why": "Un changement de prompt passe déjà par l'eval gate, et une dérive serait vue par le plancher de qualité du document. Ce déclencheur ferait doublon."
     },
     {
      "t": "The price of the rejected smaller model drops, since a cheaper alternative changes the cost comparison on which the record based its choice.",
@@ -974,7 +974,7 @@
     {
      "t": "Make a controller's refusal binding in the system so that the control center must choose another platform, since accountability and authority must sit together.",
      "ok": true,
-     "why": "L'exercice prouve l'information, la compétence et le temps. Il manque le pouvoir de dire non : les refus étaient exécutés quand même, et la règle fixe déjà le responsable."
+     "why": "L'exercice prouve l'information, la compétence et le temps. Il manque le pouvoir de dire non : les déplacements refusés étaient exécutés quand même, et la règle fixe déjà le responsable."
     },
     {
      "t": "Display the safety rule behind each proposal so that unsafe moves are easier to spot, since a reviewer needs the relevant information to refuse.",
@@ -1522,7 +1522,7 @@
    "stem": "A utility's agent changes customer tariffs and issues credits through tools that run under one shared service account. A regulator requires the utility to show, for any action drawn at random from the past year, who requested it, what the agent did, and which rule authorized it. Today the only record is a summary the agent writes after each session, and a spot check found summaries describing credits that the tools never issued. A data-retention rule forbids keeping customer conversations beyond a month. Which control evidences the obligation?",
    "options": [
     {
-     "t": "Have the agent write an append-only audit log entry per tool call, naming the stated requester and the rule applied, so that every action has its own record.",
+     "t": "Have the agent write an append-only audit log entry per tool call, naming the authenticated requester and the rule applied, so that every action has its own record.",
      "ok": false,
      "why": "Le contrôle a trouvé des résumés décrivant des avoirs jamais émis : ce que l'agent écrit n'est pas fiable. Acceptable si le code vérifiait chaque entrée contre l'appel réel."
     },
@@ -2115,7 +2115,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "After each line stoppage, a car-parts manufacturer's orchestrator launches four subagents, one per source: sensor logs, maintenance orders, quality-lab results, and operator notes. A single source fills most of a context window. Each subagent names a probable cause, cites the log entries behind it, and rates its own confidence. A review of past stoppages shows that when the synthesis was wrong, three reports usually shared one cause with high confidence, while the fourth named the true cause with medium confidence and solid entries. Which change to result synthesis corrects most of these errors?",
+   "stem": "After each line stoppage, a car-parts manufacturer's orchestrator launches four subagents, one per source: sensor logs, maintenance orders, quality-lab results, and operator notes. A single source fills most of a context window. Each subagent names a probable cause, cites the log entries behind it, and rates its own confidence. A review of past stoppages shows that when the synthesis was wrong, three reports usually shared one cause with high confidence, while the fourth named the true cause with medium confidence and a few decisive entries. Which change to result synthesis corrects most of these errors?",
    "options": [
     {
      "t": "Run a second subagent on each source and keep the cause that most reports name, so that a larger vote averages out the errors of single readers.",
@@ -2128,9 +2128,9 @@
      "why": "Une seule source remplit presque toute la context window : quatre n'y tiennent pas. Ce serait possible avec des sources courtes, et un seul agent suffirait alors."
     },
     {
-     "t": "List the competing causes and rank each one by the level of confidence that its report declares, so that the strength of a report decides and not the number of reports.",
+     "t": "List the competing causes and rank each one by the number of log entries that its report cites, so that the strength of a report decides and not the number of reports.",
      "ok": false,
-     "why": "Ce classement vaudrait avec une confiance calibrée. Ici, le rapport juste déclarait une confiance moyenne et les trois autres une confiance haute : l'erreur serait renforcée."
+     "why": "Compter les entrées vaudrait si chacune pesait autant. Ici, la vraie cause reposait sur quelques entrées décisives : un classement au nombre la mettrait derrière la cause que trois rapports partagent."
     },
     {
      "t": "List the competing causes and test each one against the log entries that its report cites, so that the strength of a report decides and not the number of reports.",

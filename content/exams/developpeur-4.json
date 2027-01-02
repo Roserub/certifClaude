@@ -852,7 +852,7 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A pharmaceutical manufacturer fills in audit forms from equipment manuals. A program reads each form as JSON, and auditors compare the quote behind each field with the manual, word for word. The search tool returns each section as one search result holding a single text block, with citations enabled, and the prompt asks for JSON with an example form. Adding structured outputs with a JSON schema makes the API reject the request. Without them, the JSON often fails to parse and every cited quote is an entire section. Which changes solve both problems? Select TWO.",
+   "stem": "A pharmaceutical manufacturer fills in audit forms from equipment manuals. A program reads each form as JSON, and auditors reject a form if one quoted word differs from the manual, which happened when Claude copied quotes itself. The search tool returns each section as one search result holding a single text block, with citations enabled, and the prompt asks for JSON with an example form. Adding structured outputs with a JSON schema makes the API reject the request. Without them, the JSON often fails to parse and every cited quote is an entire section. Which changes solve both problems? Select TWO.",
    "options": [
     {
      "t": "Instruct Claude to quote at most two sentences for each field, so that every citation shrinks to the few words that support the value.",
@@ -1384,7 +1384,7 @@
     {
      "t": "Request a delegation token that names the assistant as subject and the technician as actor, so that the log records both under the assistant's permissions.",
      "ok": false,
-     "why": "Cet ordre convient à un agent qui agit avec ses propres droits. Ici le régulateur exige que les droits du technicien s'appliquent, donc qu'il reste le sujet."
+     "why": "Ce token dirait l'inverse : le technicien agirait pour l'assistant, avec les droits de l'assistant. Le régulateur exige que les droits du technicien s'appliquent, donc qu'il reste le sujet."
     },
     {
      "t": "Request a delegation token that names the technician as subject and the assistant as actor, so that the log records both under the technician's permissions.",
@@ -1820,7 +1820,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A code-review startup runs its reviewer agent on Claude Managed Agents. Each customer has a vault holding a repository token, which is injected into the agent's requests to the code host so that the reviewer can read repositories and push fixes. A trainee's prototype, using its own API key in the same workspace, was misconfigured: it opened sessions that referenced the vaults of many customers and pushed code to their repositories. Vaults are scoped to the workspace. Which change prevents this for future prototypes?",
+   "stem": "A code-review startup runs its reviewer agent on Claude Managed Agents. Each customer has a vault holding a repository token, which is injected into the agent's requests to the code host so that the reviewer can read repositories and push fixes. A trainee's prototype, using its own API key in the same workspace, was misconfigured: it opened sessions that referenced the vaults of many customers and pushed code to their repositories. Which change prevents this for future prototypes?",
    "options": [
     {
      "t": "Move prototypes to a separate workspace with keys limited to it, because any key with access to a workspace can reference the vaults it contains.",
@@ -1852,7 +1852,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A restaurant-booking platform runs several services on the Claude API, each in its own workspace. Some use the Anthropic SDK and the older ones send plain HTTP requests. Last weekend one service looped and ran up a large bill, which finance saw hours later because the Usage and Cost Analytics API refreshes with a delay. The team wants each service's token usage in its own observability backend within minutes, and a release freeze forbids any change to the services' code or configuration this month. What should the team set up now?",
+   "stem": "A restaurant-booking platform runs several services on the Claude API, each in its own workspace. Some use the Anthropic SDK and the older ones send plain HTTP requests. Last weekend one service looped and ran up a large bill, which finance saw hours later because the Usage and Cost Analytics API refreshes with a delay. The team wants each service's token usage in the observability backend it already runs, within minutes, and a release freeze forbids any change to the services' code or configuration this month. What should the team set up now?",
    "options": [
     {
      "t": "Add an OpenTelemetry exporter in each service so that the SDK sends its own spans to this backend, since client-side tracing carries each request's token usage.",
@@ -2204,7 +2204,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A laboratory-equipment vendor uses a fleet of agents to move its device drivers to a new logging library, with one short task sheet and one pull request per driver. Another team then split most driver files in two on the main branch, and later changes already build on that split. More than a dozen approved pull requests now conflict with main across many files. An integration agent repaired the first one, but needed several times longer than the original task had taken. What should the lead do with the others?",
+   "stem": "A laboratory-equipment vendor uses a fleet of agents to move its device drivers to a new logging library, with one short task sheet and one pull request per driver. Another team then split most driver files in two on the main branch, and later changes already build on that split. More than a dozen approved pull requests now conflict with main across many files. An integration agent repaired the first one, but needed several times longer than the original task had taken, and its reviewer had to read the whole change again. What should the lead do with the others?",
    "options": [
     {
      "t": "Discard those branches and rerun the same task sheets from the current main, since regenerating a short unit costs less than resolving its conflicts.",
@@ -2224,7 +2224,7 @@
     {
      "t": "Keep those branches and rerun the integration agent on each from the current main, since repairing an approved unit costs less than regenerating its review.",
      "ok": false,
-     "why": "Réparer se justifie quand la réparation est rapide et la relecture chère. Ici la première a pris plusieurs fois le temps de la tâche d'origine."
+     "why": "Réparer se justifie quand la réparation est rapide et évite une nouvelle relecture. Ici la première a pris plusieurs fois le temps de la tâche, et il a fallu tout relire."
     }
    ],
    "takeaway": "Avec des unités courtes et une fiche de tâche, compare le coût mesuré d'une réparation à celui d'une régénération. Le chiffre observé décide, pas l'habitude de réparer."
@@ -2236,7 +2236,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "Before each maintenance climb, a wind-farm operator's agent reads the wind at two heights on every turbine with parallel tool calls in one response. After it cleared a turbine in strong wind, the tool log shows a high reading at the hub and a low one at the ground, yet the model's answer gives the low value for the hub; that day one sensor answered more slowly than the others. The team's code returns results in the order they arrive, and the briefing deadline leaves no room for sequential calls. What should the team change?",
+   "stem": "Before each maintenance climb, a wind-farm operator's agent reads the wind at two heights on every turbine with parallel tool calls in one response. After it cleared a turbine in strong wind, the tool log shows a high reading at the hub and a low one at the ground, yet the model's answer gives the low value for the hub; that day one sensor answered more slowly than the others. The team's code assigns results to the calls in the order they arrive, and the briefing deadline leaves no room for sequential calls. What should the team change?",
    "options": [
     {
      "t": "Disable parallel tool use so that the model requests one reading at a time, since sequential calls cannot be returned to it in the wrong order.",

@@ -444,7 +444,7 @@
    "stem": "A translation platform tunes its AI code review by replaying it on a set of old pull requests that each introduced a known bug. At first it found fewer than half. An engineer then added review instructions one by one, replaying the same set after each, until it found nearly all of them, and repeated replays gave the same score. The next month, on new bugs arriving in real pull requests, it again found fewer than half. What should the team do before writing more instructions?",
    "options": [
     {
-     "t": "Judge each new instruction on a held-out part of the known bugs that no instruction was written against, since the replay score reflects fitting to those bugs.",
+     "t": "Judge each new instruction on a held-out set of recent bugs that no instruction was written against, since the replay score reflects fitting to the old ones.",
      "ok": true,
      "why": "Les instructions ont été ajustées sur les bugs mêmes qui servent à les noter. Un jeu mis de côté, jamais utilisé pour écrire, mesure ce qui se généralise."
     },
@@ -621,7 +621,7 @@
     {
      "t": "Require the threshold to be exceeded over both the last hour and the last six hours, so that a second window confirms what the first one reports.",
      "ok": false,
-     "why": "Une fenêtre plus longue sert à écarter des pics brefs qui consomment peu de budget. Ici le défaut est une alerte qui dure après la reprise : elle durerait plus encore."
+     "why": "Une fenêtre plus longue sert à écarter des pics brefs qui consomment peu de budget. Ici le défaut est une alerte qui dure après la reprise : la fenêtre d'une heure resterait au-dessus du seuil aussi longtemps qu'aujourd'hui."
     },
     {
      "t": "Replace the one-hour window with the last five minutes alone, so that the page follows the current state of the routing agent and clears soon after a recovery.",
@@ -818,7 +818,7 @@
     {
      "t": "Leave the system prompt unchanged and append a text block stating the new right to the latest user message, so that the cached prefix still matches.",
      "ok": false,
-     "why": "C'est la solution sur un modèle sans system message. Ici l'assistant ne doit pas croire ce qui vient du tour utilisateur, et le modèle accepte les system messages."
+     "why": "Cet ajout garde le cache et convient à une simple information de contexte. Ici l'assistant ne doit pas croire ce qui vient du tour utilisateur, et le modèle accepte les system messages."
     },
     {
      "t": "Leave the system prompt unchanged and append a system message stating the new right after the latest user message, so that the cached prefix still matches.",
@@ -892,7 +892,7 @@
     {
      "t": "Have the fleet controller process one order at a time for each fleet, so that two recalibrations of the same robots can never overlap.",
      "ok": false,
-     "why": "Les deux ordres ne se chevauchent pas : le second arrive après la coupure et serait simplement exécuté à la suite. Ce verrou protège de deux ordres simultanés, pas d'un renvoi."
+     "why": "Traiter un ordre à la fois évite un chevauchement, mais le second ordre serait quand même exécuté après le premier. Ce verrou protège de deux ordres simultanés, pas d'un renvoi."
     }
    ],
    "takeaway": "Une idempotency key ne vaut que si tous les serveurs qui peuvent recevoir le renvoi la connaissent. Et un délai d'arrêt se règle sur la durée du plus long appel."
@@ -1120,7 +1120,7 @@
      "why": "Avec un score calibré, on retient un fichier dès que sa probabilité multipliée par le coût d'une copie dépasse le coût d'une retenue. Le seuil descend donc nettement."
     }
    ],
-   "takeaway": "Avec un score calibré, le seuil vient du rapport des coûts des deux erreurs, pas de la rareté du cas. L'erreur la plus chère tire le seuil vers elle."
+   "takeaway": "Avec un score calibré, le seuil vient du rapport des coûts des deux erreurs, pas de la rareté du cas. Plus laisser passer un cas coûte cher, plus le seuil descend."
   },
   {
    "id": "d3-035",
@@ -1334,7 +1334,7 @@
      "why": "La plupart des pull requests ajoutent des tests : toutes iraient à un ingénieur qui n'en lit qu'une poignée par jour. La file bloquerait la livraison."
     },
     {
-     "t": "Have CI also run the new branch's tests against the base code and route only those passes to the engineer, so that a vacuous test surfaces.",
+     "t": "Have CI also run the tests a pull request adds against the base code and route only those that pass to the engineer, so that a vacuous test surfaces.",
      "ok": false,
      "why": "Ce contrôle repère un nouveau test qui passe même sans le changement, donc qui ne prouve rien. Ici le défaut est une assertion existante affaiblie, qu'il ne voit pas."
     },
@@ -1836,14 +1836,14 @@
    "stem": "A university plans to let an LLM-as-judge block unclear replies to applicants. To calibrate it, two admissions officers each reviewed the same set of replies, a third of them unclear and none used to write the judge's prompt, on a screen that shows the reply, the rubric and the judge's verdict, which the officer confirms or corrects. The judge's agreement with each officer is near perfect. In an earlier study with the same rubric, before the judge existed, the two officers' inter-rater reliability was substantial but clearly lower. What is the right next step?",
    "options": [
     {
-     "t": "Collect new labels from both officers on the same replies with the judge's verdict hidden, then measure the judge's agreement with each of them again.",
+     "t": "Collect new labels from both officers on a fresh set of replies with the judge's verdict hidden, then measure the judge's agreement with each of them again.",
      "ok": true,
      "why": "Les chargés d'admission ont vu le verdict avant de donner le leur et l'ont surtout confirmé. L'accord mesure leur confiance dans le juge, pas sa justesse : il faut noter sans le voir."
     },
     {
      "t": "Collect new labels from both officers on a fresh set of replies shown on the same screen, then measure the judge's agreement with each of them again.",
      "ok": false,
-     "why": "Un lot neuf corrige un juge réglé sur son lot de calibration. Ici aucune réponse n'a servi à écrire son prompt, et l'écran montrerait encore le verdict avant la note."
+     "why": "Le lot neuf ne suffit pas : l'écran montrerait encore le verdict avant la note, et les deux personnes le confirmeraient de nouveau. Ce choix suffirait si elles notaient déjà sans le voir."
     },
     {
      "t": "Give the judge gating authority, since its agreement with each officer now exceeds the agreement that the two officers reached with each other.",
