@@ -68,7 +68,7 @@ node tools/build.mjs
 - `remplir.py … --compte` dit combien de groupes seront lus, sans rien lire. Une phrase prend quelques secondes, plus le chargement.
 - Si une lecture s'éloigne du texte, `remplir.py` affiche « ecrit » et « entendu » : réécris la phrase ou relance.
 - Un seul enregistrement à la fois.
-- **Vérifie la voix avant de lancer.** Une leçon ne doit avoir qu'un seul fichier, `-homme` ou `-femme`.
+- **Un seul fichier par leçon**, `-homme`, où le narrateur et les personnages sont mêlés. Les voix des personnages sont dans `voix-qwen/voix`, une par balise (`virginie`, `albert`, `leon`…) ; n'écrase jamais `homme` ni `femme`.
 - L'écoute automatique n'entend pas un accent étranger. Seul Corentin peut en juger.
 
 L'adresse de chaque voix porte l'empreinte du fichier (`?v=…`, écrite par `tools/videos.mjs`). Sans elle, les téléphones rejouaient l'ancien enregistrement, gardé par `sw.js`. Ne la retire pas.

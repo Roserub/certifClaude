@@ -141,7 +141,7 @@ globalThis.VIDEO = (() => {
     function ajuste(plan, seul) {
       const n = plan.n, [W, H] = TAILLE[forme || 'paysage'], L = [...n.children].filter((x) => x.classList.contains('la')); n.style.removeProperty('--z'); n.style.removeProperty('--bas'); if (!L.length || !n.offsetHeight) return;
       const mesure = () => L.reduce((s, x) => s + x.offsetHeight, 0) + (forme === 'portrait' ? 16 : 26) * (L.length - 1), large = () => Math.max(1, ...L.map((x) => x.scrollWidth / Math.max(1, x.clientWidth)));
-      let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(92, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
+      let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(60, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
       for (let k = 0, z = 1; k < 4; k++) { const trop = Math.max(mesure() / dispo * z, large()); if (k ? mesure() * z <= dispo + 1 && large() <= 1.004 : trop <= 1.004) break; z = Math.max(0.5, k ? z * 0.95 : z / trop); n.style.setProperty('--z', z.toFixed(3)); }
     }
     const heure = (t) => { temps.textContent = `${mmss(t)} / ${mmss(fini)}`; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
