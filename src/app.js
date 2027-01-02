@@ -40,7 +40,7 @@ const reg = (q, src) => { q.src = src; QBY[q.id] = q; for (const o of q.obj) (QO
 for (const m of ORDER) D.quiz[m].forEach((q) => reg(q, m));
 for (const x of D.exams) x.questions.forEach((q) => reg(q, 'x:' + x.id));
 /* La page n'a d'abord que les identifiants des questions et des cartes : chaque paquet (donnees/) les remplace par le texte complet. */
-const PALACE = 'raclette-palace', PILOTE = new URLSearchParams(location.search).has('pilote');
+const PALACE = 'raclette-palace';
 CC.sur((n, x) => {
   if (n.startsWith('m-')) {
     const id = n.slice(2); if (!D.mods[id]) return;
@@ -1127,8 +1127,6 @@ async function charger(...noms) {
 function render() {
   const r = route(); if (r[0] === 'm' && r[2] === 'fiche-de-revision' && D.mods[r[1]]) return location.replace('#/fiches/' + r[1]);
   if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
-  /* Aperçu des films : « ?pilote » ouvre les leçons sans passer par l'hôtel et sans la barre de choix des décors. À retirer avant une mise en ligne. */
-  if (PILOTE) S.hotel = 1;
   if (r[0] === 'm' && !S.hotel && D.mods[r[1]]) { if (montreHotel) montreHotel(); else envoi = true; return location.replace('#/'); }
   const jeton = ++demande, faut = besoin(r);
   if (faut.every(CC.a)) return dessiner(r);
