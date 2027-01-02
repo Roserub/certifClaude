@@ -33,8 +33,9 @@ const b = await pw.chromium.launch();
 
 if (quoi === 'page') {
   const p = await b.newPage({ viewport: { width: 1600, height: 1000 } }), sauve = '/mnt/project-files/save/progression-100.json';
-  if (fs.existsSync(sauve)) await p.addInitScript((s) => localStorage.setItem('certifclaude.v1', s), fs.readFileSync(sauve, 'utf8'));
-  await p.goto(`file://${path.resolve('index.html')}?pilote#/m/${id === 'raclette-palace' ? '' : id}`.replace(/m\/$/, id));
+  /* Sans sauvegarde d'essai, l'hôtel est déclaré fait : sinon la leçon renvoie à l'accueil. */
+  await p.addInitScript((s) => localStorage.setItem('certifclaude.v1', s), fs.existsSync(sauve) ? fs.readFileSync(sauve, 'utf8') : '{"hotel":1}');
+  await p.goto(`file://${path.resolve('index.html')}#/m/${id === 'raclette-palace' ? '' : id}`.replace(/m\/$/, id));
   await p.waitForTimeout(2500); await p.screenshot({ path: reste[0] || `/tmp/${id}-page.png` }); await b.close(); console.log(reste[0] || `/tmp/${id}-page.png`); process.exit(0);
 }
 
