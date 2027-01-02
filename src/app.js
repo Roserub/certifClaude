@@ -299,6 +299,7 @@ function palace() {
   etatC(); if (S.hotel) { sortie(); bouton('Rejouer la question'); } else demande();
   ambiance('hall', [['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
   const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[() => (S.hotel ? "Voir l'hôtel allumé" : "Allume l'hôtel"), versZone], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
+  $('.ambiance', main).classList.add('plein');
   cleanup = () => film.arrete(); noter(PALACE, film);
 }
 /* Aperçu « Dialogues » : la barre de notes, en bas de chaque leçon (notes.js). */

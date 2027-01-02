@@ -206,7 +206,7 @@ globalThis.VIDEO = (() => {
     regle(vit); titres(sousTitres || muet); cadre(); montre(affiche); document.fonts?.ready.then(() => { if (!mort) defile(); }); st.textContent = ''; phrase = -2; heure(0);
     /* Les sous-titres ne doivent rien déplacer : ce qu'ils ajoutent à la vidéo est repris sur la marge basse du décor.
        On la mesure avec et sans (sur téléphone, l'image rétrécit aussi), dans la même image : rien ne clignote. */
-    const decor = el.closest('.decor');
+    const decor = el.closest('.decor,.ambiance');
     if (decor) new ResizeObserver(() => {
       if (document.fullscreenElement) return;
       let ajout = 0;

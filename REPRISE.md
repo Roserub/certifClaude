@@ -1,6 +1,6 @@
 # Reprendre le projet
 
-Pour l'agent (ou la personne) qui continue ce cours. Le [README](README.md) explique le projet et comment le modifier. Ici : ce qui n'existe **que sur le PC de Corentin**, comment s'en servir, et les règles déjà décidées. État au 31 décembre 2026.
+Pour l'agent (ou la personne) qui continue ce cours. Le [README](README.md) explique le projet et comment le modifier. Ici : ce qui n'existe **que sur le PC de l'auteur**, comment s'en servir, et les règles déjà décidées. État au 31 décembre 2026.
 
 ## Où travailles-tu ?
 
@@ -9,7 +9,7 @@ Pour l'agent (ou la personne) qui continue ce cours. Le [README](README.md) expl
 | Textes, questions, code, dessins | oui | oui |
 | Construire et tester | oui, avec Playwright | oui, déjà installé |
 | Enregistrer ou corriger une voix | **non** | oui |
-| Pages d'essai de Corentin | non, elles ne sont pas sur GitHub | oui |
+| Pages d'essai | non, elles ne sont pas sur GitHub | oui |
 
 **Sans le PC, ne change pas une phrase dite** (`dit` dans `content/videos/*.json`) : la voix et l'image ne diraient plus la même chose. Note la correction à faire et laisse-la pour une session sur le PC.
 
@@ -19,7 +19,7 @@ Pour l'agent (ou la personne) qui continue ce cours. Le [README](README.md) expl
 
 | Dans `voix-qwen` | Rôle |
 |---|---|
-| `voix/homme.wav`, `voix/femme.wav` et leurs `.txt` | Les deux voix choisies par Corentin. **Elles ne sont pas sur GitHub : ne jamais les écraser.** |
+| `voix/homme.wav`, `voix/femme.wav` et leurs `.txt` | Les deux voix choisies. **Elles ne sont pas sur GitHub : ne jamais les écraser.** |
 | `groupes/` | La réserve : chaque groupe de phrases déjà lu. Une leçon retouchée ne fait relire que ce qui change. |
 | `scenarios/` | Copie des `content/videos/<id>.json` à lire |
 | `cours/` | Les lectures montées (mp3 et heure de chaque mot) |
@@ -39,12 +39,12 @@ Pour l'agent (ou la personne) qui continue ce cours. Le [README](README.md) expl
 | `sauvegardes/` | Progressions à 20, 50 et 100 %, à importer dans le site pour tester |
 | `src/apercus-sons/`, `src/rideaux-essais/`, `content/videos/exemples/`, `videos/exemples/` | Matière des pages d'essai |
 
-**Les pages de travail de Corentin**, à garder et à ne jamais commiter. Chacune est refaite par le script du même nom dans `tools/`, sauf mention contraire.
+**Les pages de travail**, à garder et à ne jamais commiter. Chacune est refaite par le script du même nom dans `tools/`, sauf mention contraire.
 
 | Page | Contenu |
 |---|---|
 | `batiments.html` | Choix du bâtiment de chaque leçon |
-| `ville-grande.html` | Essai : la ville avec des bâtiments bien plus gros. À relancer après `build.mjs`. Corentin n'a pas encore tranché. |
+| `ville-grande.html` | Essai : la ville avec des bâtiments bien plus gros. À relancer après `build.mjs`. Pas encore tranché. |
 | `sons.html` | Notes des sons (`tools/catalogue-sons.mjs`) |
 | `rideaux.html` | Choix du bruit de fin |
 | `decoupage.html` | Découpage des leçons |
@@ -69,7 +69,7 @@ node tools/build.mjs
 - Si une lecture s'éloigne du texte, `remplir.py` affiche « ecrit » et « entendu » : réécris la phrase ou relance.
 - Un seul enregistrement à la fois.
 - **Un seul fichier par leçon**, `-homme`, où le narrateur et les personnages sont mêlés. Les voix des personnages sont dans `voix-qwen/voix`, une par balise (`virginie`, `albert`, `leon`…) ; n'écrase jamais `homme` ni `femme`.
-- L'écoute automatique n'entend pas un accent étranger. Seul Corentin peut en juger.
+- L'écoute automatique n'entend pas un accent étranger. Seul l'auteur peut en juger.
 
 L'adresse de chaque voix porte l'empreinte du fichier (`?v=…`, écrite par `tools/videos.mjs`). Sans elle, les téléphones rejouaient l'ancien enregistrement, gardé par `sw.js`. Ne la retire pas.
 
@@ -85,12 +85,11 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 
 `index.html` et `donnees/` sont construits, puis commités : ce sont eux que GitHub Pages sert. Ne les modifie jamais à la main. Le site doit aussi marcher ouvert par un double-clic (`file://`).
 
-## Ce que Corentin a décidé
+## Ce qui est décidé
 
 **Méthode**
-- Il choisit tout ce qui est créatif : propose plusieurs idées, souvent sur une page HTML locale, et attends son choix.
-- Fais exactement la zone ou la leçon qu'il montre, pas plus.
-- La liste « À faire » du README attend son signal.
+- L'auteur choisit tout ce qui est créatif : propose plusieurs idées, souvent sur une page HTML locale, et attends son choix.
+- Fais exactement la zone ou la leçon montrée, pas plus.
 
 **Vidéos** (détail dans [`SPECIFICATIONS.md`](content/videos/SPECIFICATIONS.md))
 - Toute la leçon y est, une idée à la fois, avec un exemple concret. Jamais de liste de termes.
@@ -99,7 +98,7 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - La réplique de fin est écrite sur les rideaux, jamais dite.
 
 **Raclette Palace**
-- L'hôtel, ses personnages et ses répliques viennent de lui.
+- L'hôtel, ses personnages et ses répliques viennent de l'auteur.
 - Raclette à volonté au restaurant, de 19 h à 23 h. Il n'y a **pas** d'appareil dans les chambres : c'était dit avant, et ça contredisait la règle.
 - Derrière les deux fenêtres du rez-de-chaussée, deux clients font une raclette, en ombres (1er janvier 2027). **Pas de fromage qui coule sur le bâtiment** : refusé.
 - C'est la première étape, obligatoire. Tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel : « Celui-là en premier ».
@@ -117,11 +116,11 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - Une leçon finit toujours par « Retour au menu ».
 
 **Nom** (1er janvier 2027)
-- Le site s'appelle **Claude City Certified**, « Claude City » sous l’icône (Corentin n’a pas voulu de « CC Certified »). Pas de sous-titre sur l’accueil : Corentin l’a fait retirer, il gênait. « Sans lien avec Anthropic » reste en pied de page.
+- Le site s'appelle **Claude City Certified**, « Claude City » sous l’icône (« CC Certified » a été refusé). Pas de sous-titre sur l’accueil : il gênait, il a été retiré. « Sans lien avec Anthropic » reste en pied de page.
 - La clé de sauvegarde `certifclaude.v1`, l'adresse, le nom du dépôt et l'`id` du manifest (`/certifClaude/`) ne changent pas : sinon la progression se perd.
 
 **Logo**
 - Le logo (le Raclette Palace et sa tablée, devant la ville) est choisi : `icons/source/`, d'où `tools/icones.mjs` tire les icônes. N'en propose pas d'autres. Le petit dessin au trait de l'en-tête reste les deux tours : le logo complet y serait illisible.
 
 **Sons**
-- Seules ses notes comptent : 5 sur 5 joué 60 % du temps, 4 sur 5 38 %, 3 sur 5 2 %, le reste supprimé.
+- Seules les notes de l'auteur comptent : 5 sur 5 joué 60 % du temps, 4 sur 5 38 %, 3 sur 5 2 %, le reste supprimé.
