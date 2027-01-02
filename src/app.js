@@ -1127,6 +1127,8 @@ async function charger(...noms) {
 function render() {
   const r = route(); if (r[0] === 'm' && r[2] === 'fiche-de-revision' && D.mods[r[1]]) return location.replace('#/fiches/' + r[1]);
   if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
+  /* Aperçu de la branche : « ?pilote » ouvre les leçons sans passer par l'hôtel. À retirer avant une mise en ligne. */
+  if (new URLSearchParams(location.search).has('pilote')) S.hotel = 1;
   if (r[0] === 'm' && !S.hotel && D.mods[r[1]]) { if (montreHotel) montreHotel(); else envoi = true; return location.replace('#/'); }
   const jeton = ++demande, faut = besoin(r);
   if (faut.every(CC.a)) return dessiner(r);
