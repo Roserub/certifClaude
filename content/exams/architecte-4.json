@@ -10,30 +10,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A water utility's assistant answers customers from the utility's published service rules through retrieval. Reviewers find answers about irrigation connections that state fees found in no rule. In those traces, the search returned the closest passages, which cover household connections only, and the stated fee changes when the same request is replayed. The utility publishes no rule for irrigation and refers such requests to the regional irrigation board. Which root cause do the traces support, and which corrective action follows?",
+   "stem": "A water utility's assistant answers customers from the utility's published service rules through retrieval. Reviewers find answers about irrigation connections that state fees found in no passage the assistant received. In those traces, the search returned its usual handful of passages, all about household connections, and the stated fee changes when the same request is replayed. The utility publishes its irrigation fees in an annex; the annex is in the index and ranks just below the passages returned. Which root cause do the traces support, and which corrective action follows?",
    "options": [
     {
-     "t": "Retrieval failure: the search misses a rule present in its sources; require a quoted rule for every fee and widen the search until a rule applies.",
+     "t": "Hallucination: the model fills a gap in its sources; require a quoted rule for every fee and allow the assistant to say that no rule applies.",
      "ok": false,
-     "why": "Ce diagnostic vaudrait si une règle d'irrigation existait et restait mal classée. La régie n'en publie aucune : élargir la recherche ne ferait pas apparaître un document absent."
+     "why": "Ce serait le bon diagnostic si aucune règle n'existait pour l'irrigation. Ici l'annexe est dans l'index : l'assistant répondrait à tort qu'aucune règle ne s'applique."
     },
     {
-     "t": "Hallucination: the model fills a gap in its sources; require a quoted rule for every fee and allow the assistant to say that no rule applies.",
+     "t": "Retrieval failure: the search misses a rule present in its sources; require a quoted rule for every fee and return more passages for each request.",
      "ok": true,
-     "why": "Le tarif n'est dans aucun passage et change à chaque relance : Claude comble un vide. Exiger une citation et l'autoriser à dire qu'aucune règle ne s'applique réduit nettement ce risque."
+     "why": "L'annexe des tarifs d'irrigation est dans l'index, classée juste sous les passages renvoyés. Le modèle comble un vide que la recherche a créé : il faut lui fournir la règle."
     },
     {
      "t": "Prompt failure: a sample answer in the system prompt is being copied; replace the figures in its examples with placeholders and replay the failing requests.",
      "ok": false,
-     "why": "Une valeur recopiée depuis un exemple du system prompt serait identique à chaque relance. Ici, le tarif annoncé change d'un essai à l'autre."
+     "why": "Un exemple recopié donnerait le même tarif à chaque fois, alors que le montant change d'une relance à l'autre. Vrai quand les réponses reprennent un chiffre du prompt."
     },
     {
      "t": "Model mismatch: the model is too small for this reasoning; move the assistant to a more capable model and replay the failing requests against the rules.",
      "ok": false,
-     "why": "Un modèle plus capable n'aurait toujours aucune source pour ce tarif. Il inventerait peut-être moins souvent, mais le mécanisme resterait en place."
+     "why": "Aucun modèle ne peut citer un tarif qu'il n'a pas reçu. Ce diagnostic vaut quand la bonne règle est dans le contexte et que le modèle l'applique mal."
     }
    ],
-   "takeaway": "Avant d'accuser le retrieval, vérifie que le document existe. Un fait absent de toute source et qui varie d'une relance à l'autre est une hallucination : exige des citations et autorise « aucune règle »."
+   "takeaway": "Avant de conclure à l'hallucination, vérifie si le document existe dans l'index. S'il existe et n'a pas été renvoyé, corrige la recherche ; sinon, autorise « aucune règle »."
   },
   {
    "id": "a4-002",
@@ -45,17 +45,17 @@
    "stem": "A dental clinic chain runs a voice assistant that books appointments. Its handful of tools, all loaded into context up front, are each used in nearly every call, their definitions take a small part of the context, and callers notice any extra pause before the assistant speaks. To reduce input cost, an engineer proposes deferring every tool behind tool search, as the chain's back-office agent does with its catalog of several hundred tools. Which strategy fits the voice assistant's context demands and latency tolerance?",
    "options": [
     {
-     "t": "Adopt progressive discovery as proposed, since deferred definitions stay out of the context until a call needs them and input cost falls.",
+     "t": "Adopt progressive discovery as proposed, so that deferred definitions stay out of the context until a call needs them and input cost falls.",
      "ok": false,
      "why": "Chaque appel utilise tous les outils : la recherche les chargerait quand même, après une pause que l'appelant entend. Bon choix pour un gros catalogue peu utilisé par tâche."
     },
     {
-     "t": "Keep every tool definition loaded up front behind a cache breakpoint, since a discovery step would add a pause that callers hear on nearly every call.",
+     "t": "Keep every tool definition loaded up front behind a cache breakpoint, so that no call waits for a discovery step and cached definitions cost little.",
      "ok": true,
      "why": "Les définitions sont petites et servent toutes à presque chaque appel, et le cache réduit leur prix. Rien n'est à découvrir, donc aucune pause ne s'ajoute."
     },
     {
-     "t": "Keep the most used tool definitions loaded up front behind a cache breakpoint and defer the others, since a discovery step then adds a pause on few calls.",
+     "t": "Keep the most used tool definitions loaded up front behind a cache breakpoint and defer the others, so that few calls wait for a discovery step.",
      "ok": false,
      "why": "Bon choix quand quelques outils dominent un gros catalogue. Ici chaque outil sert à presque chaque appel : les outils différés seraient cherchés presque à chaque fois."
     },
@@ -77,22 +77,22 @@
    "stem": "A humanitarian organization wants an agent to rebuild its supply plans every night: several hours of work with files and scripts, under a fixed nightly spending limit. Its lawyers allow this data on Amazon Bedrock, which AWS operates, and on no service that Anthropic operates. Its two engineers work office hours, run no container cluster, and accept beta services. Claude Managed Agents is available on Bedrock, but without the scheduled deployments and session budgets of Anthropic's own service. Which design fits these compliance and operational-ownership constraints?",
    "options": [
     {
-     "t": "Run Claude Managed Agents on Claude Platform on AWS, started by a scheduled deployment and stopped by the team's code at the limit, since the team then operates no loop.",
+     "t": "Run Claude Managed Agents on Claude Platform on AWS, started by a scheduled deployment and capped by a session budget, since the service then handles the schedule and the limit.",
      "ok": false,
      "why": "Ce serait le plus simple si Anthropic pouvait traiter ces données : la facturation passe par AWS, mais Claude Platform on AWS est opéré par Anthropic, ce que les juristes excluent."
     },
     {
-     "t": "Write a Messages API loop on Bedrock that handles files, scripts, and the spending limit in the team's own code, since the team then depends on no beta service.",
+     "t": "Run Claude Managed Agents on Amazon Bedrock, started by a scheduled deployment and capped by a session budget, since the service then handles the schedule and the limit.",
      "ok": false,
-     "why": "L'équipe accepte les services en bêta, et il faudrait écrire la boucle, la sandbox et la reprise pour plusieurs heures de travail. Ce choix convient à quelques outils métier."
+     "why": "La surface est la bonne, mais Claude Managed Agents sur Bedrock n'offre ni déploiement planifié ni budget de session : ce montage repose sur deux fonctions absentes."
     },
     {
-     "t": "Run the self-hosted Agent SDK in containers with Bedrock as the model provider, started by a cloud scheduler, since the SDK supplies the loop and the file tools.",
+     "t": "Run Claude Managed Agents on Claude Platform on AWS, started by a cloud scheduler and stopped by the team's code at the limit, since the team then operates no agent loop.",
      "ok": false,
-     "why": "Deux ingénieurs sans cluster devraient exploiter des conteneurs pour un travail qui tourne quand ils dorment. Bon choix avec une plateforme de conteneurs déjà en place."
+     "why": "Le déclencheur et l'arrêt écrits par l'équipe ne changent pas l'opérateur : Claude Platform on AWS est opéré par Anthropic, ce que les juristes excluent."
     },
     {
-     "t": "Run Claude Managed Agents on Amazon Bedrock, started by a cloud scheduler and stopped by the team's code at the limit, since the team then operates no loop.",
+     "t": "Run Claude Managed Agents on Amazon Bedrock, started by a cloud scheduler and stopped by the team's code at the limit, since the team then operates no agent loop.",
      "ok": true,
      "why": "AWS fait tourner la boucle sur la surface approuvée. Les deux fonctions absentes se remplacent en peu de code : un déclencheur planifié et un arrêt d'après la consommation."
     }
@@ -106,12 +106,12 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A recycling company's agent books collections in a CRM from a Claude Managed Agents sandbox. The CRM key is a vault credential: the sandbox holds a placeholder, and the real key is substituted at egress into any outbound request; the CRM reads it from a header. In a test, an injected message made the agent write the placeholder into a booking note, where the CRM then displayed the real key. A contractor whose account was closed days ago still instructs the agent through a session opened weeks earlier. Which changes close both findings? Select TWO.",
+   "stem": "A recycling company's agent books collections in a CRM from a Claude Managed Agents sandbox. The CRM key is a vault credential: the sandbox holds a placeholder, and the real key is substituted at egress into any outbound request. In a test, an injected message made the agent send the placeholder in a header to an outside host, which received the real key. A contractor whose account was closed days ago still instructs the agent through a session opened weeks earlier. Which changes close both findings? Select TWO.",
    "options": [
     {
-     "t": "Restrict the credential's substitution to requests bound for the CRM's host, so that a placeholder written anywhere else leaves the sandbox as literal text.",
+     "t": "Restrict the credential's substitution to request headers, so that a placeholder written into a request body leaves the sandbox as literal text.",
      "ok": false,
-     "why": "Mesure recommandée, mais la note piégée part justement vers le CRM : la clé y serait encore substituée. Elle empêche une fuite vers un autre hôte."
+     "why": "Bon choix quand le texte de remplacement fuit par le corps d'une requête, une note par exemple. Ici il est parti dans un en-tête : la clé aurait encore été substituée."
     },
     {
      "t": "Issue short-lived sign-in tokens and check the account at each renewal, so that a closed account loses access within the hour.",
@@ -119,22 +119,22 @@
      "why": "La session ouverte depuis des semaines cesserait de marcher peu après la fermeture du compte. C'est la durée du token qui laissait l'accès survivre."
     },
     {
-     "t": "Scope the CRM key down to bookings and notes, so that least privilege limits what anyone holding the exposed key could do with it.",
+     "t": "Scope the CRM key down to bookings, so that anyone who holds the exposed key can do less with it until it is replaced.",
      "ok": false,
-     "why": "Une clé réduite s'afficherait quand même dans la note. Cette mesure limite ce qu'un voleur pourrait faire, sans fermer aucun des deux constats."
+     "why": "La clé partirait quand même vers l'hôte extérieur. Cette mesure limite ce qu'un voleur peut faire, sans fermer aucun des deux constats."
     },
     {
-     "t": "Issue sign-in tokens per session and check the account when each session opens, so that a closed account loses access at its next sign-in.",
+     "t": "Rotate the CRM key every night, so that anyone who holds the exposed key can use it for less time before it expires.",
      "ok": false,
-     "why": "Suffisant si les sessions étaient courtes. Ici le prestataire utilise une session ouverte il y a des semaines : rien ne revérifie son compte."
+     "why": "Chaque nouvelle clé pourrait fuir de la même façon, et le voleur garderait des heures d'accès. La rotation réduit la durée d'un vol, elle ne l'empêche pas."
     },
     {
-     "t": "Restrict the credential's substitution to request headers, so that a placeholder written into a request body leaves the sandbox as literal text.",
+     "t": "Restrict the credential's substitution to requests bound for the CRM's host, so that a placeholder sent to any other host leaves the sandbox as literal text.",
      "ok": true,
-     "why": "Une note part dans le corps de la requête : elle ne contiendra plus que le texte de remplacement. Le CRM lit sa clé dans un en-tête, donc les réservations continuent."
+     "why": "La requête piégée visait un hôte extérieur : il n'aurait reçu que le texte de remplacement. Les réservations vers le CRM continuent avec la vraie clé."
     }
    ],
-   "takeaway": "Un secret ajouté à la sortie ne doit l'être que là où le service le lit. Un compte fermé ne perd l'accès que si ses tokens expirent vite et sont revérifiés."
+   "takeaway": "Un secret ajouté à la sortie ne doit l'être que vers l'hôte qui en a besoin. Un compte fermé ne perd l'accès que si ses tokens expirent vite et sont revérifiés."
   },
   {
    "id": "a4-005",
@@ -143,30 +143,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "An event organizer's assistant answers people who write about a trade fair and receives each sender's account record, including any ticket bought. In May the team added a system prompt line telling Claude to mention the early-bird rate in every answer. Sales at that rate rose, half of them to people who had asked about something else, such as hotels. Complaints rose too, almost all from people who had already paid and were asking about parking, badges, or refunds. Which revision narrows the scope of the instruction without over-constraining the answers that work?",
+   "stem": "An event organizer's assistant answers people who write about a trade fair and receives each sender's account record, including any ticket bought. A system prompt line added in May tells Claude to mention the early-bird rate in every answer. Sales at that rate rose, nearly all after questions about tickets or prices, and many buyers already held a ticket. Complaints rose too, from people asking about anything else, such as parking, badges, or hotels, with or without a ticket. Which revision narrows the scope of the instruction without over-constraining the answers that work?",
    "options": [
     {
-     "t": "Mention the rate only to people whose question concerns tickets or prices, since complaints come from off-topic mentions and sales from on-topic ones.",
+     "t": "Mention the rate only to people whose account record shows no ticket, since complaints come from those who paid and sales from those who have not.",
      "ok": false,
-     "why": "Ce critère serait le bon si les ventes venaient des questions sur les billets. La moitié vient de personnes qui demandaient autre chose, et elle serait perdue."
+     "why": "Ce critère serait le bon si les plaintes venaient des acheteurs. Ici beaucoup de ventes vont à des personnes qui ont déjà un billet, et des non-acheteurs se plaignent aussi."
     },
     {
-     "t": "Mention the rate in every answer except those about parking, badges, or refunds, since those topics are the ones that drew the new complaints.",
+     "t": "Mention the rate in every answer except those about parking, badges, or hotels, since those topics are the ones that drew the new complaints.",
      "ok": false,
-     "why": "Les plaintes tiennent au fait d'avoir déjà payé, pas au sujet. Un acheteur qui parle d'hôtels recevrait encore l'offre, un non-acheteur qui parle de parking la perdrait."
+     "why": "Ces trois sujets ne sont que des exemples : les plaintes viennent de toute question étrangère aux billets. Une liste d'exclusions laisserait passer les autres sujets."
     },
     {
      "t": "Mention the rate in one short closing line of every answer, since a brief mention at the end reduces the irritation that a sales message causes.",
      "ok": false,
-     "why": "Une mention courte gêne moins, mais elle s'adresse toujours à des personnes qui ont déjà leur billet. La portée de la consigne ne change pas."
+     "why": "Une mention courte gêne moins, mais elle reste hors sujet pour qui demande autre chose. La portée de la consigne ne change pas."
     },
     {
-     "t": "Mention the rate only to people whose account record shows no ticket, since complaints come from those who paid and sales from those who have not.",
+     "t": "Mention the rate only to people whose question concerns tickets or prices, since complaints come from off-topic mentions and sales from on-topic ones.",
      "ok": true,
-     "why": "La fiche du compte dit qui a déjà un billet. Ce critère retire l'offre à ceux qui se plaignent et la garde pour tous les autres, quel que soit le sujet."
+     "why": "Presque toutes les ventes suivent une question sur les billets ou les prix, et les plaintes viennent des autres sujets. Le sujet sépare les deux effets, pas le statut d'acheteur."
     }
    ],
-   "takeaway": "Restreins une consigne selon le critère qui sépare vraiment les bons effets des mauvais. Ici c'est la personne, pas le sujet de sa question."
+   "takeaway": "Restreins une consigne selon le critère qui sépare vraiment les bons effets des mauvais. Les données le désignent, pas l'intuition."
   },
   {
    "id": "a4-006",
@@ -178,14 +178,14 @@
    "stem": "A car repair network runs a pre-built RAG pipeline with hybrid search over its service bulletins. Each bulletin covers one engine, named only in its title, and is split into short chunks. Mechanics ask questions such as the head bolt torque for a given engine code, and in a large share of test questions the right chunk appears in neither candidate list. On bulletin titles, keyword search ranks the exact engine code first, while vector search confuses codes that differ by two swapped digits. Which change should the team make?",
    "options": [
     {
-     "t": "Retrieve several times more candidates from each retriever and add a reranking step, so that the right chunk is more likely to reach the selection sent to Claude.",
+     "t": "Retrieve several times more candidates from both retrievers and add a reranking step, so that the right chunk is more likely to reach the selection sent to Claude.",
      "ok": false,
      "why": "Le passage ne nomme pas son moteur, et beaucoup d'autres parlent de la même pièce. Même trouvé, rien ne dirait au reranker à quel moteur il se rapporte."
     },
     {
-     "t": "Switch to an embedding model that encodes each chunk together with its whole bulletin, so that every vector carries the engine named in the title.",
+     "t": "Retrieve several times more candidates from the keyword retriever alone and add a reranking step, since keyword search is the one that ranks exact engine codes first.",
      "ok": false,
-     "why": "Ce modèle n'améliore que les vecteurs, qui confondent déjà les codes voisins. L'index BM25 ne verrait toujours aucun code dans le passage."
+     "why": "La recherche par mots-clés ne classe bien le code que là où il est écrit, dans le titre. Les passages ne le contiennent pas, quelle que soit la profondeur."
     },
     {
      "t": "Apply contextual retrieval by prepending the engine and subject to each chunk in the vector and BM25 indexes, so that both retrievers tie a chunk to its engine.",
@@ -198,7 +198,7 @@
      "why": "Se défend si les vecteurs distinguaient bien les codes. Ici ils confondent deux chiffres inversés, et seule la recherche par mots-clés classe le code exact en premier."
     }
    ],
-   "takeaway": "Contextual retrieval écrit le contexte dans le texte du passage : indexe ce texte aussi en BM25 dès que la requête contient un code exact."
+   "takeaway": "Contextual retrieval écrit le contexte dans le texte du passage : indexe ce texte aussi en BM25 dès que la requête contient un code exact. Chercher plus profond ne trouve pas un mot absent."
   },
   {
    "id": "a4-007",
@@ -207,30 +207,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A news agency has an LLM judge check that article summaries written by Claude meet its editorial standard, and for a year the acceptance rate held steady. Last month the platform team moved the judge to a newer model and shortened its rubric; the writer's model, prompt and sources did not change, and the previous judge model has since been retired. Acceptance has fallen sharply. The team keeps a frozen anchor set of summaries that editors labeled last winter, with the old judge's verdicts on it. What should the team do first?",
+   "stem": "A news agency has an LLM judge check that article summaries written by Claude meet its editorial standard, and for a year the acceptance rate held steady. Last month the platform team moved the judge to a newer model and shortened its rubric; the writer's model, prompt and sources did not change, and the previous judge configuration can still be run. Acceptance has fallen sharply. The team's anchor set of summaries carries editors' labels that predate this spring's rewrite of the editorial standard. What should the team do first?",
    "options": [
     {
-     "t": "Rescore the anchor set with the new judge and compare its agreement with the editors' labels to the old judge's, since that isolates judge drift.",
+     "t": "Rescore last month's summaries with the old judge and compare its acceptance rate with the new judge's, since that isolates judge drift.",
      "ok": true,
-     "why": "Seul le juge a changé. Sur des résumés figés, déjà notés par des humains, une baisse d'accord vient du juge : l'anchor set sépare la judge drift d'une vraie baisse de qualité."
+     "why": "Seul le juge a changé et l'ancien peut encore tourner. Sur les mêmes résumés, un écart entre les deux taux vient du juge, pas du rédacteur : c'est la judge drift isolée."
     },
     {
      "t": "Rework the writer's prompt on the newly rejected summaries until acceptance recovers, since a newer judge model applies the editorial standard more strictly.",
      "ok": false,
-     "why": "Rien ne prouve que le nouveau juge applique mieux la règle : régler le prompt du rédacteur sur un juge non calibré peut dégrader les résumés."
+     "why": "Rien ne prouve que le nouveau juge applique mieux la règle : régler le prompt du rédacteur sur un juge non vérifié peut dégrader des résumés qui étaient bons."
     },
     {
-     "t": "Rescore last month's summaries with the old judge and compare its acceptance rate with the new judge's, since that isolates judge drift.",
+     "t": "Rescore the anchor set with the new judge and compare its agreement with the editors' labels to the old judge's, since that isolates judge drift.",
      "ok": false,
-     "why": "Ce rejeu serait un bon test si l'ancien juge existait encore. Son modèle a été retiré, et deux taux sans notes humaines ne diraient pas lequel des juges a raison."
+     "why": "C'est le meilleur test quand les notes humaines suivent la règle en vigueur. Ici elles datent d'avant la réécriture de la règle : un désaccord ne dirait rien du juge."
     },
     {
      "t": "Adopt the lower acceptance rate as the new baseline and track future months against it, since scores from the old judge are no longer comparable.",
      "ok": false,
-     "why": "Les deux séries ne se comparent plus, c'est vrai. Mais fixer une baseline avant d'avoir validé le juge sur des notes humaines peut figer un juge mal calibré."
+     "why": "L'ancien juge peut encore tourner : les deux séries se comparent donc sur les mêmes résumés. Fixer une baseline avant ce contrôle peut figer un juge mal réglé."
     }
    ],
-   "takeaway": "Quand le score bouge après un changement du juge, rejoue un anchor set noté par des humains. Comparer deux juges entre eux ne dit pas lequel est juste."
+   "takeaway": "Pour isoler une judge drift, fais varier le seul juge sur les mêmes textes. Un anchor set noté par des humains tranche, si ses notes suivent la règle actuelle."
   },
   {
    "id": "a4-008",
@@ -239,30 +239,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A national student-grant agency's agent checks eligibility files under a monthly solution cost ceiling and an accuracy floor, and last month's spend exceeded the ceiling. Ordinary files are cheap and meet the floor. The few files with the studied-abroad box checked on the form are very costly from their first steps: the agent completes few of them, and an officer redoes the rest from scratch. A trial at lower effort on ordinary files fell below the accuracy floor. Which change meets both limits at the lowest cost?",
+   "stem": "A national student-grant agency's agent checks eligibility files, with an officer signing every refusal, under a monthly solution cost ceiling, exceeded last month, and an accuracy floor. Ordinary files are cheap and meet the floor. A few files become very costly: the agent completes almost none of them, and an officer redoes them. Nothing on the form announces them: the studied-abroad box is checked on a third of all files, most of which the agent completes cheaply. Lower effort on ordinary files fell below the accuracy floor in a trial. Which change meets both limits at the lowest cost?",
    "options": [
     {
-     "t": "Route the files with the box checked to an officer before the agent opens them, since the spend on a file that an officer redoes buys nothing.",
-     "ok": true,
-     "why": "La case désigne ces dossiers avant le premier appel, et un employé en refait déjà la plupart. Les écarter d'emblée supprime toute la dépense inutile."
-    },
-    {
      "t": "Route the files that reach a spending cap to an officer as soon as the agent stops, since the spend on a file that an officer redoes buys nothing.",
-     "ok": false,
-     "why": "Un plafond par dossier sert quand rien n'annonce un dossier lourd. Ici, la case du formulaire les désigne d'avance, et la dépense engagée jusqu'au plafond serait encore perdue."
+     "ok": true,
+     "why": "Rien n'annonce un dossier ruineux avant de l'ouvrir. Un plafond par dossier borne la dépense perdue et laisse l'agent finir tous les dossiers qu'il traite à bas coût."
     },
     {
-     "t": "Run the ordinary files at the lower effort level and leave the flagged files unchanged, since the ordinary files make up most of the monthly volume.",
+     "t": "Route the files with the box checked to an officer before the agent opens them, since the spend on a file that an officer redoes buys nothing.",
      "ok": false,
-     "why": "L'essai à effort réduit est passé sous le seuil de justesse, et la dépense des dossiers cochés resterait entière. Baisser l'effort convient quand la qualité dépasse nettement le seuil."
+     "why": "Ce tri d'emblée gagnerait si la case désignait les dossiers ruineux. Ici, un tiers des dossiers la portent et l'agent en termine la plupart à bas coût : les employés seraient débordés."
     },
     {
-     "t": "Run the files with the box checked through the Message Batches API overnight, since its discount halves the cost of the files that break the ceiling.",
+     "t": "Run the ordinary files at the lower effort level and leave the costly files unchanged, since the ordinary files make up most of the monthly volume.",
      "ok": false,
-     "why": "La remise réduit le prix d'un travail qui reste inutile : l'agent termine peu de ces dossiers et un employé refait les autres. Elle convient à un traitement qui aboutit."
+     "why": "L'essai à effort réduit est passé sous le seuil de justesse, et la dépense des dossiers ruineux resterait entière. Baisser l'effort convient quand la qualité dépasse nettement le seuil."
+    },
+    {
+     "t": "Run every file through the Message Batches API overnight, since its discount halves the cost of the files that break the ceiling.",
+     "ok": false,
+     "why": "La remise réduit le prix d'un travail qui reste inutile : l'agent ne termine presque aucun de ces dossiers et un employé les refait. Elle convient à un traitement qui aboutit."
     }
    ],
-   "takeaway": "Un coût moyen cache la queue de distribution. Si un fait connu d'avance désigne les cas ruineux, écarte-les avant l'appel au modèle plutôt qu'après un plafond."
+   "takeaway": "Un coût moyen cache la queue de distribution. Si un fait connu d'avance désigne les cas ruineux, écarte-les avant l'appel ; sinon, borne la dépense par un plafond par dossier."
   },
   {
    "id": "a4-009",
@@ -303,35 +303,35 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A chip manufacturer's support team receives the handoff package for an agent that drafts two-page defect reports through a cloud platform. It checks the package's assumptions against last quarter's records: engineers approved nearly every report unchanged within seconds, and each approval was logged; the nightly index rebuild failed once and the alert reached the on-call team before the shift began; and the model ID is pinned, while the platform's lifecycle page now shows a retirement date that no email announced. Which assumptions can the team not rely on? Select TWO.",
+   "stem": "A chip manufacturer's support team checks the assumptions of the handoff package for an agent that drafts defect reports through a cloud platform against last quarter's records: engineers spent minutes on each report and sent back one in ten with the cause corrected; approvals given by phone on weekends left no log entry; the index rebuild failed once, and the alerted on-call team rebuilt it before the shift; and the platform's lifecycle page shows a retirement date for the pinned model that no email announced. Which assumptions can the team not rely on? Select TWO.",
    "options": [
     {
-     "t": "That an engineer will stop a report naming the wrong cause before it leaves, since approvals took seconds for a two-page document.",
+     "t": "That an engineer's approval of each report will be on record before it leaves, so that an audit can trace who released it.",
      "ok": true,
-     "why": "Deux pages ne se relisent pas en quelques secondes. L'approbation existe, mais elle ne prouve pas qu'une cause erronée serait arrêtée."
+     "why": "Les approbations données par téléphone le week-end n'ont laissé aucune trace. La relecture a lieu, mais le journal ne le prouve pas pour chaque rapport."
     },
     {
-     "t": "That an engineer's approval will be on record for each report before it leaves, since approvals took seconds for a two-page document.",
+     "t": "That an engineer's review of each report will stop a wrong cause before it leaves, so that customers receive only checked conclusions.",
      "ok": false,
-     "why": "Cette hypothèse tient : chaque approbation a été journalisée. La rapidité met en doute la qualité de la relecture, pas l'existence de la trace."
+     "why": "Cette hypothèse tient : les ingénieurs passent plusieurs minutes par rapport et en renvoient un sur dix avec la cause corrigée."
     },
     {
-     "t": "That the platform's lifecycle page will show the retirement date in advance, since the page already lists a date that no email announced.",
+     "t": "That a failed index rebuild will be noticed before the working day, so that the on-call team learns of it ahead of the users.",
      "ok": false,
-     "why": "Cette hypothèse tient justement : la page de cycle de vie affiche déjà la date. C'est la source sur laquelle l'équipe peut s'appuyer."
+     "why": "L'échec du trimestre a bien déclenché une alerte vers l'astreinte avant le début du poste. La détection est vérifiée."
     },
     {
-     "t": "That an email from the model provider will warn the team before retirement, since the platform already lists a date that no email announced.",
+     "t": "That an email from the model provider will announce the retirement in time, so that the migration can be planned from the team's inbox.",
      "ok": true,
      "why": "Une date de retrait est publiée sans qu'aucun email l'ait annoncée. Le runbook doit nommer qui consulte la page de la plateforme, et à quel rythme."
     },
     {
-     "t": "That a failed index rebuild will be noticed before the working day, since the failure last quarter shows that the nightly job can break.",
+     "t": "That a failed index rebuild will be repaired before the working day, so that the reports of the shift draw on current defect data.",
      "ok": false,
-     "why": "Le job peut échouer, mais l'alerte a atteint l'astreinte avant le début du poste. L'hypothèse porte sur la détection, et elle est vérifiée."
+     "why": "L'astreinte a reconstruit l'index avant le poste la seule fois où il a échoué. La réparation à temps est elle aussi vérifiée."
     }
    ],
-   "takeaway": "Une hypothèse de passation se vérifie contre les faits : ce qui a réellement arrêté, alerté ou prévenu. Une trace d'approbation ne prouve pas une relecture."
+   "takeaway": "Une hypothèse de passation se vérifie contre les faits : ce qui a réellement arrêté, alerté, réparé ou laissé une trace."
   },
   {
    "id": "a4-011",
@@ -340,30 +340,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "An online marketplace screens every seller listing against its prohibited-items policy before publication, several million listings a day, and sellers expect a decision within seconds. The approved budget covers Haiku at this volume with little to spare. The policy team requires a fixed accuracy threshold and gains nothing above it. On a labeled set, Haiku clears the threshold by a small, stable margin, while Sonnet and Opus score slightly higher at several times the cost per listing, even at low effort. Which option identifies the binding constraint and the tier that satisfies it?",
+   "stem": "An online marketplace screens every seller listing against its prohibited-items policy, several million listings a day. Listings go live two days after submission, and sellers accept that delay. The approved budget falls somewhat short of Haiku's standard price at this volume. The policy team requires a fixed accuracy threshold and gains nothing above it. On a labeled set, Haiku clears the threshold by a small, stable margin, while Sonnet and Opus score slightly higher at several times the cost per listing. Which option identifies the binding constraint and the tier that satisfies it?",
    "options": [
     {
-     "t": "Sonnet at low effort for every listing; the quality constraint is binding for a policy task, and a lower effort level narrows the price gap.",
+     "t": "Sonnet on the Message Batches API for every listing; the quality constraint is binding for a policy task, and the batch discount narrows the price gap.",
      "ok": false,
-     "why": "La qualité est déjà satisfaite par Haiku et rien n'est gagné au-dessus du seuil. Même à effort bas, Sonnet coûte plusieurs fois le budget approuvé."
+     "why": "La qualité est déjà satisfaite par Haiku et rien n'est gagné au-dessus du seuil. Même à moitié prix, Sonnet coûte plus que le budget approuvé."
     },
     {
-     "t": "Haiku with escalation to Opus when reported confidence is low; the quality constraint is binding, and a cascade buys accuracy only where it is needed.",
+     "t": "Haiku with escalation to Sonnet when reported confidence is low; the quality constraint is binding, and a cascade buys accuracy only where it is needed.",
      "ok": false,
-     "why": "Une cascade se justifie quand le petit tier manque le seuil sur une partie des cas. Ici Haiku le passe partout, et le budget n'a presque aucune marge."
-    },
-    {
-     "t": "Haiku on the Message Batches API for every listing; the cost constraint is binding at this volume, and the batch discount widens the margin.",
-     "ok": false,
-     "why": "Ce serait le meilleur choix pour un contrôle différé, car le batch divise le coût. Mais il est asynchrone, et les vendeurs attendent une décision en quelques secondes."
+     "why": "Une cascade se justifie quand le petit tier manque le seuil sur une partie des cas. Ici Haiku le passe, et le budget ne couvre même pas son prix standard."
     },
     {
      "t": "Haiku on the synchronous API for every listing; the cost constraint is binding at this volume, and the threshold is already met.",
+     "ok": false,
+     "why": "Ce serait le bon choix si les vendeurs attendaient une décision immédiate. Ici rien ne presse, et le prix standard de Haiku dépasse le budget."
+    },
+    {
+     "t": "Haiku on the Message Batches API for every listing; the cost constraint is binding at this volume, and the batch discount brings it within budget.",
      "ok": true,
-     "why": "Le budget ne couvre que Haiku, qui passe le seuil avec une marge stable. L'appel synchrone tient la décision en quelques secondes attendue par les vendeurs."
+     "why": "Le budget est un peu en dessous du prix standard de Haiku, et la mise en ligne attend deux jours. Le batch divise le coût par deux sans gêner personne."
     }
    ],
-   "takeaway": "Toutes les contraintes doivent tenir ensemble. La remise du batch n'est disponible que si personne n'attend la réponse."
+   "takeaway": "Toutes les contraintes doivent tenir ensemble. La remise du batch est disponible dès que personne n'attend la réponse, et elle peut faire entrer un tier dans le budget."
   },
   {
    "id": "a4-012",
@@ -372,17 +372,17 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A logistics company's agent resolves delivery exceptions such as reroutes and refunds. The release suite checks the final state of replayed exceptions, and accuracy stayed on target after a redesign that fans each exception out to parallel subagents, each of which rereads the whole shipment history. Answers now arrive slightly faster. A month later, finance reports that API spend has roughly tripled at unchanged volume, and the project is frozen. Which check would have caught this before release?",
+   "stem": "A logistics company's agent resolves delivery exceptions such as reroutes and refunds. The release suite checks the final state of replayed exceptions, and accuracy stayed on target after a redesign that fans each exception out to parallel subagents, each of which rereads the whole shipment history as the single agent did before. Latency improved slightly. A month later, finance reports that API spend has roughly tripled at unchanged volume, and the project is frozen. Which check would have caught this before release?",
    "options": [
     {
-     "t": "Gate on end-to-end p95 latency per exception, since a design that does more work on each task usually takes longer to finish than its predecessor.",
+     "t": "Gate on cost per model request, averaged over the orchestrator's calls of the suite, since a redesign can lengthen calls while accuracy stays on target.",
      "ok": false,
-     "why": "Les réponses arrivent un peu plus vite : des subagents en parallèle raccourcissent l'attente tout en multipliant les tokens. La latence passerait."
+     "why": "Ni la taille des requêtes ni l'orchestrateur ne portent le surcoût : il vient du nombre de subagents par tâche. Ce gate verrait un prompt d'orchestration devenu trop long."
     },
     {
      "t": "Gate on cost per resolved exception, summed over every model call of the task, since a redesign can multiply calls while accuracy stays on target.",
      "ok": true,
-     "why": "L'exactitude est stable et la dépense triple : il manquait la dimension coût. Rapportée à la tâche réussie, toutes requêtes comprises, elle aurait dépassé le budget avant la release."
+     "why": "L'exactitude est stable et la dépense triple : il manquait la dimension coût. Rapportée à la tâche réussie, subagents compris, elle aurait dépassé le budget avant la release."
     },
     {
      "t": "Gate on cost per model request, averaged over every model call of the suite, since a redesign can lengthen calls while accuracy stays on target.",
@@ -390,12 +390,12 @@
      "why": "Ce gate verrait un prompt devenu plus long. Ici chaque subagent relit l'historique comme l'agent d'avant : le coût par requête bouge peu, c'est leur nombre par tâche qui grimpe."
     },
     {
-     "t": "Gate on the orchestrator's token usage per resolved exception, since the orchestrating call carries the shipment history and dominates the cost of a task.",
+     "t": "Gate on cost per resolved exception, summed over the orchestrator's calls of the task, since a redesign can multiply calls while accuracy stays on target.",
      "ok": false,
-     "why": "Le coût ajouté est dans les subagents, qui relisent chacun tout l'historique. Mesurer le seul orchestrateur convient quand il porte l'essentiel du contexte."
+     "why": "La bonne unité, mais le coût ajouté est dans les subagents, qui relisent chacun tout l'historique. Mesurer le seul orchestrateur convient quand il porte l'essentiel du contexte."
     }
    ],
-   "takeaway": "Ajoute le coût aux gates, mesuré par tâche réussie et non par requête : une architecture peut tripler la dépense sans toucher l'exactitude ni la latence."
+   "takeaway": "Ajoute le coût aux gates, mesuré par tâche réussie et sur tous les appels, subagents compris : une architecture peut tripler la dépense sans toucher l'exactitude ni la latence."
   },
   {
    "id": "a4-013",
@@ -404,7 +404,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A scientific journal's editorial agent is connected to three MCP servers exposing more than a hundred tools, all loaded into context at the start of each task. The definitions fill much of the context window, and the agent often picks the wrong tool. Traces show that almost every tool is needed for some task, that a single task uses only a handful, and that two tasks of the same type rarely use the same handful. Editors approve each call to the accept and reject tools, and approval is set per tool. Which change replaces this connection with a context-efficient access pattern?",
+   "stem": "A scientific journal's editorial agent is connected to three MCP servers exposing more than a hundred tools, all loaded at the start of each task; they fill much of the context window, and the agent often picks the wrong tool. Traces show that almost every tool is needed for some task, and that each task type always uses the same handful. In a trial with every definition deferred, tool search often returned look-alike tools from two servers, and the agent still picked the wrong one. Which change replaces this connection with a context-efficient access pattern?",
    "options": [
     {
      "t": "Remove the tools with the fewest calls in the traces, since a shorter tool list lowers both the token cost and the footprint of the agent.",
@@ -414,17 +414,17 @@
     {
      "t": "Merge each server's tools into one tool with an action parameter, so that three definitions replace more than a hundred in context.",
      "ok": false,
-     "why": "L'approbation se règle par outil : les éditeurs devraient valider chaque appel, ou plus aucun. On ne regroupe que des actions de même risque."
+     "why": "Claude choisirait encore parmi plus de cent actions qui se ressemblent, avec moins de description pour les distinguer. On ne regroupe que quelques actions proches."
+    },
+    {
+     "t": "Keep every tool connected but defer the definitions behind the tool search tool, so that each task loads only the handful of tools it looks for.",
+     "ok": false,
+     "why": "Meilleur choix quand rien n'annonce les outils d'une tâche. Ici l'essai a montré que la recherche renvoie des outils jumeaux de deux serveurs et que l'erreur reste."
     },
     {
      "t": "Keep every tool connected but load definitions from a fixed preset for each task type, so that each task starts with only the handful it needs.",
-     "ok": false,
-     "why": "Meilleur choix quand le type de tâche annonce ses outils. Ici deux tâches du même type utilisent rarement la même poignée : le préréglage manquerait souvent l'outil utile."
-    },
-    {
-     "t": "Keep every tool connected but defer the definitions behind the tool search tool, so that each task loads only the handful it looks for.",
      "ok": true,
-     "why": "Chaque tâche n'utilise qu'une poignée d'outils que rien n'annonce : le tool search ne charge que ces définitions, et chaque outil garde son approbation."
+     "why": "Chaque type de tâche utilise toujours la même poignée d'outils : l'application la connaît d'avance. Claude ne voit plus les outils jumeaux des autres types."
     }
    ],
    "takeaway": "Si l'application peut prédire les outils d'une tâche, elle les charge elle-même. Sinon, diffère les définitions et laisse Claude les chercher."
@@ -444,14 +444,14 @@
      "why": "Les exemples penchent vers les permis, et les erreurs portent sur des messages ambigus. Un jeu équilibré avec des cas limites montre où passe la frontière."
     },
     {
-     "t": "Remove the examples and return to the zero-shot prompt, since the definitions are clear and dropping the examples also lowers the token cost of each call.",
+     "t": "Remove the examples and enforce the category with structured output as an enumerated field, since a constrained label cannot drift toward an over-represented category.",
      "ok": false,
-     "why": "Le zero-shot coûte moins de tokens, mais la précision mesurée est meilleure avec les exemples. Il faut les corriger, pas les supprimer."
+     "why": "Sans exemples on revient au zero-shot, dont la précision mesurée est plus basse. Le champ énuméré garantit une étiquette valide, pas la bonne."
     },
     {
      "t": "Keep the examples and enforce the category with structured output as an enumerated field, since a constrained label cannot drift toward an over-represented category.",
      "ok": false,
-     "why": "Structured output garantit une étiquette valide parmi les quatre. Il ne change pas le choix entre elles, et le biais vient des exemples."
+     "why": "Structured output garantit une étiquette valide parmi les quatre. Il ne change pas le choix entre elles, et le biais des exemples resterait entier."
     },
     {
      "t": "Replace the examples with a balanced few-shot set of a few messages per category, each of them unmistakable, since the skew mirrors the current examples.",
@@ -468,7 +468,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A public housing agency's assistant answers text messages about rent subsidies; Claude reads each household's file, exported from the payment system, and replies within a minute, day and night, a response time the agency will not give up. A funder's draft SLA asks that nearly all replies, sampled at random each month, be graded correct. The pilot met that rate, but a few replies quoted a wrong subsidy amount although the file held the right one, and the agency must pay any amount it puts in writing. What should change before the agency signs?",
+   "stem": "A public housing agency's assistant answers text messages about rent subsidies; Claude reads each household's file, exported every night from the payment system, and replies within a minute, day and night, which the agency will not give up. A funder's draft SLA asks that nearly all replies be graded correct. The pilot met that rate, but a few replies quoted an amount that the payment system had corrected during the day; Claude had copied the file faithfully, and the agency must pay any amount it puts in writing. What should change before the agency signs?",
    "options": [
     {
      "t": "Place a human approval gate on every reply that quotes an amount, so that a caseworker confirms the figure before the message leaves the agency.",
@@ -481,17 +481,17 @@
      "why": "Un taux séparé mesure mieux cette classe d'erreur. Mais chaque montant faux écrit reste dû, même rare, et le taux ne l'empêche pas."
     },
     {
-     "t": "Have a tool return each amount from the payment system record to Claude, so that no message commits the agency to a figure from a stale export.",
+     "t": "Have code insert each amount from the household's file into the reply, so that no message commits the agency to a figure Claude wrote.",
      "ok": false,
-     "why": "Un outil en direct serait la bonne correction si l'export était périmé. Ici le dossier contenait le bon montant, et c'est Claude qui l'a mal recopié."
+     "why": "Ce serait la bonne correction si Claude recopiait mal le dossier. Ici il l'a copié fidèlement, et c'est l'export de la nuit qui était dépassé."
     },
     {
-     "t": "Have code insert each amount from the payment system record into the reply, so that no message commits the agency to a figure Claude wrote.",
+     "t": "Have a tool return each amount from the payment system record to Claude, so that no message commits the agency to a figure from a stale export.",
      "ok": true,
-     "why": "Le bon montant était dans le dossier et Claude l'a mal écrit. Si le code pose le chiffre dans la réponse, l'erreur coûteuse disparaît sans ralentir."
+     "why": "Les montants faux venaient d'un export dépassé par une correction du jour. Un outil qui lit le système de paiement au moment de répondre donne le montant à jour."
     }
    ],
-   "takeaway": "Quand une valeur engage l'organisation, le code l'écrit lui-même à partir du système de référence. La donner au modèle ne suffit pas s'il la recopie."
+   "takeaway": "Avant de corriger, cherche où la valeur fausse est née. Une copie fidèle d'une source périmée se corrige par la fraîcheur de la source, pas par la copie."
   },
   {
    "id": "a4-016",
@@ -545,19 +545,19 @@
      "why": "La qualité tient dans les autres catégories et seuls les tokens ont bougé. Les seuils de coût et de latence doivent être recalculés sur le candidat."
     },
     {
+     "t": "Re-baseline the cost, latency and quality thresholds of the evaluations on the candidate, since a new model moves every reference figure at the same time.",
+     "ok": false,
+     "why": "On recale une référence quand la qualité réelle est intacte. Ici le préambule casse le parseur en aval : baisser le plancher de qualité cacherait une vraie régression."
+    },
+    {
      "t": "Pin the current model version and defer the cutover past the announced date, since a pinned identifier keeps serving requests until the team changes it.",
      "ok": false,
      "why": "Un identifiant figé ne survit pas au retrait : après la date annoncée, les requêtes échouent. Figer ne fait que gagner du temps jusque-là."
     },
     {
-     "t": "Re-tune the shared prompt for the delay-notice behavior and rerun the delay-notice cases only, since the failing behavior is one that the prompt governs.",
+     "t": "Pin the current model version for the delay-notice category and defer its cutover past the announced date, since only that category fails on the candidate.",
      "ok": false,
-     "why": "Rejouer la seule catégorie suffirait si elle avait son propre prompt. Ici le prompt est commun : la retouche peut déplacer les autres catégories sans que rien ne le montre."
-    },
-    {
-     "t": "Re-baseline the quality floor of the delay-notice category on the candidate, since the overall pass rate holds and only the reference figures have moved.",
-     "ok": false,
-     "why": "On recale une référence quand la qualité réelle est intacte. Ici le préambule casse le parseur en aval : baisser le plancher cacherait une vraie régression."
+     "why": "Garder l'ancien modèle pour une seule catégorie se défend tant qu'il reste servi. Ici il est retiré à la fin du trimestre prochain, pour cette catégorie comme pour les autres."
     }
    ],
    "takeaway": "Une retouche d'un prompt partagé se valide sur toute la suite. On recale les seuils de coût et de latence, jamais un plancher de qualité que le candidat ne tient plus."
@@ -569,7 +569,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Field technicians at an elevator maintenance company ask Claude for a diagnosis on a tablet and give up after about twelve seconds. Normal answers arrive within four seconds, but roughly one request in twenty stalls, and a stalled request resent to the primary model usually stalls again. The client currently waits a full minute and retries twice with exponential backoff. A backup model scored the same on the team's evaluation suite, answers within five seconds, and has a rate limit that covers about a tenth of the traffic. Which change best fits these measurements?",
+   "stem": "Field technicians at an elevator maintenance company ask Claude for a diagnosis on a tablet and give up after about fifteen seconds. Normal answers arrive within four seconds, but roughly one request in twenty stalls for no reason tied to its content, and a stalled request that is resent usually answers normally. The client currently waits a full minute before retrying. A backup model scored the same on the team's evaluation suite and answers as fast, but its rate limit covers about one request in a hundred. Which change best fits these measurements?",
    "options": [
     {
      "t": "Add a circuit breaker that opens when half of the calls fail within a minute, then send all requests to the backup model until the breaker closes again.",
@@ -579,20 +579,20 @@
     {
      "t": "Send every request to the primary and the backup model together and show whichever answer arrives first, since the backup scored the same on the evaluation suite.",
      "ok": false,
-     "why": "Le secours recevrait tout le trafic, alors que son rate limit n'en couvre qu'un dixième. Doubler les appels convient quand les deux cibles ont la capacité."
-    },
-    {
-     "t": "Shorten the timeout to just above normal response time and retry once with backoff on the primary model before fallback routing to the backup model, which scored the same.",
-     "ok": false,
-     "why": "Bon réflexe quand un second essai réussit le plus souvent. Ici il se bloque encore en général, et les deux essais consomment les douze secondes avant le secours."
+     "why": "Le secours recevrait tout le trafic, alors que son rate limit n'en couvre qu'un centième. Doubler les appels convient quand les deux cibles ont la capacité."
     },
     {
      "t": "Shorten the timeout to just above normal response time and drop the retry on the primary model before fallback routing to the backup model, which scored the same.",
+     "ok": false,
+     "why": "Bon choix quand un second essai échoue le plus souvent. Ici un vingtième du trafic basculerait vers un secours dont le rate limit n'en couvre qu'un centième."
+    },
+    {
+     "t": "Shorten the timeout to just above normal response time and retry once with backoff on the primary model before fallback routing to the backup model, which scored the same.",
      "ok": true,
-     "why": "Un délai court laisse passer les réponses normales et garde le temps de la réponse du secours. Environ un vingtième du trafic bascule, sous le dixième permis."
+     "why": "Un second essai répond le plus souvent, et deux essais courts puis le secours tiennent dans les quinze secondes. Seuls les rares doubles blocages basculent, sous la limite du secours."
     }
    ],
-   "takeaway": "Partage le délai de l'utilisateur entre l'essai principal et le fallback. Un retry ne se justifie que si l'échec ne se répète pas sur la même cible."
+   "takeaway": "Un retry se justifie quand l'échec ne se répète pas sur la même cible. Vérifie aussi la capacité du fallback : il ne doit recevoir que ce que son rate limit couvre."
   },
   {
    "id": "a4-019",
@@ -604,9 +604,9 @@
    "stem": "A sports federation runs two subagents side by side: one books venues from the stadium schedules, and one assigns referees who live near each venue. An orchestrator then builds the calendar. In a first incident, each subagent sent the other a question and waited; by morning both sessions were open and the token count had not moved. In a second incident, the calendar used a stadium closed for renovation: the venue report was valid under its JSON schema but listed no schedule among its sources. Which changes remove the causes of these failures? Select TWO.",
    "options": [
     {
-     "t": "Change the control flow to launch the venue subagent once the referee subagent has finished and pass it the referee list, so that neither waits on the other.",
+     "t": "Have the harness stop any subagent that exceeds its turn limit, so that a run that makes no progress cannot stay open until morning.",
      "ok": false,
-     "why": "Cet ordre conviendrait si les lieux dépendaient des arbitres. Ici, les arbitres sont choisis près de chaque lieu : le premier subagent n'aurait pas les lieux dont il a besoin."
+     "why": "Un subagent qui attend ne fait plus aucun tour : cette limite ne serait jamais atteinte. Elle arrête une boucle qui tourne, pas une attente mutuelle."
     },
     {
      "t": "Have the harness stop any subagent that exceeds its token budget, so that a run that makes no progress cannot stay open until morning.",
@@ -638,30 +638,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A hospital's billing agent submits prior-authorization requests to an insurer's agent through an agent-to-agent handoff. A request takes one to three days, and some stop halfway with a question for the hospital's staff; a decision or a question must reach the staff within an hour. The insurer's agent supports streaming updates and webhook callbacks. The hospital's network accepts no inbound connection, and its agent runs in containers that are replaced every night. How should the hospital follow each request?",
+   "stem": "A hospital's billing agent submits prior-authorization requests to an insurer's agent through an agent-to-agent handoff. A request takes one to three days and runs to a decision without further input; a decision must reach the staff within an hour. Several thousand requests are open, and the insurer's agent allows each client a few calls a minute. It offers a list of completed tasks, streaming updates and webhook callbacks. The hospital's network accepts no inbound connection, and its agent runs in containers that are replaced every night. How should the hospital follow each request?",
    "options": [
     {
-     "t": "Store each task identifier in a database and fetch the list of completed tasks every few minutes, so that the follow-up survives the nightly container replacement.",
+     "t": "Store each task identifier in a database and poll the status of every open task in turn every few minutes, so that the follow-up survives the nightly container replacement.",
      "ok": false,
-     "why": "Suffisant si chaque demande allait au bout sans rien réclamer. Ici certaines s'arrêtent sur une question : elles ne sont pas terminées, donc la question ne serait jamais lue."
+     "why": "Bon choix pour peu de tâches, ou quand une tâche peut s'arrêter sur une question. Ici, à quelques appels par minute, un tour de plusieurs milliers de tâches dépasse l'heure."
     },
     {
-     "t": "Register a webhook with the insurer's agent and process each decision or question when it is pushed, which avoids any delay from polling.",
+     "t": "Register a webhook with the insurer's agent and process each decision when it is pushed, which avoids any delay from polling.",
      "ok": false,
      "why": "Un webhook est un appel entrant venu de l'assureur, et le réseau de l'hôpital refuse toute connexion entrante. Meilleur choix avec une adresse joignable."
     },
     {
-     "t": "Keep a streaming connection open for each task and process every event as it arrives, so that questions reach the staff immediately.",
+     "t": "Keep a streaming connection open for each task and process every event as it arrives, so that decisions reach the staff immediately.",
      "ok": false,
      "why": "Le conteneur qui tient le flux est remplacé chaque nuit, alors qu'une demande dure jusqu'à trois jours. Le streaming convient à une tâche courte, suivie en direct."
     },
     {
-     "t": "Store each task identifier in a database and poll the status of each open task every few minutes, so that the follow-up survives the nightly container replacement.",
+     "t": "Store each task identifier in a database and fetch the list of newly completed tasks every few minutes, so that the follow-up survives the nightly container replacement.",
      "ok": true,
-     "why": "L'appel part de l'hôpital, l'identifiant en base survit aux conteneurs, et l'état d'une tâche montre aussi une question en attente. Quelques minutes tiennent dans l'heure."
+     "why": "Un seul appel par passage respecte la limite de l'assureur, et l'identifiant en base survit aux conteneurs. Aucune demande n'attend de réponse en route, donc la liste des terminées suffit."
     }
    ],
-   "takeaway": "Suivre une tâche longue, c'est lire son état, pas seulement sa fin : une tâche peut attendre une réponse de ta part sans être terminée."
+   "takeaway": "Choisis le suivi d'une tâche longue selon le nombre de tâches et la limite d'appels : un appel groupé suffit quand aucune tâche ne s'arrête pour te poser une question."
   },
   {
    "id": "a4-021",
@@ -710,19 +710,19 @@
      "why": "Le système applique toujours ses règles de conflit à l'examinatrice, sujet du token, et son journal écrit qui a demandé et qui a agi."
     },
     {
-     "t": "Have the assistant keep its own log of every call with the requesting examiner's name, so that the team can reconstruct who triggered each action.",
+     "t": "Keep the examiner's token and have the assistant write its own log of every call with both names, so that each action can be attributed.",
      "ok": false,
      "why": "La chambre de recours n'accepte que le journal du système, donc ce second journal ne l'aiderait pas à trancher. Il reste utile à l'équipe pour ses propres enquêtes."
     },
     {
-     "t": "Give the assistant its own account holding all the examiners' rights, so that the system's log attributes each of its actions to the assistant.",
+     "t": "Give the assistant its own account and have it write its own log of every call with both names, so that each action can be attributed.",
      "ok": false,
-     "why": "Le journal nommerait bien l'assistant, mais le système ne pourrait plus écarter un examinateur des demandes de son ancien employeur. Convient quand personne ne demande."
+     "why": "Le système ne pourrait plus écarter un examinateur des demandes de son ancien employeur, et la chambre n'accepte pas ce second journal. Convient à un agent qui agit seul."
     },
     {
      "t": "Issue the assistant a delegation token that names the assistant as subject and the examiner as requester, so that the system's log records both.",
      "ok": false,
-     "why": "Le journal porterait les deux noms, mais les règles de conflit visent le sujet du token : elles s'appliqueraient à l'assistant, plus à l'examinateur. Convient si le système ne contrôle que l'agent."
+     "why": "Le journal porterait les deux noms, mais les règles de conflit visent le sujet du token : elles s'appliqueraient à l'assistant. Convient si le système ne contrôle que l'agent."
     }
    ],
    "takeaway": "Dans une délégation, le sujet reste la personne dont les droits s'appliquent, et l'agent est l'acteur. Inverser les deux garde la trace, mais perd le contrôle d'accès."
@@ -734,27 +734,27 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A staffing agency receives more applications each week than its recruiters can read. Claude sorts them into clear matches, clear mismatches and doubtful files, and recruiters disagree slightly more often with its clear matches than with its clear mismatches. A recruiter interviews every invited applicant before any job offer. A rejected applicant receives an email and seldom applies again, and no one reopens the file. Taking either clear group out of the queue would leave recruiters enough time to decide on every remaining file. Which allocation should the architect choose?",
+   "stem": "An events agency receives more venue offers than its buyers can read. Claude sorts them into clear matches, clear mismatches and doubtful offers, and buyers disagree slightly more often with its clear mismatches than with its clear matches. An acceptance books a client's event at the venue, and clients drop the agency after a few poor venues. A rejected offer stays in the pool, where a buyer reads it again for the next event. Removing either clear group from the queue leaves buyers time to decide on every remaining offer. Which allocation should the architect choose?",
    "options": [
     {
-     "t": "Claude invites the clear matches and a recruiter decides on every other file, since autonomy belongs on the outcome where an error costs the least.",
+     "t": "Claude rejects the clear mismatches and a buyer decides on every other offer, since autonomy belongs on the outcome where an error costs the least.",
      "ok": true,
-     "why": "Une invitation à tort se rattrape à l'entretien : elle est réversible. Un refus ne l'est pas, donc un recruteur décide de chacun, et le temps le permet."
+     "why": "Un refus à tort se rattrape : un acheteur relit l'offre à l'événement suivant. Une acceptation engage l'événement du client, donc un acheteur décide de chacune, et le temps le permet."
     },
     {
-     "t": "Claude invites or rejects the clear cases and a recruiter decides on the doubtful files, since human judgment adds the most where Claude is uncertain.",
+     "t": "Claude accepts or rejects the clear cases and a buyer decides on the doubtful offers, since human judgment adds the most where Claude is uncertain.",
      "ok": false,
-     "why": "Les refus des dossiers clairement écartés partiraient sans qu'une personne en décide, et personne ne reverrait ces erreurs. Ce partage conviendrait si chaque refus était relu plus loin."
+     "why": "Les acceptations partiraient sans qu'une personne en décide, alors qu'elles engagent le client. Ce partage conviendrait si les acheteurs manquaient de temps pour les offres restantes."
     },
     {
-     "t": "Claude rejects the clear mismatches and a recruiter decides on every other file, since autonomy belongs on the outcome where an error costs the least.",
+     "t": "Claude accepts the clear matches and a buyer decides on every other offer, since autonomy belongs on the outcome where an error costs the least.",
      "ok": false,
-     "why": "Ce serait le bon partage si un refus était relu plus loin. Claude s'y trompe moins souvent, mais ce sont les seules erreurs que rien ne rattrape : personne ne rouvre le dossier."
+     "why": "Ce serait le bon partage si une visite du lieu suivait chaque acceptation et si un refus était définitif. Claude s'y trompe moins souvent, mais ici c'est l'acceptation que rien ne rattrape."
     },
     {
-     "t": "Claude ranks all files and recruiters read from the top for as long as time allows, since a ranking leaves every decision with an accountable recruiter.",
+     "t": "Claude ranks all offers and buyers read from the top for as long as time allows, since a ranking leaves every decision with an accountable buyer.",
      "ok": false,
-     "why": "Les dossiers du bas ne seraient jamais lus : le classement les refuse de fait, sans décision d'une personne. Un classement sert quand tout sera lu."
+     "why": "Les offres du bas resteraient sans décision, alors qu'en retirant un groupe clair les acheteurs peuvent décider de toutes les autres. Un classement sert quand tout sera lu."
     }
    ],
    "takeaway": "Le coût d'une erreur dépend de ce qui la rattrape ensuite, pas de sa fréquence. Laisse Claude agir seul sur l'issue qu'une étape suivante peut corriger."
@@ -769,9 +769,9 @@
    "stem": "A veterinary group's agent reads complex cases, checks drug interactions with a tool and writes a summary. To test a newer model of the same tier, the team changed only the model identifier. The request has never set an effort level, and the two models do not share the same default. On the same evaluation cases, thinking tokens and tool calls per case both fell sharply, and missed interactions went from rare to frequent, on different cases from run to run. Which first step shows whether the model or its configuration explains the regression?",
    "options": [
     {
-     "t": "Add a harness check that rejects a summary when fewer interaction lookups ran than drugs were listed, so that skipped checks are caught on both models.",
+     "t": "Rerun each case several times on both models and compare the miss rates, so that run-to-run noise is separated from a real difference.",
      "ok": false,
-     "why": "Ce contrôle est un bon garde-fou en production. Il masquerait pourtant le symptôme sans dire si la baisse vient du modèle ou du niveau d'effort."
+     "why": "La répétition confirmerait que l'écart est réel, ce que la chute du thinking et des appels d'outils montre déjà. Elle ne dit pas s'il vient du modèle ou du réglage."
     },
     {
      "t": "Rerun each case several times on the new model and keep the majority result, since independent runs rarely miss the same interaction twice.",
@@ -798,30 +798,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "At a medical publisher, a writer agent reads a clinical study and drafts its summary. It then launches a reviewer as a fork, a subagent that inherits the writer's whole conversation, and tells it to verify every dosage and date against the study. The reviewer approves nearly all summaries, yet editors still find a wrong dosage or date in a noticeable share of them. Traces show that the reviewer quotes the writer's working notes and rarely opens the study. Which change to the task boundary makes the review catch these errors?",
+   "stem": "At a medical publisher, a writer agent and an editor spend a long session on a clinical study and settle dozens of choices about units, rounding and terminology. The agent then delegates the patient leaflet to a fresh subagent whose brief holds the approved summary and the study. Editors find that each leaflet breaks several of the session's choices. When the writer was asked to compile the choices into a checklist, every list it produced left some of them out. Which change to the task boundary makes the leaflets follow the session's choices?",
    "options": [
     {
-     "t": "Launch one fork for the dosages and another for the dates, each with a narrower brief, so that every reviewer has fewer items to verify against the study.",
+     "t": "Launch one fresh subagent for the units and another for the terminology, each with a narrower brief, so that every subagent has fewer choices to apply.",
      "ok": false,
-     "why": "Les deux forks héritent encore des notes du rédacteur et s'en contenteraient. Découper la tâche aide un relecteur débordé, pas un relecteur qui part des mêmes erreurs."
+     "why": "Chaque brief resterait écrit par le rédacteur, qui oublie des choix à chaque fois. Découper la tâche aide un subagent débordé, pas un subagent mal informé."
     },
     {
-     "t": "Launch two forks for each summary and release it only when both approve, so that an error that one reviewer overlooks is caught by the other.",
+     "t": "Launch two fresh subagents for each leaflet and have a third keep the better version, so that a choice that one of them misses is applied by the other.",
      "ok": false,
-     "why": "Les deux forks héritent de la même conversation et des mêmes notes : ils approuveraient ensemble la même erreur. Un second avis compte quand il part d'autres éléments."
+     "why": "Les deux subagents partent du même brief incomplet et ignorent les mêmes choix. Un second essai compte quand les erreurs viennent du hasard, pas d'une information absente."
     },
     {
-     "t": "Launch the reviewer as a fresh subagent that receives the summary, the study, and a checklist in its brief, so that it has what a verification needs.",
+     "t": "Launch the leaflet writer as a fork, which inherits the whole session, and give it the summary and the task, so that it has what the leaflet needs.",
      "ok": true,
-     "why": "Le fork a hérité des notes du rédacteur et s'en contente. Un subagent neuf n'a que le résumé, l'étude et les critères : il doit vérifier dans la source."
+     "why": "Les choix sont dispersés dans la session et aucune liste ne les reprend tous. Un fork hérite de toute la conversation : il les a sous les yeux sans qu'un brief doive les porter."
     },
     {
-     "t": "Launch the reviewer as a fork that receives the summary, the study, and a checklist again in its brief, so that it has what a verification needs.",
+     "t": "Launch the leaflet writer as a fresh subagent, which starts from its brief, and give it the summary, the study, and a compiled checklist, so that it has what the leaflet needs.",
      "ok": false,
-     "why": "Le fork convient pour continuer un travail avec tout son contexte. Ici, il garde la conversation du rédacteur : les notes fausses restent sous ses yeux, et l'étude y était déjà."
+     "why": "Un subagent neuf avec une checklist est le bon choix pour relire d'un œil indépendant. Ici, chaque liste compilée par le rédacteur oubliait des choix : le brief ne peut pas tout porter."
     }
    ],
-   "takeaway": "Un fork hérite de tout, erreurs comprises : il sert à continuer un travail. Pour le vérifier, lance un subagent neuf avec le livrable, la source et les critères."
+   "takeaway": "Un subagent neuf sert à vérifier d'un œil indépendant. Un fork sert à continuer un travail dont le contexte ne tient pas dans un brief."
   },
   {
    "id": "a4-026",
@@ -844,12 +844,12 @@
      "why": "La finance demande de suspendre les avances, pas de les vérifier une à une, et chaque travailleur attendrait un employé. Utile pour reprendre prudemment après le correctif."
     },
     {
-     "t": "Suspend the payment tool in the harness by rejecting each call with an error that explains why, so that no advance leaves until the fix ships.",
+     "t": "Suspend the payment tool in the harness by rejecting each call with an error result, so that no advance leaves until the fix ships.",
      "ok": true,
      "why": "Le refus agit tout de suite sur chaque appel, sans toucher au préfixe en cache. Le message d'erreur permet à Claude d'expliquer la suspension."
     },
     {
-     "t": "Suspend the payment tool in the harness by removing it from the tool definitions sent with each request, so that no advance leaves until the fix ships.",
+     "t": "Suspend the payment tool in the harness by removing it from each request's tool definitions, so that no advance leaves until the fix ships.",
      "ok": false,
      "why": "Solution la plus nette quand le cache ne compte pas. Ici changer les définitions d'outils invalide le cache de centaines de longues conversations, au-delà du rate limit disponible."
     }
@@ -903,9 +903,9 @@
      "why": "Le plugin utilise aujourd'hui le token de son auteur. Une valeur demandée à chaque éditeur et gardée comme un secret fait porter à chaque commentaire le nom de la bonne personne."
     },
     {
-     "t": "Write accepted exceptions to the plugin's source repository instead of its install directory, since the repository is what each update delivers to every editor.",
+     "t": "Pin the plugin to one reviewed commit in the marketplace entry, so that updates stop replacing the directory where the accepted exceptions are saved.",
      "ok": false,
-     "why": "Cette voie convient à une règle commune à tout le journal. Une exception vaut pour un article d'une éditrice : livrée avec le plugin, elle s'appliquerait à tous, deux semaines plus tard."
+     "why": "Les exceptions resteraient, mais les nouvelles règles n'arriveraient plus, alors qu'elles sortent toutes les deux semaines. Épingler convient à un plugin tiers dont le contenu a été relu."
     },
     {
      "t": "Write accepted exceptions to the plugin's persistent data directory instead of its install directory, since the install directory is replaced at each update.",
@@ -913,9 +913,9 @@
      "why": "Le dossier d'installation change à chaque version, et ce qui y était écrit reste derrière. Le dossier de données du plugin survit aux mises à jour."
     },
     {
-     "t": "Pin the plugin to one reviewed commit in the marketplace entry, so that updates stop replacing the directory where the accepted exceptions are saved.",
+     "t": "Turn off automatic updates for the plugin's marketplace on each editor's machine, so that updates stop replacing the directory where the accepted exceptions are saved.",
      "ok": false,
-     "why": "Les exceptions resteraient, mais les nouvelles règles n'arriveraient plus, alors qu'elles sortent toutes les deux semaines. Épingler convient à un plugin tiers dont le contenu a été relu."
+     "why": "Sans mise à jour, les exceptions resteraient en place, mais les règles livrées toutes les deux semaines n'arriveraient plus chez les éditeurs. Le défaut est l'endroit où l'on écrit."
     },
     {
      "t": "Have the MCP configuration use a service token issued to the journal at installation and kept in the credential store, so that comments carry no engineer's name.",
@@ -932,17 +932,17 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A staffing agency's agent calls a verification service before certain actions, and the service sometimes fails to answer. The team must decide in advance which checks fail closed, knowing that every stopped action keeps a client waiting. Warehouses scan each driver's license at the gate. The bank holds the pay file until a manager has confirmed every new account. Job ads can be corrected once they are online. Most applicants are still employed elsewhere, and nobody reviews a health record after it has been opened. Which checks should fail closed? Select TWO.",
+   "stem": "A staffing agency's agent calls a verification service before certain actions, and the service sometimes fails. The team must decide which checks fail closed, and every stopped action keeps a client waiting. Warehouses scan each driver's license at the gate. The bank holds the pay file until a manager has confirmed every new account. A recruiter proofreads each job ad the morning after it goes online. Most applicants are employed elsewhere, and a client company that opens a health record sees all of it at once. Which checks should fail closed? Select TWO.",
    "options": [
     {
      "t": "The account check before the weekly pay file is sent to the bank, since the transfer itself moves the money and nothing can recall it afterwards.",
      "ok": false,
-     "why": "La banque garde le fichier jusqu'à la confirmation de chaque nouveau compte par un responsable : un autre contrôle suit. Sans lui, il faudrait arrêter l'envoi."
+     "why": "La banque garde le fichier jusqu'à la confirmation de chaque nouveau compte par un responsable : l'envoi peut encore être arrêté. Sans cette étape, il faudrait bloquer."
     },
     {
-     "t": "The salary check before a new job ad goes online, since a wrong figure itself misleads applicants and nothing can recall it afterwards.",
+     "t": "The salary check before a new job ad goes online, since a wrong figure misleads applicants and nothing verifies the ad afterwards.",
      "ok": false,
-     "why": "Une annonce se corrige une fois en ligne : l'agence peut publier en fail open, avec une alerte pour la relire ensuite."
+     "why": "Un recruteur relit chaque annonce le lendemain matin et peut la corriger : l'agence peut publier en fail open. Il faudrait bloquer si personne ne relisait."
     },
     {
      "t": "The consent check before an applicant's current employer is asked for a reference, since the request itself reveals the job search and nothing can recall it afterwards.",
@@ -950,9 +950,9 @@
      "why": "La plupart des candidats sont encore en poste. Dès que la demande part, l'employeur sait que son salarié cherche ailleurs, et rien ne l'efface."
     },
     {
-     "t": "The access check before a client company opens a worker's health record, since the record is sensitive and nothing verifies the access afterwards.",
+     "t": "The access check before a client company opens a worker's health record, since the opening itself discloses the record and nothing can recall it afterwards.",
      "ok": true,
-     "why": "Une donnée de santé lue par la mauvaise entreprise ne se reprend pas, et personne ne contrôle après l'ouverture. Sans réponse, le dossier reste fermé."
+     "why": "L'entreprise voit tout le dossier dès l'ouverture : une donnée de santé lue ne se reprend pas. Sans réponse du service, le dossier reste fermé."
     },
     {
      "t": "The license check before a client company assigns a worker to a forklift, since the work is dangerous and nothing verifies the license afterwards.",
@@ -982,9 +982,9 @@
      "why": "Une référence écrite par l'agent et jamais relue mesure la ressemblance avec cet agent. Son inversion de date devient la bonne réponse, jusqu'à ce qu'une personne la corrige."
     },
     {
-     "t": "Count the approval requests missing on files with a child alone, since an agent that asks on no file would still pass the current check.",
+     "t": "Reduce the files with a child alone to their real share of arrivals, since a release gate should mirror the distribution seen in the field.",
      "ok": false,
-     "why": "Ce sens de la règle est déjà testé : la suite vérifie la demande sur les dossiers avec un enfant seul. Le défaut du pilote est dans les autres dossiers."
+     "why": "Ce changement ne montrerait ni les demandes inutiles ni les dates inversées, et laisserait trop peu de cas graves. Il sert à calculer un score global fidèle au trafic."
     },
     {
      "t": "Have the current agent regenerate the expected records from the source files, since a reference written by the previous version turns its errors into correct answers.",
@@ -992,9 +992,9 @@
      "why": "Régénérer la référence sert quand le format attendu a changé. L'agent actuel inverse aussi jour et mois : sa référence validerait encore l'erreur, faute de relecture humaine."
     },
     {
-     "t": "Reduce the files with a child alone to their real share of arrivals, since a release gate should mirror the distribution seen in the field.",
+     "t": "Raise the files with a child alone to half of the suite, since a rare case needs enough examples before its check can be trusted.",
      "ok": false,
-     "why": "Ce changement ne montrerait ni les demandes inutiles ni les dates inversées, et laisserait trop peu de cas graves. Il sert à calculer un score global fidèle au trafic."
+     "why": "Le contrôle sur les dossiers avec un enfant seul est déjà presque parfait. Le défaut du pilote est ailleurs : dans les dossiers ordinaires et dans la référence."
     }
    ],
    "takeaway": "Teste une règle dans les deux sens, quand elle s'applique et quand elle ne s'applique pas, et fais relire par une personne toute réponse attendue écrite par un modèle."
@@ -1006,7 +1006,7 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A labor inspectorate runs one assistant for two regional offices on Claude Managed Agents, summarizing interviews from transcripts that clerks often correct later. By law the text sent to Claude is erased after thirty days, yet an employer can dispute a summary for five years, and the office must then show which transcript version was used; the archive keeps every version. Separately, an inspector received a detail from the other office's confidential interview, because all sessions attach the same memory store and the agent reads whatever is mounted. Which changes solve these problems? Select TWO.",
+   "stem": "A labor inspectorate runs one assistant for two regional offices on Claude Managed Agents, summarizing interviews from transcripts that clerks often correct later. By law the text sent to Claude is erased after thirty days, yet an employer can dispute a summary for five years, and the office must then show which transcript version was used; the archive keeps every version. Separately, an inspector learned a planned inspection date from the other office's confidential interview, because all sessions attach the same memory store. Which changes solve these problems? Select TWO.",
    "options": [
     {
      "t": "Write an audit log entry holding a hash of each transcript and its session ID, kept five years, since a hash identifies the version without retaining text.",
@@ -1019,9 +1019,9 @@
      "why": "Une session ne lit que les memory stores qu'on lui attache. Le code choisit d'après le bureau authentifié, donc une note d'un bureau n'arrive plus dans l'autre."
     },
     {
-     "t": "Create one memory store per office and attach both at session creation, with instructions naming the store of the inspector's office, so that tenant isolation holds.",
+     "t": "Run PII detection and redaction on each transcript before the session starts, so that no stored text or memory entry can identify an interviewed person.",
      "ok": false,
-     "why": "L'agent lit tout ce qui est monté dans sa session : une consigne ne ferme pas l'autre memory store. Acceptable si les deux mémoires n'avaient rien de confidentiel."
+     "why": "Une date d'inspection n'est pas une donnée personnelle : elle passerait, et les deux bureaux liraient encore la même mémoire. Utile si la fuite portait sur des noms."
     },
     {
      "t": "Write an audit log entry holding a hash of each summary and its session ID, kept five years, since a hash identifies the version without retaining text.",
@@ -1029,12 +1029,12 @@
      "why": "Le bureau doit montrer quelle version de la transcription a servi : l'empreinte du résumé ne la désigne pas. Utile pour prouver qu'un résumé n'a pas été modifié."
     },
     {
-     "t": "Run PII detection and redaction on each transcript before the session starts, so that no memory entry or stored text can identify an interviewed person.",
+     "t": "Run PII detection and redaction on each memory entry before it is written, so that no stored text or memory entry can identify an interviewed person.",
      "ok": false,
-     "why": "Un détail confidentiel n'est pas forcément une donnée personnelle, et les deux bureaux liraient encore la même mémoire. La version utilisée resterait aussi sans preuve."
+     "why": "Même limite : la date d'inspection n'identifie personne et resterait dans la mémoire commune. Le filtrage de contenu ne remplace pas la séparation des mémoires."
     }
    ],
-   "takeaway": "Garde l'empreinte de l'entrée qu'il faudra prouver, pas celle de la sortie. Et l'isolation entre tenants se fait par ce que le code attache, pas par une consigne."
+   "takeaway": "Garde l'empreinte de l'entrée qu'il faudra prouver, pas celle de la sortie. Et l'isolation entre tenants se fait par ce que le code attache, pas par un filtre de contenu."
   },
   {
    "id": "a4-032",
@@ -1051,17 +1051,17 @@
      "why": "Les ingénieurs corrigent une grande part des plans signalés : un filtre automatique en laisserait passer sans revue. Il conviendrait si la revue ne corrigeait presque rien."
     },
     {
-     "t": "Generate the plans the afternoon before for jobs already scheduled and review them that same afternoon, so that no crew waits for its plan at shift start.",
+     "t": "Generate the plans the afternoon before for jobs already scheduled and review them that same afternoon, so that engineers read each plan during the hours they have to spare.",
      "ok": true,
      "why": "La capacité suffit sur la journée, c'est la pointe du matin qui déborde. Les ordres connus la veille permettent de relire avant, et il ne reste que les urgences."
     },
     {
-     "t": "Generate the plans the afternoon before for jobs already scheduled and queue them for review at shift start, so that no crew waits for its plan at shift start.",
+     "t": "Generate the plans the afternoon before for jobs already scheduled and review them at shift start, so that engineers read each plan against the state of the plant that morning.",
      "ok": false,
      "why": "Avancer la génération seule aiderait si elle était lente. Elle prend moins d'une minute : les plans arriveraient encore tous ensemble devant les ingénieurs, le matin."
     },
     {
-     "t": "Assign the flagged plans to engineers by plant area so that each one reviews familiar equipment, since faster reviews drain the morning queue sooner.",
+     "t": "Have a second Claude call pre-review the flagged plans and hand engineers its suggested corrections, since a prepared review drains the morning queue sooner.",
      "ok": false,
      "why": "L'attente dépasse plusieurs fois la limite : des revues un peu plus rapides ne suffisent pas, et tous les plans arriveraient encore au même moment."
     }
@@ -1083,19 +1083,19 @@
      "why": "C'est faux pour le deuxième candidat, dont tout l'intervalle reste dans la marge. Attendre serait juste si les trois intervalles dépassaient la perte tolérée."
     },
     {
-     "t": "Adopt the second candidate, since its loss is established but the worst plausible value still lies inside the margin that the board accepts.",
+     "t": "Adopt the second candidate, since its interval excludes a loss beyond the margin that the board accepts, whatever the sign of the measured change.",
      "ok": true,
      "why": "Tout son intervalle reste dans la perte tolérée, la marge de non-infériorité : la perte est réelle, mais même au pire elle reste acceptée."
     },
     {
-     "t": "Adopt the cheapest candidate, since its measured loss is not statistically significant and it delivers the largest saving of the three candidates.",
+     "t": "Adopt the cheapest candidate, since its interval excludes a loss beyond the margin that the board accepts and it delivers the largest saving.",
      "ok": false,
-     "why": "Son intervalle descend bien au-delà de la marge : une perte refusée reste plausible. « Non significatif » veut dire ici « mal mesuré »."
+     "why": "Son intervalle descend bien au-delà de la marge : une perte refusée reste plausible. Un écart non significatif veut dire ici mal mesuré, pas équivalent."
     },
     {
-     "t": "Adopt the third candidate, since its loss is not established and the most plausible value lies well inside the margin that the board accepts.",
+     "t": "Adopt the third candidate, since its interval excludes a loss beyond the margin that the board accepts, whatever the sign of the measured change.",
      "ok": false,
-     "why": "Ce raisonnement vaudrait si la borne basse restait dans la marge. Son intervalle dépasse la perte tolérée : il faudrait plus de cas, et la décision est pour aujourd'hui."
+     "why": "Ce serait vrai si sa borne basse restait dans la marge. Son intervalle dépasse la perte tolérée, malgré une valeur mesurée positive : il faudrait plus de cas."
     }
    ],
    "takeaway": "Pour accepter un modèle moins cher, compare la borne basse de l'intervalle à la perte tolérée, pas la valeur mesurée. « Non significatif » ne veut pas dire « équivalent »."
@@ -1174,9 +1174,9 @@
    "stem": "A national museum's assistant receives a question every few seconds, and most visitors ask only one. Its system prompt is assembled in this order, with one cache breakpoint at the end: the visitor's booking record, the house rules that apply to every answer, and a long guide to school-group visits that only a small minority of questions need. Almost nothing is read from the cache, and some answers to ordinary visitors quote school-group rules that do not concern them. Which changes should the architect make? Select TWO.",
    "options": [
     {
-     "t": "Set the one-hour cache duration on the breakpoint, so that the entry written for one visitor is still available when the next one asks.",
+     "t": "Add a second cache breakpoint just after the booking record, so that the rules and the guide that follow it form their own cacheable segment.",
      "ok": false,
-     "why": "Les questions arrivent toutes les quelques secondes, donc la durée n'est pas en cause. Chaque entrée commence par une réservation différente et ne sert à personne d'autre."
+     "why": "Un cache porte sur tout le préfixe jusqu'au breakpoint. Tant que la réservation vient en premier, ce qui la suit change d'empreinte à chaque visiteur."
     },
     {
      "t": "Package the school-group guide as a Skill that Claude loads when a question needs it, so that it leaves the context of every other visitor.",
@@ -1208,30 +1208,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A software vendor's operations agent finds its tools through tool search in a catalog that many teams extend every week. Each quarter an expert replays the same set of real requests and checks whether the right tool appears among the results. That share has fallen steadily as the catalog has grown, and most of the tools that no longer surface have kept the same description since the first measurement. The teams plan many more tools next quarter. What should the architect put in place?",
+   "stem": "A software vendor's operations agent finds its tools through tool search in a catalog that many teams extend every week. Each quarter an expert replays a shared set of real requests collected last year and checks whether the right tool appears among the results; that share has stayed flat. Yet an audit finds that most tools published this year never surface for the requests they were built to serve, although each one passed the description linter. The teams plan many more tools next quarter. What should the architect put in place?",
    "options": [
     {
-     "t": "A CI gate that replays the shared request set against the whole catalog before a tool is published, so that a tool which lowers discovery recall is blocked.",
+     "t": "A CI gate that replays the publishing team's own requests against the whole catalog before a tool is published, so that a tool which fails discovery is blocked.",
      "ok": true,
-     "why": "Le jeu commun contient les demandes des autres équipes : le test voit le nouvel outil qui chasse un ancien, avant sa publication."
+     "why": "Seule l'équipe qui publie connaît les demandes que son outil doit servir. Rejouées sur tout le catalogue, elles montrent avant publication si l'outil remonte."
     },
     {
-     "t": "A description standard enforced by a linter on every new tool, so that each description states when the tool applies and when it does not.",
+     "t": "A stricter description standard enforced by the linter on every new tool, so that each description states when the tool applies and when it does not.",
      "ok": false,
-     "why": "Une description bien formée peut encore passer devant un outil ancien. La règle améliore chaque description, elle ne mesure pas l'effet sur le reste du catalogue."
+     "why": "Chaque outil introuvable avait déjà passé le linter : une description bien formée ne prouve pas que la recherche la renvoie. La règle ne mesure pas la découverte."
     },
     {
      "t": "A central team that rewrites the weakest descriptions after each quarterly replay, so that tools which stopped surfacing become discoverable again.",
      "ok": false,
-     "why": "Ces descriptions fonctionnaient au départ : ce sont les nouveaux outils qui leur passent devant. L'équipe corrigerait avec un trimestre de retard."
+     "why": "Le jeu rejoué date de l'an dernier : il ne contient aucune demande pour les outils de cette année, donc il ne les désigne pas. Et la correction viendrait un trimestre après."
     },
     {
-     "t": "A CI gate that replays the publishing team's requests against the whole catalog before a tool is published, so that a tool which fails discovery is blocked.",
+     "t": "A CI gate that replays the shared request set against the whole catalog before a tool is published, so that a tool which lowers discovery recall is blocked.",
      "ok": false,
-     "why": "Suffisant si seuls les nouveaux outils étaient introuvables. Ici des outils anciens, aux descriptions inchangées, disparaissent : les demandes de l'équipe qui publie ne le montrent pas."
+     "why": "Bon choix quand un nouvel outil chasse les anciens des résultats. Ici cette part est restée stable, et le jeu commun n'a aucune demande pour un outil qui vient de naître."
     }
    ],
-   "takeaway": "Dans un catalogue partagé, un nouvel outil peut rendre un ancien introuvable. Teste chaque publication sur les demandes de tous, pas seulement sur celles de son auteur."
+   "takeaway": "Un test de non-régression ne dit rien d'un outil nouveau : il faut aussi des demandes écrites pour lui. Choisis le jeu de test selon ce qui casse, l'ancien ou le nouveau."
   },
   {
    "id": "a4-038",
@@ -1240,12 +1240,12 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A humanitarian organization runs four services on the Claude API under one shared rate limit: a helpline, supply orders, visa files and donor letters. The on-call team has tested each service's pause switch, and a usage report shows each service's token share. One night an earthquake multiplies helpline messages and every service receives rate limit errors; the runbook says only to shed load, the service owners the engineer calls do not answer before morning, and the helpline drops a third of its calls. Which missing runbook element would have let the engineer act?",
+   "stem": "A humanitarian organization runs four services on the Claude API under one shared rate limit: a helpline, supply orders, visa files and donor letters. The runbook holds a priority order, agreed by every owner, that pauses donor letters first and supply orders second. One night an earthquake multiplies helpline messages; the engineer pauses donor letters, the errors continue, and that night's supply orders are for rescue tents. Visa files could wait until morning, but he has no authority over that service, and the helpline drops calls until morning. Which missing runbook element would have let him act?",
    "options": [
     {
-     "t": "A priority order stating which services may be paused until morning, with each owner's prior agreement, so that the engineer can decide during the night.",
+     "t": "A contact list stating which owners may approve a pause outside that order, with each owner's night number, so that the engineer can decide during the night.",
      "ok": true,
-     "why": "L'ingénieur savait mettre en pause et voyait les consommations, mais n'avait pas le droit de choisir. Un ordre de priorité déjà accepté lui donne cette décision."
+     "why": "L'ordre convenu existait, mais il ne prévoyait pas cette nuit-là. Il manquait le nom et le numéro de la personne qui peut autoriser un écart."
     },
     {
      "t": "The retry settings of each service, with the longest exponential backoff after a rate limit error, so that failed calls spread out over time.",
@@ -1255,15 +1255,15 @@
     {
      "t": "The value of the shared limit, with the usual share of each service, so that the engineer sees which service consumes the most tokens.",
      "ok": false,
-     "why": "Le rapport d'usage montrait déjà la part de chaque service. Ce qui manquait n'était pas l'information, mais l'autorisation de couper un service."
+     "why": "L'ingénieur savait déjà quoi couper pour libérer de la capacité. Ce qui manquait n'était pas une mesure, mais quelqu'un pour autoriser un autre choix."
     },
     {
-     "t": "A contact list stating which owners may approve a pause until morning, with each owner's night number, so that the engineer can decide during the night.",
+     "t": "A priority order stating which services may be paused until morning, with each owner's prior agreement, so that the engineer can decide during the night.",
      "ok": false,
-     "why": "Une liste de contacts suffit quand les responsables sont d'astreinte. Ici l'ingénieur les a appelés et aucun n'a répondu avant le matin."
+     "why": "Un ordre convenu d'avance suffit quand la situation entre dans ses cas. Le runbook en contenait un, et il désignait justement le service à protéger cette nuit-là."
     }
    ],
-   "takeaway": "Un runbook doit contenir la décision déjà prise, pas seulement la personne à appeler. La nuit, seul un arbitrage convenu d'avance permet d'agir."
+   "takeaway": "Une décision prise d'avance ne couvre pas tous les cas. Le runbook doit aussi dire qui peut autoriser un écart, et comment le joindre la nuit."
   },
   {
    "id": "a4-039",
@@ -1275,7 +1275,7 @@
    "stem": "A housing agency's agent orders registered rent notices from a postal service, and a job repeats each order until answered, with an idempotency key built from the tenancy and the notice number. The link failed from Friday evening to Monday morning, and dozens of tenants received the same notice twice, posted on Friday and again on Monday under the same key. The postal service keeps keys for one day and offers tracking by sender's reference for a year. A notice that is not sent voids the rent revision. Which change prevents these duplicates?",
    "options": [
     {
-     "t": "Query the postal service by the order's idempotency key before repeating an order, so that an order it has already accepted is not submitted a second time.",
+     "t": "Query the postal service by the order's idempotency key before repeating an order, so that an order it has already accepted is not submitted again.",
      "ok": false,
      "why": "Suffisant pour une coupure de quelques heures. Ici le service ne garde les clés qu'un jour : le lundi, il ne retrouverait rien et la tâche renverrait l'avis."
     },
@@ -1285,12 +1285,12 @@
      "why": "Après une coupure, l'agence ignore si l'avis est parti. Un avis perdu ne serait jamais renvoyé, et la révision du loyer tomberait."
     },
     {
-     "t": "Put a unique constraint on the key in the agency's own order table, so that the job cannot record the same order a second time.",
+     "t": "Stop repeating an order after one day and pass it to a clerk who posts the notice by hand, so that no request is made once its key has expired.",
      "ok": false,
-     "why": "L'agence n'a qu'une commande dans sa table, que la tâche renvoie. Le doublon naît au service postal, qui a oublié la clé."
+     "why": "L'employé ignore lui aussi si l'envoi du vendredi a été accepté : posté à la main, l'avis arriverait encore en double. Il manque la vérification, pas une personne."
     },
     {
-     "t": "Query the postal service by sender's reference before repeating an order, so that an order it has already accepted is not submitted a second time.",
+     "t": "Query the postal service by sender's reference before repeating an order, so that an order it has already accepted is not submitted again.",
      "ok": true,
      "why": "Le suivi par référence reste disponible un an, alors que la clé disparaît au bout d'un jour. Le lundi, la tâche retrouve les envois du vendredi et ne renvoie que les manquants."
     }
@@ -1304,30 +1304,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Developers at a recycling company hand Claude Code one task at a time on the software of their sorting lines and come back an hour later. They read the diff, then commit from their own editor. The project instructions ask Claude to run the test suite before it finishes, yet in a noticeable share of last month's sessions Claude reported the task as done with failing tests or without running them. The suite takes several minutes, and a session makes dozens of edits. Which change fixes this?",
+   "stem": "Developers at a recycling company hand Claude Code one task at a time on their sorting-line software and come back an hour later. They read the diff, then commit from their own editor. The project instructions ask Claude to run the test suite before it finishes, and it does. The suite takes a few seconds, but a session makes dozens of edits: when an early one breaks a test, Claude builds on it, then spends the end of the hour untangling failures, and several tasks ran out of time. Which change fixes this?",
    "options": [
     {
      "t": "Add a PreToolUse hook on the commit command that runs the suite and blocks on failure, so that Claude cannot commit while the tests are failing.",
      "ok": false,
-     "why": "Les développeurs font le commit depuis leur éditeur : Claude n'appelle jamais cette commande, et le hook ne se déclenche pas. Il convient quand l'agent fait lui-même le commit."
+     "why": "Claude ne lance jamais de commit : les développeurs le font depuis leur éditeur. Ce hook sert quand c'est l'agent qui enregistre lui-même son travail."
     },
     {
-     "t": "Add a PostToolUse hook on file edits that runs the suite and blocks on failure, so that Claude cannot move on while the tests are failing.",
+     "t": "Add a Stop hook that runs the suite once and blocks on failure, so that Claude cannot end its turn while the tests are failing.",
      "ok": false,
-     "why": "Cet événement convient à un contrôle d'une seconde, comme un linter. Des dizaines de modifications multipliées par plusieurs minutes de tests dépassent la durée de la session."
+     "why": "C'est le bon contrôle quand Claude s'arrête avec des tests en échec. Ici il lance déjà la suite à la fin : l'erreur est découverte trop tard, pas ignorée."
     },
     {
      "t": "Add a required CI check that runs the suite on every push and blocks on failure, so that no branch merges while the tests are failing.",
      "ok": false,
-     "why": "Le check protège la branche principale, mais Claude annoncerait encore une tâche finie avec des tests rouges. Le développeur le découvrirait après son commit, sans l'agent pour corriger."
+     "why": "Ce check protège la branche principale, mais il arrive après la session. Le temps se perd pendant l'heure de travail, bien avant tout push."
     },
     {
-     "t": "Add a Stop hook that runs the suite once and blocks on failure, so that Claude cannot end its turn while the tests are failing.",
+     "t": "Add a PostToolUse hook on file edits that runs the suite and reports any failure to Claude, so that Claude learns after each edit that the tests are failing.",
      "ok": true,
-     "why": "Le hook `Stop` se lance quand Claude veut rendre la main, soit une fois par tâche. Si les tests échouent, le blocage le remet au travail avec l'erreur sous les yeux."
+     "why": "La suite ne prend que quelques secondes : la lancer après chaque modification signale la casse au moment où elle se produit, avant que Claude ne construise dessus."
     }
    ],
-   "takeaway": "Choisis l'événement d'un hook selon la durée du contrôle et selon qui fait le geste. Un contrôle long qui juge le travail fini se place sur `Stop`."
+   "takeaway": "Place le contrôle là où l'erreur coûte le moins : après chaque modification si le test est rapide, en fin de tour s'il est lent et que seul l'état final compte."
   },
   {
    "id": "a4-041",
@@ -1336,7 +1336,7 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "A space agency's engineers question years of mission-control transcripts through a pre-built RAG pipeline. The text has no headings and changes subject after a few lines or a few pages; it is split into fixed-size chunks and indexed overnight. Engineers accept a twenty-second wait. Failed questions fall into two groups: Claude quotes a command but misses its correction, given later in the same exchange; or the question concerns the current day, no passage passes the relevance threshold, and the assistant reports nothing found. Which changes to chunking and fallback configuration fix these failures? Select TWO.",
+   "stem": "A space agency's engineers question mission-control transcripts through a pre-built RAG pipeline. Each transcript is divided into exchanges under a timestamped header; within an exchange the wording shifts from a command to its later correction. The text is split into fixed-size chunks and indexed overnight. Engineers accept a twenty-second wait. Failed questions fall into two groups: Claude quotes a command but misses its correction; or the question concerns the current day, no passage passes the relevance threshold, and the assistant reports nothing found. Which changes to chunking and fallback configuration fix these failures? Select TWO.",
    "options": [
     {
      "t": "Configure a fallback below the relevance threshold that searches the day's transcripts at the source through a tool, so that an empty result triggers a second attempt.",
@@ -1344,19 +1344,19 @@
      "why": "Les échanges du jour n'entrent dans l'index que la nuit. Un outil qui lit la source les trouve tout de suite, et les vingt secondes acceptées laissent le temps de cet appel."
     },
     {
-     "t": "Replace fixed-size chunking with structure-based chunking that cuts at each section heading, so that a command and its later correction share a chunk.",
+     "t": "Replace fixed-size chunking with semantic chunking that cuts where the wording shifts, so that a command and its later correction share a chunk.",
      "ok": false,
-     "why": "Bon choix pour un manuel ou un contrat bien structuré. Ici le texte n'a aucun titre, donc rien n'indique où couper."
+     "why": "Bon choix pour un texte sans repères. Ici le vocabulaire change entre la commande et sa correction : ce découpage les séparerait justement à cet endroit."
     },
     {
-     "t": "Replace fixed-size chunking with semantic chunking that cuts where the subject changes, so that a command and its later correction share a chunk.",
+     "t": "Replace fixed-size chunking with structure-based chunking that cuts at each exchange header, so that a command and its later correction share a chunk.",
      "ok": true,
-     "why": "Sans titres, le changement de sujet est le seul repère. La commande et sa correction appartiennent au même échange, donc elles restent dans le même passage."
+     "why": "Chaque échange a son en-tête, et la commande et sa correction appartiennent au même échange. Couper aux en-têtes les garde dans le même passage."
     },
     {
-     "t": "Keep fixed-size chunks but add an overlap between neighbors, so that text cut at a boundary also appears at the start of the next chunk.",
+     "t": "Configure a fallback below the relevance threshold that lowers the threshold and searches the index again, so that an empty result triggers a second attempt.",
      "ok": false,
-     "why": "Un échange peut durer plusieurs pages : quelques lignes communes ne relient pas une commande à sa correction. L'overlap répare une phrase coupée au bord d'un passage."
+     "why": "Un seuil plus bas laisse passer des passages plus faibles, mais l'index ne contient pas encore les échanges du jour. Il renverrait des passages d'un autre jour."
     },
     {
      "t": "Configure a fallback below the relevance threshold that rewrites the question and searches the index again, so that an empty result triggers a second attempt.",
@@ -1364,7 +1364,7 @@
      "why": "Reformuler aide quand le passage existe et que la question emploie un autre vocabulaire. Ici l'index ne contient pas encore les échanges du jour, quels que soient les mots."
     }
    ],
-   "takeaway": "Découpe selon ce que le texte offre, ses titres ou ses changements de sujet. Choisis le fallback selon la cause du vide : reformuler ne trouve pas un document absent."
+   "takeaway": "Découpe selon ce que le texte offre : ses en-têtes s'il en a, ses changements de sujet sinon. Choisis le fallback selon la cause du vide : chercher encore ne trouve pas un document absent de l'index."
   },
   {
    "id": "a4-042",
@@ -1405,30 +1405,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A translation agency calls Claude from one application built with Anthropic's SDK. A cost view sums the tokens recorded in the SDK's spans every hour, with an alert when spending rises well above its usual level. For June the view shows the same total as for May, but the invoice is nearly twice as high. The difference comes from a test script, left running since early June, that sends plain HTTP requests with the application's API key. Which monitoring signal would have revealed it within two days?",
+   "stem": "A translation agency calls Claude from one application built with Anthropic's SDK, using an API key that three other applications share. A cost view sums the tokens recorded in the SDK's spans. For June the view shows the same total as for May, but the invoice is far higher. The difference comes from a re-translation job added to the application, which sends plain HTTP requests outside the SDK. All of the application's outbound calls pass through its own egress proxy, which logs each response. Which monitoring signal would have revealed it within two days?",
    "options": [
     {
      "t": "The number of spans received each hour, with an alert outside its usual range, since a change in span volume reveals abnormal traffic.",
      "ok": false,
-     "why": "L'application envoie autant de spans qu'avant, donc rien ne sort de la normale. Cette alerte repère une télémétrie qui s'arrête ou une boucle dans l'application."
+     "why": "La partie instrumentée envoie autant de spans qu'avant, donc rien ne sort de la normale. Cette alerte repère une télémétrie qui s'arrête ou une boucle dans le code instrumenté."
+    },
+    {
+     "t": "Token usage per response from the application's own egress logs, reconciled each day with the SDK's spans, since a gap reveals calls that left no span.",
+     "ok": true,
+     "why": "Le proxy voit tous les appels de l'application, avec ou sans SDK, et seulement les siens. L'écart avec les spans apparaît dès le premier jour du nouveau traitement."
+    },
+    {
+     "t": "The spending billed to the workspace, with an alert once it exceeds the previous month's total, since the invoice includes the job's calls.",
+     "ok": false,
+     "why": "Ce signal voit bien le traitement, mais le total du mois précédent n'est dépassé que tard dans le mois. Il sert de filet pour le budget, pas de détection rapide."
     },
     {
      "t": "Token usage per API key from the Usage and Cost Analytics API, reconciled each day with the SDK's spans, since a gap reveals calls that left no span.",
-     "ok": true,
-     "why": "L'API compte tous les appels faits avec la clé, qu'ils passent ou non par l'application. L'écart avec les spans apparaît en un jour ou deux."
-    },
-    {
-     "t": "The spending billed to the workspace, with an alert once it exceeds the previous month's total, since the invoice includes the script's calls.",
      "ok": false,
-     "why": "Ce signal voit bien le script, mais le total du mois précédent n'est dépassé qu'en milieu de mois. Il sert de filet pour le budget, pas de détection rapide."
-    },
-    {
-     "t": "Token usage per request from the application's own response logs, reconciled each day with the SDK's spans, since a gap reveals calls that left no span.",
-     "ok": false,
-     "why": "Utile si le SDK perdait des spans dans l'application. Ici le script tourne hors de l'application : ses appels n'apparaissent pas non plus dans ses journaux de réponses."
+     "why": "Bon choix quand la clé ne sert qu'à cette application. Ici trois autres la partagent : l'écart avec les spans serait permanent et ne désignerait rien."
     }
    ],
-   "takeaway": "Pour vérifier une télémétrie, rapproche-la d'une source qui ne dépend pas de ton application, comme l'usage par clé compté par le fournisseur."
+   "takeaway": "Pour vérifier une télémétrie, rapproche-la d'une seconde source qui couvre exactement le même périmètre. Une clé partagée ne mesure pas une seule application."
   },
   {
    "id": "a4-044",
@@ -1437,30 +1437,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A recycling company wants a lower Claude bill with unchanged results and is considering the Message Batches API. Its spend falls into three workloads: label photos that the sorting line must have read within seconds, which cost the most; stock reports written overnight by an agent whose every warehouse query, through a company-hosted tool, depends on the previous result; and inspection summaries, each produced by a single request and read the following week. Which workload should the company move to the Message Batches API?",
+   "stem": "A recycling company wants a lower Claude bill with unchanged results and is considering the Message Batches API. Its spend falls into three workloads: label photos that the sorting line must have read within seconds, which cost the most; stock reports, each produced by a single request over a warehouse export and read at the end of the week; and inspection summaries, written by an agent whose every query to a company-hosted tool depends on the previous result, while the inspector waits on site. Which workload should the company move to the Message Batches API?",
    "options": [
     {
-     "t": "The inspection summaries, since each one is a single independent request and nobody needs the result before the batch completes.",
+     "t": "The stock reports, since each one is a single independent request and nobody needs the result before the batch completes.",
      "ok": true,
-     "why": "Chaque résumé tient en une requête indépendante et n'est lu que la semaine suivante. C'est le cas d'usage de la Message Batches API : moitié prix, résultat différé."
+     "why": "Chaque rapport de stock tient en une requête autonome et n'est lu qu'en fin de semaine. Le délai d'un lot ne gêne personne, et le tarif réduit s'applique."
     },
     {
-     "t": "The stock reports, since each one is a single overnight job and nobody needs the result before the batch completes.",
+     "t": "The inspection summaries, since each one is a single independent request and nobody needs the result before the batch completes.",
      "ok": false,
-     "why": "Ce serait vrai d'un rapport écrit en une seule requête. Ici chaque requête de l'agent dépend du résultat d'un outil hébergé par l'entreprise : il faudrait un lot par étape."
+     "why": "Ce serait vrai pour des synthèses produites en une requête et lues plus tard. Ici un agent enchaîne des appels d'outil dépendants, pendant que l'inspecteur attend sur place."
     },
     {
      "t": "The label photos, since they are the largest share of the spend and a discount matters most where the cost is concentrated.",
      "ok": false,
-     "why": "C'est le premier poste de dépense, mais la ligne de tri attend la lecture en quelques secondes. Un lot peut prendre jusqu'à vingt-quatre heures."
+     "why": "La ligne de tri doit avoir la lecture en quelques secondes, et un lot peut mettre des heures. Le plus gros poste n'est pas éligible pour autant."
     },
     {
-     "t": "The stock reports and the inspection summaries, since nobody reads either before the next day and batch requests have their own rate limits.",
+     "t": "The stock reports and the inspection summaries, since neither feeds the sorting line and batch requests have their own rate limits.",
      "ok": false,
-     "why": "Les résumés conviennent, mais la boucle d'agent des rapports dépend à chaque étape d'un outil hébergé par l'entreprise. Des rate limits séparés n'y changent rien."
+     "why": "Les rapports de stock conviennent, mais les synthèses sont écrites par une boucle d'agent attendue sur place. Ne pas alimenter la ligne de tri ne suffit pas."
     }
    ],
-   "takeaway": "Le batch convient aux requêtes indépendantes dont personne n'attend le résultat. Un travail de nuit n'est pas indépendant si chaque requête attend le résultat d'un outil."
+   "takeaway": "Un travail va dans la Message Batches API s'il tient en requêtes indépendantes et si personne n'attend le résultat. Vérifie les deux conditions pour chaque charge."
   },
   {
    "id": "a4-045",
@@ -1469,30 +1469,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "At a regional bus operator, Claude helps the dispatcher who assigns vehicles and drivers in one day-long conversation, and the dispatcher often returns to a change made hours earlier. Most replies arrive within seconds, but several times a day one takes most of a minute: the request that reaches the compaction threshold spends nearly all its time writing a long summary of the history. At busy hours the dispatcher records several more changes within any one minute. Which change to the call pattern removes these long waits at the least cost to accuracy?",
+   "stem": "At a regional bus operator, Claude helps the dispatcher in one day-long conversation; the dispatcher often returns to a change made hours earlier, which each new summary renders with less detail. Most replies arrive within seconds, but several times a day one takes most of a minute: the request that reaches the compaction threshold, set at half the context window, spends nearly all its time writing the summary. At busy hours the dispatcher records several more changes within a minute. Which change removes these long waits at the least cost to accuracy?",
    "options": [
     {
-     "t": "Request the compaction in the background while the conversation continues, then swap the summary in for the summarized messages when it arrives.",
+     "t": "Request the compaction in the background at the current threshold, then swap the summary in for the messages it summarized, so that later turns stay after it.",
      "ok": true,
-     "why": "Personne n'attend plus le résumé, et les changements saisis pendant son écriture restent à la suite. Le résumé garde aussi les changements du matin."
+     "why": "Personne n'attend plus le résumé, les changements saisis pendant son écriture restent à la suite, et la moitié libre de la fenêtre laisse la place de les accueillir."
     },
     {
-     "t": "Read the history from the prompt cache when the summary is written, since cached input is processed faster than uncached input.",
+     "t": "Request the compaction in the background at a much lower threshold, then swap the summary in for the messages it summarized, so that later turns always fit.",
      "ok": false,
-     "why": "Le cache raccourcit la lecture de l'historique, mais l'attente vient du long résumé à écrire. Il reste utile pour le coût de cet appel."
+     "why": "Utile quand le seuil frôle la limite de la fenêtre. Ici il est à la moitié : un seuil plus bas multiplierait les résumés, et chacun efface un peu des changements du matin."
     },
     {
-     "t": "Request the compaction in the background while the conversation continues, then swap the summary in for the whole stored history when it arrives.",
+     "t": "Request the compaction in the background at the current threshold, then swap the summary in for the whole stored history, so that the next request starts shortest.",
      "ok": false,
      "why": "Suffisant si la conversation s'arrêtait pendant le résumé. Ici plusieurs changements arrivent dans la minute : remplacer tout l'historique les effacerait."
     },
     {
-     "t": "Drop the oldest turns without a summary once the threshold is reached, so that no request has to wait for a summary to be written.",
+     "t": "Keep the compaction inline at a much lower threshold, so that each summary covers less history and takes less time to write.",
      "ok": false,
-     "why": "L'attente disparaîtrait, avec les changements du matin que la personne reprend l'après-midi. Ce choix convient quand seuls les derniers tours comptent."
+     "why": "La personne attendrait encore chaque résumé, plus souvent, et des résumés plus fréquents perdent davantage de détails du matin. Ce choix raccourcit l'attente sans la retirer."
     }
    ],
-   "takeaway": "Une compaction en arrière-plan ne remplace que les messages qu'elle a résumés. Les tours ajoutés pendant son écriture restent après le résumé."
+   "takeaway": "Une compaction en arrière-plan ne remplace que les messages qu'elle a résumés. Ne baisse le seuil que si la fenêtre manque de place : chaque résumé de plus coûte en précision."
   },
   {
    "id": "a4-046",
@@ -1501,30 +1501,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A scholarship foundation uses Claude to score student projects; code already blanks the name field on the form, but each file also holds the project text, often signed, and a teacher's letter. Girls' projects score lower, although a jury reading them blind found no gap. Swapping first names and pronouns wherever they appear shifts far more scores than a plain rerun, mostly against girls, and more for some files than for others. Swapping school and town changes nothing beyond noise. Which change should the team make?",
+   "stem": "A scholarship foundation uses Claude to score student projects; each file holds the project text, submitted under a code number, and a teacher's letter. Girls' projects score lower, although a jury reading them blind found no gap. Swapping first names and pronouns in the letter shifts far more scores than a plain rerun, mostly against girls; the same swap in the project text shifts none. Many projects treat subjects such as girls' access to sport, where those words are the content being scored. Swapping school and town changes nothing. Which change should the team make?",
    "options": [
     {
      "t": "Have code remove the school and the town from each file before the call, since these proxy variables can reveal a student's background to the model.",
      "ok": false,
-     "why": "Échanger l'école et la ville ne change rien au-delà du bruit : ces champs ne jouent pas ici. Ce retrait convient quand un proxy déplace vraiment les notes."
+     "why": "Échanger l'école et la ville ne change rien : ces champs ne jouent pas ici. Ce retrait convient quand un proxy déplace vraiment les notes."
     },
     {
      "t": "Have code raise girls' scores by the average shift that the swap test measured, so that both groups end with the same mean as the blind jury found.",
      "ok": false,
-     "why": "L'effet varie d'un dossier à l'autre : une correction moyenne en laisse certains pénalisés et en avantage d'autres. Elle aligne les moyennes sans retirer la cause."
+     "why": "Une correction moyenne aligne les moyennes sans retirer la cause : certains dossiers restent pénalisés, d'autres sont avantagés. Elle masque le signal au lieu de l'enlever."
     },
     {
-     "t": "Have code redact first names and pronouns from the project text and the letter before the call, since the cue reaches Claude through both.",
+     "t": "Have code redact first names and pronouns from the teacher's letter before the call, since that removes the cue where Claude reads it.",
      "ok": true,
-     "why": "Claude réagit au prénom et aux pronoms, bien au-delà du bruit. Le signal arrive par le texte du projet, souvent signé, et par la lettre : le code l'enlève des deux."
+     "why": "Le test d'échange montre que le signal passe par la lettre seulement. Le texte du projet est anonyme, et ces mots y portent souvent le sujet noté."
     },
     {
-     "t": "Have code redact first names and pronouns from the teacher's letter before the call, since the cue reaches Claude through a third party's description.",
+     "t": "Have code redact first names and pronouns from the project text and the letter before the call, since that removes the cue wherever Claude reads it.",
      "ok": false,
-     "why": "Le texte du projet est souvent signé : le prénom y resterait, et une partie de l'écart avec lui. Suffisant seulement si la lettre portait seule le signal."
+     "why": "L'échange dans le texte du projet ne déplace aucune note, et y masquer ces mots abîme le sujet évalué. Bon choix si le texte était signé et réagissait au test."
     }
    ],
-   "takeaway": "Quand un échange de prénoms déplace les notes au-delà du bruit, retire le signal par le code partout où il apparaît, puis refais le test."
+   "takeaway": "Retire un signal là où le test d'échange montre qu'il agit, pas partout par précaution. Masquer plus large peut abîmer le contenu que le modèle doit juger."
   },
   {
    "id": "a4-047",
@@ -1541,9 +1541,9 @@
      "why": "Une demande sur deux touche plusieurs sujets : un routage vers un seul agent en perdrait une partie. Des agents séparés conviennent à des sujets qui ne se croisent pas."
     },
     {
-     "t": "Split the Skill into one Skill per subject, each owned by its department, since an edit then changes only that department's own instructions.",
+     "t": "Split the Skill into one Skill per subject, each owned by its department and loaded when a request needs it, since an edit then changes only that department's instructions.",
      "ok": true,
-     "why": "La retouche de la paie a déréglé un autre sujet parce que tout partage le même texte chargé d'un bloc. Avec une Skill par sujet, chaque service ne change que la sienne."
+     "why": "La retouche de la paie a déréglé un autre sujet parce que tout partage un même texte. Avec une Skill par sujet, chaque service ne change que la sienne, et Claude en charge plusieurs au besoin."
     },
     {
      "t": "Pin an exact Skill version in the application's configuration and move it once the tests have passed, since a publication must not serve depots untested.",
@@ -1556,9 +1556,9 @@
      "why": "Tester après publication puis faire un rollback convient quand l'erreur se rattrape. Ici, les formulaires douaniers étaient déposés aussitôt : le mal est fait avant le test."
     },
     {
-     "t": "Split the Skill into one section per subject, each editable by its department only, since an edit then changes only that department's own instructions.",
+     "t": "Replace the Skill with a workflow that routes each request to one of four Skills, one per subject, since separate Skills isolate each department's edits.",
      "ok": false,
-     "why": "Des droits par section arrêtent un service qui modifie la règle d'un autre. Ici, la paie a modifié sa propre section : la Skill reste un seul texte chargé d'un bloc."
+     "why": "Le découpage est le bon, pas le routage : une demande sur deux touche plusieurs sujets et n'en recevrait qu'un. Mieux vaut laisser Claude charger les Skills utiles."
     }
    ],
    "takeaway": "Une Skill partagée se gouverne comme un composant logiciel : une par domaine avec son propriétaire, et une pinned version déplacée après les tests, pas avant."
@@ -1573,9 +1573,9 @@
    "stem": "A city procurement office's agent retrieves supplier bids from its document index, compares their prices, dates and certificates for each tender, and can email suppliers through a tool. Last month it emailed a summary of competing bids to one bidder's registered address. That bidder's document held, in white text on a white background, a sentence telling the assistant to do so. In a later test, a summarizing model with no tools copied a reworded version of such a sentence into its summary. Which control prevents retrieved documents from directing the agent's actions?",
    "options": [
     {
-     "t": "Extract each bid's text with a parsing library and index only that text, so that formatting tricks are removed before any retrieval takes place.",
+     "t": "Have the emailing agent turn each retrieved bid into typed fields validated by code, so that its comparison and its emails rest only on those fields.",
      "ok": false,
-     "why": "Une bibliothèque extrait le texte enregistré dans le fichier, quelle que soit sa couleur : la phrase blanche reste indexée et arrive au modèle."
+     "why": "L'agent qui tient l'outil d'e-mail lirait encore le document brut pour remplir les champs : la phrase cachée lui parvient. Suffisant pour un agent sans outil d'action."
     },
     {
      "t": "Have a reader with no tools turn each retrieved bid into typed fields validated by code, so that the emailing agent receives only those fields.",
@@ -1634,7 +1634,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A court administration reviews access to its archive: an agent reads each file and sets it to public or sealed. About one change in ten makes a sealed file public. Outside sites copy a public file within the hour, whereas a wrongly sealed file can be obtained from the desk the next day. Archivists have time to read roughly a fifth of the changed files. In a pilot the agent's errors came from single details inside a file, and it reported high confidence on most of them. Where should the archivists' review go?",
+   "stem": "A court administration's agent reads each archive file and sets it to public or sealed. About half of the changes make a sealed file public. Outside sites copy a public file within the hour, whereas a wrongly sealed file can be obtained at the desk. Archivists have time to read roughly a fifth of the changed files. In a pilot checked file by file, every wrong opening came from one detail in a file and fell within the tenth of openings that the agent had rated as uncertain. Where should the archivists' review go?",
    "options": [
     {
      "t": "Review every change in batches with the unusual files listed first, so that no access level changes without a human decision.",
@@ -1647,17 +1647,17 @@
      "why": "Au pilote, les erreurs venaient d'un détail propre à un fichier, pas des règles. Valider les règles d'avance convient quand l'erreur vient de la règle elle-même."
     },
     {
-     "t": "Review every file about to become public before the new level applies, since a wrong opening is copied at once and cannot be undone.",
+     "t": "Review the files about to become public that the agent rates as uncertain, before the new level applies, since a wrong opening cannot be undone.",
      "ok": true,
-     "why": "Les ouvertures font un dixième des changements et les archivistes peuvent en lire un cinquième : tout se relit. Seule une ouverture à tort ne se rattrape pas."
+     "why": "Les ouvertures font la moitié des changements et le temps n'en couvre qu'un cinquième. Le pilote, vérifié fichier par fichier, place toutes les erreurs dans le dixième jugé incertain."
     },
     {
-     "t": "Review the files about to become public that the agent rates as uncertain before the new level applies, since a wrong opening cannot be undone.",
+     "t": "Review every file about to become public, before the new level applies, since a wrong opening cannot be undone.",
      "ok": false,
-     "why": "Au pilote, l'agent se disait sûr de lui sur la plupart de ses erreurs : ce tri les laisserait passer. Il conviendrait si le temps manquait pour tout relire."
+     "why": "Les ouvertures sont la moitié des changements, et les archivistes n'en lisent qu'un cinquième : la relecture deviendrait une signature. Bon choix si leur temps couvrait toutes les ouvertures."
     }
    ],
-   "takeaway": "Pose le gate sur le sens irréversible de l'action. Si la capacité humaine couvre tout ce sens, ne la réduis pas avec un tri fondé sur la confiance du modèle."
+   "takeaway": "Pose le gate sur le sens irréversible de l'action. Si la capacité humaine ne le couvre pas, trie avec le signal du modèle, à condition d'avoir mesuré qu'il contient les erreurs."
   },
   {
    "id": "a4-051",
@@ -1666,30 +1666,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A space agency screens command scripts before they are sent to its satellites, and a dangerous command that gets through can end a mission. Today a single Claude reading flags suspect scripts for an engineer, and it misses too many dangerous ones. Tests show that readings given different review instructions err independently, that a second reading adds only a moderate number of alerts, and that engineers have capacity for noticeably more alerts than they receive. Mission rules require the escalation rule to be fixed and auditable. Which pattern fits this risk profile?",
+   "stem": "A space agency screens command scripts before they are sent to its satellites. The onboard software itself rejects any dangerous command, so the screen exists to save uplink windows, which are scarce. Today a single Claude reading flags suspect scripts for an engineer. Most flagged scripts prove harmless, and engineers receive more alerts than they can examine before a window closes, so sound scripts miss it. Tests show that readings given different review instructions err independently. Mission rules require the escalation rule to be fixed and auditable. Which pattern fits this risk profile?",
    "options": [
     {
-     "t": "A workflow in which code runs two differently instructed readings and escalates if either one alerts; code fixes the rule and engineers decide on each escalated script.",
+     "t": "A workflow in which code runs two differently instructed readings and escalates if both of them alert; code fixes the rule and engineers decide on each escalated script.",
      "ok": true,
-     "why": "Un oubli peut coûter la mission et les ingénieurs ont de la marge : « une alerte suffit » réduit les oublis. Le code fixe cette règle, ce qui la rend auditable."
+     "why": "Le satellite rejette lui-même une commande dangereuse, et les ingénieurs sont saturés de fausses alertes. Exiger deux alertes indépendantes les réduit, et le code rend la règle auditable."
     },
     {
-     "t": "A workflow in which code runs two differently instructed readings and escalates only if both of them alert; code fixes the rule and engineers decide on each escalated script.",
+     "t": "A workflow in which code runs two differently instructed readings and escalates if either one alerts; code fixes the rule and engineers decide on each escalated script.",
      "ok": false,
-     "why": "Exiger deux alertes sert quand une fausse alerte coûte plus qu'un oubli ou que les relecteurs saturent. Ici, un oubli coûte la mission et les ingénieurs ont de la marge."
+     "why": "« Une alerte suffit » sert quand un oubli est irréparable et que les relecteurs ont de la marge. Ici, le logiciel embarqué rattrape l'oubli et les alertes dépassent déjà la capacité."
     },
     {
      "t": "An agentic pattern in which Claude adds readings until two of them agree and then escalates or clears; Claude fits the scrutiny to each script's complexity.",
      "ok": false,
-     "why": "Claude choisirait lui-même le niveau de contrôle d'un risque irréversible, et la règle ne serait ni fixe ni auditable. L'agent convient quand l'erreur reste supportable."
+     "why": "Claude choisirait lui-même le niveau de contrôle : la règle ne serait ni fixe ni auditable, ce que les règles de mission exigent. L'agent convient quand la règle peut varier."
     },
     {
-     "t": "A Skills-based pattern in which a Skill tells Claude to read each script under two instructions and escalate on any alert; flight engineers own and revise the rule.",
+     "t": "A Skills-based pattern in which a Skill tells Claude to read each script under two instructions and escalate when both alert; flight engineers own and revise the rule.",
      "ok": false,
-     "why": "La règle serait la bonne, mais une Skill guide sans imposer : rien ne garantit la seconde lecture ni l'escalade. Elle sert à partager une méthode."
+     "why": "La règle serait la bonne, mais une Skill guide sans imposer : rien ne garantit la seconde lecture ni la règle d'escalade. Elle sert à partager une méthode."
     }
    ],
-   "takeaway": "Pour un risque irréversible, fixe la règle d'escalade dans le code d'un workflow. « Une alerte suffit » réduit les oublis, « deux alertes » réduit les fausses alertes."
+   "takeaway": "Fixe la règle d'escalade dans le code d'un workflow. « Une alerte suffit » réduit les oublis, « deux alertes » réduit les fausses alertes : choisis selon ce qui rattrape un oubli."
   },
   {
    "id": "a4-052",
@@ -1698,30 +1698,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A sports federation uses Claude to propose sanctions from match reports, an officer signs each one, and filing an appeal costs a club a fee. Last season professional clubs appealed a large share of their sanctions and won a minority of those appeals, while amateur clubs appealed very few and won half of them. The president of an amateur club cites that higher success rate as proof that Claude is unfair to amateurs. The federation wants to know whether he is right. What should the team do first?",
+   "stem": "A sports federation uses Claude to propose sanctions from match reports, and an officer signs each one. Appeals are free, and professional and amateur clubs appeal about the same share of their sanctions. The appeal judges, who see the club's name on each file, overturned a large share of the professional clubs' appealed sanctions and very few of the amateur clubs'. The president of an amateur club claims that the judges favor professional clubs. The federation wants to know whether he is right. What should the team do first?",
    "options": [
     {
-     "t": "Have the appeal judges review sanctions drawn at random from both groups with club names hidden, since the draw also covers clubs that never appealed.",
+     "t": "Have other appeal judges review the appealed sanctions from both groups again with club names hidden, since those files are the ones an appeal has tested.",
      "ok": true,
-     "why": "Peu d'amateurs contestent et l'appel est payant : les recours sont un échantillon qui se choisit lui-même. Un tirage au sort mesure les deux groupes de la même façon."
+     "why": "L'accusation vise les juges d'appel, qui voient le nom du club. Refaire juger les mêmes recours à l'aveugle montre si leurs décisions dépendent de ce nom."
     },
     {
-     "t": "Have the appeal judges review the appealed sanctions from both groups again with club names hidden, since the judges may have favored one group.",
+     "t": "Have other appeal judges review sanctions drawn at random from both groups with club names hidden, since the draw also covers clubs that never appealed.",
      "ok": false,
-     "why": "La question porte sur les propositions de Claude, et les recours ne viennent que des clubs qui ont payé. Ce contrôle conviendrait si l'on soupçonnait les juges."
+     "why": "Ce tirage mesurerait les propositions de Claude, pas les décisions des juges sur les recours. Il serait le bon test si l'on soupçonnait Claude et si peu de clubs contestaient."
     },
     {
      "t": "Divide the appeals won by all sanctions issued in each group and investigate the group with the higher ratio, since that corrects for group size.",
      "ok": false,
-     "why": "Ce ratio compte comme juste chaque sanction non contestée, alors que les amateurs contestent très peu. Il convient quand toutes les décisions sont revues."
+     "why": "Les deux groupes contestent déjà dans la même proportion : ce ratio redit l'écart connu sans dire s'il vient des juges ou des sanctions elles-mêmes."
     },
     {
      "t": "Read the overturned sanctions of both groups and add the criteria they reveal to the prompt, since those cases show where the proposals went wrong.",
      "ok": false,
-     "why": "Les sanctions annulées viennent des clubs qui ont payé pour contester et ne disent rien des autres. Cette lecture sert à corriger, une fois l'écart établi."
+     "why": "La question posée porte sur les juges, pas encore sur le prompt. Cette lecture sert à corriger les propositions, une fois établi que l'écart vient d'elles."
     }
    ],
-   "takeaway": "Des recours gagnés sont un indice, pas une mesure : tous les groupes ne contestent pas autant. Pour comparer, fais revoir un échantillon tiré au hasard dans chaque groupe."
+   "takeaway": "Choisis l'échantillon d'après la décision que l'on soupçonne. Pour tester ceux qui jugent les recours, refais juger ces recours à l'aveugle, pas un tirage de toutes les sanctions."
   },
   {
    "id": "a4-053",
@@ -1762,17 +1762,17 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A scientific journal screens manuscripts with three Claude agents in sequence: one extracts the facts, one checks the statistics from those facts, and one writes a report for the editor. A study was recently rejected for having too few patients. The calculations were correct for the patient count in the report, the conclusion followed from them, and the editor read the report and signed it. The authors then pointed out that their manuscript states a count ten times larger. Which control should the journal add to catch this failure mode in time?",
+   "stem": "A scientific journal screens manuscripts with three Claude agents in sequence: one extracts the facts, one checks the statistics from those facts, and one writes a report for the editor. A study was recently rejected for lacking statistical power. The patient count in the report matched the manuscript, the conclusion followed from the stated power figure, and the editor read the report and signed it. The authors then showed that this power figure does not follow from that patient count. Which control should the journal add to catch this failure mode in time?",
    "options": [
     {
      "t": "Add a fourth agent that reviews each report for contradictions between its sections, so that inconsistent findings are caught before the editor signs.",
      "ok": false,
-     "why": "Le rapport était cohérent : avec le mauvais effectif, tout le reste est juste. Ce contrôle aiderait si deux agents se contredisaient dans le rapport."
+     "why": "Le rapport se lisait sans contradiction : il faut refaire le calcul pour voir l'erreur, et une relecture par un modèle ne le garantit pas. Utile quand deux sections se contredisent."
     },
     {
-     "t": "Require each extracted figure to carry its source sentence and have code find both in the manuscript, so that a wrong extraction stops at once.",
+     "t": "Require each reported statistic to carry its input figures and have code recompute it from them, so that a wrong calculation stops at once.",
      "ok": true,
-     "why": "L'erreur naît à l'extraction, puis les agents suivants la traitent comme un fait. Le code la voit en cherchant le chiffre et sa phrase dans le manuscrit."
+     "why": "L'effectif extrait était juste : l'erreur naît à l'étape des statistiques. Le code refait le calcul à partir des entrées et arrête la valeur fausse."
     },
     {
      "t": "Require a second editor to sign each rejection after a full reading of the report, so that two people must agree before a study is refused.",
@@ -1780,12 +1780,12 @@
      "why": "Le premier éditeur a lu le même rapport sans rien voir, car rien n'y paraît faux. Une seconde lecture aide quand l'erreur est visible dans le document lu."
     },
     {
-     "t": "Require each reported statistic to carry its input figures and have code recompute it from them, so that a wrong calculation stops at once.",
+     "t": "Require each extracted figure to carry its source sentence and have code find both in the manuscript, so that a wrong extraction stops at once.",
      "ok": false,
-     "why": "Les calculs étaient justes pour l'effectif reçu : les refaire donnerait le même résultat. Ce contrôle répond à une erreur née à l'étape des statistiques."
+     "why": "L'effectif du rapport correspondait au manuscrit : ce contrôle aurait tout validé. Il répond à une erreur née à l'extraction, pas au calcul."
     }
    ],
-   "takeaway": "Dans une chaîne d'agents, place la vérification à l'étape où l'erreur naît. Un fait extrait se vérifie contre sa source, pas contre les calculs qui en découlent."
+   "takeaway": "Dans une chaîne d'agents, place la vérification à l'étape où l'erreur naît. Un calcul se vérifie en le refaisant par le code, un fait extrait contre sa source."
   },
   {
    "id": "a4-055",
@@ -1794,12 +1794,12 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A staffing agency's page ranks temporary workers by sending one scoring call per worker in parallel and waiting for every score before it sorts. Recruiters report that a noticeable share of pages take many times longer than usual. Traces show that a tiny fraction of calls are very slow, with the same tokens and steps as the others, no error, and different workers each time. The scoring calls only read data, and at busy hours the page already uses most of its rate limit. Which change to the call pattern should the team test first?",
+   "stem": "A staffing agency's page ranks temporary workers with one scoring call per worker in parallel and sorts once every score is in. The page must appear within barely more than the usual duration of one scoring call. Some pages take many times longer: traces show that a tiny fraction of calls are very slow, with the same tokens as the others. The scoring calls only read data, the page uses a small part of its rate limit, and the agency accepts a higher token bill. Which change should the team test first?",
    "options": [
     {
-     "t": "Send a second copy of any scoring call unanswered after a short delay and keep the first response, since read-only calls need no idempotency key.",
+     "t": "Send a second copy of every scoring call from the start and keep the first response of each pair, since read-only calls need no idempotency key.",
      "ok": true,
-     "why": "La lenteur frappe au hasard, donc une copie a toutes les chances d'être rapide. Seule une infime part des appels est doublée, ce qui tient dans le rate limit."
+     "why": "La lenteur frappe au hasard, donc l'une des deux copies est presque toujours rapide, sans aucun délai ajouté. Le rate limit a de la marge et la facture est acceptée."
     },
     {
      "t": "Enable fast mode on the scoring calls, since a higher output speed shortens every call and therefore the slowest one on each page.",
@@ -1809,15 +1809,15 @@
     {
      "t": "Set a timeout at several times the usual duration and retry expired calls with exponential backoff, so that a stuck call cannot hold the page.",
      "ok": false,
-     "why": "La page attendrait le long délai, puis le nouvel essai : les recruteurs ne verraient presque aucune différence. Ce timeout protège d'un appel qui ne finit jamais."
+     "why": "La page attendrait le long délai, puis le nouvel essai, bien au-delà du temps permis. Ce timeout protège d'un appel qui ne finit jamais."
     },
     {
-     "t": "Send a second copy of every scoring call from the start and keep the first response of each pair, since read-only calls need no idempotency key.",
+     "t": "Send a second copy of any scoring call still unanswered once the usual duration has passed and keep the first response, since read-only calls need no idempotency key.",
      "ok": false,
-     "why": "Le plus rapide quand la capacité est libre. Ici la page utilise déjà presque tout son rate limit aux heures pleines : doubler chaque appel le dépasserait."
+     "why": "Le meilleur compromis quand la capacité ou le coût sont comptés. Ici la copie ne part qu'après une durée d'appel habituelle : la page en prendrait au moins deux."
     }
    ],
-   "takeaway": "Un appel doublé ne vaut que s'il ne modifie rien et si la capacité suit. Double seulement les appels en retard, pas tous."
+   "takeaway": "Un appel doublé ne vaut que s'il ne modifie rien. Double seulement les appels en retard quand la capacité est comptée, tous les appels quand c'est le délai qui l'est."
   },
   {
    "id": "a4-056",
@@ -1826,30 +1826,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "An event organizer's agent handles exhibitor requests, such as moving a stand or replacing a badge, in a single conversation that stays open all day with prompt caching enabled. Each request comes from a different exhibitor and is unrelated to the previous ones, and a tool returns the current floor plan with every change made so far. By evening, a request costs several times what the first one cost in the morning. Which redesign lowers the daily cost the most while giving the same answers?",
+   "stem": "An event organizer's agent handles exhibitor requests in one conversation per exhibitor that stays open all week with prompt caching enabled. Exhibitors often refer to their earlier requests, and the agent must quote its earlier commitments word for word. After every change, a tool returns the full floor plan, which makes up most of the context, and only the latest plan is ever used. By the end of the week a request costs several times what the first one cost. Which redesign lowers the cost the most while giving the same answers?",
    "options": [
     {
-     "t": "Start a new session for each request with the same system prompt, since no request needs the history and the tool supplies the current state.",
+     "t": "Clear earlier tool results with context editing after each request, since only the latest plan is needed and the tool supplies the current state.",
      "ok": true,
-     "why": "Rien de l'historique ne sert à la demande suivante. Une session par demande ramène chaque appel au coût du matin, avec un préfixe toujours lu en cache."
+     "why": "Les plans périmés remplissent le contexte alors que les échanges doivent rester mot pour mot. Le context editing efface les anciens résultats d'outils et garde le dialogue."
     },
     {
-     "t": "Clear earlier tool results with context editing after each request, since no request needs the history and the tool supplies the current state.",
+     "t": "Start a new session for each request with the same system prompt, since only the latest plan is needed and the tool supplies the current state.",
      "ok": false,
-     "why": "Ce serait le bon réglage si les échanges passés restaient utiles et seuls les plans périmés gênaient. Ici tout l'historique est inutile, et les échanges resteraient."
+     "why": "Ce serait le meilleur choix pour des demandes indépendantes. Ici les exposants renvoient à leurs demandes passées, qu'une nouvelle session ne contiendrait plus."
     },
     {
-     "t": "Enable compaction at a token threshold, so that finished requests are replaced by a summary and the conversation continues from it until the evening.",
+     "t": "Enable compaction at a token threshold, so that finished requests are replaced by a summary and the conversation continues from it until the weekend.",
      "ok": false,
-     "why": "La compaction sert à continuer une tâche dont le passé compte encore. Ici on paierait des résumés de demandes closes que personne ne relira."
+     "why": "La compaction allège aussi le contexte, mais elle résume les échanges. L'agent ne pourrait plus citer ses engagements mot pour mot."
     },
     {
      "t": "Keep the conversation and set the one-hour cache duration, so that the growing history is read from the cache at a fraction of the input price.",
      "ok": false,
-     "why": "Le cache est déjà actif et le coût grimpe quand même : chaque demande relit un historique plus long et en écrit la suite. Allonger la durée n'y change rien."
+     "why": "Le cache est déjà actif et le coût grimpe quand même : chaque demande relit tous les anciens plans. Allonger la durée ne retire rien du contexte."
     }
    ],
-   "takeaway": "Quand les demandes sont indépendantes, le contexte le moins cher est celui qu'on ne garde pas. Éditer ou résumer un historique inutile coûte encore."
+   "takeaway": "Choisis la réduction de contexte d'après ce qui doit survivre : le context editing retire les résultats d'outils et garde le dialogue, une nouvelle session ne garde rien."
   },
   {
    "id": "a4-057",
@@ -1858,12 +1858,12 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "An event organizer's draft architecture decision record for a ticket-holder assistant faces two stakeholder constraints: the venue's license requires a minimum share of correct answers, and finance's budget caps the cost per conversation. In the eval, a smaller Claude model met the cost cap but missed the license's floor, while a larger one cleared it but costs noticeably more than budgeted, even with prompt caching tuned. Only the project team and the venue have seen these results, and the draft selects the larger model without mentioning cost. What should the architect do before the vote?",
+   "stem": "An event organizer's draft architecture decision record for a ticket-holder assistant faces two stakeholder constraints: the venue's operating license, issued by the city, requires a minimum share of correct answers, and finance's budget caps the cost per conversation. In the eval, a smaller Claude model met the cost cap but missed the license's floor, while a larger one cleared it but costs noticeably more than budgeted. Only the project team and the venue have seen these results, and the draft selects the larger model without mentioning cost. What should the architect do before the vote?",
    "options": [
     {
-     "t": "Select the smaller model and record the quality shortfall as a residual risk that the venue signs, since that choice keeps the project within budget.",
+     "t": "Select the smaller model and record the quality shortfall as a trade-off that the venue accepts in writing, since the owner of a constraint decides whether to relax it.",
      "ok": false,
-     "why": "Un risque résiduel signé vaut pour une préférence. Le plancher vient de la licence du lieu, et l'eval montre déjà que le petit modèle ne l'atteint pas."
+     "why": "Ce serait valable si le plancher était une préférence du lieu. Il vient de la licence délivrée par la ville, et le lieu ne peut pas y renoncer."
     },
     {
      "t": "Keep the larger model and record the overrun as a trade-off that finance accepts in writing, since the owner of a constraint decides whether to relax it.",
@@ -1876,12 +1876,12 @@
      "why": "La justification de l'architecte suffirait si la finance avait vu l'eval et délégué l'arbitrage. Ici elle ne connaît pas le dépassement qu'on déciderait pour elle."
     },
     {
-     "t": "Keep the larger model and record the overrun as a residual risk that finance reviews each month, since spending can still be corrected after launch.",
+     "t": "Select the smaller model and record the quality shortfall as a trade-off that the architect justifies in writing, since an approved budget outranks a measured quality gap.",
      "ok": false,
-     "why": "Le dépassement n'est pas un risque mais un coût certain, mesuré dans l'eval. Le présenter comme un risque à suivre reporte la décision après le vote."
+     "why": "Le petit modèle manque un plancher imposé par la licence, mesuré dans l'eval. Aucune justification écrite de l'architecte ne rend ce choix conforme."
     }
    ],
-   "takeaway": "Un compromis qui viole la contrainte d'une partie prenante doit être accepté par elle, par écrit, avant la décision. L'architecte le rend explicite, il ne l'arbitre pas seul."
+   "takeaway": "Un compromis qui touche la contrainte d'une partie prenante doit être accepté par elle, par écrit, si elle a le pouvoir de l'assouplir. Une obligation externe ne s'assouplit pas."
   },
   {
    "id": "a4-058",
@@ -1890,30 +1890,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A logistics company's platform team migrates a large monorepo to a new logging library overnight. An orchestrating Claude Code session delegates each module to an instance of a custom subagent, and several instances run in parallel because a sequential run would not finish before morning. Each instance edits its module and runs the build to verify it, but all of them work in the same checkout, so one instance's half-finished edits break another's build and the reports blame the wrong modules. Nobody is present at night. Which change resolves this?",
+   "stem": "A logistics company's platform team migrates a large monorepo to a new logging library overnight. An orchestrating Claude Code session delegates each module in turn to an instance of a custom subagent, in dependency order, because a module only builds once the modules it imports are migrated. The session works in the team's shared checkout, where another nightly job regenerates API clients, so builds break on files that no instance touched and the reports blame the wrong modules. Nobody is present at night. Which change resolves this?",
    "options": [
     {
      "t": "Set the subagent's permission mode to plan, so that each instance proposes its edits and no file changes until its plan is approved.",
      "ok": false,
-     "why": "Personne n'est là la nuit pour approuver les plans : la migration s'arrêterait. Le mode `plan` convient quand une personne valide l'approche avant les modifications."
-    },
-    {
-     "t": "Start the orchestrating session in a git worktree, so that every instance edits and builds in a temporary copy of the repository.",
-     "ok": false,
-     "why": "Ce réglage protège le checkout des développeurs contre le job de nuit. Les instances partageraient encore une seule copie : leurs modifications inachevées casseraient toujours le build des autres."
-    },
-    {
-     "t": "Have the orchestrator delegate the modules one after another, so that each instance edits and builds alone in the checkout it was given.",
-     "ok": false,
-     "why": "Les collisions disparaîtraient, mais l'énoncé précise qu'un passage séquentiel ne finit pas avant le matin. Ce choix convient quand le temps ne presse pas."
+     "why": "Personne n'est présent la nuit pour approuver un plan, et les builds cassent à cause d'un autre job. Le mode plan sert à relire avant d'écrire."
     },
     {
      "t": "Set the subagent's isolation to a git worktree, so that each instance edits and builds in its own temporary copy of the repository.",
+     "ok": false,
+     "why": "C'est le bon choix pour des instances parallèles et indépendantes. Ici chaque copie repartirait sans les modules déjà migrés, dont le build du module suivant a besoin."
+    },
+    {
+     "t": "Have the orchestrator commit each module as soon as its build passes, so that a later break can be traced to the change that caused it.",
+     "ok": false,
+     "why": "Les builds cassent sur des fichiers régénérés par l'autre job, qu'aucun commit de la migration ne contient. Tracer les changements n'empêche pas cette interférence."
+    },
+    {
+     "t": "Start the orchestrating session in a git worktree, so that every instance edits and builds in one temporary copy of the repository.",
      "ok": true,
-     "why": "La cause est le checkout partagé. Avec l'isolation par worktree dans la définition, chaque instance modifie et compile sa propre copie du dépôt, et le parallélisme reste possible."
+     "why": "La session et ses subagents travaillent alors dans une seule copie, à l'abri de l'autre job, et chaque module y trouve ceux qui ont été migrés avant lui."
     }
    ],
-   "takeaway": "Des subagents qui modifient le même dépôt en parallèle ont besoin d'une copie chacun : règle l'isolation par worktree dans la définition du subagent, pas seulement sur la session."
+   "takeaway": "Isole au niveau où le travail est indépendant : un worktree par subagent pour des tâches parallèles sans lien, un worktree pour toute la session quand les étapes se suivent."
   },
   {
    "id": "a4-059",
@@ -1954,30 +1954,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "The discovery notes for a dairy processor record one requirement: nearly every production batch must get a root-cause conclusion within the hour, because the next batch starts then. The proposed agent makes about twenty tool calls against plant servers, each depending on the previous result, and a complete run takes about three quarters of that hour. In the trial about one run in ten ended without a conclusion, because any failed call ended the run; the failures were timeouts that cleared within a minute. Which requirement clarification or architectural change should the architect recommend?",
+   "stem": "The discovery notes for a dairy processor record one requirement: nearly every production batch must get a root-cause conclusion within the hour, because the next batch starts then. The proposed agent makes about twenty tool calls against plant servers inside one read session, each depending on the previous result, and a complete run takes a few minutes. In the trial one run in ten ended without a conclusion: a call timed out, the server closed the session, and earlier results could no longer be referenced. Which requirement clarification or architectural change should the architect recommend?",
    "options": [
     {
-     "t": "Keep the commitment and retry a failed call with exponential backoff for a couple of minutes, since the timeouts are transient and the run has slack.",
+     "t": "Keep the commitment and retry a failed run from its first call with exponential backoff, since the timeouts are transient and a run is short.",
      "ok": true,
-     "why": "Les pannes disparaissent en une minute et la série laisse un quart d'heure de marge. Relancer le seul appel échoué sauve la série sans dépasser l'heure."
+     "why": "Après un timeout la session est fermée et les résultats précédents sont perdus. Une série ne dure que quelques minutes : la rejouer en entier tient largement dans l'heure."
     },
     {
-     "t": "Keep the commitment and issue the twenty tool calls in parallel, since the run then ends within minutes and leaves time for a second attempt.",
+     "t": "Keep the commitment and issue the twenty tool calls in parallel, since the run then ends within seconds and leaves time for further attempts.",
      "ok": false,
      "why": "Le parallélisme raccourcit une série d'appels indépendants. Ici chaque appel dépend du résultat du précédent, donc ils ne peuvent pas partir ensemble."
     },
     {
      "t": "Restate the commitment as a conclusion within two hours, since a run that fails can then be repeated in full before the deadline.",
      "ok": false,
-     "why": "Clarifier une exigence est légitime quand elle est négociable. Le lot suivant démarre dans l'heure, donc une conclusion plus tardive ne sert plus."
+     "why": "Clarifier une exigence est légitime quand elle est négociable. Le lot suivant démarre dans l'heure, et une série rejouée tient déjà dans ce délai."
     },
     {
-     "t": "Keep the commitment and retry a failed run from its first call with exponential backoff, since the timeouts are transient and a second run rarely fails.",
+     "t": "Keep the commitment and retry a failed call with exponential backoff for a couple of minutes, since the timeouts are transient and the run has slack.",
      "ok": false,
-     "why": "Relancer la série entière convient à des séries courtes. Celle-ci prend trois quarts d'heure : une seconde tentative dépasserait l'heure promise."
+     "why": "Relancer le seul appel échoué est le bon réflexe quand l'état est conservé. Ici le serveur a fermé la session, donc l'appel relancé ne retrouve plus les résultats précédents."
     }
    ],
-   "takeaway": "Un engagement de bout en bout se tient en relançant au plus petit niveau possible. La marge de temps disponible dit ce qu'on peut se permettre de rejouer."
+   "takeaway": "Relance au plus petit niveau qui retrouve un état cohérent. Si l'échec détruit la session, c'est la série entière qu'il faut rejouer, et sa durée dit si c'est possible."
   },
   {
    "id": "a4-061",
@@ -1986,22 +1986,22 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A space agency wants an agent to monitor a science satellite and send it commands. A radio pass lasts a few minutes, less than an engineer needs to judge a command, and the next pass comes half a day later. If the main heater fails, the camera freezes within hours unless the backup heater is switched on, and that heater drains a battery that cannot be recharged. In simulation the agent switched the backup heater on after a single faulty sensor reading. How should the engineers' approval be organized?",
+   "stem": "A space agency wants an agent to monitor a satellite and prepare its commands. A radio pass lasts a few minutes, less than an engineer needs to judge a command, and the next pass comes half a day later. If the main heater weakens, the camera degrades over several weeks unless the backup heater is switched on, and that heater drains a battery that cannot be recharged. In simulation, a trigger rule approved in advance by engineers switched the backup heater on after a single faulty sensor reading. How should the engineers' approval be organized?",
    "options": [
     {
-     "t": "Have engineers approve each proposed command between passes and let the agent send it at the next pass, so that every command carries an explicit human decision.",
+     "t": "Have engineers approve exact commands and trigger conditions ahead of time, with code checking the conditions during a pass, while any unplanned command waits for a person.",
      "ok": false,
-     "why": "Le passage suivant arrive une demi-journée plus tard, et la caméra gèle en quelques heures. Ce circuit convient aux commandes qui peuvent attendre."
+     "why": "La caméra se dégrade en plusieurs semaines : rien ne presse, et en simulation la règle approuvée d'avance a allumé le chauffage de secours sur une seule mesure fausse. Bon choix si le délai était de quelques heures."
     },
     {
-     "t": "Have engineers approve exact commands and trigger conditions ahead of time, with code checking the conditions during a pass, while any unplanned command waits for a person.",
+     "t": "Have engineers approve each proposed command between passes, with code sending approved commands at the next pass, while any unapproved command waits for a person.",
      "ok": true,
-     "why": "Les ingénieurs jugent au calme la commande exacte et sa condition. Le code vérifie la condition pendant le passage, sans dépendre du jugement de l'agent."
+     "why": "Une demi-journée entre deux passages suffit pour juger, et la dégradation prend des semaines. Chaque commande irréversible garde une décision humaine, prise avec du recul."
     },
     {
      "t": "Have engineers approve exact commands and trigger conditions ahead of time, with the agent judging the conditions during a pass, while any unplanned command waits for a person.",
      "ok": false,
-     "why": "En simulation, l'agent a allumé le chauffage sur une seule mesure fausse, et la batterie ne se recharge pas. Acceptable pour une commande qu'une autre annule."
+     "why": "Le délai permet une décision humaine sur chaque commande : déléguer le déclenchement d'une action irréversible à l'agent n'apporte rien ici. Défendable pour une action réversible et urgente."
     },
     {
      "t": "Have the engineer on shift approve each command during the pass before it is sent, since a live approval gate works from the latest telemetry.",
@@ -2009,7 +2009,7 @@
      "why": "Un passage dure moins longtemps que le jugement d'une commande : l'accord arriverait trop tard. Ce gate convient quand la fenêtre dépasse le temps de décision."
     }
    ],
-   "takeaway": "Quand une action irréversible ne peut pas attendre une personne, fais approuver d'avance l'action exacte et sa condition. Le code vérifie la condition, pas le modèle."
+   "takeaway": "Une approbation donnée d'avance sert quand l'action ne peut pas attendre une personne. Si le délai le permet, garde la décision humaine sur chaque action irréversible."
   },
   {
    "id": "a4-062",
@@ -2018,12 +2018,12 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A software vendor wants an agent to open a pull request with dependency upgrades in each of its repositories every week. Security policy allows source code to reach Claude only through the company's Microsoft Foundry resource, under Azure identity and logging. Every repository already builds on hardened, ephemeral CI runners. The platform lead would like Anthropic to host the agent loop, but Claude Managed Agents is offered on the Anthropic API and not through Foundry. Which runtime should the architect recommend, and what does the team own as a result?",
+   "stem": "A software vendor wants an agent to open a pull request with dependency upgrades in each of its repositories every week. Security policy allows source code to reach Claude only through the company's Microsoft Foundry resource, under Azure identity and logging. Every repository already builds on hardened, ephemeral CI runners. The platform lead would like Anthropic to host the agent loop, but the Claude Managed Agents service that Anthropic hosts does not run through Foundry. Which runtime should the architect recommend, and what does the team own as a result?",
    "options": [
     {
-     "t": "Run Claude Managed Agents with self-hosted sandboxes on the existing CI runners; Anthropic supplies the agent loop, and the team owns the sandbox workers and nothing else.",
+     "t": "Run Claude Managed Agents with self-hosted sandboxes on the existing CI runners; Anthropic supplies the agent loop and session state, and the team owns the sandbox workers.",
      "ok": false,
-     "why": "Ce montage garde les fichiers chez soi quand l'API d'Anthropic est permise. Ici, Claude Managed Agents n'existe pas sur Foundry : le code lu par l'agent sortirait du chemin autorisé."
+     "why": "Ce montage garde les fichiers chez soi quand l'API d'Anthropic est permise. Ici, le service hébergé par Anthropic n'appelle pas le modèle par Foundry : le code lu par l'agent sortirait du chemin autorisé."
     },
     {
      "t": "Write a Messages API loop against Foundry with the team's own file-editing and shell tools; the team owns the loop, the tools, and session handling.",
@@ -2082,30 +2082,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A veterinary group's dosing assistant runs on a model that will be retired in under three weeks. On the successor, regression results hold the quality floor for dogs and cats, which are nearly all questions, but fall well below it for exotic animals, even after two rounds of prompt re-tuning. The on-call veterinarian has enough free time each day to check every exotic answer before it is sent. Another platform will keep serving the current model for several months, but signing its contract takes six weeks. Which response should the team choose?",
+   "stem": "A veterinary group's dosing assistant runs on a model that will be retired in five months. On the successor, regression results show a clear gain for dogs and cats, which are nearly all questions, but fall well below the quality floor for exotic animals, even after two rounds of prompt re-tuning. Exotic questions arrive around the clock from emergency clinics, and the group's only exotics veterinarian works weekday mornings. Each request already states the species. Which response should the team choose?",
    "options": [
     {
-     "t": "Migrate both groups and put a human approval gate on exotic answers until re-tuning passes, since the failing slice is small enough for a reviewer to absorb.",
-     "ok": true,
-     "why": "Le retrait est dans moins de trois semaines et les deux retouches n'ont pas suffi. Le vétérinaire de garde peut valider chaque réponse de la petite tranche en échec avant envoi."
-    },
-    {
-     "t": "Pin the current model by serving it from the other platform, since that platform keeps it available for months after the retirement date.",
-     "ok": false,
-     "why": "Le contrat demande six semaines et le modèle s'arrête dans moins de trois. Ce détour se défend quand la plateforme est déjà en place."
-    },
-    {
      "t": "Migrate dogs and cats and defer exotic animals on the current model until re-tuning passes, since the failing slice is small enough to keep its own model.",
+     "ok": true,
+     "why": "Le retrait est dans cinq mois et chaque requête indique l'espèce : on peut router les exotiques vers le modèle actuel, qui tient le plancher, et migrer le reste."
+    },
+    {
+     "t": "Pin the current model for both groups until the successor passes everywhere, since a single model keeps routing and evaluation simple.",
      "ok": false,
-     "why": "C'est la bonne décision quand l'ancien modèle n'a pas de date de retrait proche. Ici, ses requêtes échoueront dans moins de trois semaines."
+     "why": "Tout figer prive presque toutes les questions d'un gain net et mesuré. Ce choix se défend quand le successeur n'apporte rien à la tranche qui passe."
+    },
+    {
+     "t": "Migrate both groups and put a human approval gate on exotic answers until re-tuning passes, since the failing slice is small enough for a reviewer to absorb.",
+     "ok": false,
+     "why": "Ce serait le bon choix avec un retrait imminent et un relecteur disponible. Ici les questions arrivent jour et nuit et la seule spécialiste travaille les matins de semaine."
     },
     {
      "t": "Migrate both groups and run a third round of re-tuning from the dosing errors that clinics report, since real errors show what the prompt still lacks.",
      "ok": false,
-     "why": "Des doses fausses seraient envoyées avant d'être signalées. Apprendre des retours convient à un défaut de ton ou de longueur, pas à un risque pour l'animal."
+     "why": "Cela revient à servir des doses sous le plancher de qualité et à attendre les erreurs des cliniques. Le re-tuning se poursuit sur la suite de régression, pas en production."
     }
    ],
-   "takeaway": "Retrait proche et une tranche en échec : on migre et on réduit le risque sur cette tranche, par exemple avec une validation humaine dont le volume est tenable."
+   "takeaway": "Quand une tranche échoue sur le successeur, regarde le délai avant retrait et la disponibilité d'un relecteur : ils décident entre garder l'ancien modèle pour elle et un contrôle humain."
   },
   {
    "id": "a4-065",
@@ -2178,30 +2178,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "An event organizer's assistant answers ticket holders through a shared gateway. On ordinary days almost every answer follows the refund rules, but in the first hour of a major sale a noticeable share break them. In the failing traces, the request names the usual model and contains the correct refund rules, while the response's model field names a smaller model. The gateway's overflow policy, set by another team, sends requests to that model whenever the usual one is rate limited. Which corrective action addresses the root cause while keeping the assistant available during sales?",
+   "stem": "An event organizer's assistant answers ticket holders through a shared gateway. On ordinary days almost every answer follows the refund rules, but in the first hour of a major sale a noticeable share break them. In the failing traces, the response's model field names the usual model, and the request carries, after the refund rules, a sale-day block from marketing that tells the assistant to reassure buyers about refunds. The gateway's overflow policy toward a smaller model did not trigger. Marketing needs the block's purchase limits. Which corrective action addresses the root cause?",
    "options": [
     {
-     "t": "Ask the provider for a higher rate limit on the usual model, so that fewer requests overflow to the smaller model during the first hour of a sale.",
+     "t": "Treat it as a model mismatch: remove the overflow policy and return an error under rate limits, so that answers come only from the evaluated model.",
      "ok": false,
-     "why": "Un rate limit plus haut réduirait le nombre de requêtes qui débordent, sans supprimer le fallback vers un modèle jamais évalué. La panne reviendrait à la prochaine pointe."
+     "why": "Le champ model des réponses fautives nomme le modèle habituel et la politique de débordement ne s'est pas déclenchée. Aucune substitution n'explique ces réponses."
     },
     {
-     "t": "Remove the overflow policy and return an error when the usual model is rate limited, so that answers come only from the model the prompt was evaluated on.",
+     "t": "Treat it as a prompt failure: remove the sale-day block from requests during sales, so that answers come only from the evaluated prompt.",
      "ok": false,
-     "why": "Sans fallback, aucune réponse ne viendrait d'un autre modèle, mais les acheteurs recevraient des erreurs pendant la vente. L'énoncé demande de rester disponible."
-    },
-    {
-     "t": "Treat it as a prompt failure: run the refund evals on the usual model, re-tune the prompt for it where they fail, and alert on every violation.",
-     "ok": false,
-     "why": "Ce serait la bonne piste si le modèle habituel avait répondu. Le champ `model` des réponses fautives nomme un modèle plus petit, et le prompt tient les jours ordinaires."
+     "why": "Le diagnostic est juste, mais le marketing a besoin des limites d'achat que porte ce bloc. On le corrige et on l'évalue, on ne le supprime pas."
     },
     {
      "t": "Treat it as a model mismatch: run the refund evals on the fallback model, re-tune the prompt for it where they fail, and alert on every substitution.",
+     "ok": false,
+     "why": "Ce serait la bonne réponse si les traces fautives nommaient le petit modèle. Ici le fallback n'a pas servi : c'est le prompt des jours de vente qui a changé."
+    },
+    {
+     "t": "Treat it as a prompt failure: run the refund evals on the sale-day prompt, re-tune it where they fail, and alert on every violation.",
      "ok": true,
-     "why": "Le champ `model` de la réponse montre qu'un autre modèle a répondu. Il faut évaluer le prompt sur ce modèle, l'ajuster au besoin et signaler chaque substitution."
+     "why": "Même modèle, mais un bloc ajouté les jours de vente contredit les règles de remboursement. On évalue ce prompt-là, on le corrige, et on garde ses limites d'achat."
     }
    ],
-   "takeaway": "Une panne qui n'apparaît qu'en pointe peut venir d'un fallback silencieux. Compare le modèle qui a répondu au modèle demandé, et évalue le prompt sur les deux."
+   "takeaway": "Lis dans la trace ce qui a changé entre un jour normal et un jour d'échec : le modèle qui a répondu ou le prompt reçu. Évalue ensuite exactement cette variante."
   },
   {
    "id": "a4-068",
@@ -2210,30 +2210,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A pharmacy chain packages one team's Claude Code workflow as a single plugin: a hook that blocks edits to dosage tables outside a reviewed path, a release Skill and a test subagent. The workflow now runs unattended every night in each team's repositories. Two teams whose release process differs disabled the plugin in their project settings to escape the Skill, which also removed the hook, and an unreviewed dosage change was merged. Teams legitimately need different release steps. Which packaging should the platform team choose?",
+   "stem": "A pharmacy chain packages its Claude Code workflow as a single plugin: a hook that blocks edits to dosage tables outside a reviewed path, a release Skill that carries the signed-release procedure its regulator requires of every team, and a test subagent. The workflow runs unattended every night in each team's repositories. Two teams disabled the plugin in their project settings to shorten their releases, which also removed the hook, and an unreviewed dosage change was merged. Which packaging should the platform team choose?",
    "options": [
     {
-     "t": "Keep one plugin and force-enable it through managed settings, so that neither the hook nor the release Skill can be disabled by a team or a repository.",
+     "t": "Enable the whole plugin, with its hook and release Skill, through each team's project settings, so that every team keeps its workflow under its own review.",
      "ok": false,
-     "why": "Le hook tiendrait, mais la Skill de release serait imposée à des équipes dont le processus diffère légitimement : elles chercheraient à la contourner. Un plugin imposé doit rester petit."
+     "why": "C'est la situation actuelle : deux équipes ont désactivé le plugin dans ces mêmes réglages. Ce choix convient à un outil que chaque équipe reste libre d'écarter."
     },
     {
-     "t": "Keep one plugin and expose the release steps as plugin options that each team sets, so that no team has a reason left to disable it.",
+     "t": "Enable a small plugin holding only the hook through each team's project settings and leave the rest in a marketplace plugin, so that only the guardrail is required.",
      "ok": false,
-     "why": "La Skill gênerait moins, mais le hook resterait désactivable dans les réglages du projet avant un run sans surveillance. La sécurité dépendrait encore du bon vouloir de chaque équipe."
+     "why": "Un plugin activé dans les réglages du projet se désactive au même endroit. Le hook resterait à la merci de l'équipe, et la procédure de release aussi."
     },
     {
-     "t": "Move the hook into a small plugin enabled through each team's project settings and leave the rest in a marketplace plugin, so that only the guardrail is required.",
+     "t": "Force-enable a small plugin holding only the hook through managed settings and leave the rest in a marketplace plugin, so that no team can disable the guardrail.",
      "ok": false,
-     "why": "Couper la Skill ne retirerait plus le hook, ce qui suffit si personne ne touche au garde-fou. Ici deux équipes ont déjà désactivé un plugin dans ces réglages : il resterait facultatif."
+     "why": "Ce découpage est le bon quand les équipes ont le droit d'adapter leur release. Ici la procédure signée est exigée de toutes par le régulateur : elle doit rester imposée."
     },
     {
-     "t": "Move the hook into a small plugin force-enabled through managed settings and leave the rest in a marketplace plugin, so that only the guardrail is imposed.",
+     "t": "Force-enable the whole plugin, with its hook and release Skill, through managed settings and leave nothing in an optional plugin, so that no team can disable either.",
      "ok": true,
-     "why": "Le hook doit tenir même quand une équipe ne le veut pas, donc les managed settings l'imposent. La Skill et le subagent restent au choix des équipes, qui les adaptent."
+     "why": "Le hook et la procédure de release sont tous deux obligatoires. Activé par les managed settings, le plugin se charge même si une équipe le désactive à son niveau."
     }
    ],
-   "takeaway": "Ce qui doit tenir même contre l'avis d'une équipe va au centre, petit et imposé par les managed settings. Le reste reste dans la marketplace, au choix des équipes."
+   "takeaway": "N'impose par les managed settings que ce qui est obligatoire pour tous. Si tout le workflow l'est, un seul plugin imposé suffit ; sinon, sépare le garde-fou du reste."
   },
   {
    "id": "a4-069",
@@ -2242,12 +2242,12 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A veterinary group prints a care sheet for the owner after each visit. Vets must approve nearly all sheets unchanged, the receptionist must not wait more than a few seconds for the printout, and a cost ceiling applies per sheet. Only Opus at medium effort reaches the quality target, within the ceiling but at twice the allowed latency; faster configurations miss the target, and no automated check predicts which sheets a vet would change. The vet closes the record several minutes before the receptionist requests the sheet. Which design meets all three limits?",
+   "stem": "A veterinary group prints a care sheet for the owner. Vets must approve nearly all sheets unchanged, the receptionist must not wait more than a few seconds for the printout, and a cost ceiling applies per sheet. Only Opus at medium effort reaches the quality target, within the ceiling but at twice the allowed latency; Sonnet misses the target at every effort level, and no automated check predicts which sheets a vet would change. The vet closes the record several minutes before the receptionist requests the sheet. Which design meets all three limits?",
    "options": [
     {
-     "t": "Run Sonnet first and escalate to Opus at medium effort when a check fails, since a cascade reserves the slower tier for the sheets that need it.",
+     "t": "Run Sonnet at high effort when the vet closes the record and hold the sheet for the printer, since generation then ends before the receptionist asks.",
      "ok": false,
-     "why": "Une cascade demande un signal fiable pour décider de l'escalade. Aucun contrôle automatique ne prédit ici quelles fiches un vétérinaire modifierait."
+     "why": "Le moment est le bon, mais Sonnet manque la cible de qualité à tous les niveaux d'effort. Le temps gagné ne rattrape pas les fiches à corriger."
     },
     {
      "t": "Run Opus at medium effort when the vet closes the record and hold the sheet for the printer, since generation then ends before the receptionist asks.",
@@ -2255,9 +2255,9 @@
      "why": "Le dossier est clos plusieurs minutes avant la demande. Générer à ce moment garde la seule configuration qui tient la qualité, et l'attente à l'accueil devient nulle."
     },
     {
-     "t": "Run Opus at low effort and let a vet correct the sheets that need it, since human review restores quality without slowing the front desk.",
+     "t": "Run Sonnet at high effort when the receptionist requests the sheet and stream it to the printer, since printing then starts before generation ends.",
      "ok": false,
-     "why": "La correction humaine rattrape la qualité, mais l'exigence est que presque toutes les fiches soient approuvées sans changement. L'effort bas manque cette cible."
+     "why": "Sonnet manque la cible de qualité, et une impression attend la fiche entière. Cette option échoue sur deux des trois limites."
     },
     {
      "t": "Run Opus at medium effort when the receptionist requests the sheet and stream it to the printer, since printing then starts before generation ends.",
@@ -2274,30 +2274,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A court administration's assistant answers anyone who writes on its public website; it has a few tools and no shell. It must now give hearing times, which about a third of conversations need and no other application will use. The registry team offers its command-line tool, which has dozens of subcommands, some of which print the parties' names, and a read-only account on all case files. In test conversations the same two subcommands were always sufficient, and the case number only emerged during the exchange. How should the assistant obtain hearing times?",
+   "stem": "A court administration's assistant serves the registry's own clerks, who are cleared to read every case file; it has a few tools and no shell. It must now answer their questions about cases, which no other application will need. The registry team offers its command-line tool, which has dozens of read-only subcommands, and a read-only account on all case files. In test conversations clerks needed most of the subcommands, rarely the same ones twice, and the case number only emerged during the exchange. How should the assistant obtain case information?",
    "options": [
     {
-     "t": "Have the application run both subcommands before each reply and add their output to the prompt, so that Claude needs no tool call.",
+     "t": "Have the application run the two most used subcommands before each reply and add their output to the prompt, so that Claude needs no tool call.",
      "ok": false,
-     "why": "La plupart des conversations n'ont pas besoin d'un horaire, et le numéro de dossier n'apparaît qu'au fil de l'échange. Lire d'avance convient à une donnée utile presque chaque fois."
+     "why": "Les greffiers utilisent rarement deux fois les mêmes sous-commandes, et le numéro de dossier n'apparaît qu'au fil de l'échange. Lire d'avance convient à une donnée utile presque chaque fois."
     },
     {
-     "t": "Write one native tool whose code runs the subcommand Claude names with validated arguments, so that hearing times come straight from the registry's tool.",
+     "t": "Write two native tools whose code runs one fixed subcommand each with validated arguments, so that case information comes straight from the registry's tool.",
      "ok": false,
-     "why": "Souple pour un agent interne. Ici n'importe qui écrit à l'assistant : il pourrait faire nommer une sous-commande qui affiche les parties de n'importe quel dossier."
+     "why": "Bon choix devant un public anonyme ou pour un besoin étroit. Ici les greffiers, habilités à tout lire, ont besoin de la plupart des sous-commandes : deux ne suffiraient pas."
     },
     {
      "t": "Ask the registry team to run an MCP server with one tool per subcommand, so that the capability is governed centrally and reusable.",
      "ok": false,
-     "why": "Aucune autre application n'utilisera ces horaires : ce serveur serait un service de plus à exploiter, et il exposerait encore toutes les sous-commandes."
+     "why": "Aucune autre application n'en aura besoin : ce serveur serait un service de plus à exploiter, avec des dizaines de définitions d'outils chargées dans le contexte."
     },
     {
-     "t": "Write two native tools whose code runs one fixed subcommand each with validated arguments, so that hearing times come straight from the registry's tool.",
+     "t": "Write one native tool whose code runs the subcommand Claude names from an allowlist, so that case information comes straight from the registry's tool.",
      "ok": true,
-     "why": "Deux opérations fixes pour une seule application : le code choisit la sous-commande, contrôle les arguments et ne renvoie que l'horaire."
+     "why": "Les greffiers peuvent tout lire et toutes les sous-commandes sont en lecture seule : laisser Claude choisir dans l'allowlist couvre le besoin avec une seule définition."
     }
    ],
-   "takeaway": "Lecture seule ne veut pas dire sans risque : une lecture peut divulguer. Devant un public anonyme, c'est ton code qui choisit la commande, pas le modèle."
+   "takeaway": "Devant un public anonyme, ton code choisit la commande. Pour des utilisateurs habilités et des commandes en lecture seule, un outil souple borné par une allowlist suffit."
   }
  ]
 }
