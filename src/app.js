@@ -202,9 +202,9 @@ const PIECES = {
 };
 /* La pièce de chaque leçon : une de celles que montre sa vidéo, et jamais deux fois la même de suite. */
 const PIECE = Object.fromEntries(Object.entries({
-  resto: 'intro contexte-memoire architecture-valeur latence incidents', reunion: 'modeles decouverte-progressive delegation rag garde-fous conformite exigences-sla config-entreprise',
+  resto: 'intro contexte-memoire architecture-valeur latence incidents', reunion: 'modeles decouverte-progressive delegation valeur rag garde-fous conformite exigences-sla config-entreprise',
   bureau: 'messages-api claude-code-bases prompts patterns surfaces-runtimes ancrage juge-llm migration-modele diagnostic risques adr flotte-parallele', cuisine: 'tool-use choix-modele-effort connexions cout experiences biais plugins-distribution',
-  serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
+  serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie traces sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
 }).flatMap(([p, l]) => l.split(' ').map((m) => [m, p])));
 /* La pièce d'une page, derrière le titre et autour de la vidéo. Une leçon n'y a que ses meubles ; l'hôtel y ajoute ses hôtes et l'assistant (gens). */
 function ambiance(lieu, gens = [], cadre = null) {
