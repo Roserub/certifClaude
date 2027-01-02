@@ -11,10 +11,6 @@
     (c) => L('M0-17q3 14 17 17q-14 3-17 17q-3-14-17-17q14-3 17-17z', c, 3.500),
   ];
   const COUL = ['#7fd8ff', '#ffb45c', '#9cf0a8', '#ff7aa8', '#c9a6ff'];
-  const cable = (d) => L(d, ENCRE, 6) + L(d, '#dbe4ff', 2.500);
-  /* La cabine, accrochée au câble en (0,0). */
-  const cabine = () => rond(-9, 0, 7, 'url(#cx-or)', ct(2)) + rond(9, 0, 7, 'url(#cx-or)', ct(2)) + L('M0 2q10 14 0 30', ENCRE, 8) + L('M0 2q10 14 0 30', '#aab8e8', 4)
-    + F('M-40 34q40-14 80 0l8 10h-96Z', 'url(#cx-n)', ct()) + R(-46, 44, 92, 66, 'url(#cx-cab)', `rx="14" ${ct()}`) + [-39, -12, 15].map((x) => R(x, 52, 24, 30, 'url(#cx-v)', `rx="5" ${ct(1.800)}`) + L(`M${x + 4} 76l14-20`, '#fff', 3, 'opacity=".6"')).join('') + R(-46, 88, 92, 5, '#ffe9c4') + R(-30, 110, 60, 7, ENCRE, 'rx="3"');
   /* Une prise ronde de courant, vue de face. */
   const prise = (x, y, c, on) => rond(x, y, 25, 'url(#cx-bo)', ct(2)) + rond(x, y, 18, on ? c : '#7d89b4') + rond(x - 7, y, 4, '#0d1030') + rond(x + 7, y, 4, '#0d1030') + R(x - 3, y - 18, 6, 6, '#d9b25a') + R(x - 3, y + 12, 6, 6, '#d9b25a');
   /* La multiprise, dressée sur son socle : cinq façons de brancher, une seule fiche. */
@@ -25,37 +21,37 @@
       /* la fiche enfoncée et son cordon, jusqu'au sol */
       + L('M226 508C272 508 250 590 278 622S340 640 350 652', ENCRE, 18) + L('M226 508C272 508 250 590 278 622S340 640 350 652', '#c8385c', 12) + L('M240 506C262 512 260 570 272 598', '#ff9ab4', 2.500)
       + R(182, 490, 50, 36, 'url(#cx-cab)', `rx="11" ${ct()}`) + L('M216 496v24M224 496v24', '#701030', 3) + R(171, 495, 13, 26, 'url(#cx-or)', `rx="3" ${ct(2)}`)
-      /* la potence qui porte le câble */
-      + R(116, 244, 16, 30, 'url(#cx-ac)', ct()) + rond(124, 240, 17, 'url(#cx-or)', ct()) + rond(124, 240, 5, ENCRE);
+;
   }
-  /* Le mât d'antenne : la gare d'arrivée, le service distant. */
-  function mat() {
-    const treillis = fois(8, (i) => { const y = 120 + i * 62, a = 14 + i * 5.500, b = 14 + (i + 1) * 5.500; return L(`M${220 - a} ${y}L${220 + b} ${y + 62}M${220 + a} ${y}L${220 - b} ${y + 62}M${220 - a} ${y}H${220 + a}`, '#7486c4', 4); });
-    return `<ellipse cx="220" cy="632" rx="150" ry="20" fill="#0a0c24" opacity=".4"/>` + F('M60 700V668Q110 606 190 612T330 606Q380 620 400 660V700Z', 'url(#cx-n)', ct()) + F('M60 700V668q60-14 110 2t120-6q70-4 110 10v26Z', 'url(#cx-m1)')
-      + treillis + L('M206 90L142 622M234 90L298 622', ENCRE, 13) + L('M206 90L142 622M234 90L298 622', 'url(#cx-ac)', 8) + R(126, 612, 34, 16, '#39446e', ct()) + R(280, 612, 34, 16, '#39446e', ct())
-      + R(200, 40, 40, 56, 'url(#cx-ac)', `rx="6" ${ct()}`) + L('M220 40V-58', ENCRE, 9) + L('M220 40V-58', '#c8d6fa', 4) + lueur('cx-f', 220, -60, 30, 30, '#ff5a70', 0.95) + rond(220, -60, 6, '#ff8a96')
-      + [-22, 2, 26].map((y, i) => L(`M${186 - i * 2} ${y}h${68 + i * 4}`, '#aab8e8', 4)).join('')
-      + [1, -1].map((s) => G(220 + s * 44, 150, F(`M${s * -12}-34q${s * 52} 4 ${s * 30} 68q${s * -40}-12 ${s * -30}-68Z`, 'url(#cx-bo)', ct()) + L(`M${s * 6} 2l${s * 30}-8`, '#c8d6fa', 3) + rond(s * 38, -7, 5, '#ff7aa8', ct(1.500)) + L(`M${s * -2} 2L${s * -30} 8`, '#7486c4', 7))).join('')
-      + fois(3, (i) => L(`M${262 + i * 20} ${-20 - i * 11}q${14 + i * 5} ${28 + i * 11} 0 ${56 + i * 22}M${178 - i * 20} ${-20 - i * 11}q${-14 - i * 5} ${28 + i * 11} 0 ${56 + i * 22}`, '#ff7aa8', 3.500, `opacity="${0.8 - i * 0.24}"`))
-      + rond(220, 104, 16, 'url(#cx-or)', ct()) + rond(220, 104, 5, ENCRE);
+  /* Le signe du bâtiment : le téléphérique entre ses deux pylônes éclairés, le petit chalet au toit pointu, les trois étoiles. Aux cotes de l'enseigne. */
+  function enseigne() {
+    const fen = (x, y) => R(x, y, 56, 55, '#ffe9a0', `stroke="${ENCRE}" stroke-width="8"`);
+    const porte = (x) => R(x, 983, 69, 102, '#fff6bc', `rx="6" stroke="${ENCRE}" stroke-width="8"`) + L(`M${x + 34} 986V1085`, ENCRE, 7);
+    const etoile = (x, y, c) => rond(x, y, 32, c, 'opacity=".22"') + F(`M${x} ${y - 21}l6 14 15 1-12 10 4 15-13-8-13 8 4-15-12-10 15-1Z`, c);
+    const toit = 'M254 1085L377 868Q398 836 420 868L545 1085Z';
+    return lueur('cx-on', 386, 565, 220, 200, '#ff7aa8', 0.55)
+      + R(238, 296, 18, 789, '#8a3a78') + R(119, 294, 119, 791, '#a985f0', `stroke="${ENCRE}" stroke-width="5"`) + [378, 465, 552, 640, 727, 815, 902].map((y) => fen(150, y)).join('') + porte(143) + R(112, 277, 133, 18, '#9a48a8')
+      + R(539, 560, 112, 525, '#62b8d8', `stroke="${ENCRE}" stroke-width="5"`) + [640, 727, 815, 902].map((y) => fen(567, y)).join('') + porte(560) + R(532, 543, 126, 18, '#9a48a8')
+      + G(16, 2, F(toit, '#6a2a60')) + F(toit, '#8a70d8', ct(5)) + L('M262 1082L380 870Q398 842 416 870L538 1082', '#f4e0ff', 10) + F('M377 880L398 836L422 882L398 868Z', '#ffd98a') + fen(332, 993) + fen(402, 993)
+      + L('M178 245L595 518', ENCRE, 24) + L('M178 245L595 518', '#fff6bc', 12) + rond(178, 245, 19, '#ffe84a', ct(4)) + rond(595, 518, 19, '#ffe84a', ct(4))
+      + L('M385 381V462', ENCRE, 22) + L('M385 381V462', '#c060a0', 12) + rond(385, 381, 25, '#fff8e0', ct(5)) + rond(385, 434, 15, '#ffe84a', ct(3))
+      + R(310, 478, 190, 208, '#6a2038', 'rx="40"') + R(292, 460, 188, 214, '#e85a86', `rx="40" stroke="${ENCRE}" stroke-width="8"`) + R(301, 469, 170, 196, 'none', 'stroke="#ffa8cc" stroke-width="9" rx="32"')
+      + [312, 390].map((x) => R(x, 508, 68, 91, '#ffefb0', `rx="14" stroke="${ENCRE}" stroke-width="9"`)).join('') + R(298, 620, 176, 33, '#fff8c8', `rx="6" stroke="${ENCRE}" stroke-width="6"`)
+      + etoile(287, 147, '#7ff4ff') + etoile(455, 188, '#fff36a') + etoile(581, 293, '#ff9af4')
+      + R(84, 1082, 604, 26, 'url(#cx-n)', `rx="12" ${ct(5)}`);
   }
+  /* (x, y) : le haut du câble, au milieu du signe. */
+  const signe = (x, y, k) => G(x - 385 * k, y - 127 * k, enseigne(), k);
   function art() {
     const h = des(9);
     const sapin = (x, y, s) => G(x, y, R(-4, -14, 8, 16, '#241630') + F('M0-100l22 34h-10l24 32h-12l24 34h-96l24-34h-12l24-32h-10z', 'url(#cx-m2)') + F('M0-100l22 34h-10l-12-9-12 9h-10z', 'url(#cx-n)') + F('M-34-34q14 6 26-2l-22 10Z', '#dfe8ff', 'opacity=".7"'), s);
-    const chalet = (x, y) => G(x, y, R(0, 0, 64, 36, '#2a1c3a') + F('M-9 2L32-26 73 2z', 'url(#cx-n)') + R(9, 11, 14, 14, 'url(#cx-v)') + R(40, 11, 14, 14, 'url(#cx-v)'));
-    const css = '<style>.d-g,.d-d{overflow:visible}.cx-n{display:none}</style>';
     return ciel(DEFS() + etoiles(h, 80, 340, '#dfe8ff') + lueur('cx-lune', 1330, 170, 170, 170, '#cfe0ff', 0.35) + rond(1330, 170, 36, '#f2f5ff') + rond(1320, 162, 7, '#ccd6f4') + rond(1344, 184, 9, '#ccd6f4')
       + F('M-20 640V480L120 400l90 60 130-100 150 140 160-60 180 90 170-130 130 90 140-110 130 70 90-60 130 80v480z', 'url(#cx-m1)', 'opacity=".5"')
       + F('M340 360l44 41-22-5-14 12-16-14-26 8zM1240 350l42 30-24-3-15 11-14-15-24 7zM1460 370l34 27-18-2-12 10-14-14-16 6z', 'url(#cx-n)', 'opacity=".75"'))
-      + sol(DEFS() + lueur('cx-val', 800, 190, 560, 110, '#ffc57a', 0.3) + F('M0 170Q200 90 400 150T800 140T1200 120T1600 150V260H0z', 'url(#cx-m1)') + chalet(660, 128) + chalet(752, 142) + chalet(896, 122)
-        + F('M0 214Q240 158 520 196T1040 188T1600 200V260H0z', 'url(#cx-n)') + [[420, 196, 0.9], [468, 212, 0.6], [560, 208, 0.75], [848, 206, 0.55], [1050, 198, 0.85], [1100, 216, 0.6], [1230, 206, 1]].map((a) => sapin(...a)).join(''))
-      + gauche(css + DEFS() + `<g class="cx-w">${cable('M124 224L1740 88')}${G(330, 207, cabine())}</g><g class="cx-g">${sapin(330, 646, 1.1)}<g class="cx-n">${cable('M124 224L900-190')}${G(262, 150, cabine())}</g>${multiprise()}</g>`)
-      + droite(css + DEFS() + `<g class="cx-d"><g class="cx-n">${cable('M220 88L-420-170')}</g>${sapin(56, 662, 1)}${mat()}</g>`)
-      + haut(DEFS() + F('M0 300V236L60 200l50 40 70-60 80 70 60-30 70 40v40Z', 'url(#cx-m1)', 'opacity=".5"')
-        + G(322, 74, mat(), 0.33, 0, '').replace('translate(322 74)', 'translate(250 56)')
-        + R(26, 44, 10, 110, 'url(#cx-ac)', ct()) + rond(31, 44, 9, 'url(#cx-or)', ct()) + cable('M31 36L323 90') + G(134, 55, cabine(), 0.8)
-        + R(20, 196, 252, 70, 'url(#cx-bo)', `rx="22" ${ct(3)}`) + R(28, 204, 236, 54, '#222a58', 'rx="16"') + fois(5, (i) => { const x = 54 + i * 46, on = i === 3; return (on ? lueur('cx-on2', x, 238, 34, 34, COUL[i], 0.8) : '') + G(x, 240, prise(0, 0, COUL[i], on), 0.72) + G(x, 184, SIGNE[i](COUL[i]), 0.65); })
-        + L('M192 240C192 290 300 296 312 262', ENCRE, 11) + L('M192 240C192 290 300 296 312 262', '#c8385c', 7) + rond(192, 240, 15, 'url(#cx-cab)', ct()));
+      + sol(DEFS() + lueur('cx-val', 800, 190, 560, 110, '#ffc57a', 0.3) + F('M0 170Q200 90 400 150T800 140T1200 120T1600 150V260H0z', 'url(#cx-m1)') + F('M0 214Q240 158 520 196T1040 188T1600 200V260H0z', 'url(#cx-n)'))
+      + gauche(DEFS() + `<g class="cx-g">${sapin(330, 646, 1.1)}${multiprise()}</g>`)
+      + droite(DEFS() + `<g class="cx-d">${signe(200, 72, 0.62)}</g>`)
+      + haut(DEFS() + F('M0 300V236L60 200l50 40 70-60 80 70 60-30 70 40v40Z', 'url(#cx-m1)', 'opacity=".5"') + signe(105, 14, 0.27) + G(190, -76, multiprise(), 0.54));
   }
   DECORS['connexions'] = { ...DECORS['connexions'], art, fond: 'linear-gradient(#0f1a48,#23366e 40%,#545c98 68%,#a8809e 84%,#222848)' };
 })();

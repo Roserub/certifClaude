@@ -25,8 +25,25 @@
     + [48, 164].map((x) => rond(x, -16, 23, '#0c0a1c', tr(3)) + rond(x, -16, 12, U('acier'), tr(2)) + fois(5, (i) => L(`M${x} -16v-10`, '#262348', 3, `transform="rotate(${i * 72} ${x} -16)"`)) + rond(x, -16, 4, '#262348')).join('')
     + F('M204-46q10 4 9 14h-14z', '#fff4c2', tr(2)) + R(2, -44, 8, 14, '#ff4d6a', `rx="2" ${tr(1.5)}`)
     + L('M76-90v-10M136-90v-10', '#8690bd', 5) + R(34, -138, 148, 40, '#071a1c', `rx="8" stroke="#6ff0c8" stroke-width="3"`) + T(108, -112, '$ npm test', 20, '#9dffe0', mono);
-  /* Le portique à droite : l'ordre dans lequel les contrôles sont passés. */
-  const portique = () => {
+  /* Le signe du bâtiment : la guérite, son feu à deux lampes sur le toit et sa barrière levée. Base en (0,0) dans la colonne droite. */
+  const guerite = () => {
+    const optique = (y, c) => rond(0, y, 52, c, 'opacity=".2"') + rond(0, y, 36, c, tr(3)) + `<ellipse cx="-12" cy="${y - 15}" rx="12" ry="7" fill="#fff" opacity=".7"/>`;
+    return lueur('ccb-gu', 190, -230, 220, 280, '#ff9ab8', 0.18) + ombre(190, 2, 190, 11)
+      /* le feu */
+      + R(137, -390, 16, 50, '#8a5aa8', tr(3)) + R(85, -566, 120, 184, '#0c0a1c', `rx="26" stroke="#f2dcff" stroke-width="8"`) + G(145, 0, optique(-522, '#ff8fb8') + optique(-430, '#7ff4ff'))
+      /* la guérite et son gardien */
+      + R(46, -332, 198, 326, '#ef8f94', tr(4.5)) + F('M244-332l18 12v308l-18 6z', '#a8506e', tr(3.5)) + R(26, -356, 240, 28, '#9a4aa6', `rx="6" ${tr(4)}`) + L('M34-350h222', '#f2dcff', 3, 'opacity=".6"')
+      + fois(3, (i) => R(70 + i * 54, -310, 40, 44, '#fff0b8', `rx="4" stroke="#6a2f5c" stroke-width="5"`))
+      + R(68, -250, 154, 110, '#fff6c8', `rx="12" stroke="#6a2f5c" stroke-width="8"`) + L('M145-246v102', '#6a2f5c', 5)
+      + F('M86-144V-198Q86-222 108-222T130-198V-144Z', '#140c20') + rond(108, -200, 3.5, '#fff0b8') + rond(119, -200, 3.5, '#fff0b8')
+      + R(98, -112, 94, 106, '#fff0b8', `rx="4" stroke="#6a2f5c" stroke-width="6"`) + L('M145-112v106', '#6a2f5c', 4) + R(30, -8, 232, 12, U('acier'), `rx="4" ${tr(3)}`)
+      /* la barrière */
+      + R(274, -150, 44, 148, '#9d85ee', `rx="8" ${tr(4)}`) + R(262, -8, 68, 12, U('acier'), `rx="4" ${tr(3)}`)
+      + G(296, -148, R(0, -17, 148, 34, '#fff4c4', `rx="6" ${tr(4)}`) + [30, 92].map((x) => R(x, -14, 30, 28, '#ff8fb8')).join('') + R(6, -12, 136, 4, '#fff', 'opacity=".7"'), 1, -48)
+      + rond(296, -148, 24, '#ffe95a', tr(4)) + rond(296, -148, 7, '#8a5208');
+  };
+  /* L'ordre des contrôles, et le véhicule qui porte son appel d'outil. */
+  const ordre = () => {
     const mat = (x) => ombre(x, 630, 26) + R(x - 9, 60, 18, 568, U('acier'), tr(3)) + fois(13, (i) => L(`M${x - 7} ${90 + i * 40}l14 22`, '#2a2d55', 2.5)) + R(x - 20, 612, 40, 18, U('acier'), `rx="3" ${tr(3)}`);
     let p = mat(36) + mat(372) + R(22, 42, 364, 24, U('acier'), `rx="6" ${tr(3)}`) + fois(8, (i) => L(`M${34 + i * 44} 64l22-20 22 20`, '#2a2d55', 2.5))
       + R(70, 76, 268, 300, '#12284a', `rx="18" stroke="#eaf0ff" stroke-width="6"`) + R(78, 84, 252, 284, 'none', `rx="12" ${tr(2)}`) + L('M120 66v10M288 66v10', '#eaf0ff', 7);
@@ -34,36 +51,23 @@
       const y = 122 + i * 69;
       p += feu(k, 128, y, 21) + T(236, y + 12, k, 36, '#f2f5ff', mono) + (i < 3 ? L(`M128 ${y + 33}v7m-7-5l7 8 7-8`, '#eaf0ff', 3.5) : '');
     });
-    return p + [36, 372].map((x) => rond(x, 30, 11, '#ffbf3a', tr(2.5)) + rond(x, 30, 24, '#ffbf3a', 'opacity=".18"')).join('');
+    return p + R(64, 392, 280, 82, '#0a0712', `rx="10" ${tr(4)}`) + T(204, 424, '&gt; claude -p', 27, '#ffbf3a', mono) + T(204, 461, 'exit 2 ✕', 32, '#ff5a72', mono)
+      + [36, 372].map((x) => rond(x, 30, 11, '#ffbf3a', tr(2.5)) + rond(x, 30, 24, '#ffbf3a', 'opacity=".18"')).join('');
   };
-  /* Le panneau à messages, en haut à droite : le code qui bloque. */
-  const message = () => lueur('ccb-m', 1310, 140, 230, 130, '#ff9a2e', 0.2) + L('M1620 62H1170', '#8690bd', 12) + L('M1620 34L1430 62', U('acier'), 5) + L('M1200 62v24M1420 62v24', '#8690bd', 9)
-    + R(1150, 84, 320, 150, U('caisson'), `rx="16" ${tr(5)}`) + R(1164, 98, 292, 122, '#0a0712', `rx="8" ${tr(2)}`)
-    + fois(28, (i) => fois(11, (j) => rond(1172 + i * 10.2, 106 + j * 10.4, 1.6, '#3a2418')))
-    + T(1310, 148, '&gt; claude -p', 30, '#ffbf3a', mono) + T(1310, 198, 'exit 2 ✕', 38, '#ff5a72', mono)
-    + [1164, 1456].map((x) => rond(x, 84, 9, '#ffbf3a', tr(2.5))).join('');
-  /* Le premier contrôle, à gauche : le hook, un portique qui scanne la commande avant toute règle. */
-  const scanner = () => lueur('ccb-sc', 124, 390, 170, 220, COUL.hook, 0.2)
-    + F('M48 298H200L236 628H10Z', COUL.hook, 'opacity=".12"')
-    + [14, 214].map((x) => ombre(x + 6, 630, 22) + R(x, 250, 14, 378, U('acier'), tr(3)) + fois(9, (i) => L(`M${x + 2} ${304 + i * 34}l10 16`, '#2a2d55', 2.5)) + R(x - 8, 614, 30, 14, U('acier'), `rx="3" ${tr(3)}`)).join('')
-    + R(4, 196, 234, 96, U('caisson'), `rx="20" ${tr(4)}`) + L('M22 206h196', '#b8bdf0', 3, 'opacity=".5"') + feu('hook', 56, 246, 29) + T(158, 259, 'hook', 40, COUL.hook, mono)
-    + [40, 120, 200].map((x) => rond(x, 186, 9, '#ffbf3a', tr(2.5)) + rond(x, 186, 20, '#ffbf3a', 'opacity=".18"')).join('')
-    + R(38, 288, 166, 12, COUL.hook, `rx="5" ${tr(3)}`) + [60, 92, 124, 156, 188].map((x) => L(`M${x - 6} 306L${x - 18} 500`, '#e4d2ff', 2, 'opacity=".4"')).join('');
   function art() {
     const h = des(31);
     let ville = '';
-    for (let x = -20; x < 1620;) { const l = 40 + h() * 80, t = 30 + h() * 110; ville += R(x, 545 - t, l, t + 95, '#231c4a') + fois(4, () => R(x + 6 + h() * (l - 16), 553 - t + h() * t, 5, 7, '#ffcf7a', 'opacity=".5"')); x += l + 5; }
-    const route = R(0, 158, 1600, 102, U('route')) + R(0, 158, 1600, 4, '#7a74b8') + fois(15, (i) => R(i * 112 + 20, 222, 58, 6, '#e8e4ff', 'rx="3" opacity=".55"')) + R(0, 246, 1600, 3, '#ffbf3a', 'opacity=".5"');
-    const glissiere = R(0, 142, 1600, 7, '#5a558c') + fois(22, (i) => R(i * 76 + 10, 142, 6, 18, '#433e70'));
-    return ciel(defs() + etoiles(h, 120, 380) + G(1030, 110, lueur('ccb-lune', 60, 60, 90, 90, '#cfd8ff', 0.4) + rond(60, 60, 24, '#eef0ff') + rond(70, 52, 21, '#121236')) + `<g opacity=".8">${ville}</g>` + lueur('ccb-h', 800, 545, 900, 130, '#c2568a', 0.28) + G(522, 129, message(), 0.62))
-      + sol(glissiere + route + [[640, 'deny'], [968, 'ask']].map(([x, k]) => G(x, 203, poste(k, false), 0.9)).join(''))
-      + gauche(scanner() + G(8, 628, auto(), 0.92) + G(306, 628, poste('hook', false, 62, true), 0.95))
-      + droite(`<g class="ccb-d">${portique()}${G(262, 628, poste('allow', true), 1.15)}</g><style></style>`)
+    for (let x = -20; x < 1620;) { const l = 40 + h() * 60, t = 30 + h() * 110; if (x + l < 300 || x > 1300) ville += R(x, 545 - t, l, t + 95, '#231c4a') + fois(4, () => R(x + 6 + h() * (l - 16), 553 - t + h() * t, 5, 7, '#ffcf7a', 'opacity=".5"')); x += l + 5; }
+    const route = R(0, 158, 1600, 102, U('route')) + R(0, 158, 1600, 4, '#7a74b8') + L('M0 225H1600', '#e8e4ff', 6, 'stroke-dasharray="58 54" opacity=".45"') + R(0, 246, 1600, 3, '#ffbf3a', 'opacity=".5"');
+    return ciel(defs() + etoiles(h, 120, 380) + `<g opacity=".8">${ville}</g>`)
+      + sol(R(0, 142, 1600, 7, '#5a558c') + route)
+      + gauche(G(0, 664, G(0, -630, ordre()), 0.9) + G(52, 658, auto(), 0.86))
+      + droite(`<g class="ccb-d">${G(8, 668, guerite(), 0.94)}</g><style></style>`)
       + haut(lueur('ccb-t', 195, 150, 200, 140, '#8a78ff', 0.25)
-        + R(20, 44, 11, 222, U('acier'), tr(2.5)) + R(359, 44, 11, 222, U('acier'), tr(2.5)) + R(8, 30, 374, 104, '#12284a', `rx="14" stroke="#eaf0ff" stroke-width="4"`)
-        + ['hook', 'deny', 'ask', 'allow'].map((k, i) => feu(k, 55 + i * 93, 74, 22) + T(55 + i * 93, 122, k, 19, '#f2f5ff', mono) + (i < 3 ? L(`M${93 + i * 93} 74h16m-6-7l8 7-8 7`, '#eaf0ff', 3.5) : '')).join('')
-        + R(0, 252, 390, 30, U('route'), 'rx="6"') + R(0, 252, 390, 3, '#7a74b8') + fois(6, (i) => R(16 + i * 66, 271, 34, 4, '#e8e4ff', 'opacity=".5"'))
-        + G(34, 262, auto(), 0.82) + G(310, 264, poste('hook', false, 78), 0.76));
+        + R(10, 28, 190, 178, '#12284a', `rx="14" stroke="#eaf0ff" stroke-width="4"`)
+        + ['hook', 'deny', 'ask', 'allow'].map((k, i) => feu(k, 52, 55 + i * 41, 14) + T(130, 63 + i * 41, k, 24, '#f2f5ff', mono)).join('')
+        + R(0, 272, 390, 18, U('route'), 'rx="6"') + R(0, 272, 390, 3, '#7a74b8')
+        + G(18, 273, auto(), 0.52) + G(196, 276, guerite(), 0.46));
   }
   DECORS['claude-code-bases'] = { ...DECORS['claude-code-bases'], art, fond: 'linear-gradient(#080a24,#17133c 42%,#3a2259 70%,#0e0b20)' };
 })();

@@ -4,14 +4,14 @@
   const U = (n) => `url(#prm-${n})`;
   const tr = (e) => `stroke="${ENCRE}" stroke-width="${e}"`;
   const mono = 'font-family="monospace"';
-  const defs = () => `<defs>${lg('email', ['#6fa8e8', '#3459a8', '#1c2a66'], .3, 1)}${lg('emaildos', ['#8a86e0', '#4a3f9c', '#241d5c'])}${lg('chrome', ['#ffffff', '#b9bfd4', '#5d6382', '#d5d9ea'])}${lg('rouleau', ['#0d0a16', '#4a4658', '#0d0a16'])}${lg('papier', ['#fffaf0', '#f3e2c2'])}${lg('laiton', ['#ffeeb4', '#d89c36', '#764a14'], 1, 1)}${lg('bois', ['#ad693c', '#6d3620', '#3c1a10'])}${lg('liege', ['#b9824e', '#85542f'], 1, 1)}${lg('vert', ['#7be0b4', '#238866', '#0c4436'])}</defs>`;
+  const defs = () => `<defs>${lg('email', ['#8ff4ff', '#3cc4e0', '#1a6a96'], .3, 1)}${lg('lilas', ['#e2d0ff', '#b892f5', '#7a58c0'])}${lg('emaildos', ['#8a86e0', '#4a3f9c', '#241d5c'])}${lg('chrome', ['#ffffff', '#b9bfd4', '#5d6382', '#d5d9ea'])}${lg('rouleau', ['#0d0a16', '#4a4658', '#0d0a16'])}${lg('papier', ['#fffaf0', '#f3e2c2'])}${lg('laiton', ['#ffeeb4', '#d89c36', '#764a14'], 1, 1)}${lg('bois', ['#ad693c', '#6d3620', '#3c1a10'])}${lg('liege', ['#b9824e', '#85542f'], 1, 1)}${lg('vert', ['#7be0b4', '#238866', '#0c4436'])}</defs>`;
   const ombre = (x, y, rx, ry = 11) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#12040c" opacity=".5"/>`;
   const vis = (x, y, r = 5) => rond(x, y, r, U('chrome'), tr(1.5)) + L(`M${x - r * 0.6} ${y + r * 0.4}l${r * 1.2}-${r * 0.8}`, ENCRE, 1.5);
   const lignes = (x, y, w, n, pas = 14, c = '#6d5a55') => fois(n, (i) => R(x, y + i * pas, w * [1, 0.86, 0.94, 0.7][i % 4], 4.5, c, 'rx="2" opacity=".75"'));
 
   /* La machine à écrire : la feuille (le prompt), le chariot, la corbeille des barres et le clavier. 400 de large, base à y = 0. */
   const machine = () => {
-    const touche = (x, y, l) => L(`M${x} ${y}l${(200 - x) * 0.07}-17`, '#b9bfd4', 3.5) + `<ellipse cx="${x}" cy="${y + 3}" rx="13" ry="11" fill="${ENCRE}"/>` + rond(x, y, 12, U('chrome'), tr(1.5)) + rond(x, y, 9, '#f8eed6') + T(x, y + 4.5, l, 12.5, '#2a1840');
+    const touche = (x, y, l) => L(`M${x} ${y}l${(200 - x) * 0.07}-17`, '#b9bfd4', 3.5) + `<ellipse cx="${x}" cy="${y + 3}" rx="13" ry="11" fill="${ENCRE}"/>` + rond(x, y, 12, U('chrome'), tr(1.5)) + rond(x, y, 9, '#ffeaa6') + T(x, y + 4.5, l, 12.5, '#2a1840');
     const rangees = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN?'].map((r, j) => [...r].map((l, i) => touche(200 + (i - (r.length - 1) / 2) * (28 + j * 2.2), -86 + j * 27, l)).join('')).join('');
     return ombre(200, 2, 196, 15)
       /* la feuille et le support */
@@ -20,7 +20,7 @@
         + R(120, -328, 160, 36, '#ffe3e0', 'rx="6" stroke="#d8334a" stroke-width="3" stroke-dasharray="8 6"') + T(200, -301, '?', 28, '#d8334a')
         + lignes(120, -276, 158, 2))
       /* le chariot : rouleau, boutons, levier de retour */
-      + R(40, -246, 320, 40, U('rouleau'), `rx="10" ${tr(4)}`) + [22, 360].map((x) => R(x, -254, 20, 56, U('chrome'), `rx="7" ${tr(3)}`) + fois(5, (i) => L(`M${x + 2} ${-244 + i * 9}h16`, '#5d6382', 2))).join('')
+      + R(40, -246, 320, 40, U('lilas'), `rx="10" ${tr(4)}`) + [22, 360].map((x) => R(x, -254, 20, 56, '#ff8fe0', `rx="7" ${tr(3)}`) + fois(5, (i) => L(`M${x + 2} ${-244 + i * 9}h16`, '#a8408c', 2))).join('')
       + R(54, -214, 292, 12, U('chrome'), `rx="5" ${tr(2.5)}`) + `<g class="prm-l">${L('M36-250Q8-270 14-312', ENCRE, 13) + L('M36-250Q8-270 14-312', U('chrome'), 7) + rond(14, -316, 11, '#f8eed6', tr(3))}</g>`
       + L('M104-236h192', '#d8334a', 3)
       /* le dos et la corbeille des barres à caractères */
@@ -58,13 +58,10 @@
   function art() {
     const h = des(5);
     const etagere = (x, y, n) => G(x, y, fois(n, (i) => { const t = 56 + h() * 40; return R(i * 22, -t, 19, t, ['#6a4a8a', '#8a4a3a', '#3a6070', '#a0703a', '#7a3450'][Math.floor(h() * 5)], `rx="2" ${tr(1.5)}`) + R(i * 22 + 3, -t + 10, 13, 4, '#e8c884'); }) + R(-14, 0, n * 22 + 24, 12, U('bois'), tr(2)), 1, 0, 'opacity=".5"');
-    const bureau = R(0, 160, 1600, 100, U('bois')) + R(0, 158, 1600, 7, '#d8935a') + fois(11, (i) => L(`M${i * 150 + 30} ${188 + (i % 3) * 20}q60-7 ${90 + h() * 60} 0`, '#2e120a', 3.5, 'opacity=".55"'));
-    const crayon = (x, y, a, c) => G(x, y, ombre(95, 12, 104, 5) + R(0, 0, 160, 17, c, tr(2.5)) + R(0, 4, 160, 4, '#fff', 'opacity=".35"') + R(-16, 0, 17, 17, '#f4a0b4', `rx="4" ${tr(2.5)}`) + R(-2, 0, 11, 17, U('chrome'), tr(2)) + F('M160 0l32 8.500-32 8.500z', '#f2cf9e', tr(2.5)) + F('M180 5.500l12 3-12 3z', ENCRE), 1, a);
-    /* sous la vidéo : la même consigne, avant et après la correction */
-    const page = (x, y, a, apres) => G(x, y, R(-72, -50, 156, 104, '#170608', 'opacity=".4"') + R(-78, -56, 156, 104, U('papier'), tr(2.5)) + lignes(-62, -40, 124, 5, 16) + (apres ? R(-62, 7, 112, 8, '#1f9a6c', 'rx="4"') + rond(58, 30, 17, '#1f9a6c', tr(2.5)) + L('M49 30l7 7 12-14', '#fff', 4.5) : L('M-66-6L64-14', '#d8334a', 6)), 1, a);
+    const bureau = R(0, 160, 1600, 100, U('bois')) + R(0, 158, 1600, 7, '#d8935a') + L(Array.from({ length: 11 }, (_, i) => `M${i * 150 + 30} ${188 + (i % 3) * 20}q60-7 ${(90 + h() * 60).toFixed(0)} 0`).join(''), '#2e120a', 3.5, 'opacity=".55"');
     return ciel(defs() + `<g class="prm-e">${etagere(22, 372, 9)}</g>` + etagere(1500, 400, 8) + G(578, 123, tableau(), 0.58))
-      + sol(lueur('prm-s', 800, 170, 640, 100, '#ffd08a', 0.28) + bureau + page(688, 132, -4, false) + page(912, 132, 3, true) + L('M782 106q20-20 44-2', '#ffd98a', 6) + L('M816 91l11 14-17 3', '#ffd98a', 6) + `<g class="prm-c">${crayon(420, 178, -4, '#d8334a') + crayon(1040, 184, 3, '#3459a8')}</g><style></style>`)
-      + gauche(lueur('prm-g', 150, 340, 190, 250, '#ffd98a', 0.3) + F('M76 112L-2 640H300L198 112Z', '#ffd98a', 'opacity=".08"') + lampe(137, 100) + `<g class="prm-p">${G(12, 642, portebloc())}</g><style></style>`)
+      + sol(lueur('prm-s', 800, 170, 640, 100, '#ffd08a', 0.28) + bureau)
+      + gauche(lueur('prm-g', 150, 340, 190, 250, '#ffd98a', 0.3) + F('M76 210L-2 640H300L198 210Z', '#ffd98a', 'opacity=".08"') + lampe(137, 206) + `<g class="prm-p">${G(20, 642, portebloc(), 0.96)}</g><style></style>`)
       + droite(lueur('prm-d', 200, 420, 200, 300, '#9fc4ff', 0.14) + `<g class="prm-m prm-d">${G(0, 642, machine())}</g><style></style>`)
       + haut(lueur('prm-t', 195, 150, 190, 150, '#ffd08a', 0.28) + R(0, 272, 390, 13, U('bois'), `rx="4" ${tr(2.5)}`) + G(160, 272, machine(), 0.57) + G(12, 272, portebloc(), 0.53) + G(78, 44, lampe(0, 0), 0.5));
   }

@@ -22,42 +22,38 @@
     s += G(177, 572, R(-84, -42, 168, 84, 'url(#pl-creme)', `rx="8" ${bord()}`) + T(-8, 6, 'v1.4', 40, '#2a1430', 'font-family="monospace"') + L('M-68 24h100', '#8a7050', 5) + rond(60, 14, 17, 'url(#pl-rouge)', bord(2.5)) + L('M52 14l6 6 11-13', '#fff', 4), 1, -2);
     return s;
   }
-  /* Un colis en volume : chacun sa taille, son ruban, sa marque. */
-  const colis = (x, y, w, h, ruban, v) => F(`M${x} ${y}l16-14h${w}l-16 14z`, '#f4c88e', bord(3)) + F(`M${x + w} ${y}l16-14v${h}l-16 14z`, '#8d5029', bord(3)) + R(x, y, w, h, 'url(#pl-bois)', `rx="3" ${bord(3)}`) + R(x + w * 0.18, y, 14, h, ruban) + R(x + w * 0.36, y + h * 0.4, w * 0.56, 24, 'url(#pl-creme)', `rx="4" ${bord(2)}`) + T(x + w * 0.64, y + h * 0.4 + 18, v, 17, '#2a1430', 'font-family="monospace"');
-  /* La marketplace : un étal à auvent, le catalogue sur ses rayons. */
-  function etal() {
-    let s = '<ellipse cx="200" cy="654" rx="210" ry="17" fill="#02090a" opacity=".65"/>';
-    s += R(34, 150, 332, 430, '#0d2a2c', bord(4)) + R(44, 160, 312, 410, '#123a3b') + lueur('pl-le', 200, 250, 190, 200, '#ffc879', 0.38);
-    for (const x of [28, 356]) s += R(x, 130, 18, 522, 'url(#pl-vert)', `rx="4" ${bord(3)}`);
-    s += colis(70, 262, 96, 72, '#c8384c', 'v2.1') + colis(214, 282, 116, 52, '#2f8f84', 'v0.9') + colis(64, 384, 128, 88, '#3f6fd0', 'v1.4') + colis(240, 404, 80, 68, '#7a52c8', 'v3.0');
-    for (const y of [334, 472]) s += R(40, y, 320, 16, 'url(#pl-bois)', bord(3)) + R(44, y + 16, 312, 9, '#000', 'opacity=".28"');
-    s += R(18, 512, 364, 24, 'url(#pl-creme)', `rx="5" ${bord(4)}`) + R(34, 536, 332, 116, 'url(#pl-vert)', bord(4)) + fois(4, (i) => R(52 + i * 78, 554, 62, 80, 'none', 'rx="6" stroke="#8fd6c8" stroke-width="2" opacity=".45"'));
-    s += R(122, 568, 156, 46, '#0d2a2c', `rx="8" ${bord(3)}`) + T(200, 599, 'market', 24, '#ffe7a4', 'font-family="monospace"');
-    /* l'auvent rayé, bombé, avec ses festons */
-    const xh = (i) => 58 + i * 47.4, xb = (i) => 4 + i * 65.4;
-    s += fois(6, (i) => F(`M${xh(i)} 82H${xh(i + 1)}L${xb(i + 1)} 168H${xb(i)}Z`, i % 2 ? 'url(#pl-creme)' : 'url(#pl-rouge)', bord(3)) + F(`M${xb(i)} 168a32.7 30 0 0 0 65.4 0z`, i % 2 ? '#d9b98a' : '#b52f42', bord(3)));
-    return s + R(52, 70, 296, 14, 'url(#pl-or)', `rx="6" ${bord(3)}`) + R(44, 196, 312, 14, '#000', 'opacity=".22"');
-  }
-  /* L'entrepôt : hautes fenêtres sur le soir, suspensions. */
-  function entrepot() {
-    let s = R(0, 0, 1600, 14, '#1c3b40') + L(fois(33, (i) => `M${i * 50} 14l25 26l25-26`), '#1c3b40', 5) + L('M0 40H1600', '#1c3b40', 7);
-    for (const x of [270, 560, 850, 1140]) s += R(x, 250, 170, 210, '#2c5a62', 'rx="85" opacity=".55"') + L(`M${x + 85} 255V460M${x + 4} 360H${x + 166}M${x + 4} 420H${x + 166}`, '#0f2a30', 7);
-    for (const x of [1030, 1390]) s += L(`M${x} 14V150`, '#0a1c20', 5) + F(`M${x - 30} 178L${x - 150} 600H${x + 150}L${x + 30} 178Z`, 'url(#pl-cone)') + F(`M${x - 46} 180Q${x - 40} 146 ${x} 146Q${x + 40} 146 ${x + 46} 180Z`, 'url(#pl-vert)', bord(3)) + `<ellipse cx="${x}" cy="181" rx="36" ry="7" fill="#fff0c4"/>` + lueur(`pl-a${x}`, x, 184, 80, 50, '#ffe0a0', 0.55);
+  /* Le signe du bâtiment : la machine à emballer (deux cheminées à boules, trémie orange) et ses trois paquets sur le tapis. */
+  function usine() {
+    const bd = `stroke="${ENCRE}" stroke-width="8" stroke-linejoin="round"`;
+    let s = lueur('pl-lu', 413, 380, 340, 300, '#c9a0ff', 0.28);
+    /* les cheminées et leurs boules */
+    s += R(336, 147, 50, 95, '#ff5f88', bd) + R(427, 182, 50, 60, '#ff5f88', bd) + lueur('pl-b1', 371, 126, 44, 44, '#fff3a0', 0.8) + rond(371, 126, 19, '#fff3a8', bd) + lueur('pl-b2', 452, 161, 36, 36, '#ffb0d0', 0.8) + rond(452, 161, 15, '#ffb0cc', bd);
+    /* la tête de la machine */
+    s += F('M528 246l28 16v190l-28 10z', '#8a3f70', bd) + R(300, 238, 228, 212, '#a98cff', `rx="16" ${bd}`) + R(309, 247, 210, 194, 'none', 'rx="10" stroke="#fbeaff" stroke-width="9"') + [325, 423].map((x) => R(x, 276, 78, 92, '#ffedae', `rx="6" ${bd}`)).join('');
+    s += F('M340 438H486L464 486H362Z', '#ffb93d', bd);
+    /* le tapis */
+    s += R(110, 608, 606, 72, '#3a1a4c', `rx="30" ${bd}`) + R(116, 614, 594, 60, 'none', 'rx="26" stroke="#ff9a45" stroke-width="12"') + fois(16, (i) => rond(140 + i * 36, 644, 15, '#2a1038')) + [140, 333, 526, 680].map((x) => rond(x, 644, 11, '#ffee55')).join('');
+    /* les trois paquets : cyan, rose, or */
+    for (const [x, f, t] of [[145, '#55d8ee', '#a8fbff'], [348, '#f255b8', '#ffb0f0'], [550, '#ffb23d', '#fff06a']]) s += R(x, 488, 130, 118, f, `rx="14" ${bd}`) + R(x + 7, 495, 116, 104, 'none', `rx="8" stroke="${t}" stroke-width="10"`) + R(x + 55, 488, 22, 118, '#fff3c0', `stroke="${ENCRE}" stroke-width="4"`) + R(x + 4, 537, 122, 20, '#fff3c0', `stroke="${ENCRE}" stroke-width="4"`);
     return s;
   }
-  /* Le convoyeur, d'un bord à l'autre, un plugin en route. */
-  function convoyeur() {
-    let s = F('M0 150H1600V164H0Z', '#000', 'opacity=".25"') + fois(8, (i) => R(40 + i * 218, 176, 16, 76, 'url(#pl-acier)', bord(2.5)) + `<ellipse cx="${48 + i * 218}" cy="253" rx="34" ry="6" fill="#000" opacity=".4"/>`);
-    s += R(-10, 146, 1620, 40, '#17353a', bord(4)) + fois(41, (i) => rond(10 + i * 40, 166, 13, 'url(#pl-acier)', bord(2.5)) + rond(10 + i * 40, 166, 3.5, '#17353a')) + R(-10, 140, 1620, 9, 'url(#pl-acier)', bord(2)) + R(-10, 183, 1620, 9, 'url(#pl-acier)', bord(2));
-    return s + '<ellipse cx="808" cy="142" rx="80" ry="7" fill="#000" opacity=".4"/>' + colis(735, 70, 130, 70, '#3f6fd0', 'v1.4');
+  /* La marketplace, sous la machine : le comptoir où partent les paquets versionnés. */
+  function etal() {
+    let s = '<ellipse cx="200" cy="678" rx="196" ry="13" fill="#02090a" opacity=".65"/>';
+    s += R(28, 524, 344, 24, 'url(#pl-creme)', `rx="5" ${bord(4)}`) + R(42, 548, 316, 128, 'url(#pl-vert)', bord(4)) + fois(4, (i) => R(56 + i * 74, 562, 60, 100, 'none', 'rx="6" stroke="#8fd6c8" stroke-width="2" opacity=".45"'));
+    s += R(108, 586, 184, 54, '#0d2a2c', `rx="8" ${bord(3)}`) + T(200, 623, 'market', 31, '#ffe7a4', 'font-family="monospace"');
+    return s;
   }
+  const embleme = (x, y, k) => G(x - 413 * k, y - 108 * k, usine(), k);
+  /* L'entrepôt : la charpente. */
+  const entrepot = () => R(0, 0, 1600, 14, '#1c3b40') + L(fois(33, (i) => `M${i * 50} 14l25 26l25-26`), '#1c3b40', 5) + L('M0 40H1600', '#1c3b40', 7);
   const k = '<style></style>';
   function art() {
     return ciel(DEFS + entrepot())
-      + sol(DEFS + L('M0 226H1600', '#e4a93a', 6, 'stroke-dasharray="54 46" opacity=".55"') + convoyeur())
+      + sol(DEFS + L('M0 150H1600', '#17353a', 6) + L('M0 226H1600', '#e4a93a', 6, 'stroke-dasharray="54 46" opacity=".55"'))
       + gauche(k + DEFS + `<g class="k">${caisse()}</g>`)
-      + droite(DEFS + `<g class="k">${etal()}</g>`)
-      + haut(DEFS + lueur('pl-lt', 195, 160, 190, 150, '#ffc879', 0.25) + G(77, -108, caisse(), 0.59));
+      + droite(DEFS + `<g class="k">${etal() + embleme(200, 152, 0.62)}</g>`)
+      + haut(DEFS + embleme(195, 14, 0.48));
   }
   DECORS['plugins-distribution'] = { ...DECORS['plugins-distribution'], art, fond: 'linear-gradient(transparent calc(100% - 300px),#6fa0a0 0 calc(100% - 296px),transparent 0),linear-gradient(transparent calc(100% - 296px),#1d3336 0,#0c1719),repeating-linear-gradient(90deg,rgb(255 255 255/.035) 0 3px,transparent 3px 22px,rgb(0 0 0/.12) 22px 40px,transparent 40px 48px),linear-gradient(#081c23,#12363e 45%,#2a5558 calc(100% - 300px))' };
 })();

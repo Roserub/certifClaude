@@ -2,42 +2,39 @@
   const { ciel, sol, gauche, droite, haut, des, rond, lueur, R, F, L, G, T, fois, ENCRE } = DKIT;
   const lg = (id, c, x = 0, y = 1) => `<linearGradient id="di-${id}" x1="0" y1="0" x2="${x}" y2="${y}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
   const U = (id) => `url(#di-${id})`;
-  const DEFS = () => `<defs>${lg('met', ['#d6d0f8', '#786fae', '#3a3266'], 1, 1)}${lg('flanc', ['#463d74', '#17122e'], 1, 0)}${lg('fond', ['#080614', '#1a1434'], 1, 0)}${lg('srv', ['#5a5290', '#2c2552'])}${lg('ecr', ['#15283f', '#070e1c'])}${lg('porte', ['#b9e8ff', '#4a6aa0'], 1, 1)}</defs>`;
+  const DEFS = () => `<defs>${lg('met', ['#d6d0f8', '#786fae', '#3a3266'], 1, 1)}${lg('flanc', ['#463d74', '#17122e'], 1, 0)}${lg('fond', ['#080614', '#1a1434'], 1, 0)}${lg('srv', ['#5a5290', '#2c2552'])}${lg('ecr', ['#15283f', '#070e1c'])}${lg('baie', ['#a88cff', '#d6a0f4'], 1, 1)}</defs>`;
   const ct = (e = 3) => `stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"`;
   const OK = '#4fe39a', KO = '#ff4f6d', AMB = '#ffb547', CY = '#55e0e0';
   const ombre = (x, y, rx, ry = 14, o = .55) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#03020a" opacity="${o}"/>`;
   const corde = (d, c, e = 9) => L(d, ENCRE, e + 6) + L(d, c, e) + L(d, '#fff', 2, 'opacity=".3"');
-  /* Une prise débranchée, la languette vers le bas. */
-  const prise = (x, y, a, c) => G(x, y, R(-9, -2, 18, 24, c, `rx="4" ${ct(3)}`) + R(-7, 22, 14, 13, '#cfe6f5', ct(2.5)) + L('M-3 25v8M1 25v8M5 25v8', '#b8862c', 1.5) + R(-5, -8, 10, 8, '#2a2248', ct(2)), 1, a);
-
-  /* La baie ouverte : un serveur en faute, ses câbles débranchés qui pendent. */
+  /* Le chat du bâtiment : perché sur la baie, il mordille le câble rose. Dessiné dans le repère du logo. */
+  function chat() {
+    const gros = (d, c, e) => L(d, ENCRE, e + 12) + L(d, c, e);
+    return gros('M520 432C605 425 640 385 632 310C622 255 612 215 668 187', '#ffdc5e', 27)
+      + F('M288 482C276 420 278 372 300 350C340 330 420 326 480 332C520 350 535 395 525 445L516 482Z', '#ffc653', ct(6))
+      + F('M330 482V440q0-18 22-18t22 18v42ZM430 482V440q0-18 22-18t22 18v42Z', '#ffdc5e', ct(5))
+      + `<ellipse cx="316" cy="288" rx="95" ry="84" fill="#ff7a3c" stroke="#ffc653" stroke-width="12"/><ellipse cx="316" cy="288" rx="102" ry="91" fill="none" stroke="${ENCRE}" stroke-width="4"/>`
+      + F('M232 162L296 218L228 272Z', '#ffd05a', ct(5)) + F('M396 162L334 218L400 272Z', '#ffd05a', ct(5))
+      + L('M262 222l14 22M370 222l-14 22', '#e0551f', 7)
+      + [284, 346].map((x) => rond(x, 276, 26, '#4a1a38') + rond(x, 276, 18, '#ffff66') + R(x - 4, 258, 8, 36, '#1a0a18', 'rx="4"') + rond(x - 8, 268, 4, '#fff')).join('')
+      + F('M307 309H325L316 319Z', '#ff9dc0') + L('M240 310l-52-8M242 324l-48 10M390 310l52-8M388 324l48 10', '#ffe6b0', 3);
+  }
+  /* La baie de serveurs du logo, ses deux colonnes, les câbles qui se rejoignent sur l'étincelle. */
   function baie() {
-    const h = des(9);
-    const Y0 = -250, X0 = 40;
-    let s = '';
-    for (let i = 0; i < 13; i++) {
-      const y = Y0 + 24 + i * 63, ko = i === 6;
-      s += R(X0 + 22, y, 248, 54, ko ? '#5a1830' : U('srv'), `rx="5" ${ct(3)}`) + R(X0 + 26, y + 3, 240, 3, '#fff', 'opacity=".22"')
-        + [28, 258].map((x) => rond(X0 + x + 2, y + 27, 3.5, '#c9c2f0', ct(1.5))).join('');
-      if (i % 3 === 2) s += fois(9, (j) => R(X0 + 44 + j * 15, y + 12, 8, 30, '#0b0818', 'rx="3"'));
-      else s += fois(6, (j) => R(X0 + 44 + j * 22, y + 24, 17, 16, '#0b0818', `rx="2" stroke="${ko ? KO : '#8a82c0'}" stroke-width="1.5"`)) + R(X0 + 44, y + 11, 70, 6, '#c9c2f0', 'rx="3" opacity=".5"');
-      s += fois(3, (j) => rond(X0 + 206 + j * 18, y + 18, 5, ko ? KO : h() > .82 ? AMB : OK)) + R(X0 + 200, y + 32, 48, 10, '#0b0818', 'rx="3"') + R(X0 + 203, y + 35, 10 + h() * 30, 4, ko ? KO : CY, 'rx="2"');
-    }
-    const yk = Y0 + 24 + 6 * 63;
-    const plaque = G(X0 + 250, yk - 16, rond(0, 0, 27, KO, 'opacity=".3"') + F('M0-22L22 16H-22Z', KO, ct(3.5)) + L('M0-9v11', '#fff', 5) + rond(0, 9, 3, '#fff'));
-    return ombre(205, 668, 200, 22)
-      + F('M332 -272L376 -240V636L332 666Z', U('flanc'), ct(4.5)) + fois(15, (i) => L(`M342 ${-210 + i * 54}l24 16`, '#0b0818', 5))
-      + F(`M${X0} -272L84 -296H376L332 -272Z`, '#a49cd8', ct(4.5))
-      + R(X0, -272, 292, 938, U('met'), `rx="8" ${ct(5)}`) + R(X0 + 14, -256, 264, 906, U('fond'), ct(3.5))
-      + s + lueur('di-ko', X0 + 146, yk + 27, 190, 90, KO, .5) + R(X0 + 22, yk, 248, 54, 'none', `rx="5" stroke="${KO}" stroke-width="5"`) + plaque
-      + corde(`M${X0 + 56} ${yk + 32}C${X0 + 56} ${yk + 100} ${X0 + 14} ${yk + 110} ${X0 + 18} ${yk + 170}`, AMB) + prise(X0 + 18, yk + 178, 4, AMB)
-      + corde(`M${X0 + 100} ${yk + 32}C${X0 + 100} ${yk + 150} ${X0 + 74} ${yk + 120} ${X0 + 84} ${yk + 228}`, CY) + prise(X0 + 84, yk + 236, -8, CY)
-      + corde(`M${X0 + 144} ${yk + 32}C${X0 + 150} ${yk + 90} ${X0 + 196} ${yk + 90} ${X0 + 176} ${yk + 144}`, KO) + prise(X0 + 176, yk + 152, 14, KO)
-      + corde(`M${X0 + 150} ${yk + 258}C${X0 + 150} ${yk + 330} ${X0 + 220} ${yk + 300} ${X0 + 240} ${yk + 250}`, '#9d8cf0', 7)
-      + fois(3, (i) => L(`M${X0 + 170 + i * 16} ${yk + 178}l${i * 8 - 4} ${16 + (i % 2) * 8}`, '#ffe08a', 4))
-      /* la porte vitrée, ouverte */
-      + F('M40 -272L-14 -236V628L40 666Z', U('porte'), `opacity=".3" ${ct(4.5)}`) + F('M40 -272L-14 -236V628L40 666Z', 'none', 'stroke="#c9c2f0" stroke-width="7" stroke-linejoin="round"') + L('M26 -200L-6 40', '#fff', 5, 'opacity=".4"') + R(-8, 180, 9, 62, U('met'), `rx="4" ${ct(2.5)}`)
-      + R(52, 666, 40, 14, U('flanc'), ct(3)) + R(286, 666, 40, 14, U('flanc'), ct(3));
+    const cable = (d, c) => L(d, ENCRE, 24) + L(d, c, 12);
+    const unite = (x, i, cote) => { const y = 530 + i * 63, g = cote ? ['#4a1a3c', '#ffe45c', '#4a1a3c', '#4a1a3c', '#ffe45c'][i % 5] : '#4a1a3c', d = (i + cote * 2) % 5 === 2 ? '#ff9dc0' : '#8ffcff';
+      return R(x, y, 126, 44, '#4f9ab8', 'rx="6"') + rond(x + 21, y + 22, 17, g) + rond(x + 98, y + 22, 17, '#4a1a5c') + rond(x + 98, y + 22, 9, d); };
+    const pink = '#ffa0c4', jaune = '#ffff70';
+    return G(-70, -130, F('M708 490L762 520V1290L708 1310Z', '#7c3566', ct(5))
+      + R(120, 482, 590, 828, U('baie'), `rx="12" stroke="#f4e4ff" stroke-width="10"`) + R(113, 475, 604, 842, 'none', `rx="17" ${ct(4)}`)
+      + [154, 518].map((x, c) => R(x, 518, 154, 660, '#0d0a18', 'rx="8"') + fois(10, (i) => unite(x + 14, i, c))).join('')
+      + cable('M308 560C340 640 370 665 416 680', jaune) + cable('M518 580C490 640 460 665 416 680', jaune) + cable('M308 679C360 725 390 730 416 680', pink) + cable('M518 721C470 740 440 715 416 680', pink)
+      + cable('M308 930C360 870 400 760 416 680', pink) + cable('M518 960C460 900 430 780 416 680', jaune)
+      + [180, 244, 540, 604].map((x) => R(x, 1200, 44, 80, '#fff0b0', `rx="5" stroke="${ENCRE}" stroke-width="8"`)).join('') + R(358, 1196, 112, 114, '#ffeaa0', `rx="6" stroke="${ENCRE}" stroke-width="8"`) + L('M414 1198V1310', ENCRE, 8)
+      + `<g transform="translate(414 482) scale(1.18) translate(-414 -482)">${chat()}</g>`
+      /* le câble sorti de la baie, serré dans la gueule du chat */
+      + cable('M224 590C190 440 190 318 296 310', pink) + cable('M296 310C392 320 424 470 416 680', pink) + rond(296, 310, 14, '#4a1a38') + L('M282 298l6 15 6-13M300 300l6 13 6-15', '#fff', 5)
+      + lueur('di-et', 416, 680, 90, 90, '#ffe9a0', .9) + F('M416 650l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3Z', '#fff6d0', ct(4)), .62);
   }
   /* La trace : on remonte jusqu'à la première étape fautive. */
   function trace() {
@@ -62,10 +59,9 @@
       L('M-14-26q-12 0-12 12v6q0 8-8 8q8 0 8 8v6q0 12 12 12M14-26q12 0 12 12v6q0 8 8 8q-8 0-8 8v6q0 12-12 12', '#c4f4ff', 5) + rond(0, 0, 7, '#c4f4ff'),
       F('M22-24a17 17 0 0 0-23 21L-24 20a7 7 0 0 0 10 10L9 7a17 17 0 0 0 21-23L19-6L9-16Z', KO, ct(2)),
       `<ellipse cx="0" cy="-18" rx="22" ry="8" fill="none" stroke="#c4f4ff" stroke-width="5"/>` + L('M-22-18V18q0 8 22 8t22-8V-18M-22 0q0 8 22 8t22-8', '#c4f4ff', 5)];
-    return fois(4, (i) => { const x = 545 + i * 170, k = i === 2;
-      return ombre(x + 6, 214, 78, 10) + F(`M${x + 58} 84L${x + 76} 72V192L${x + 58} 208Z`, U('flanc'), ct(3.5)) + F(`M${x - 62} 84L${x - 44} 72H${x + 76}L${x + 58} 84Z`, '#a49cd8', ct(3.5))
-        + R(x - 62, 84, 120, 124, U('met'), `rx="10" ${ct(4)}`) + R(x - 52, 94, 100, 82, U('ecr'), `rx="7" stroke="${k ? KO : ENCRE}" stroke-width="${k ? 5 : 3}"`) + G(x - 2, 135, ico[i])
-        + T(x - 12, 199, ['modèle', 'harness', 'outil', 'données'][i], 19, '#fff', 'font-family="monospace"') + rond(x + 42, 192, 7, k ? KO : OK, ct(2)); });
+    return fois(4, (i) => { const x = 50 + i * 99, k = i === 2;
+      return R(x - 45, 574, 90, 100, U('met'), `rx="10" ${ct(4)}`) + R(x - 37, 582, 74, 60, U('ecr'), `rx="7" stroke="${k ? KO : ENCRE}" stroke-width="${k ? 5 : 3}"`) + G(x, 612, ico[i], .8)
+        + T(x, 664, ['modèle', 'harness', 'outil', 'données'][i], 16, '#fff', 'font-family="monospace"'); }) + R(0, 674, 400, 12, U('flanc'), `rx="4" ${ct(3)}`);
   }
   function art() {
     const css = '<style>.d-diagnostic .d-d{overflow:visible}@media(max-width:700px){.di-pc{display:none}}</style>';
@@ -74,11 +70,11 @@
     const allee = loin(-10, 300, .55) + loin(76, 340, .4) + loin(162, 372, .28) + loin(1150, 372, .28) + loin(1236, 340, .4);
     const chemin = L('M960 0V26M1200 0V26', '#5a5290', 4) + R(900, 26, 700, 8, '#5a5290') + R(900, 52, 700, 8, '#3a3266') + fois(24, (i) => L(`M${914 + i * 30} 34v18`, '#4a4280', 5)) + L('M900 42C1100 48 1200 38 1320 44S1500 40 1600 44', CY, 4, 'opacity=".6"') + L('M900 46C1060 38 1240 52 1400 46H1600', AMB, 3, 'opacity=".5"');
     const dalles = R(0, 120, 1600, 140, '#0e0b1e') + R(0, 118, 1600, 4, '#554a90') + fois(19, (i) => L(`M${i * 90} 122L${800 + (i * 90 - 800) * 1.6} 260`, '#2c2458', 1.5)) + L('M0 152H1600M0 206H1600', '#2c2458', 1.5);
-    return ciel(css + DEFS() + lueur('di-l1', 1420, 270, 380, 300, '#3fa0c0', .22) + lueur('di-l2', 170, 520, 360, 300, '#5a6ad0', .22) + allee + `<g class="di-pc">${chemin}<g class="di-x">${corde('M1418 44C1416 90 1424 120 1420 162', CY, 7)}${corde('M1448 44C1452 90 1440 120 1446 162', AMB, 7)}</g></g>`)
-      + sol(DEFS() + dalles + '<style>@media(max-width:700px){.di-s{transform:translate(264px,62px) scale(.67)}.di-c{display:none}}</style>' + `<g class="di-c">${corde('M300 228C420 252 470 224 500 196', CY, 8)}${corde('M1110 190C1200 240 1330 240 1430 214', CY, 8)}</g><g class="di-s">${suspects()}</g>`)
-      + gauche(DEFS() + lueur('di-g', 200, 370, 220, 300, KO, .16) + `<g class="di-g">${trace()}</g>`)
-      + droite(DEFS() + `<g class="di-r">${baie()}</g>`)
-      + haut(DEFS() + G(228, 112, baie(), .28) + G(12, 30, trace(), .37));
+    return ciel(css + DEFS() + lueur('di-l1', 1420, 270, 380, 300, '#3fa0c0', .22) + lueur('di-l2', 170, 520, 360, 300, '#5a6ad0', .22) + allee + `<g class="di-pc">${chemin}</g>`)
+      + sol(DEFS() + dalles)
+      + gauche(DEFS() + lueur('di-g', 200, 370, 220, 300, KO, .16) + `<g class="di-g">${G(56, 52, trace(), .74)}${suspects()}</g>`)
+      + droite(DEFS() + `<g class="di-r">${ombre(200, 690, 200, 14)}${baie()}</g>`)
+      + haut(DEFS() + G(222, 66, baie(), .3) + G(12, 30, trace(), .37));
   }
   DECORS.diagnostic = { ...DECORS.diagnostic, art, fond: 'linear-gradient(#0e0a22,#1c1640 46%,#182c48 76%,#090712)' };
 })();

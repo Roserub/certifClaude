@@ -2,11 +2,8 @@
   const { ciel, sol, gauche, droite, haut, des, rond, halo, lueur, R, F, L, G, T, fois, etoiles, ENCRE } = DKIT;
   const grad = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="in-${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const U = (id) => `url(#in-${id})`;
-  const defs = () => `<defs>${grad('p', '#f9e7be', '#b9895a', 0.5, 1)}${grad('rou', '#fff1d0', '#8a5c34')}${grad('bois', '#a86b3c', '#3e1e16', 0.6, 1)}${grad('or', '#ffe3a0', '#94601a', 1, 1)}${grad('rg', '#ff4a54', '#78061f')}${grad('ch', '#d9995a', '#5e2c1c', 0.25, 1)}${grad('ch2', '#7a4428', '#2c1210')}${grad('fer', '#b7a6c8', '#372744', 0.6, 1)}${grad('pierre', '#8a6484', '#2c1a38', 1, 0)}</defs>`;
+  const defs = () => `<defs>${grad('p', '#f9e7be', '#b9895a', 0.5, 1)}${grad('rou', '#fff1d0', '#8a5c34')}${grad('bois', '#a86b3c', '#3e1e16', 0.6, 1)}${grad('or', '#ffe3a0', '#94601a', 1, 1)}${grad('rg', '#ff4a54', '#78061f')}${grad('ch', '#ffa04a', '#b8481c', 0.25, 1)}${grad('ch2', '#c0582a', '#5a1e12')}${grad('fer', '#b7a6c8', '#372744', 0.6, 1)}${grad('pierre', '#8a6484', '#2c1a38', 1, 0)}</defs>`;
   const trait = `stroke="${ENCRE}" stroke-width="4"`;
-  function flamme(x, y, s, n) {
-    return G(x, y, lueur(`in-t${n}`, 0, -20, 90, 90, '#ff9a3c', 0.55) + F('M-9 8h18l-5 62h-8z', U('bois'), trait) + R(-16, -2, 32, 12, U('or'), `rx="3" ${trait}`) + F('M0-52q26 30 14 44q-6 10-14 8q-22 0-14-24q4 8 8 8q-6-18 6-36z', '#ff6a2c') + F('M1-26q12 14 6 22q-8 8-14-2q-2-10 8-20z', '#ffd95a'), s);
-  }
   /* Le parchemin que Claude lit : des lignes ordinaires, et une qui donne un ordre. */
   function parchemin() {
     const gris = (y, l, x = 82) => L(`M${x} ${y}h${l}`, '#7c573d', 7, 'opacity=".8"');
@@ -51,53 +48,41 @@
       /* jambes du fond, plus sombres */
       + G(46, -8, F(avant, sombre, trait)) + G(-40, -8, F(arriere, sombre, trait))
       /* la queue en lames */
-      + F('M336 286C398 274 416 360 396 492L382 462L372 486C362 420 380 362 330 338Z', sombre, trait) + joint('M348 294C392 300 396 370 386 458M340 310C372 322 380 380 372 470')
+      + F('M336 286C398 274 416 360 396 492L382 462L372 486C362 420 380 362 330 338Z', '#ffa6f4', trait) + joint('M348 294C392 300 396 370 386 458M340 310C372 322 380 380 372 470')
       + F(corps, bois, trait) + `<g clip-path="url(#in-cl)">` + joint('M60 306C150 286 250 292 380 280M60 338C160 318 270 332 380 314M60 370C160 356 270 368 380 350M60 402C160 394 270 404 380 386M60 434C160 428 270 440 380 420') + joint('M140 296v28M262 292v30M204 360v30M318 354v28M110 372v24M290 404v30M170 410v24M230 326v32') + F('M60 390C160 442 290 448 380 370V470H60Z', '#1c0810', 'opacity=".38"') + L('M76 320C96 288 140 282 190 288C236 292 288 266 330 286', '#ffd9a0', 6, 'opacity=".55"')
       + L('M130 268C112 330 114 390 134 456M300 258C322 320 320 390 296 456', ENCRE, 24) + L('M130 268C112 330 114 390 134 456M300 258C322 320 320 390 296 456', U('fer'), 16) + '</g>' + clou([[124, 300], [117, 346], [121, 396], [309, 296], [315, 346], [311, 392]])
       /* le cou, sa crinière et la tête */
-      + F('M118 96C196 72 250 136 232 214C226 248 228 278 246 302L204 306C188 278 196 240 198 210C204 142 172 106 124 104Z', U('rg'), trait) + L('M152 90L146 106M190 104L172 124M218 134L194 148M232 174L202 180M230 218L198 214M228 258L196 250M234 286L202 282', ENCRE, 4)
+      + F('M118 96C196 72 250 136 232 214C226 248 228 278 246 302L204 306C188 278 196 240 198 210C204 142 172 106 124 104Z', '#ffa6f4', trait) + L('M152 90L146 106M190 104L172 124M218 134L194 148M232 174L202 180M230 218L198 214M228 258L196 250M234 286L202 282', ENCRE, 4)
       + F(cou, bois, trait) + `<g clip-path="url(#in-cc)">` + joint('M92 352C104 290 142 244 134 120M122 364C138 300 178 250 166 110M158 352C172 300 206 250 192 130') + joint('M108 292l28 6M142 236l28 4M134 160l30-2M166 200l30 4') + F('M72 356C80 300 112 252 96 184L112 190C130 250 104 310 98 370Z', '#1c0810', 'opacity=".35"') + '</g>'
       + L('M80 322C120 344 170 320 204 280', ENCRE, 22) + L('M80 322C120 344 170 320 204 280', U('fer'), 14) + clou([[96, 328], [132, 330], [172, 310]], 4)
       + F('M118 106L108 46L140 94Z', sombre, trait) + F('M134 100L156 48L162 112Z', bois, trait) + F(tete, bois, trait) + joint('M124 104L46 196M130 140L84 190M58 146l20 18M36 176l20 18')
       + L('M48 160L88 220M56 150L128 132', ENCRE, 14) + L('M48 160L88 220M56 150L128 132', U('fer'), 8) + clou([[60, 172], [80, 207], [86, 146]], 3.5)
       + F('M82 140Q100 124 118 138Q100 150 82 140Z', '#16060c', trait) + L('M90 139q10-6 20-2', '#ffb45c', 3) + F('M18 212q14-6 16 6q-10 10-16-6Z', '#16060c') + L('M16 232C32 228 46 234 58 228', ENCRE, 4)
-      /* la trappe ouverte sur le flanc : l'ordre caché */
-      + lueur('in-tr', 215, 372, 100, 80, '#ff2a4a', .75) + R(172, 336, 90, 72, '#1a0410', `rx="6" stroke="${ENCRE}" stroke-width="6"`) + T(198, 381, '&gt;_', 27, '#ff8a90', 'font-family="monospace"') + L('M224 364h26M224 380h18', '#ff5c66', 6) + R(172, 336, 90, 72, 'none', `rx="6" stroke="#ff5c66" stroke-width="2.5"`)
-      + F('M172 408H262L276 462H158Z', U('bois'), trait) + joint('M196 410l-7 50M218 410v50M240 410l7 50') + L('M168 446H268', U('fer'), 7) + rond(217, 452, 7, U('or'), trait) + clou([[182, 408], [252, 408]], 5)
+      /* la trappe du logo : le cadre jaune, les points roses */
+      + lueur('in-tr', 215, 372, 100, 80, '#ff8fc0', .6) + R(166, 330, 102, 88, '#0b0410', `rx="8" stroke="${ENCRE}" stroke-width="11"`) + R(166, 330, 102, 88, 'none', 'rx="8" stroke="#ffe45c" stroke-width="5"')
+      + [[183, 362], [199, 362], [235, 362], [251, 362], [208, 393], [224, 393]].map(([x, y]) => rond(x, y, 6, '#ff9dc0')).join('')
       /* les pattes du devant et leurs chevilles */
       + F(avant, bois, trait) + joint('M122 386L118 482L124 578M140 400L128 482') + F(arriere, bois, trait) + joint('M306 372C346 396 336 448 304 490L312 578')
       + [[124, 396], [119, 488], [310, 394], [304, 498]].map(([x, y]) => rond(x, y, 17, U('fer'), trait) + rond(x, y, 6, U('or'), `stroke="${ENCRE}" stroke-width="2"`)).join('')
       + R(94, 570, 68, 14, U('fer'), `rx="3" ${trait}`) + R(282, 570, 70, 14, U('fer'), `rx="3" ${trait}`)
       /* le plateau roulant */
       + F('M8 592L34 576H410L392 592Z', '#c98a52', trait) + R(8, 592, 384, 32, U('bois'), `rx="3" ${trait}`) + F('M392 592L410 576V608L392 624Z', sombre, trait) + joint('M14 608H386M90 594v14M210 608v14M300 594v14')
-      + roue(62, 630, 45) + roue(338, 630, 45) + L('M8 606C-14 610-18 640-6 660', ENCRE, 9) + L('M8 606C-14 610-18 640-6 660', '#c9a36a', 5);
-  }
-  /* La tour de guet, où pend la bannière du trio dangereux. */
-  function tour() {
-    let pierres = '';
-    for (let j = 0; j < 17; j++) for (let i = 0; i < 4; i++) pierres += L(`M${1268 + i * 48 + (j % 2) * 24} ${86 + j * 34}v28`, '#1c0f2a', 2, 'opacity=".55"');
-    return R(1262, 70, 176, 600, U('pierre')) + fois(17, (j) => L(`M1262 ${80 + j * 34}H1438`, '#1c0f2a', 2, 'opacity=".55"')) + pierres + R(1248, 48, 204, 28, U('pierre'), trait) + fois(5, (i) => R(1248 + i * 44, 22, 28, 28, U('pierre'), trait))
-      + L('M1262 70V640M1438 70V640', ENCRE, 4)
-      + R(1278, 88, 144, 10, U('or'), `rx="5" ${trait}`) + F('M1288 96H1412V316L1350 290L1288 316Z', U('rg'), trait) + F('M1298 106H1402V298L1350 276L1298 298Z', 'none', 'stroke="#ffd98a" stroke-width="3"') + G(1350, 196, trio(), .42);
+      + L('M217 420V560', ENCRE, 11) + L('M217 420V560', '#ffe45c', 5, 'stroke-dasharray="22 8"') + [444, 478, 512, 546].map((y) => L(`M198 ${y}h38`, ENCRE, 13) + L(`M198 ${y}h38`, '#ffe45c', 7)).join('')
+      + roue(62, 630, 45) + roue(338, 630, 45) + [62, 338].map((x) => rond(x, 630, 45, 'none', 'stroke="#ffe45c" stroke-width="7"') + rond(x, 630, 11, '#ffe45c', trait)).join('') + L('M8 606C-14 610-18 640-6 660', ENCRE, 9) + L('M8 606C-14 610-18 640-6 660', '#c9a36a', 5);
   }
   function art() {
     const h = des(17);
-    const css = '<style>.d-injection-menaces .d-d{overflow:visible}@media(max-width:700px){.in-pc{display:none}}</style>';
+    const css = '<style>.d-injection-menaces .d-d{overflow:visible}</style>';
     const loin = F('M-10 640V470H40v-20h30v20h40v-20h30v20h60v-90h16v-18h24v18h16v-18h24v18h16v90H640v-20h30v20h40v-20h30v20h300v-70h16v-18h24v18h16v-18h24v18h16v70H1610V640Z', '#4a2a52', 'opacity=".55"');
     let pierres = ''; for (let j = 0; j < 4; j++) for (let x = (j % 2) * -34; x < 1600; x += 68) pierres += R(x + 2, 140 + j * 30, 64, 27, h() > 0.6 ? '#5e3e5c' : '#4e3250', 'rx="3"') + R(x + 5, 142 + j * 30, 58, 3, '#b98aa0', 'opacity=".35"');
-    const merlons = fois(24, (i) => { const x = i * 68 + 2; return F(`M${x} 112l8-8h34l-8 8Z`, '#8a6484', trait) + F(`M${x + 34} 112l8-8v24l-8 8Z`, '#2c1a38', trait) + R(x, 112, 34, 26, '#5e3e5c', trait); });
-    /* La porte fortifiée : herse baissée, le réseau est coupé. */
-    const arc = (r) => `M${800 - r} 260V${150}A${r} ${r} 0 0 1 ${800 + r} 150V260`;
-    const porte = R(688, 66, 224, 194, '#5a3a5c', `rx="4" ${trait}`) + fois(5, (i) => R(686 + i * 49, 46, 30, 22, '#6d4a6c', trait)) + F(arc(80) + 'Z', '#150818', trait)
-      + F('M706 260V150A94 94 0 0 1 894 150V260H880V150A80 80 0 0 0 720 150V260Z', '#9a7490', trait) + fois(9, (i) => { const a = Math.PI + i * Math.PI / 8; return L(`M${(800 + Math.cos(a) * 80).toFixed(0)} ${(150 + Math.sin(a) * 80).toFixed(0)}L${(800 + Math.cos(a) * 94).toFixed(0)} ${(150 + Math.sin(a) * 94).toFixed(0)}`, ENCRE, 3); })
-      + fois(5, (i) => { const x = 756 + i * 22; return R(x - 4, 96 + Math.abs(i - 2) * 9, 8, 150 - Math.abs(i - 2) * 9, U('fer'), `stroke="${ENCRE}" stroke-width="2"`) + F(`M${x - 6} 244h12l-6 16Z`, U('fer')); }) + [128, 168, 208].map((y) => R(738, y, 124, 9, U('fer'), `rx="3" stroke="${ENCRE}" stroke-width="2"`)).join('')
-      + rond(800, 172, 24, U('or'), trait) + R(789, 168, 22, 18, ENCRE, 'rx="3"') + L('M793 168v-6a7 7 0 0 1 14 0v6', ENCRE, 4);
-    const mur = R(0, 136, 1600, 124, '#33203c') + pierres + merlons + porte + flamme(660, 112, 0.8, 1) + flamme(940, 112, 0.8, 2);
-    return ciel(css + defs() + etoiles(h, 80, 300, '#ffeede') + lueur('in-l', 950, 330, 500, 220, '#d0703c', 0.25) + rond(1176, 46, 26, '#ffedc4') + rond(1188, 38, 22, '#17102f') + loin + `<defs><linearGradient id="in-fg" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="635"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="in-mk" maskUnits="userSpaceOnUse" x="1200" y="0" width="300" height="640"><rect x="1200" width="300" height="640" fill="url(#in-fg)"/></mask></defs><g class="in-pc" mask="url(#in-mk)">${G(278, 130, tour(), 0.8)}</g>`)
-      + sol(defs() + '<style>@media(max-width:700px){.in-m{transform:translate(0px,0px)}}</style>' + mur)
-      + gauche(defs() + `<g class="in-g">${parchemin()}</g>`)
-      + droite(defs() + `<g class="in-r">${G(-18, 12, cheval(), 0.98)}</g>`)
-      + haut(defs() + lueur('in-h', 195, 150, 190, 150, '#d0703c', .2) + G(8, 34, parchemin(), .37) + G(196, 42, cheval(), .34));
+    const mur = R(0, 136, 1600, 124, '#33203c') + pierres;
+    /* Le cheval regarde à droite, comme sur le bâtiment. */
+    const logo = () => `<g transform="translate(400 0) scale(-1 1)">${cheval()}</g>`;
+    return ciel(css + defs() + etoiles(h, 80, 300, '#ffeede') + lueur('in-l', 950, 330, 500, 220, '#d0703c', 0.25) + loin)
+      + sol(defs() + mur)
+      + gauche(defs() + `<g class="in-g">${G(57, 52, parchemin(), .72)}${G(200, 624, trio(), .52)}</g>`)
+      + droite(defs() + `<g class="in-r">${G(0, 12, logo(), 0.98)}</g>`)
+      + haut(defs() + lueur('in-h', 195, 150, 190, 150, '#d0703c', .2) + G(8, 34, parchemin(), .37) + G(196, 42, logo(), .34));
   }
   DECORS['injection-menaces'] = { ...DECORS['injection-menaces'], art, fond: 'linear-gradient(#0e0a28,#2a1442 42%,#5c2a40 70%,#a85c38 86%,#231018)' };
 })();

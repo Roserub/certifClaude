@@ -17,11 +17,6 @@
       + F('M-136-254Q-60-274 0-274T136-254v-9Q70-284 0-284T-136-263z', U('or'), K) + L('M0-268V-316', '#d94058', 4) + L('M-28-306Q0-326 28-306', '#f4d283', 3) + rond(0, -268, 18, U('or'), K) + rond(0, -268, 5, '#4a2410')
       + plat(-1, 'IA', '#5a34b0') + plat(1, 'H', '#1f7a4c');
   }
-  /* Le pupitre : tablette débordante, corps à panneaux, socle. */
-  const pupitre = (x, y, l, h) => `<ellipse cx="${x + l / 2}" cy="${y + h}" rx="${l * 0.56}" ry="11" fill="#090204" opacity=".55"/>` + R(x + 10, y + 16, l - 20, h - 16, U('bois'), K) + R(x - 4, y + h - 18, l + 8, 18, U('bois'), `rx="3" ${K}`)
-    + R(x - 8, y, l + 16, 18, U('boisv'), `rx="5" ${K}`) + L(`M${x - 3} ${y + 3}H${x + l + 3}`, '#ffd0a0', 2, 'opacity=".8"') + R(x + 2, y + 18, l - 4, 9, U('creux')) + fois(3, (i) => pan(x + 24 + i * (l - 48) / 3 + 4, y + 40, (l - 48) / 3 - 8, h - 70));
-  /* Une pancarte de juré : manche tourné, carton cerclé. */
-  const pancarte = (x, y, n, a, s = 1) => G(x, y, R(-6, -20, 12, 66, U('boisv'), `rx="5" ${K}`) + rond(4, -54, 38, '#090204', 'opacity=".35"') + rond(0, -58, 38, U('or'), K) + rond(0, -58, 31, U('p'), K) + T(0, -44, n, 40, '#3a1a10'), s, a);
   /* La matrice d'accord au tableau : lignes humain, colonnes IA, la diagonale en vert. */
   function matrice() {
     const cas = (i, j, ok, n) => { const x = 74 + i * 86, y = 172 + j * 78; return R(x, y, 80, 72, ok ? '#2d7c54' : '#8c2c40', `rx="7" ${K}`) + L(`M${x + 5} ${y + 7}H${x + 75}`, '#fff', 2, 'opacity=".25"') + T(x + 40, y + 47, n, 32, '#fff6e4'); };
@@ -30,19 +25,34 @@
       + T(160, 132, 'IA', 24, '#ffe29a') + T(52, 258, 'H', 24, '#ffe29a') + rond(117, 154, 9, '#2d7c54') + L('M112 154l4 4 7-8', '#fff', 2.5) + rond(203, 154, 9, '#8c2c40') + L('M199 150l8 8m0-8l-8 8', '#fff', 2.5)
       + cas(0, 0, true, '41') + cas(1, 0, false, '3') + cas(0, 1, false, '5') + cas(1, 1, true, '51');
   }
+  /* Le signe du bâtiment : trois jurés dans leurs fauteuils, qui lèvent 8, 6 et 9 au néon. Largeur 390, pied à y = 660. */
+  const etoile = (x, y, r) => F('M' + fois(10, (i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; return `${i ? 'L' : ''}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }) + 'z', '#ffe95a', K);
+  function jure(x, y, n, bord, clair, chiffre) {
+    const neon = (d, c, e) => L(d, c, e + 7, 'opacity=".25"') + L(d, c, e);
+    return G(x, y,
+      F('M-60 0V-130a60 64 0 0 1 120 0V0z', clair, K) + neon('M-56-4V-130a56 60 0 0 1 112 0V-4', bord, 5)
+      + F('M-35-34v-32q4-30 35-30t35 30v32z', '#e9d2ff', K) + rond(0, -116, 27, '#ffe6b8', K) + F('M-29-118q0-30 29-30t29 30q-29-16-58 0z', '#ffd76a', K) + rond(-9, -112, 4, '#3a1a10') + rond(9, -112, 4, '#3a1a10') + L('M-7-101q7 5 14 0', '#3a1a10', 2.5)
+      + R(-46, -36, 92, 36, clair, K) + R(-46, -42, 92, 12, '#ffe6a8', `rx="4" ${K}`) + [-62, 40].map((a) => R(a, -72, 22, 72, bord, `rx="10" ${K}`)).join('') + R(-64, -4, 128, 12, bord, `rx="4" ${K}`)
+      + L('M22-66Q45-70 44-122', ENCRE, 17) + L('M22-66Q45-70 44-122', '#e9d2ff', 11) + L('M44-126V-188', ENCRE, 13) + L('M44-126V-188', '#ffa23c', 8) + rond(44, -124, 9, '#ffe6b8', K)
+      + R(-50, -280, 100, 96, '#0c0610', `rx="12" ${K}`) + R(-50, -280, 100, 96, 'none', `rx="12" stroke="${bord}" stroke-width="12" opacity=".25"`) + R(-46, -276, 92, 88, 'none', `rx="9" stroke="${bord}" stroke-width="6"`)
+      + T(0, -207, n, 74, chiffre));
+  }
+  const jury = () => R(2, 664, 396, 30, U('boisv'), `rx="5" ${K}`) + L('M6 668H394', '#ffd0a0', 2, 'opacity=".8"')
+    + jure(68, 656, '8', '#6ff4ff', '#2f9fbc', '#8ffcff') + jure(332, 656, '9', '#fff0a8', '#d9885c', '#fff6cc') + jure(200, 656, '6', '#ff8fac', '#c93a62', '#fff04a')
+    + etoile(68, 352, 15) + etoile(332, 352, 15);
   function art() {
     const css = '<style>@media(max-width:700px){.jg-v{display:none}}</style>';
     /* Une haute fenêtre cintrée et le rai de lumière qui en tombe. */
     const fenetre = (x) => F(`M${x - 58} 400V150a58 58 0 0 1 116 0V400z`, U('jour'), 'opacity=".5"') + L(`M${x - 58} 400V150a58 58 0 0 1 116 0V400zM${x} 92V400M${x - 58} 175H${x + 58}M${x - 58} 250H${x + 58}M${x - 58} 325H${x + 58}`, '#2a0e0a', 7) + R(x - 74, 398, 148, 16, U('boisv'), K) + F(`M${x - 58} 150L${x - 330} 640H${x - 130}L${x + 58} 180z`, '#ffcf86', 'opacity=".07"');
     const pilastre = (x) => R(x - 25, 40, 50, 450, U('boisv'), 'opacity=".55"') + R(x - 36, 26, 72, 18, U('bois')) + fois(3, (i) => L(`M${x - 12 + i * 12} 56V480`, '#2a0e0a', 3, 'opacity=".55"'));
-    const mur = R(0, 490, 1600, 150, U('bois'), 'opacity=".8"') + R(0, 482, 1600, 10, U('boisv')) + fois(12, (i) => pan(14 + i * 134, 506, 108, 120));
+    const mur = R(0, 490, 1600, 150, U('bois'), 'opacity=".8"') + R(0, 482, 1600, 10, U('boisv'));
     const fond = css + defs + '<g class="jg-v">' + fenetre(1408) + pilastre(1260) + pilastre(1560) + '</g>' + mur + '<ellipse cx="1420" cy="330" rx="330" ry="300" fill="url(#jg-l)"/><ellipse cx="150" cy="460" rx="300" ry="240" fill="url(#jg-l)"/>';
-    /* La barre du tribunal : balustres tournés, main courante. */
-    const balustre = (x) => F(`M${x - 5} 156q-2 14 5 24-14 16-9 36l5 12h8l5-12q5-20-9-36 7-10 5-24z`, U('boisv'), K);
-    const barre = R(0, 228, 1600, 32, U('bois')) + fois(34, (i) => balustre(24 + i * 48)) + R(0, 140, 1600, 18, U('boisv'), K) + L('M0 143H1600', '#ffd0a0', 2, 'opacity=".7"') + R(0, 224, 1600, 10, U('boisv'), K);
-    const d = '<g class="jg-d">' + pupitre(34, 428, 330, 228) + G(199, 428, balance(), 0.95) + pancarte(104, 568, '8', -10) + pancarte(200, 552, '6', 0) + pancarte(296, 568, '9', 10) + '</g>';
-    const tel = '<ellipse cx="195" cy="150" rx="210" ry="160" fill="url(#jg-l)"/>' + pupitre(86, 232, 218, 54) + G(195, 233, balance(), 0.68) + pancarte(46, 240, '8', -9, 0.9) + pancarte(344, 240, '9', 9, 0.9);
-    return ciel(fond) + sol(barre) + gauche('<g class="jg-g">' + matrice() + '</g>') + droite(d) + haut(tel);
+    /* Le parquet du prétoire : rien d'autre sous la vidéo. */
+    const parquet = R(0, 140, 1600, 120, U('bois')) + L('M0 141H1600', '#ffd0a0', 2, 'opacity=".5"') + L('M0 176H1600M0 218H1600', '#2a0e0a', 3, 'opacity=".5"') + fois(12, (i) => L(`M${60 + i * 137} 142v34M${128 + i * 137} 176v42M${20 + i * 137} 218v42`, '#2a0e0a', 3, 'opacity=".45"'));
+    /* En haut à droite, la balance qui pèse IA contre H sur sa console ; dessous, le jury. */
+    const d = '<g class="jg-d">' + R(124, 244, 152, 12, U('boisv'), `rx="4" ${K}`) + G(200, 244, balance(), 0.47) + jury() + '</g>';
+    const tel = '<ellipse cx="195" cy="150" rx="210" ry="160" fill="url(#jg-l)"/>' + G(39, -163, jury(), 0.64);
+    return ciel(fond) + sol(parquet) + gauche('<g class="jg-g">' + G(34, 134, matrice(), 0.68) + '</g>') + droite(d) + haut(tel);
   }
   DECORS['juge-llm'] = { ...DECORS['juge-llm'], art, fond: 'linear-gradient(#1c0a10,#3c1818 45%,#5e2e1c 74%,#25100a)' };
 })();

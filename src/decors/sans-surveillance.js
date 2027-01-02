@@ -7,32 +7,20 @@
   const lune = (x, y, r) => lueur(`ss-h${x}`, x, y, r * 2.8, r * 2.8, '#d8e8ff', 0.3) + rond(x, y, r, 'url(#ss-lune)') + [[-0.35, -0.2, 0.2], [0.28, 0.3, 0.26], [0.35, -0.38, 0.1], [-0.15, 0.48, 0.11]].map(([a, b, c]) => rond(x + a * r, y + b * r, c * r, '#a9bccd', 'opacity=".35"')).join('');
   /* La forêt lointaine, peinte dans le fond : une lisière qui se répète sans couture, posée sur l'horizon. */
   const foret = (() => { const h = des(4); let d = 'M0 160V130'; for (let x = 0; x < 480; x += 24) { const t = 30 + h() * 90; d += `L${x + 4} ${135 - t * 0.35}L${x + 1} ${136 - t * 0.36}L${x + 9} ${135 - t * 0.7}L${x + 6} ${136 - t * 0.71}L${x + 12} ${130 - t}L${x + 18} ${136 - t * 0.71}L${x + 15} ${135 - t * 0.7}L${x + 23} ${136 - t * 0.36}L${x + 20} ${135 - t * 0.35}L${x + 24} 130`; } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160"><path d="${d}V160Z" fill="#0b2631"/></svg>`)}") left bottom 292px/480px 160px repeat-x`; })();
-  /* La chouette, de face, les pattes en 0,0 : elle veille pendant que personne ne regarde. */
+  /* La chouette, le signe du bâtiment : lavande, aigrettes pointues, grands yeux jaunes cerclés d'or, ailes roses, fenêtres sur le ventre, une étoile. Les pattes en 0,0. */
   function chouette() {
-    let s = '';
-    /* la queue, sous la branche */
-    s += F('M-36 -30L-50 48Q-34 62-20 50Q0 68 20 50Q34 62 50 48L36 -30Z', 'url(#ss-aile)', bord()) + L('M-20 50L-12 4M20 50L12 4', '#b79ee0', 2, 'opacity=".55"');
-    const corps = 'M0 8C-74 8-108-60-104-142C-102-184-92-200-100-232L-112-312L-60-282Q0-308 60-282L112-312L100-232C92-200 102-184 104-142C108-60 74 8 0 8Z';
-    s += F(corps, 'url(#ss-corps)', bord(4)) + L('M-108-306L-98-232C-90-200-100-180-101-142C-105-84-86-36-52-8', '#cfe3ff', 4, 'opacity=".75"');
-    /* le poitrail, ses chevrons */
-    s += F('M0-166C-44-166-62-120-58-78C-52-26-28-4 0-4S52-26 58-78C62-120 44-166 0-166Z', 'url(#ss-ventre)');
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 4 - (j % 2 ? 1 : 0) - (j === 4 ? 1 : 0); i++) { const x = -39 + i * 26 + (j % 2) * 13 + (j === 4 ? 13 : 0), y = -140 + j * 27; s += L(`M${x - 8} ${y}q8 14 8 14t8-14`, '#5b4272', 3.5); }
-    /* les ailes repliées, rang par rang */
-    for (const k of [-1, 1]) {
-      s += G(0, 0, F('M-86-176C-116-130-112-40-62 22C-56-4-46-20-44-44C-68-84-66-140-56-172Q-70-186-86-176Z', 'url(#ss-aile)', bord()) + [[-100, -128], [-102, -100], [-96, -72], [-86, -46]].map(([x, y], i) => L(`M${x} ${y}q14 16 26 2t20 4`, '#b79ee0', 2.5, `opacity="${0.75 - i * 0.1}"`)).join('') + L('M-86-40Q-78-14-64 10M-72-48Q-66-28-57-10', '#b79ee0', 2, 'opacity=".5"'), 1, 0, k > 0 ? 'transform="scale(-1 1)"' : '').replace('transform="translate(0 0)" transform', 'transform');
-    }
-    /* le masque, en cœur */
-    s += F('M0-258C20-286 92-288 90-226C88-184 44-164 0-148C-44-164-88-184-90-226C-92-288-20-286 0-258Z', 'url(#ss-face)', 'stroke="#3a2550" stroke-width="6" stroke-linejoin="round"');
-    for (const x of [-40, 40]) {
-      s += [31, 25].map((r) => rond(x, -222, r + 5, 'none', 'stroke="#8d739c" stroke-width="1.5" opacity=".6"')).join('') + rond(x, -222, 27, ENCRE) + rond(x, -222, 22, 'url(#ss-oeil)') + rond(x, -219, 11, '#120a16') + rond(x - 5, -224, 4, '#fff');
-      /* la paupière et le sourcil : un regard attentif */
-      const k = x < 0 ? 1 : -1;
-      s += F(`M${x - 28 * k} -242L${x + 28 * k} -226Q${x + 22 * k} -252 ${x - 4 * k} -250Q${x - 24 * k} -249 ${x - 28 * k} -242Z`, '#5e467f', bord(2.5)) + L(`M${x - 46 * k} -266Q${x - 6 * k} -256 ${x + 34 * k} -230`, '#36234f', 10);
-    }
-    s += F('M-13-214Q0-222 13-214Q14-188 0-168Q-4-188-13-214Z', 'url(#ss-laiton)', bord(2.5)) + L('M-3-211Q-6-198-2-188', '#fff6cc', 3);
+    const bd = bord(4);
+    const corps = 'M-90 0C-108-100-108-180-101-210L-108-340L-66-298Q0-318 66-298L108-340L101-210C108-180 108-100 90 0Z';
+    let s = F(corps, '#8a3f70', 'transform="translate(16 6)"') + F(corps, '#ab8cff', bd) + L('M-86-6C-102-102-101-180-95-212L-101-326L-64-291Q0-310 64-291L101-326L95-212C101-180 102-102 86-6Z', '#fbe8ff', 4);
+    for (const k of [-1, 1]) s += F(`M${k * 98} -170Q${k * 52} -96 ${k * 72} -18Q${k * 108} -84 ${k * 98} -170Z`, '#ff5fc0', bd);
+    for (const x of [-47, 47]) s += rond(x, -230, 48, '#ffb13d', bd) + rond(x, -230, 38, '#ffff6a', 'stroke="#b8641c" stroke-width="4"') + rond(x, -230, 21, '#0d0610') + rond(x + 7, -238, 7, '#fff8d8');
+    s += F('M-18-209H18L0-170Z', '#ffc14a', bd);
+    /* les fenêtres en ogive */
+    for (const [y, xs] of [[-122, [-20, 20]], [-74, [-39, 0, 39]], [-26, [-39, 0, 39]]]) s += xs.map((x) => F(`M${x - 14} ${y}v-24a14 15 0 0 1 28 0v24z`, '#fff0a8', bord(3.5))).join('');
     /* les serres */
-    for (const x of [-34, 34]) s += [-15, 0, 15].map((d) => { const p = `M${x} -2q${d} 2 ${d * 1.2} 24`; return L(p, ENCRE, 13) + L(p, '#d79b3a', 8) + L(`M${x + d * 1.2} 22q1 7 -3 10`, '#1a1018', 4); }).join('');
-    return s;
+    for (const x of [-46, 46]) s += [-14, 0, 14].map((d) => { const p = `M${x} -2q${d} 2 ${d * 1.1} 22`; return L(p, ENCRE, 14) + L(p, '#ffb13d', 8); }).join('');
+    const etoile = fois(10, (i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 8 : 18; return `${(-84 + Math.cos(a) * r).toFixed(1)} ${(-372 + Math.sin(a) * r).toFixed(1)} `; });
+    return s + lueur('ss-et', -84, -372, 36, 36, '#ffee70', 0.7) + F(`M${etoile}Z`, '#ffee55', bord(2.5));
   }
   /* La branche, qui part du tronc. */
   const branche = (x0, x1, y) => F(`M${x1} ${y - 14}C${x1 - 120} ${y + 2} ${x0 + 130} ${y - 8} ${x0} ${y + 4}Q${x0 - 8} ${y + 14} ${x0 + 6} ${y + 18}C${x0 + 130} ${y + 24} ${x1 - 120} ${y + 34} ${x1} ${y + 46}Z`, 'url(#ss-ecorce)', bord()) + L(`M${x0 + 30} ${y + 8}q70-6 120 2M${x0 + 190} ${y + 20}q60-6 110 2`, '#a8877a', 2, 'opacity=".6"') + L(`M${x0 + 60} ${y + 2}q-18-14-20-34m8 14q-14-2-22-10`, '#3c272c', 6) + [[x0 + 38, y - 34], [x0 + 24, y - 20]].map(([a, b]) => F(`M${a} ${b}q-22-18-34 0q18 16 34 0z`, '#1f5a58', bord(2))).join('');
@@ -51,14 +39,13 @@
     s += G(288, 462, L('M-34 56l-14 20M34 56l14 20', '#8a5a1c', 11) + [-38, 38].map((x) => G(x, -56, F('M-24 8Q-22-22 0-22T24 8Z', 'url(#ss-laiton)', bord()), 1, x < 0 ? -34 : 34)).join('') + L('M0-62v-22M-14-86h28', '#dca63e', 7) + rond(0, 0, 68, 'url(#ss-laiton)', bord(4)) + rond(0, 0, 54, '#fbf6e6', bord(2.5)) + fois(12, (i) => L(`M0 -${i % 3 ? 47 : 42}V-50`, '#33232a', i % 3 ? 2.5 : 5, `transform="rotate(${i * 30})"`)) + L('M0 0H32', '#1a1018', 6) + L('M0 0V-40', '#1a1018', 4.5) + rond(0, 0, 6, '#b03a3a') + T(0, 30, '03:00', 15, '#5a4650', 'font-family="monospace"') + L('M-40-22Q-30-42-8-47', '#fff', 5, 'opacity=".7"'));
     return s;
   }
-  const herbe = (graine, n) => { const h = des(graine); return fois(n, () => { const x = h() * 1600, y = 60 + h() * 190; return L(`M${x} ${y}q-3-10-10-16M${x} ${y}v-20M${x} ${y}q3-10 10-15`, '#2c6a6c', 2.5, 'opacity=".55"'); }); };
   const k = '<style>.d-sans-surveillance .d-d{overflow:visible}</style>';
   function art() {
     return ciel(DEFS + etoiles(des(9), 80, 420, '#e6f4ff') + lune(1370, 265, 70))
-      + sol(DEFS + herbe(6, 70) + [[700, 215, 50], [820, 175, 38], [905, 142, 28], [968, 116, 20]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.27}" fill="#5b8086" stroke="#0a1a20" stroke-width="3"/><ellipse cx="${x - r * 0.15}" cy="${y - r * 0.07}" rx="${r * 0.6}" ry="${r * 0.1}" fill="#a9cdd0" opacity=".5"/>`).join(''))
+      + sol(DEFS + L('M0 120H1600M0 190H1600', '#2c6a6c', 3, 'opacity=".45"'))
       + gauche(k + DEFS + `<g class="k">${veille()}</g>`)
-      + droite(DEFS + `<g class="k">${arbre() + '<ellipse cx="230" cy="652" rx="170" ry="14" fill="#030c10" opacity=".5"/>' + branche(8, 362, 532) + G(190, 530, chouette(), 1.3)}</g>`)
-      + haut(DEFS + lune(262, 104, 70) + branche(40, 420, 238) + G(176, 236, chouette(), 0.68));
+      + droite(DEFS + `<g class="k">${arbre() + '<ellipse cx="230" cy="652" rx="170" ry="14" fill="#030c10" opacity=".5"/>' + branche(8, 362, 532) + G(190, 530, chouette(), 1.24)}</g>`)
+      + haut(DEFS + lune(262, 104, 70) + branche(40, 420, 238) + G(176, 236, chouette(), 0.6));
   }
   DECORS['sans-surveillance'] = { ...DECORS['sans-surveillance'], art, fond: `linear-gradient(transparent calc(100% - 298px),#14343c 0,#06141a),${foret},linear-gradient(#030c1a,#0a2036 45%,#1c4a5a calc(100% - 298px))` };
 })();

@@ -22,28 +22,41 @@
   const levier = (x, y, s) => G(x, y, `<ellipse cx="4" cy="4" rx="66" ry="10" fill="#150616" opacity=".6"/>` + F('M-52 0l8-30h88l8 30z', U('ac'), K) + F('M-36-30a36 36 0 0 1 72 0z', '#3a2448', K) + fois(5, (i) => rond(-26 + i * 13, -34 - [0, 14, 20, 14, 0][i], 3, '#ffd98a'))
     + L('M0-28L-42-150', ENCRE, 19) + L('M0-28L-42-150', U('levier'), 13) + L('M-6-52L-36-140', '#ffc4c8', 3, 'opacity=".7"') + rond(-45, -158, 19, U('levier'), K) + rond(-51, -164, 5, '#ffe0e4') + rond(0, -28, 11, U('ac'), K) + rond(0, -28, 3.5, ENCRE)
     + L('M-28-184Q22-214 58-164', ENCRE, 13) + L('M-28-184Q22-214 58-164', '#fff3dc', 7) + F('M72-146l-32-14 30-20z', '#fff3dc', K), s);
+  /* Le signe du bâtiment : la grue orange à flèche jaune, son contrepoids rose, l'échafaudage et le bloc cyan qu'on pose sans rien démonter. */
+  function grue() {
+    const neon = (d, c, e) => L(d, ENCRE, e + 5) + L(d, c, e);
+    const bloc = (x, y, c) => R(x, y, 72, 62, c, `rx="5" ${K}`) + R(x + 6, y + 6, 60, 10, '#fff', 'rx="3" opacity=".35"');
+    return `<ellipse cx="200" cy="692" rx="196" ry="8" fill="#150616" opacity=".6"/>`
+      + R(292, 232, 38, 440, '#ff7a45', K) + fois(13, (i) => neon(`M296 ${662 - i * 33}l30-28`, '#ffe95a', 5))
+      + neon('M44 232H386', '#ffe95a', 10) + neon('M62 228L308 160 376 228M308 160V232', '#ffe95a', 5) + rond(308, 158, 13, '#ff7a9c', K)
+      + R(344, 240, 40, 58, '#ff96bc', `rx="5" ${K}`) + R(282, 250, 58, 62, '#fff8d8', `rx="9" ${K}`) + R(292, 260, 38, 26, '#6ad0e8', `rx="4" ${K}`)
+      + neon('M122 232V322', '#fff3c0', 4) + L('M122 320L92 348M122 320l30 28', '#fff3c0', 3) + bloc(86, 346, '#8ffcff')
+      + neon('M18 422V640M92 492V640M166 422V640M240 422V640', '#ffe95a', 7) + neon('M18 424H78M168 424H240M18 496H82M168 496H240M18 568H240', '#ffe95a', 5)
+      + bloc(20, 572, '#ffa23c') + bloc(94, 502, '#ffa23c')
+      + R(6, 640, 250, 18, '#a85ab8', `rx="3" ${K}`) + R(20, 658, 222, 34, '#c4708a', K) + fois(5, (i) => R(36 + i * 42, 664, 24, 20, '#ffe6a0', `rx="3" ${K}`))
+      + R(270, 668, 82, 24, U('ac'), `rx="4" ${K}`);
+  }
   function art() {
     const h = des(31);
     const css = '<style>@media(max-width:700px){.cg-v{display:none}}</style>';
     let ville = '';
-    for (let x = -10; x < 1600;) { const l = 36 + h() * 56, t = 12 + h() * (Math.abs(x - 800) < 300 ? 30 : 78); ville += R(x, 590 - t, l, t + 60, '#6a3868', 'opacity=".55"'); if (h() > 0.55) ville += R(x + 9, 600 - t, 4, 6, '#ffd9a0', 'opacity=".8"'); x += l + 3; }
+    for (let x = -10; x < 1600;) { const l = 36 + h() * 56, t = 12 + h() * 78; if (x > 240 && x < 1300) { x += l + 3; continue; } ville += R(x, 590 - t, l, t + 60, '#6a3868', 'opacity=".55"'); if (h() > 0.55) ville += R(x + 9, 600 - t, 4, 6, '#ffd9a0', 'opacity=".8"'); x += l + 3; }
     const nuage = (x, y, s, o) => G(x, y, F('M0 20q60-12 90-10q30-16 66-8q30-2 52 8q40 0 72 10q-140 8-280 0z', '#f0a08a', `opacity="${o}"`), s);
     const fond = css + defs + etoiles(h, 40, 150) + '<g class="cg-v"><ellipse cx="1370" cy="550" rx="430" ry="240" fill="url(#cg-s)"/>' + nuage(1150, 190, 1.1, 0.4) + nuage(1330, 330, 0.9, 0.55) + '</g>' + ville;
     /* Sous la vidéo : la ligne qui traverse la plaine. */
-    const ligne = R(0, 150, 1600, 110, U('terre')) + L('M0 151H1600', '#f0a070', 2, 'opacity=".6"') + R(0, 194, 1600, 30, U('bal')) + fois(54, (i) => R(8 + i * 30, 203, 12, 20, '#6a3c2a', `rx="2" ${K}`)) + [200, 215].map((y) => L(`M0 ${y}H1600`, ENCRE, 8) + L(`M0 ${y}H1600`, '#cfc4e4', 3.5)).join('');
+    const ligne = R(0, 150, 1600, 110, U('terre')) + L('M0 151H1600', '#f0a070', 2, 'opacity=".6"') + R(0, 194, 1600, 30, U('bal')) + L('M0 194H1600M0 224H1600', '#a86a72', 2, 'opacity=".5"');
     /* La bifurcation : ballast, deux voies qui partagent le même départ, le levier dans la fourche. */
     const m = voie([[200, 690], [212, 560], [318, 520], [318, 250]], 96, 20, 17), b = voie([[200, 690], [188, 560], [70, 520], [70, 250]], 96, 20, 17);
     const signal = (x, y, c, coul) => R(x - 4, y, 8, 70, U('ac'), K) + rond(x, y - 6, 34, `url(#cg-${c})`) + R(x - 13, y - 20, 26, 30, '#231028', `rx="8" ${K}`) + rond(x, y - 5, 8, coul);
     const scene = F('M62 248H110L190 330 288 248h62L390 690H6Z', U('bal'), 'stroke="#8a4a58" stroke-width="2"') + b.trav + m.trav + b.rails + m.rails
       + signal(20, 196, 'a', '#ffc04a') + signal(378, 196, 'g', '#5cf0a0')
       + G(72, 300, motrice('v2', 'v2', 'a'), 0.92) + G(310, 332, motrice('v1', 'v1', 'g'), 1.2) + levier(202, 516, 0.92);
-    const d = '<g class="cg-d">' + scene + '</g>';
-    /* En face : le mât de signalisation, le bras v1 levé au vert, le bras v2 à l'essai. */
-    const bras = (y, mat, nom, a, c, coul) => G(96, y, R(-4, -20, 150, 40, U(mat), `rx="8" ${K}`) + R(116, -20, 16, 40, '#fff3dc', K) + T(62, 10, nom, 30, '#fff', `stroke="${ENCRE}" stroke-width="5" paint-order="stroke"`) + rond(-20, 0, 36, `url(#cg-${c})`) + rond(-20, 0, 17, '#231028', K) + rond(-20, 0, 10, coul), 1, a);
-    const mat = `<ellipse cx="100" cy="650" rx="90" ry="10" fill="#150616" opacity=".6"/>` + R(86, 170, 20, 472, U('ac'), K) + F('M62 648l10-28h48l10 28z', U('ac'), K) + fois(13, (i) => L(`M110 ${300 + i * 25}h18`, '#c9c0da', 4)) + L('M128 296V630', '#c9c0da', 4) + rond(96, 162, 16, U('ac'), K) + bras(236, 'v1', 'v1', -12, 'g', '#5cf0a0') + bras(330, 'v2', 'v2', 14, 'a', '#ffc04a');
+    const d = '<g class="cg-d">' + grue() + '</g>';
+    const gare = G(20, 104, scene, 0.85);
     const tm = voie([[195, 300], [200, 235], [282, 180], [292, 104]], 66, 15, 11), tb = voie([[195, 300], [200, 220], [106, 190], [98, 104]], 66, 15, 11);
-    const tel = '<ellipse cx="195" cy="120" rx="200" ry="130" fill="url(#cg-s)" opacity=".8"/>' + F('M76 104h44L192 150 270 104h44L292 292H98Z', U('bal')) + tb.trav + tm.trav + tb.rails + tm.rails + G(98, 134, motrice('v2', 'v2', 'a'), 0.7) + G(296, 140, motrice('v1', 'v1', 'g'), 0.8) + levier(200, 226, 0.58);
-    return ciel(fond) + sol(ligne) + gauche('<g class="cg-g">' + mat + '</g>') + droite(d) + haut(tel);
+    const tel0 = '<ellipse cx="195" cy="120" rx="200" ry="130" fill="url(#cg-s)" opacity=".8"/>' + F('M76 104h44L192 150 270 104h44L292 292H98Z', U('bal')) + tb.trav + tm.trav + tb.rails + tm.rails + G(98, 134, motrice('v2', 'v2', 'a'), 0.7) + G(296, 140, motrice('v1', 'v1', 'g'), 0.8) + levier(200, 226, 0.58);
+    const tel = G(0, 24, tel0, 0.66) + G(205, 4, grue(), 0.42);
+    return ciel(fond) + sol(ligne) + gauche('<g class="cg-g">' + gare + '</g>') + droite(d) + haut(tel);
   }
   DECORS['changements'] = { ...DECORS['changements'], art, fond: 'linear-gradient(#1c1a46,#453062 34%,#95506c 58%,#e28a64 76%,#f2b474 84%,#3a1c34)' };
 })();

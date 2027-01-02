@@ -1,4 +1,4 @@
-/* Identité, autorisation, secrets : la chambre forte entrouverte sur des secrets éclairés ; en face, la borne qui vérifie l'identité et ne délivre qu'un laissez-passer limité. Acier et laiton partout. */
+/* Identité, autorisation, secrets : le coffre du bâtiment à droite ; à gauche la chambre forte entrouverte et la borne qui vérifie l'identité et ne délivre qu'un laissez-passer limité. Acier et laiton partout. */
 (() => {
   const { ciel, sol, gauche, droite, haut, lueur, R, F, L, G, T, fois, rond } = DKIT;
   const lg = (id, c, h = 0, v = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${h}" y2="${v}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
@@ -36,6 +36,23 @@
       + G(30, 188, R(5, 7, 190, 134, '#050a14', 'rx="12" opacity=".4"') + R(0, 0, 190, 134, '#f6fafc', 'rx="12"') + R(0, 0, 190, 36, '#1f7f88', 'rx="12"') + R(0, 22, 190, 14, '#1f7f88') + R(18, 8, 30, 22, `url(#${p}la)`, 'rx="4"') + L('M18 19h30M33 8v22', '#8a5c1c', 1.2) + cle(p, 130, 18, 0.62) + droit(58, true) + droit(86, true) + droit(114, false))
       + G(206, 350, R(-34, 0, 68, 11, `url(#${p}la)`, 'rx="3"') + R(-34, 60, 68, 11, `url(#${p}la)`, 'rx="3"') + R(-30, 10, 5, 52, '#b5822c') + R(25, 10, 5, 52, '#b5822c') + F('M-22 11h44q0 16-18 25q18 9 18 25h-44q0-16 18-25q-18-9-18-25Z', '#cdeff6', 'opacity=".45"') + F('M-14 23h28q-4 8-14 12q-10-4-14-12Z', '#ffc857') + F('M-20 60q3-13 20-16q17 3 20 16Z', '#ffc857') + L('M0 36V50', '#ffc857', 2));
   };
+  /* Le signe du bâtiment : le coffre violet à porte cyan, cadran noir à huit rayons, trois voyants jaunes, gonds roses. */
+  const signe = (p) => {
+    const E = 'stroke="#241040" stroke-width="5" stroke-linejoin="round"';
+    const voyant = (x, y, c) => R(x, y, c, c, '#fff1a8', 'rx="4" stroke="#241040" stroke-width="7"');
+    let rayons = '';
+    for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); rayons += L(`M${178 + c * 22} ${352 + n * 22}L${178 + c * 58} ${352 + n * 58}`, '#fff3a0', 10); }
+    return lueur(p + 'sg', 200, 370, 200, 220, '#a98bff', 0.35)
+      + `<linearGradient id="${p}cy2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#54cfee"/><stop offset="1" stop-color="#7dfcff"/></linearGradient>`
+      + F('M334 210L368 228Q376 232 376 244V548Q376 564 360 564H64L40 540H334Z', '#7a3a66', E)
+      + R(34, 190, 310, 350, '#a489f0', `rx="30" ${E}`) + R(43, 199, 292, 332, 'none', 'rx="23" stroke="#f3dcff" stroke-width="5"')
+      + F('M298 236L322 250V504L298 494Z', '#7a3a66', E) + R(68, 230, 234, 268, `url(#${p}cy2)`, `rx="18" ${E}`)
+      + rond(178, 352, 82, '#0d0714', 'stroke="#241040" stroke-width="12"') + rond(178, 352, 73, 'none', 'stroke="#ffee60" stroke-width="7"') + rayons + rond(178, 352, 19, '#ffee60')
+      + [298, 346, 394].map((y) => voyant(260, y - 12, 32)).join('') + voyant(86, 438, 40)
+      + [254, 434].map((y) => R(298, y, 24, 48, '#fff1a8', 'rx="9" stroke="#ff7fb0" stroke-width="6"')).join('')
+      + [62, 282].map((x) => R(x, 542, 40, 36, '#3b2a6a', E)).join('');
+  };
+  const socle = (p) => ombre(200, 686, 185, 10) + R(30, 576, 344, 24, `url(#${p}ac)`, 'rx="6"') + R(70, 600, 264, 70, `url(#${p}cy)`) + R(50, 668, 304, 20, `url(#${p}ac)`, 'rx="5"') + R(150, 620, 104, 30, `url(#${p}la)`, 'rx="5"') + rond(202, 635, 6, '#3a2006');
   function art() {
     /* Le mur de coffrets, clair sous les lampes. */
     let mur = '';
@@ -44,18 +61,12 @@
       mur += G(0, 0, R(x, y, 61, 50, (i * 7 + j * 3) % 5 < 2 ? '#3f566f' : '#374d66', 'rx="4"') + R(x + 3, y + 2, 55, 2.5, '#a9c4d8', 'opacity=".45"') + rond(x + 14, y + 26, 5, '#c99a48', 'opacity=".8"') + R(x + 26, y + 23, 24, 7, '#1d2c41', 'rx="2"'), 1, 0, `opacity="${[0.25, 0.5, 0.75, 0.75, 0.55, 0.3, 0.12][j]}"`);
     }
     const lampe = (p, x, y) => F(`M${x - 30} ${y + 24}L${x - 150} ${y + 430}H${x + 150}L${x + 30} ${y + 24}Z`, '#ffe2a2', 'opacity=".09"') + L(`M${x} -10V${y}`, '#0b111c', 4) + F(`M${x - 36} ${y + 24}Q${x - 32} ${y - 2} ${x} ${y - 2}Q${x + 32} ${y - 2} ${x + 36} ${y + 24}Z`, `url(#${p}la)`) + `<ellipse cx="${x}" cy="${y + 25}" rx="28" ry="5" fill="#fff6d2"/>` + lueur(p + 'lp' + x, x, y + 30, 90, 56, '#ffdb8a', 0.7);
-    const armoire = (p) => `<g transform="translate(-13 0)">` + ombre(1385, 408, 108, 8) + R(1280, 160, 210, 246, `url(#${p}ac)`, 'rx="14"') + R(1292, 172, 186, 222, '#1c2b40', 'rx="7"') + lueur(p + 'a', 1385, 250, 100, 130, '#ffd479', 0.45)
-      + fois(3, (j) => R(1300, 206 + j * 72, 170, 5, `url(#${p}la)`) + fois(4, (i) => (j === 2 && i === 2 ? '' : cle(p, 1321 + i * 43, 222 + j * 72, 0.6, 90))))
-      + F('M1296 176h70l-66 130h-4Z', '#fff', 'opacity=".1"') + R(1383, 172, 4, 222, `url(#${p}ac)`) + G(1385, 300, L('M-11 0v-9a11 11 0 0 1 22 0v9', '#dce8ef', 6) + R(-19, -2, 38, 31, `url(#${p}la)`, 'rx="6"') + rond(0, 10, 4, '#3a2006') + R(-2, 12, 4, 9, '#3a2006')) + '</g>';
-    const c = ciel(defs('id-c') + lueur('id-c1', 800, 420, 900, 330, '#6f9bbd', 0.35) + mur + lampe('id-c', 1372, 58) + armoire('id-c'));
+    const c = ciel(defs('id-c') + lueur('id-c1', 800, 420, 900, 330, '#6f9bbd', 0.35) + mur + lampe('id-c', 1372, 58));
     const dalle = R(0, 150, 1600, 110, 'url(#id-sf)') + R(0, 148, 1600, 4, '#e0ac45') + fois(17, (i) => L(`M${800 + (i - 8) * 100} 152L${800 + (i - 8) * 180} 260`, '#1c2a40', 2, 'opacity=".5"')) + L('M0 196H1600', '#1c2a40', 2, 'opacity=".4"');
-    /* Sous la vidéo : le cordon d'accès, deux potelets de laiton. */
-    const poteau = (x) => ombre(x, 204, 30, 6) + R(x - 22, 192, 44, 12, 'url(#id-sla)', 'rx="5"') + R(x - 5, 96, 10, 100, 'url(#id-sla)') + rond(x, 92, 13, 'url(#id-sla)') + rond(x - 4, 88, 4, '#fff4d0');
-    const cordon = (a, b) => L(`M${a} 104Q${(a + b) / 2} 176 ${b} 104`, '#5c1224', 15) + L(`M${a} 101Q${(a + b) / 2} 172 ${b} 101`, '#c13a52', 8);
-    const s = sol(defs('id-s') + `<defs>${lg('id-sf', ['#47607a', '#25374f', '#142034'])}</defs>` + dalle + lueur('id-s1', 800, 185, 520, 60, '#ffd48a', 0.35) + cordon(560, 800) + cordon(800, 1040) + poteau(560) + poteau(800) + poteau(1040));
-    const g = gauche(`<style></style>` + defs('id-g') + lueur('id-g1', 180, 480, 230, 220, '#ffc866', 0.35) + `<g class="id-mg">${G(8, 314, coffre('id-g'), 0.985)}</g>`);
-    const d = droite(defs('id-d') + lueur('id-d1', 225, 420, 180, 240, '#7fe8d0', 0.18) + `<g class="id-md">${G(92, 210, borne('id-d'))}</g>`);
-    const h = haut(defs('id-t') + lueur('id-t1', 170, 160, 210, 150, '#ffc866', 0.4) + G(40, 20, coffre('id-t'), 0.8));
+    const s = sol(defs('id-s') + `<defs>${lg('id-sf', ['#47607a', '#25374f', '#142034'])}</defs>` + dalle + lueur('id-s1', 800, 185, 520, 60, '#ffd48a', 0.35));
+    const g = gauche(`<style></style>` + defs('id-g') + lueur('id-g1', 180, 480, 230, 220, '#ffc866', 0.35) + `<g class="id-mg">${G(62, 158, coffre('id-g'), 0.72)}${G(106, 396, borne('id-g'), 0.7)}</g>`);
+    const d = droite(defs('id-d') + lueur('id-d1', 225, 420, 180, 240, '#7fe8d0', 0.18) + `<g class="id-md">${socle('id-d')}${signe('id-d')}</g>`);
+    const h = haut(defs('id-t') + lueur('id-t1', 170, 160, 210, 150, '#ffc866', 0.4) + G(54, -116, signe('id-t'), 0.7));
     return c + s + g + d + h;
   }
   DECORS['identite-secrets'] = { ...DECORS['identite-secrets'], art, fond: 'linear-gradient(#0e1a2e,#1b2e47 30%,#2c4763 60%,#22364e 78%,#142034)' };

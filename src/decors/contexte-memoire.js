@@ -28,7 +28,7 @@
       + R(-100, -478, 200, 28, U('cuivre'), `rx="9" ${tr(4)}`) + F('M-56-478Q0-512 56-478Z', U('cuivre'), tr(3.5)) + plaque(0, -62, 92, '200k', 18) + [-92, 92].map((x) => vis(x, -51)).join('');
   };
   /* La mémoire : le classeur, sur ses pieds, un tiroir ouvert avec ses fiches. Base en 0,0 ; 250 de large. */
-  const classeur = () => {
+  const classeur = (orne = false) => {
     const tiroir = (x, y) => R(x, y, 94, 80, U('tiroir'), `rx="6" ${tr(3)}`) + R(x + 6, y + 6, 82, 68, 'none', 'stroke="#f0b884" stroke-width="1.5" opacity=".5"') + R(x + 25, y + 16, 44, 18, U('laiton'), tr(1.5)) + R(x + 29, y + 19, 36, 12, '#fff3d6') + L(`M${x + 33} ${y + 54}q14 13 28 0`, U('laiton'), 7);
     return ombre(0, 2, 150, 14)
       + [-104, 82].map((x) => F(`M${x} -40h22l-5 40h-12z`, U('bois'), tr(3)) + R(x + 3, -8, 16, 8, U('laiton'), tr(2))).join('')
@@ -37,7 +37,7 @@
       /* le tiroir ouvert */
       + R(0, -226, 108, 92, '#180a05') + F('M2-218L-10-178H124L112-218Z', '#3a1c0c', tr(3)) + fois(4, (i) => R(6 + i * 2, -258 + i * 14, 96 - i * 2, 58, U('papier'), `rx="3" ${tr(2)}`) + R(16 + i * 24, -268 + i * 14, 24, 12, ['#ffd45c', '#6fd6c0', '#ff8aa8', '#a9a0ff'][i], `rx="2" ${tr(1.5)}`)) + lignes(24, -202, 66, 2)
       + R(-12, -180, 138, 66, U('tiroir'), `rx="7" ${tr(4)}`) + plaque(57, -172, 62, 'MEM', 17) + L('M40-132q17 12 34 0', U('laiton'), 8)
-      + [-108, 108].map((x) => vis(x, -310) + vis(x, -50)).join('') + lampe(-62, -338) + [0, 1, 2].map((i) => R(22 + i * 3, -348 - i * 11, 70, 10, ['#7a3450', '#3a6070', '#a0703a'][i], `rx="2" ${tr(2)}`)).join('');
+      + [-108, 108].map((x) => vis(x, -310) + vis(x, -50)).join('') + (orne ? lampe(-62, -338) + [0, 1, 2].map((i) => R(22 + i * 3, -348 - i * 11, 70, 10, ['#7a3450', '#3a6070', '#a0703a'][i], `rx="2" ${tr(2)}`)).join('') : '');
   };
   /* Résumer : la presse fait des vieux tours une seule fiche. */
   const presse = (x, y) => G(x, y, ombre(0, 2, 100) + R(-84, -18, 168, 18, U('cuivre'), `rx="5" ${tr(3)}`) + [-70, 56].map((a) => R(a, -128, 14, 112, U('bois'), tr(2.5))).join('')
@@ -49,6 +49,16 @@
     + F('M-54-92H54L40 0H-40Z', '#241a3a', 'opacity=".7"') + fois(7, (i) => L(`M${-54 + i * 18} -92L${-40 + i * 13.3} 0`, U('acier'), 3.5)) + [-62, -30].map((a) => L(`M${a * -0.08 - 48} ${a}H${48 + a * 0.08}`, U('acier'), 3)).join('')
     + R(-60, -100, 120, 13, U('acier'), `rx="6" ${tr(2.5)}`) + R(-44, -8, 88, 10, U('acier'), `rx="4" ${tr(2.5)}`));
   const fleche = (x, y, k = 1) => G(x, y, F('M-26-9H4V-22L32 0 4 22V9H-26Z', '#ffd066', tr(3)) + L('M-20-4H6', '#fff', 3, 'opacity=".7"'), k);
+/* Le signe du bâtiment : le caquelon qui déborde, ses deux piques, sa flamme. Base en 0,0. */
+  const fondue = () => lueur('ctx-fo', 0, -220, 200, 200, '#ff9ac0', 0.25)
+    + F('M-52 0Q-36-44 0-78Q36-44 52 0Z', '#ffb347', tr(3.5)) + F('M-26 0Q-16-26 0-52Q16-26 26 0Z', '#ffe95a') + R(-68, -6, 136, 12, U('cuivre'), `rx="5" ${tr(3)}`)
+    + R(-172, -228, 52, 22, '#ff8fb8', `rx="11" ${tr(3.5)}`) + F('M-134-240H134Q126-92 52-68H-52Q-126-92-134-240Z', '#e4557e', tr(5)) + L('M-118-200Q-106-100-48-80H48Q106-100 118-200', '#ffb0cc', 7)
+    + L('M-48-272L-96-392', ENCRE, 13) + L('M-48-272L-96-392', '#fff4c4', 7) + L('M52-272L98-396', ENCRE, 13) + L('M52-272L98-396', '#fff4c4', 7)
+    + R(-124, -420, 46, 36, '#7ff4ff', `rx="7" ${tr(3.5)}`) + R(78, -424, 46, 36, '#ffb347', `rx="7" ${tr(3.5)}`)
+    + F('M-152-258Q-130-292-62-288Q-20-312 28-286Q92-308 146-284Q162-262 142-232H136Q130-166 110-164Q90-166 88-232H52Q46-102 24-100Q2-102-2-232H-68Q-74-148-94-146Q-114-148-118-232H-142Z', '#ffe95a', tr(4))
+    + [[-78, -254, 17], [-6, -266, 24], [82, -258, 18], [22, -138, 13]].map(([x, y, r]) => rond(x, y, r, '#ffc98a', 'stroke="#a8542a" stroke-width="4"')).join('')
+    + [[-26, -340, 10, 15], [4, -312, 12, 19], [34, -356, 9, 13]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#ffe95a" stroke="${ENCRE}" stroke-width="3"/>`).join('')
+    + [-90, -20, 66].map((x) => L(`M${x}-268q14-8 28-4`, '#fff', 4, 'opacity=".8"')).join('');
   /* La fenêtre de la salle, et la lampe. */
   const fenetre = () => {
     const h = des(9);
@@ -59,13 +69,15 @@
       + L('M1310 30V262M1176 150H1444', U('bois'), 9) + F('M1170 268V130Q1170 22 1310 22T1450 130V268Z', 'none', tr(3)) + R(1148, 268, 324, 18, U('bois'), `rx="5" ${tr(3)}`);
   };
   function art() {
-    const parquet = R(0, 158, 1600, 102, U('sol')) + R(0, 150, 1600, 12, U('bois')) + R(0, 150, 1600, 3, '#e8a870') + fois(4, (i) => R(0, 180 + i * 22, 1600, 2.5, '#1d0d18', 'opacity=".6"')) + fois(24, (i) => R((i * 271) % 1600, 180 + (i % 4) * 22, 2.5, 22, '#1d0d18', 'opacity=".6"'));
-    return ciel(defs() + G(678, 139, fenetre(), 0.52))
-      + sol(lueur('ctx-s', 800, 190, 660, 90, '#ffbf80', 0.22) + parquet
-        + corbeille(566, 206) + presse(766, 206) + fleche(900, 152, 0.9) + resume(1020, 206))
-      + gauche(lueur('ctx-g', 130, 380, 190, 300, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(134, 644, silo(), 1.12)}</g><style></style>`)
-      + droite(`<g class="ctx-m">${G(218, 644, classeur(), 1.16)}</g><style></style>`)
-      + haut(lueur('ctx-t', 195, 160, 190, 140, '#c9a8ff', 0.25) + R(0, 274, 390, 11, U('bois'), `rx="4" ${tr(2.5)}`) + G(78, 274, silo(), 0.51) + G(268, 274, classeur(), 0.66));
+    const parquet = R(0, 158, 1600, 102, U('sol')) + R(0, 150, 1600, 12, U('bois')) + R(0, 150, 1600, 3, '#e8a870') + fois(4, (i) => R(0, 180 + i * 22, 1600, 2.5, '#1d0d18', 'opacity=".6"')) + L(fois(24, (i) => `M${(i * 271) % 1600} ${180 + (i % 4) * 22}v22`), '#1d0d18', 2.5, 'opacity=".6"');
+    return ciel(defs() + G(852, 112, fenetre(), 0.4))
+      + sol(lueur('ctx-s', 800, 190, 660, 90, '#ffbf80', 0.22) + parquet)
+      + gauche(lueur('ctx-g', 130, 380, 190, 300, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(120, 672, silo(), 1)}</g><style></style>`
+        /* effacer, puis résumer : les deux gestes qui vident le silo */
+        + R(236, 392, 162, 14, U('bois'), `rx="4" ${tr(3)}`) + F('M374 406h16v8l-34 30v-14z', U('laiton'), tr(2)) + G(318, 392, corbeille(0, 0), 0.92)
+        + R(236, 664, 162, 14, U('bois'), `rx="4" ${tr(3)}`) + F('M374 678h16v8l-34 22v-14z', U('laiton'), tr(2)) + G(316, 664, presse(0, 0), 0.8))
+      + droite(`<g class="ctx-m">${G(200, 674, classeur(), 0.74)}</g><style></style>` + G(200, 424, fondue(), 0.76))
+      + haut(lueur('ctx-t', 195, 160, 190, 140, '#c9a8ff', 0.25) + R(0, 274, 390, 11, U('bois'), `rx="4" ${tr(2.5)}`) + G(60, 274, silo(), 0.51) + G(200, 272, fondue(), 0.54) + G(330, 274, classeur(true), 0.4));
   }
   DECORS['contexte-memoire'] = { ...DECORS['contexte-memoire'], art, fond: 'linear-gradient(#171233,#33214f 40%,#5a3560 74%,#1d1020)' };
 })();

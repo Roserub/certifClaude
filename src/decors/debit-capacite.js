@@ -1,4 +1,4 @@
-/* Débit et quotas : une station de péage industrielle. Le réservoir de jetons (le quota de la minute) alimente la conduite ; les requêtes font la file au portique, qui se ferme en 429 ; les trois cadrans disent quelle limite bloque. */
+/* Débit et quotas : l'enseigne TOKEN LIMIT REACHED sur le portique fermé (429) ; le réservoir de jetons (le quota de la minute) et les trois cadrans disent quelle limite bloque. */
 (() => {
   const { ciel, sol, gauche, droite, haut, lueur, R, F, L, G, T, fois, rond } = DKIT;
   const lg = (id, c, h = 0, v = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${h}" y2="${v}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
@@ -30,8 +30,6 @@
       + L(`M${pt(val + 180, 0.14)}L${pt(val, 0.68)}`, vif ? '#ff5c7a' : '#ffd45e', r * 0.07) + rond(x, y, r * 0.1, `url(#${p}or)`) + T(x, y + r * 0.52, nom, r * 0.25, '#fff3dc')
       + F(`M${x - r * 0.7} ${y - r * 0.35}A${r * 0.8} ${r * 0.8} 0 0 1 ${x + r * 0.1} ${y - r * 0.8}Q${x - r * 0.4} ${y - r * 0.55} ${x - r * 0.7} ${y - r * 0.35}Z`, '#fff', 'opacity=".18"');
   };
-  const tableau = (p, x, y) => R(x - 118, y - 130, 12, 70, `url(#${p}me)`) + R(x + 106, y - 130, 12, 70, `url(#${p}me)`) + R(x - 112, y - 70, 224, 250, '#0a0418', 'rx="20" opacity=".35" transform="translate(5 8)"') + R(x - 112, y - 70, 224, 250, `url(#${p}ac)`, 'rx="20" stroke="#a68fd4" stroke-width="3"')
-    + [[-94, -52], [94, -52], [-94, 162], [94, 162]].map(([a, b]) => rond(x + a, y + b, 5, '#c9b8ff')).join('') + lueur(p + 'z', x, y + 6, 100, 90, '#ff5c7a', 0.3) + cadran(p, x, y + 5, 72, 372, 'ITPM', true) + cadran(p, x - 52, y + 122, 46, 228, 'RPM') + cadran(p, x + 52, y + 122, 46, 262, 'OTPM');
   /* Le péage : cabine, barrière rayée fermée, portique et panneau 429. Origine : sol ; poteau en x=0, barrière vers la gauche. */
   const peage = (p) => ombre(46, 2, 130) + R(6, -340, 30, 340, `url(#${p}me)`) + R(104, -340, 30, 340, `url(#${p}me)`) + R(-4, -12, 148, 14, '#2b1f4a', 'rx="3"')
     + R(-190, -372, 340, 44, `url(#${p}mh)`, 'rx="8"') + fois(9, (i) => F(`M${-180 + i * 36} -372h18l-22 44h-18Z`, '#ffcf4d', 'opacity=".9"'))
@@ -39,21 +37,29 @@
     + R(-18, -290, 176, 100, '#0a0418', 'rx="14" opacity=".4"') + R(-22, -296, 176, 100, '#220f30', 'rx="14" stroke="#ff4d6d" stroke-width="5"') + lueur(p + 'pn', 66, -246, 100, 60, '#ff4d6d', 0.4) + T(66, -224, '429', 62, '#ff9db0')
     + R(-2, -178, 46, 178, `url(#${p}me)`, 'rx="8"') + R(-8, -150, 58, 66, `url(#${p}or)`, 'rx="8"') + R(4, -138, 34, 22, '#1b1036', 'rx="3"') + rond(21, -101, 7, '#1b1036')
     + R(-230, -130, 240, 24, '#fff3dc', 'rx="8"') + fois(5, (i) => F(`M${-214 + i * 46} -130h22l-14 24h-22Z`, '#e23b5a')) + R(-230, -110, 240, 4, '#7a64ad', 'opacity=".6"') + rond(-2, -118, 17, `url(#${p}or)`);
-  /* Une requête : cartouche sur chariot. */
-  const requete = (p, x, y, c) => ombre(x, y + 3, 44, 6) + R(x - 40, y - 58, 80, 46, c, 'rx="23"') + R(x - 30, y - 52, 60, 10, '#fff', 'rx="5" opacity=".4"') + R(x - 9, y - 60, 18, 50, `url(#${p}me)`, 'rx="3"') + rond(x - 24, y - 6, 8, `url(#${p}or)`) + rond(x + 24, y - 6, 8, `url(#${p}or)`);
+  /* L'enseigne du bâtiment : TOKEN LIMIT REACHED en néon, le petit robot endormi dessus. Origine : milieu, bas de l'enseigne ; 340 x 330. */
+  const neon = (y, t, taille, c, esp = 2) => T(0, y, t, taille, 'none', `stroke="${c}" stroke-width="10" opacity=".28" letter-spacing="${esp}"`) + T(0, y, t, taille, c, `letter-spacing="${esp}"`);
+  const enseigne = (p) => lueur(p + 'en', 0, -120, 230, 170, '#ff5f9a', 0.35)
+    + R(-146, -214, 320, 226, '#5a1f48', 'rx="18"') + R(-164, -228, 328, 228, '#ff6f9c', 'rx="18" stroke="#ffc0d6" stroke-width="6"') + R(-146, -211, 292, 194, '#0c060f', 'rx="8" stroke="#ff9abb" stroke-width="3"')
+    + neon(-147, 'TOKEN', 66, '#ff9fc2') + neon(-91, 'LIMIT', 62, '#fff6b4', 11) + neon(-36, 'REACHED', 55, '#ff9fc2', 0)
+    + R(-66, -322, 106, 92, '#7a3a66', 'rx="18"') + R(-76, -326, 106, 94, '#5fe6ee', 'rx="18" stroke="#c8feff" stroke-width="6"') + R(-63, -305, 80, 46, '#0a1018', 'rx="15"')
+    + L('M-52-286q10 12 20 0M-14-286q10 12 20 0', '#ffe75a', 7) + L('M-23-327V-348', '#b4548c', 7) + rond(-23, -355, 12, '#ff9fc2')
+    + T(58, -282, 'z', 30, '#fff6b4') + T(82, -306, 'Z', 40, '#fff6b4');
   function art() {
     /* L'usine au loin : cuves bombées et cheminées. */
     const silo = (x, y, w, o) => G(x, y, F(`M${-w} 0V${-w * 1.4}Q${-w} ${-w * 2} 0 ${-w * 2}T${w} ${-w * 1.4}V0Z`, '#6a4a8a', `opacity="${o}"`) + R(-w, -w * 1.2, w * 2, 5, '#c79ad0', `opacity="${o}"`) + R(-w, -w * 0.5, w * 2, 5, '#c79ad0', `opacity="${o}"`) + R(-w * 0.4, -w * 2.05, w * 0.8, 8, '#c79ad0', `opacity="${o}"`));
     const c = ciel(defs('db-c') + lueur('db-l', 800, 470, 900, 230, '#d0587a', 0.4) + silo(70, 540, 70, 0.3) + silo(215, 540, 48, 0.22) + silo(1180, 540, 55, 0.22) + silo(1520, 540, 78, 0.28) + R(330, 280, 22, 260, '#5a3f7a', 'opacity=".25"') + R(1100, 250, 22, 290, '#5a3f7a', 'opacity=".25"')
-      + fois(26, (i) => rond(30 + ((i * 397) % 1540), 400 + ((i * 53) % 110), 2.5, '#ffd98a', 'opacity=".55"')) + G(440, 111, tableau('db-c', 1358, 185), 0.68));
-    const s = sol(defs('db-s') + `<defs>${lg('db-sol', ['#4a2c58', '#1a0d2c'])}</defs>` + R(0, 160, 1600, 100, 'url(#db-sol)') + R(0, 158, 1600, 4, '#e4a338') + fois(12, (i) => R(40 + i * 136, 232, 70, 7, '#b5a6dc', 'opacity=".4" rx="3"'))
-      /* Sous la vidéo : la conduite qui vient du réservoir, se resserre à la vanne, et les requêtes en file. */
-      + tuyau('M240 120H1360', 22) + [560, 1040].map((x) => R(x - 6, 128, 12, 32, 'url(#db-sme)')).join('') + bride('db-s', 800, 120, 40, 40) + R(796, 84, 8, 20, '#c9b8ff') + volant(800, 76, 20) + bride('db-s', 520, 120, 16, 38) + bride('db-s', 1080, 120, 16, 38)
-      + [[592, '#49dfe0'], [696, '#c79bff'], [800, '#ff86b4'], [904, '#ffd26a'], [1008, '#49dfe0']].map(([x, k]) => requete('db-s', x, 207, k)).join('') + F('M1064 172l24 12-24 12Z', '#ffd26a') );
-    const style = '<style></style>';
-    const g = gauche(style + defs('db-g') + `<g class="db-mg">${lueur('db-g1', 185, 450, 240, 240, '#ffb46a', 0.25)}${tuyau('M185 196V120H-30')}${bride('db-g', 60, 120, 20, 54)}${volant(62, 72, 27)}${G(185, 634, cuve('db-g'))}</g>`);
-    const d = droite(defs('db-d') + `<g class="db-md">${lueur('db-d1', 190, 390, 220, 250, '#ff4d6d', 0.2)}${G(236, 632, peage('db-d'), 1)}</g>`);
-    const t = haut(defs('db-t') + lueur('db-t1', 195, 150, 220, 160, '#ffb46a', 0.25) + tuyau('M95 60V30H230V52', 12) + G(95, 276, cuve('db-t'), 0.54) + G(0, 0, tableau('db-t', 0, 0), 0.9).replace('translate(0 0)', 'translate(284 82)'));
+      + fois(26, (i) => rond(30 + ((i * 397) % 1540), 400 + ((i * 53) % 110), 2.5, '#ffd98a', 'opacity=".55"')));
+    const s = sol(defs('db-s') + `<defs>${lg('db-sol', ['#4a2c58', '#1a0d2c'])}</defs>` + R(0, 160, 1600, 100, 'url(#db-sol)') + R(0, 158, 1600, 4, '#e4a338') + fois(12, (i) => R(40 + i * 136, 232, 70, 7, '#b5a6dc', 'opacity=".4" rx="3"')));
+    /* À gauche : les trois cadrans (quelle limite bloque) au-dessus du réservoir de jetons. */
+    const g = gauche(defs('db-g') + lueur('db-g1', 200, 500, 220, 220, '#ffb46a', 0.25) + tuyau('M185 372V300', 22)
+      + R(8, 160, 384, 166, '#0a0418', 'rx="20" opacity=".35" transform="translate(5 8)"') + R(8, 160, 384, 166, 'url(#db-gac)', 'rx="20" stroke="#a68fd4" stroke-width="3"')
+      + cadran('db-g', 200, 240, 70, 372, 'ITPM', true) + cadran('db-g', 70, 254, 52, 228, 'RPM') + cadran('db-g', 330, 254, 52, 262, 'OTPM')
+      + G(195, 690, cuve('db-g'), 0.76));
+    /* À droite : l'enseigne, portée par le portique du péage fermé (429). */
+    const d = droite(defs('db-d') + lueur('db-d1', 200, 540, 220, 180, '#ff4d6d', 0.2) + [96, 296].map((x) => R(x - 8, 410, 16, 64, '#ff9f4a', `stroke="#7a3a1a" stroke-width="2"`)).join('')
+      + G(242, 690, peage('db-d'), 0.62) + R(46, 462, 300, 14, 'url(#db-dor)', 'rx="4"') + G(196, 414, enseigne('db-d'), 1.04));
+    const t = haut(defs('db-t') + lueur('db-t1', 195, 150, 220, 160, '#ffb46a', 0.25) + G(62, 280, cuve('db-t'), 0.43) + [190, 310].map((x) => R(x - 6, 250, 12, 30, '#ff9f4a')).join('') + R(150, 276, 200, 7, '#7c68ac', 'rx="3"') + G(250, 252, enseigne('db-t'), 0.62));
     return c + s + g + d + t;
   }
   DECORS['debit-capacite'] = { ...DECORS['debit-capacite'], art, fond: 'linear-gradient(#120a26,#2a1743 34%,#562b5c 62%,#6e3358 76%,#1a0d2c)' };

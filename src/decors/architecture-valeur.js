@@ -3,31 +3,21 @@
   const lg = (id, c, h = 0) => `<linearGradient id="arv-${id}" x1="0" y1="0" x2="${h ? 1 : 0}" y2="${h ? 0 : 1}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
   const DEFS = `<defs>${lg('j', ['#ffe39a', '#e39a2c', '#8a4a10'])}${lg('ac', ['#46557a', '#f2f7ff', '#93a3c4', '#2f3a5c'], 1)}${lg('br', ['#e88458', '#a8422a', '#601e16'])}${lg('tu', ['#b8e6ff', '#3d7fc4', '#102f60'])}${lg('ro', ['#ffb09a', '#e8384f', '#7a0f24'])}${lg('so', ['#6a4436', '#1f1018'])}${lg('or', ['#fff2b0', '#e0a22e', '#8a5a12'])}</defs>`;
   const ct = (e = 2.500) => `stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"`;
-  const treillis = (x, y, l, h, n, vert) => {
-    let d = '';
-    for (let i = 0; i < n; i++) d += vert ? `M${x} ${y + i * h / n}L${x + l} ${y + (i + 1) * h / n}M${x} ${y + (i + 1) * h / n}H${x + l}` : `M${x + i * l / n} ${y + h}L${x + (i + .5) * l / n} ${y}L${x + (i + 1) * l / n} ${y + h}`;
-    const cadre = vert ? `M${x} ${y}v${h}M${x + l} ${y}v${h}` : `M${x} ${y}h${l}M${x} ${y + h}h${l}`;
-    return L(d, '#b8741c', 3.500) + L(cadre, ENCRE, 10) + L(cadre, '#f0ac38', 6);
-  };
-  const face = (x, y, f = 'url(#arv-ac)') => R(x - 15, y - 27, 30, 54, 'none', `rx="15" stroke="${ENCRE}" stroke-width="15"`) + R(x - 15, y - 27, 30, 54, 'none', `rx="15" stroke="${f}" stroke-width="10"`);
-  const profil = (x, y) => R(x - 6, y - 27, 12, 54, 'url(#arv-ac)', `rx="6" ${ct()}`);
-  /* Le maillon qui cède : ouvert d'un côté, rougi, des éclats. */
-  const casse = (x, y) => lueur('arv-c', x, y, 90, 70, '#ff4a5c', 0.85)
-    + L(`M${x + 8} ${y - 26}C${x + 22} ${y - 20} ${x + 13} ${y} ${x + 15} ${y + 9}C${x + 16} ${y + 34} ${x - 15} ${y + 34} ${x - 15} ${y + 12}V${y - 12}C${x - 15} ${y - 24} ${x - 10} ${y - 27} ${x - 5} ${y - 28}`, ENCRE, 15)
-    + L(`M${x + 8} ${y - 26}C${x + 22} ${y - 20} ${x + 13} ${y} ${x + 15} ${y + 9}C${x + 16} ${y + 34} ${x - 15} ${y + 34} ${x - 15} ${y + 12}V${y - 12}C${x - 15} ${y - 24} ${x - 10} ${y - 27} ${x - 5} ${y - 28}`, '#ff5d6c', 10)
-    + L(`M${x + 30} ${y - 22}l20-12M${x + 34} ${y}h22M${x + 28} ${y + 22}l16 14M${x - 30} ${y - 22}l-20-12M${x - 34} ${y}h-22`, '#ffd56a', 3.500);
-  /* La grue : elle soulève la charge, et c'est un seul maillon qui décide. */
-  const charge = (x, y) => F(`M${x - 74} ${y}l20-16h128l-20 16Z`, '#f29a6a', ct()) + F(`M${x + 54} ${y}l20-16v56l-20 18Z`, '#6a2418', ct()) + R(x - 74, y, 128, 58, 'url(#arv-br)', ct()) + L(`M${x - 74} ${y + 19}h128M${x - 74} ${y + 39}h128M${x - 32} ${y}v19M${x + 12} ${y}v19M${x - 52} ${y + 19}v20M${x - 10} ${y + 19}v20M${x + 32} ${y + 19}v20M${x - 32} ${y + 39}v19M${x + 12} ${y + 39}v19`, '#3a100c', 2);
-  function grue() {
-    return lueur('arv-g', 190, 360, 210, 300, '#ffb46a', 0.2) + `<ellipse cx="190" cy="648" rx="180" ry="12" fill="#080410" opacity=".55"/>`
-      + treillis(30, 70, 46, 556, 12, 1) + treillis(76, 70, 262, 36, 7) + F('M30 70L53 18L76 70Z', 'url(#arv-j)', ct()) + L('M53 18L318 70', '#dfe8ff', 2.500)
-      + R(10, 622, 86, 26, 'url(#arv-ac)', `rx="4" ${ct()}`) + R(8, 78, 22, 52, '#39466a', `rx="3" ${ct()}`)
-      + R(74, 110, 34, 30, '#24416e', `rx="5" ${ct()}`) + R(80, 116, 22, 14, '#ffe39a')
-      + R(196, 104, 56, 24, '#2a3554', `rx="6" ${ct()}`) + rond(224, 122, 9, 'url(#arv-ac)', ct())
-      + face(224, 158) + profil(224, 199) + face(224, 240) + profil(224, 281) + casse(224, 326) + profil(224, 372) + face(224, 413) + profil(224, 454)
-      + R(208, 476, 32, 22, 'url(#arv-j)', `rx="7" ${ct()}`) + L('M224 498v10q22 8 10 28q-14 18-30 2', ENCRE, 14) + L('M224 498v10q22 8 10 28q-14 18-30 2', '#dfe8ff', 8)
-      + L('M216 530L148 570M232 530L290 570', '#dfe8ff', 3) + charge(224, 586);
+  /* Le signe du bâtiment : la tour d'étages empilés, et l'étage rose fissuré qui cède. Dessiné aux cotes de l'enseigne. */
+  function enseigne() {
+    const fen = (x, y) => R(x, y, 48, 58, '#fff6bc', `rx="8" stroke="${ENCRE}" stroke-width="8"`);
+    const large = (x, y) => F(`M${x + 345} ${y + 4}L${x + 394} ${y + 30}V${y + 112}H${x + 60}L${x + 18} ${y + 84}H${x + 345}Z`, '#6a2a50') + R(x, y, 348, 86, '#ff9a80', `rx="12" stroke="${ENCRE}" stroke-width="6"`) + L(`M${x + 12} ${y + 5}H${x + 336}`, '#ffc4b0', 5) + [25, 88, 151, 214, 277].map((d) => fen(x + d, y + 14)).join('');
+    const etroit = (x, y, f = 3) => fois(3, (i) => R(x + i * 119, y - 14, 108, 100, '#ff7448', `rx="9" stroke="${ENCRE}" stroke-width="5"`) + (f ? fen(x + i * 119 + 29, y + 4) : ''));
+    return lueur('arv-g', 350, 640, 340, 520, '#ffb46a', 0.22)
+      + etroit(154, 1062, 0) + R(292, 1064, 62, 96, '#fff6bc', `stroke="${ENCRE}" stroke-width="8"`) + L('M323 1068V1156', ENCRE, 8) + etroit(141, 866) + etroit(169, 476) + etroit(172, 280)
+      + lueur('arv-c', 396, 710, 240, 130, '#ff4a8c', 0.9) + R(258, 662, 278, 96, '#ffb0d8', `rx="14" stroke="${ENCRE}" stroke-width="8"`) + R(270, 674, 254, 72, 'none', 'stroke="#ff5d9c" stroke-width="7" rx="6"')
+      + large(165, 953) + large(162, 757) + large(138, 562) + large(148, 366) + large(155, 170)
+      + L('M358 676L380 702L356 716L392 750', ENCRE, 13) + L('M210 690l-34-14M204 724h-40M560 690l34-16M566 724h40', '#ffd56a', 9)
+      + rond(322, 133, 32, '#fff6c0', 'opacity=".25"') + rond(322, 133, 15, '#fff6c0')
+      + R(100, 1154, 490, 28, 'url(#arv-ac)', `rx="12" ${ct(5)}`);
   }
+  /* (x, y) : la lampe du sommet. */
+  const signe = (x, y, k) => G(x - 322 * k, y - 133 * k, enseigne(), k);
   /* La balance : ce que l'option rapporte contre ce qu'elle coûte. */
   function balance() {
     const plateau = (x, y, q) => L(`M${x} ${y - 138}L${x - 62} ${y}M${x} ${y - 138}L${x + 62} ${y}M${x} ${y - 138}V${y - 6}`, '#cfdcf8', 2) + rond(x, y - 138, 7, 'url(#arv-j)', ct(2))
@@ -43,28 +33,12 @@
   }
   function art() {
     const h = des(19);
-    let loin = '';
-    for (let x = 30; x < 1600; x += 110 + h() * 80) { const y = 44 + h() * 40; loin += R(x, y, 56 + h() * 40, 124 - y, '#243a66', 'opacity=".9"') + fois(3, (i) => R(x + 10 + i * 14, y + 12, 6, 7, '#ffd08a', 'opacity=".35"')); }
     const plan = `<g fill="none" stroke="#a9ccff" stroke-width="1.500" opacity=".08">${fois(21, (i) => `<path d="M${i * 80} 0V640"/>`)}${fois(8, (i) => `<path d="M0 ${i * 80 + 30}H1600"/>`)}</g>`;
-    /* en haut à droite : le relevé de capacité, une courbe qui bute sur la limite */
-    const courbe = G(1215, 118, R(0, 0, 310, 200, '#0b1c40', 'rx="12" stroke="#7fa8e8" stroke-width="2" fill-opacity=".8"') + L('M30 22V168H290', '#a9ccff', 2.500) + L('M30 64H290', '#ff6578', 3, 'stroke-dasharray="9 7"')
-      + F('M30 168C90 160 130 120 166 66H286V168Z', '#5cf0b8', 'opacity=".14"') + L('M30 168C90 160 130 120 168 64H286', '#5cf0b8', 5) + lueur('arv-pt', 168, 64, 36, 36, '#ff4a5c', 0.9) + rond(168, 64, 8, '#ff6578', 'stroke="#fff" stroke-width="2.500"'));
-    const tuyau = (a, b, r, f) => R(a, 128 - r, b - a, r * 2, f, ct());
-    const station = (x, n, c) => R(x - 24, 161, 48, 32, '#170d2a', `rx="7" stroke="${c}" stroke-width="2"`) + T(x, 185, n, 23, c);
-    const colis = [[786, 82], [814, 82], [842, 82], [800, 60], [828, 60]].map(([x, y]) => R(x, y, 26, 22, 'url(#arv-j)', `rx="3" ${ct(2)}`) + L(`M${x + 13} ${y}v22`, '#8a4a10', 2.500)).join('');
-    const chaine = sol(DEFS + loin + R(0, 124, 1600, 136, 'url(#arv-so)') + L('M0 125H1600', '#d9925a', 3) + lueur('arv-s', 910, 128, 130, 80, '#ff4a5c', 0.65)
-      + tuyau(-10, 876, 22, 'url(#arv-tu)') + tuyau(876, 944, 8, 'url(#arv-ro)') + tuyau(944, 1610, 22, 'url(#arv-tu)')
-      + F('M868 104L884 119V137L868 152ZM952 104L936 119V137L952 152Z', 'url(#arv-ro)', ct()) + L('M912 118l-5 10 10 4-6 8', '#fff3dc', 2.500)
-      + [530, 670, 990, 1120].map((x) => R(x - 7, 100, 14, 56, 'url(#arv-ac)', `rx="4" ${ct()}`)).join('')
-      + station(600, 1, '#cfe6ff') + station(750, 2, '#cfe6ff') + station(910, 3, '#ff8a96') + station(1056, 4, '#cfe6ff') + colis
-      + L('M1090 152V209H556V158', '#5cf0b8', 3, 'stroke-dasharray="2 10"') + F('M548 166l8-14 8 14Z', '#5cf0b8'));
-    const css = '<style></style>';
-    /* téléphone : la grue entière à gauche, la balance entière à droite */
-    const tel = haut(DEFS + G(4, 14, treillis(12, 28, 24, 242, 9, 1) + treillis(36, 28, 104, 20, 4) + R(4, 268, 40, 12, 'url(#arv-ac)', `rx="3" ${ct()}`)
-      + R(100, 48, 36, 12, '#2a3554', ct()) + G(118, 80, face(0, 0), 0.75) + G(118, 110, profil(0, 0), 0.75) + G(118, 142, casse(0, 0), 0.75) + G(118, 176, profil(0, 0), 0.75)
-      + G(118, 208, face(0, 0), 0.75) + L('M118 228v8M118 236L88 254M118 236l30 18', '#dfe8ff', 2.500) + G(118, 254, charge(0, 0), 0.5)) + G(193, 40, balance(), 0.47, 0));
-    return ciel(DEFS + plan + etoiles(h, 40, 220, '#cfe0ff') + `<g class="arv-c">${courbe}</g><style>@media(max-width:700px){.arv-c{display:none}}</style>`)
-      + chaine + gauche(css + DEFS + `<g class="arv-g">${grue()}</g>`) + droite(css + DEFS + `<g class="arv-d">${G(6, 32, balance(), 0.95)}</g>`) + tel;
+    return ciel(DEFS + plan + etoiles(h, 40, 220, '#cfe0ff'))
+      + sol(DEFS + R(0, 124, 1600, 136, 'url(#arv-so)') + L('M0 125H1600', '#d9925a', 3))
+      + gauche(DEFS + `<g class="arv-g">${G(200 - 200 * 0.68, 664 - 660 * 0.68, balance(), 0.68)}</g>`)
+      + droite(DEFS + `<g class="arv-d">${signe(190, 76, 0.57)}</g>`)
+      + haut(DEFS + signe(100, 12, 0.255) + G(192, 36, balance(), 0.47));
   }
   DECORS['architecture-valeur'] = { ...DECORS['architecture-valeur'], art, fond: 'linear-gradient(#0a1c40,#163a6e 48%,#6a4a6e 80%,#2a1420)' };
 })();

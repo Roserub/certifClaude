@@ -18,31 +18,39 @@
   }
   /* Le tampon : poignée de bois tourné, virole de cuivre, semelle. */
   const tampon = () => '<ellipse cx="4" cy="4" rx="66" ry="11" fill="#02090a" opacity=".5"/>' + R(-48, -14, 96, 16, '#a3243a', `rx="5" ${bord()}`) + F('M-52 -14V-34Q-52-42-40-42H40Q52-42 52-34V-14Z', 'url(#rv-bois)', bord()) + R(-22, -54, 44, 14, 'url(#rv-cuivre)', `rx="4" ${bord(3)}`) + F('M-14 -54C-10-76-34-82-34-106a34 30 0 0 1 68 0C34-82 10-76 14-54Z', 'url(#rv-bois)', bord()) + L('M-20-112q4-16 18-18', '#ffd7b0', 5, 'opacity=".6"');
-  /* Le bon tenu sur sa pince, au-dessus du comptoir, le tampon posé devant. */
-  const scene = () => L('M195 -40V34', '#0b1a1c', 6) + R(40, 66, 310, 22, 'url(#rv-inox)', `rx="10" ${bord()}`) + L('M62 66L195 20L328 66', '#0b1a1c', 5) + G(70, 96, bon()) + R(164, 50, 62, 62, 'url(#rv-cuivre)', `rx="10" ${bord()}`) + rond(195, 81, 9, '#5a2a12') + G(322, 552, tampon(), 1);
-  /* Le passe : la cloche qu'on lève, l'assiette, la sonnette. */
-  function passe() {
-    let s = '<ellipse cx="160" cy="640" rx="160" ry="14" fill="#02090a" opacity=".5"/>';
-    s += `<ellipse cx="160" cy="614" rx="150" ry="28" fill="url(#rv-inox)" ${bord()}/><ellipse cx="160" cy="608" rx="118" ry="19" fill="#f3f7f4" ${bord(2.5)}/>`;
-    s += F('M96 610q4-34 40-36q18-26 52-10q36 2 36 40q-60 18-128 6z', '#c9803c', bord(3)) + F('M110 600q26-26 58-18q28-8 44 16q-52 14-102 2z', '#e9b264') + L('M140 590l14 8M172 580l16 10', '#8a4a1c', 5) + [[118, 596], [196, 602], [160, 570]].map(([x, y]) => F(`M${x} ${y}q12-18 26-4q-12 14-26 4z`, '#3f9a58', bord(2))).join('');
-    /* la cloche, levée sur sa chaîne : l'humain regarde avant de servir */
-    s += L('M160 136V292', '#0b1a1c', 8) + L('M160 136V292', '#a9c1c2', 3, 'stroke-dasharray="8 8"');
-    s += F('M26 460C30 370 88 322 160 322S290 370 294 460Z', 'url(#rv-cloche)', bord(4)) + '<ellipse cx="160" cy="460" rx="136" ry="17" fill="#223539" stroke="#1a0b2e" stroke-width="4"/>' + R(22, 450, 276, 11, 'url(#rv-cloche)', `rx="5" ${bord(3)}`) + L('M62 430C70 386 100 356 134 346', '#fff', 9, 'opacity=".65"') + R(144, 296, 32, 30, 'url(#rv-cuivre)', `rx="8" ${bord()}`) + rond(160, 294, 15, 'url(#rv-cuivre)', bord());
+  /* Le signe du bâtiment : le chef (toque à trois bouffées, grande moustache jaune) qui goûte à la cuillère avant de laisser sortir le plat. */
+  function chef() {
+    const bd = `stroke="${ENCRE}" stroke-width="8" stroke-linejoin="round"`;
+    const neon = (d, f) => F(d, f, bd) + L(d, '#fff6c8', 5);
+    const disque = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+    let s = lueur('rv-lc', 405, 430, 320, 360, '#ffd9a0', 0.3);
+    s += neon('M232 735C250 640 320 598 405 598S560 640 576 735Z', '#fff3c8');
+    s += neon(disque(402, 490, 142), '#ff9c80');
+    s += neon(disque(300, 260, 66), '#fff6cc') + neon(disque(504, 260, 66), '#fff6cc') + neon(disque(402, 228, 85), '#fff9d8') + neon('M282 270H522V386H282Z', '#fff6cc') + L('M292 340H512', '#e0b878', 7);
+    s += [352, 456].map((x) => rond(x, 462, 27, '#fff3b8', bd) + rond(x + 3, 465, 12, '#2a1020') + rond(x - 1, 461, 4, '#fff')).join('') + L('M324 424q28-16 54-2M430 422q28-14 54 2', ENCRE, 9);
+    s += F('M292 540Q308 498 402 524Q496 498 512 532Q476 572 402 538Q348 574 292 540Z', '#ffe04a', bd);
+    s += L('M536 576L664 712', ENCRE, 30) + L('M536 576L664 712', '#fff0b0', 17) + `<ellipse cx="518" cy="555" rx="37" ry="28" fill="#fff65a" ${bd}/>`;
     return s;
+  }
+  const embleme = (x, y, k) => G(x - 420 * k, y - 140 * k, chef(), k);
+  /* Le passe sous le chef : le plat prêt, sa cloche levée, le tampon du responsable. */
+  function passe() {
+    const plateau = (y) => R(8, y, 384, 20, 'url(#rv-inox)', `rx="9" ${bord()}`);
+    let s = plateau(524) + R(30, 544, 14, 140, 'url(#rv-inox)', bord(3)) + R(356, 544, 14, 140, 'url(#rv-inox)', bord(3)) + plateau(668);
+    s += `<ellipse cx="130" cy="658" rx="84" ry="13" fill="url(#rv-inox)" ${bord()}/>` + F('M88 654q4-28 32-30q14-20 40-8q28 2 28 38q-46 14-100 0z', '#c9803c', bord(3)) + F('M98 646q20-22 44-14q22-6 34 12q-40 12-78 2z', '#e9b264') + [[108, 640], [160, 642], [134, 618]].map(([x, y]) => F(`M${x} ${y}q10-14 22-4q-10 12-22 4z`, '#3f9a58', bord(2))).join('');
+    return s + G(300, 666, tampon(), 0.95);
   }
   function mur() {
     let s = fois(21, (j) => L(`M0 ${j * 44 + 12}H1600`, '#8fc4bd', 2, 'opacity=".11"') + fois(19, (i) => L(`M${i * 90 + (j % 2) * 45} ${j * 44 + 12}v44`, '#8fc4bd', 2, 'opacity=".11"')));
     return s;
   }
-  /* La façade du comptoir (son plateau est peint dans le fond, à hauteur fixe). */
-  const comptoir = () => fois(9, (i) => R(22 + i * 178, 170, 160, 80, 'none', 'rx="6" stroke="#8fb0b4" stroke-width="2" opacity=".35"') + R(72 + i * 178, 182, 60, 8, 'url(#rv-inox)', 'rx="4" opacity=".8"'));
   const k = '<style></style>';
   function art() {
-    return ciel(DEFS + mur() + lampe(1400, 250, 0, 1))
-      + sol(DEFS + comptoir())
-      + gauche(k + DEFS + `<g class="k">${L('M0 66H160', '#0b1a1c', 10) + L('M160 70V96', '#0b1a1c', 8) + rond(160, 72, 15, 'url(#rv-cuivre)', bord(3)) + G(0, -64, passe())}</g>`)
-      + droite(DEFS + lueur('rv-lb', 200, 350, 220, 300, '#ffc37a', 0.28) + `<g class="k">${scene()}</g>`)
-      + haut(DEFS + lueur('rv-lt', 195, 150, 190, 150, '#ffc37a', 0.25) + R(20, 276, 350, 9, 'url(#rv-inox)', 'rx="3"') + G(106, 24, R(0, 0, 0, 0, 'none') + G(0, 0, bon(), 0.57)) + G(300, 277, tampon(), 0.85));
+    return ciel(DEFS + mur())
+      + sol(DEFS + L('M0 150H1600', '#3f5a60', 4) + L('M0 220H1600', '#3f5a60', 4))
+      + gauche(k + DEFS + `<g class="k">${R(8, 294, 300, 18, 'url(#rv-inox)', `rx="8" ${bord()}`) + G(44, 312, bon(), 0.88) + R(128, 288, 56, 44, 'url(#rv-cuivre)', `rx="9" ${bord()}`)}</g>`)
+      + droite(DEFS + lueur('rv-lb', 200, 350, 220, 300, '#ffc37a', 0.28) + `<g class="k">${embleme(192, 152, 0.63) + passe()}</g>`)
+      + haut(DEFS + lueur('rv-lt', 195, 150, 190, 150, '#ffc37a', 0.25) + embleme(138, 18, 0.43) + R(20, 276, 350, 9, 'url(#rv-inox)', 'rx="3"') + G(254, 54, bon(), 0.5));
   }
   DECORS['revue-responsabilite'] = { ...DECORS['revue-responsabilite'], art, fond: 'linear-gradient(transparent calc(100% - 168px),#d5e8e6 0 calc(100% - 165px),#7e9b9e 0,#a9c3c4 calc(100% - 137px),#f2fbfa 0 calc(100% - 132px),#3f5a60 0,#14252a),radial-gradient(ellipse 60% 30% at 50% 78%,#6b4a30 0,transparent 100%),linear-gradient(#07181c,#0f2e32 45%,#1d4446 calc(100% - 300px))' };
 })();

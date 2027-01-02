@@ -25,10 +25,19 @@
       + [80, 360].map((y) => R(22, y, 16, 46, 'url(#om-laiton)', `rx="4" ${K}`)).join('') + R(130, 442, 120, 16, 'url(#om-laiton)', `rx="4" ${K}`);
     return s;
   }
-  /* La console sous le tableau : le registre, sa plume, une lampe. */
-  const console_ = () => '<ellipse cx="190" cy="650" rx="190" ry="13" fill="#04100c" opacity=".6"/>' + R(34, 540, 312, 20, 'url(#om-bois)', `rx="5" ${K}`) + R(48, 560, 284, 38, 'url(#om-boisv)', K) + R(150, 570, 80, 18, '#3a1d14', K) + R(176, 576, 28, 6, '#dfa640', 'rx="3"')
-    + [56, 300].map((x) => F(`M${x} 598h24l-5 50h-14Z`, 'url(#om-boisv)', K)).join('') + F('M80 540l10-24q30-8 58 4q28-12 58-4l10 24Z', '#f3e8c8', K) + L('M148 520v20', '#8a6a40', 2) + L('M100 524h36M98 531h38M160 524h36M160 531h40', '#5a6a60', 2.500)
-    + R(262, 532, 46, 9, 'url(#om-laiton)', K) + L('M285 532V486', '#dfa640', 7) + F('M250 492q4-34 35-34t35 34Z', '#2f8f74', K) + lueur('om-lm', 285, 506, 60, 34, '#ffe9a8', 0.8) + R(252, 490, 66, 5, '#fff3c0');
+  /* Le signe du bâtiment : la grande clé d'or à l'étoile, posée sur son socle. La seule clé remise (le crochet vide en face). */
+  const grandeCle = (p = 'om-') => {
+    const or = `url(#${p}or)`, E = `stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round"`, N = 'stroke="#fff3b0" stroke-width="3"';
+    const etoile = 'M200 238L215 274 254 277 224 303 233 341 200 320 167 341 176 303 146 277 185 274Z';
+    return `<defs>${lg('or', ['#ffc94a', '#ffe84a', '#ffc04a']).replace('om-or', p + 'or')}</defs>` + lueur(p + 'gk', 200, 300, 200, 190, '#ffd75e', 0.5)
+      + rond(228, 302, 132, '#7a3a55', E) + rond(200, 284, 132, or, E) + rond(200, 284, 124, 'none', N)
+      + rond(200, 292, 84, '#8f6fd0', E) + rond(200, 292, 73, 'none', 'stroke="#ff9cf8" stroke-width="7"') + F(etoile, '#fffbe6', E)
+      + R(168, 412, 64, 240, or, E) + R(174, 416, 6, 232, '#fff3b0', 'opacity=".7"')
+      + fois(6, (i) => R(186, 428 + i * 36, 28, 27, '#fff6c0', `rx="3" stroke="#3a1d14" stroke-width="5"`))
+      + [[516, 98], [566, 68], [616, 98]].map(([y, l]) => R(232, y, l, 36, or, `rx="5" ${E}`) + R(238, y + 5, l - 12, 4, '#fff3b0', 'opacity=".7"')).join('')
+      + L('M170 434Q112 452 106 500', '#e9dcc0', 3) + G(100, 502, F('M-22 0L0-14 22 0V56H-22Z', '#f3e8c8', K) + rond(0, 0, 4, ENCRE) + T(0, 40, '1', 32, '#3a1d14'), 1, 12)
+      + '<ellipse cx="200" cy="688" rx="170" ry="10" fill="#04100c" opacity=".6"/>' + R(108, 646, 184, 22, 'url(#om-drap)', `rx="8" ${E}`) + R(80, 664, 240, 24, 'url(#om-boisv)', `rx="6" ${E}`);
+  };
   /* À gauche : le panneau d'atelier, tous les contours, un seul outil laissé. */
   function panneau() {
     const o = {
@@ -38,19 +47,15 @@
     s += lueur('om-u', 184, 452, 50, 76, '#ffe9a8', 0.6) + rond(184, 410, 4, '#dfa640') + G(189, 459, F(o.tourne, '#000'), 0.86, 0, 'opacity=".45"') + `<g transform="translate(184 454) scale(.86)">` + G(0, 0, F('M-11-46H11V8H-11Z', 'url(#om-laiton)', K) + F('M-4 8H4V80L0 94L-4 80Z', 'url(#om-acier)', K) + L('M-6-40V2', '#fff', 2.500, 'opacity=".7"')) + '</g>';
     return '<ellipse cx="184" cy="652" rx="180" ry="12" fill="#04100c" opacity=".55"/>' + R(40, 552, 22, 98, 'url(#om-boisv)', K) + R(306, 552, 22, 98, 'url(#om-boisv)', K) + R(52, 600, 264, 14, 'url(#om-bois)', K) + s + R(10, 552, 348, 24, 'url(#om-bois)', `rx="5" ${K}`);
   }
-  /* Sous la vidéo : le plateau, la seule clé remise, son étiquette. */
-  const plateau = () => '<ellipse cx="800" cy="204" rx="230" ry="12" fill="#04100c" opacity=".55"/>' + R(600, 106, 400, 92, 'url(#om-laiton)', `rx="16" ${K}`) + R(614, 116, 372, 70, 'url(#om-drap)', 'rx="9"') + lueur('om-k', 800, 150, 190, 60, '#ffe08a', 0.6)
-    + G(738, 150, cle('url(#om-laiton)'), 1.4, -90) + L('M730 128Q700 120 690 146', '#e9dcc0', 2.500) + G(682, 156, F('M0-13h26l11 13-11 13H0Z', '#f3e8c8', K) + rond(27, 0, 3, ENCRE) + T(12, 6, '1', 17, '#3a1d14'), 1, -12);
   function art() {
     const h = des(31);
     let pierres = ''; for (let j = 0; j < 11; j++) for (let x = (j % 2) * -60; x < 1600; x += 130) pierres += R(x + 2, j * 58 + 2, 124, 52, h() > 0.5 ? '#fff' : '#000', `rx="8" opacity="${(0.015 + h() * 0.03).toFixed(3)}"`);
-    const css = '<style>.d-d{overflow:visible}@media(max-width:700px){.om-lp{display:none}.om-p{transform:translate(0,14px)}}</style>';
-    const lampe = L('M1370-10V110', '#0a1612', 8) + F('M1310 156q6-46 60-46t60 46Z', 'url(#om-acier)', K) + F('M1312 156L1220 420H1520L1428 156Z', '#ffe9ac', 'opacity=".07"') + lueur('om-h', 1370, 166, 90, 50, '#ffe9a8', 0.9) + `<ellipse cx="1370" cy="156" rx="58" ry="8" fill="#fff3c0"/>`;
-    return ciel(defs + css + pierres + `<g class="om-lp">${lampe}</g>`)
-      + sol(lueur('om-l', 800, 170, 560, 130, '#ffd08a', 0.35) + R(0, 198, 1600, 62, '#12140e') + L('M0 199H1600', '#4a5a38', 2) + `<g class="om-p">${plateau()}</g>`)
-      + gauche(css + defs + `<g class="om-g">${panneau()}</g>`)
-      + droite(css + defs + `<g class="om-d">${G(-22, -112, tableau(), 1.08)}${console_()}</g>`)
-      + haut(defs + G(100, 38, tableau(), 0.5));
+    const css = '<style>.d-d{overflow:visible}</style>';
+    return ciel(defs + css + pierres)
+      + sol(lueur('om-l', 800, 170, 560, 130, '#ffd08a', 0.35) + R(0, 198, 1600, 62, '#12140e') + L('M0 199H1600', '#4a5a38', 2) )
+      + gauche(css + defs + `<g class="om-g">${G(89, 160, tableau(), 0.56)}${G(99, 326, panneau(), 0.55)}</g>`)
+      + droite(css + defs + `<g class="om-d">${grandeCle()}</g>`)
+      + haut(defs + G(83, -38, grandeCle('om-t-'), 0.48));
   }
   DECORS['outils-moindre-privilege'] = { ...DECORS['outils-moindre-privilege'], art, fond: 'linear-gradient(#091914,#16322a 46%,#2e4026 78%,#0f1810)' };
 })();

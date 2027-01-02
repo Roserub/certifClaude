@@ -27,33 +27,31 @@
     for (let i = 0; i < 4; i++) { const y = 34 + i * 116; s += maillon(190, y, 162, 88) + plaque(190, y) + (i < 3 ? lien(190, y + 58, 0, 22) : ''); }
     return s + lien(190, 440, 0, 24) + poids(190, 466, .96);
   }
-  /* La promesse tenable : un grand afficheur, coiffé comme le bâtiment aux chiffres. */
-  function afficheur() {
-    return E(200, 618, 180, 16, '#02051a', 'opacity=".65"') + R(96, 470, 26, 134, U('poutre'), K) + R(278, 470, 26, 134, U('poutre'), K) + R(62, 596, 94, 24, U('poutre'), `rx="6" ${K}`) + R(244, 596, 94, 24, U('poutre'), `rx="6" ${K}`)
-      + F('M132 230L200 172L268 230z', U('or'), K) + C(200, 168, 12, OR, K) + R(14, 228, 372, 252, U('violet'), `rx="30" ${K}`) + R(38, 254, 324, 200, U('ecran'), `rx="16" ${K}`)
-      + T(200, 385, '97 %', 116, VERT) + fois(16, (i) => R(62 + i * 18, 410, 11, 24, i === 11 ? ROU : VERT, 'rx="3"')) + F('M48 262h160L96 448H48z', '#fff', 'opacity=".05"')
-      + C(352, 240, 42, '#1f9d6b', K) + L('M332 240l14 16 28-32', '#fff', 10);
-  }
+  /* Le signe du bâtiment : le grand afficheur « 99,99 » souligné de rose, l'étage bleu à fenêtres et le toit triangle rouge. */
+  const signe = () => C(200, 30, 17, '#ffe95a', K) + F('M106 122L200 46L294 122z', '#ff6a92', K) + L('M106 122L200 46L294 122z', '#ffa8c4', 7)
+    + R(40, 136, 320, 272, '#a888fa', `rx="30" ${K}`) + R(40, 136, 320, 272, 'none', 'rx="30" stroke="#f6eaff" stroke-width="7"') + R(64, 228, 272, 156, '#0b0714', `rx="14" ${K}`)
+    + T(138, 336, '99,', 92, '#fff24a') + T(261, 336, '99', 92, '#fff8d0') + L('M78 362H322', '#ff9fe8', 8)
+    + F('M340 130l22 12v88l-22-10z', '#2a6c88', K) + R(74, 118, 266, 106, '#52c4dc', K) + R(66, 114, 282, 12, '#a85ab8', K) + fois(4, (i) => R(92 + i * 60, 146, 46, 56, '#fff2a8', `rx="5" ${K}`))
+    + R(96, 408, 22, 24, '#a888fa', K) + R(282, 408, 22, 24, '#a888fa', K);
+  /* La promesse tenable : 97 %, mesurée. */
+  const promesse = () => R(72, 432, 256, 106, U('violet'), `rx="18" ${K}`) + R(86, 444, 228, 82, U('ecran'), `rx="10" ${K}`) + T(200, 509, '97 %', 66, VERT) + C(326, 440, 24, '#1f9d6b', K) + L('M315 440l8 9 15-18', '#fff', 6);
   /* Les trois appuis d'une promesse : le code, la mesure, le contrat. */
   const socle = (x, ic) => G(x, 0, E(0, 228, 92, 10, '#02051a', 'opacity=".6"') + F('M-72 226L-58 160H58L72 226z', U('poutre'), K) + R(-68, 148, 136, 18, U('acier'), `rx="5" ${K}`) + R(-30, 186, 60, 9, OR, 'rx="4"') + ic);
   const verrou = L('M-26 104V86a26 26 0 0 1 52 0v18', ENCRE, 19) + L('M-26 104V86a26 26 0 0 1 52 0v18', U('acier'), 11) + R(-42, 100, 84, 50, U('or'), `rx="10" ${K}`) + C(0, 120, 9, ENCRE) + R(-4, 122, 8, 18, ENCRE);
   const cadran = F('M-58 148A58 58 0 0 1 58 148z', '#eef2ff', K) + L('M-44 147A44 44 0 0 1-22 110', ROU, 11) + L('M-22 110A44 44 0 0 1 22 110', OR, 11) + L('M22 110A44 44 0 0 1 44 147', VERT, 11) + L('M0 144L28 112', ENCRE, 7) + C(0, 144, 9, ENCRE);
   const contrat = R(-38, 70, 76, 80, '#f8f2e0', `rx="6" ${K}`) + fois(3, (i) => R(-26, 84 + i * 15, i === 2 ? 24 : 52, 6, '#8a86a8', 'rx="3"')) + F('M14 134l-7 24 13-7 13 7-7-24z', ROU, K) + C(20, 130, 16, ROU, K) + L('M13 130l5 5 9-10', '#fff', 4);
-  const chrono = (x, y, k) => G(x, y, R(-15, -130, 30, 28, U('or'), `rx="6" ${K}`) + C(0, 0, 108, U('or'), K) + C(0, 0, 88, '#eef2ff', K) + F('M0 0V-80A80 80 0 0 1 69-40z', VERT, 'opacity=".5"') + F('M0 0L69-40A80 80 0 0 1 80 0z', ROU, 'opacity=".45"') + fois(12, (i) => G(0, 0, L('M0-80v12', '#1c2a5a', 5), 1, i * 30)) + T(0, 48, '&lt; 2 s', 32, '#1c2a5a') + L('M0 10L50-46', ROU, 8) + C(0, 0, 11, ENCRE) + F('M-66-30q16-42 62-50', 'none', 'stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"'), k);
   function art() {
     const h = des(97);
     let ville = '', fen = '';
     for (let x = -10; x < 1600;) { const l = 50 + h() * 70, t = 40 + h() * 130; ville += `M${x.toFixed(0)} 640V${(520 - t).toFixed(0)}h${l.toFixed(0)}V640z`; for (let i = 12; i < l - 10; i += 20) for (let j = 16; j < 100; j += 26) if (h() > .8) fen += `M${(x + i).toFixed(0)} ${(520 - t + j).toFixed(0)}h6v9h-6z`; x += l + 5; }
     const fond = E(1400, 320, 340, 320, U('lb')) + fois(50, () => C(h() * 1600, h() * 330, .8 + h(), '#fff', 'opacity=".5"')) + K_('nt', F(ville, '#17245a', 'opacity=".7"') + F(fen, '#ffd98a', 'opacity=".4"'))
-      + K_('pc', L('M1390-10V62', '#c9a050', 6, 'stroke-dasharray="10 5"') + chrono(1390, 185, .9));
+;
     const quai = R(-40, 178, 1680, 90, U('quai')) + R(-40, 176, 1680, 7, '#8ea0dc') + fois(21, (i) => L(`M${i * 80} 183L${800 + (i * 80 - 800) * 1.4} 262`, '#8ea0dc', 2, 'opacity=".22"'));
-    const bande = quai + K_('nt', E(800, 180, 330, 70, U('lb')) + socle(610, verrou) + socle(800, cadran) + socle(990, contrat))
-      + K_('tb', E(800, 150, 260, 110, U('lv')) + R(610, 55, 380, 175, U('violet'), `rx="24" ${K}`) + R(630, 75, 340, 135, U('ecran'), `rx="12" ${K}`) + T(790, 180, '97 %', 104, VERT) + C(968, 64, 34, '#1f9d6b', K) + L('M952 64l11 13 22-26', '#fff', 9));
-    const tel = E(195, 130, 220, 160, U('lb')) + R(12, 30, 20, 250, U('poutre'), K) + R(358, 30, 20, 250, U('poutre'), K) + R(2, 272, 40, 12, U('acier'), K) + R(348, 272, 40, 12, U('acier'), K) + C(22, 30, 12, U('or'), K) + C(368, 30, 12, U('or'), K)
-      + L('M22 66Q100 128 195 128T368 66', ENCRE, 16) + L('M22 66Q100 128 195 128T368 66', U('acier'), 10)
-      + [66, 152, 238, 324].map((x, i) => { const y = [100, 121, 121, 100][i]; return maillon(x, y, 66, 48) + G(x, y, R(-32, -17, 64, 34, U('ecran'), `rx="9" ${K}`) + T(0, 8, '99,9', 23, VERT)); }).join('') + lien(195, 140, 0, 18) + poids(195, 174, .68);
-    return ciel(DEFS() + CSS + fond + K_('po', G(1190, 84, portique(), .55)))
-      + sol(bande) + gauche(K_('g', E(200, 380, 210, 250, U('lv')) + G(0, -14, afficheur()))) + droite(K_('d', E(190, 300, 220, 320, U('lb')) + G(-14, -8, portique())))
+    const appui = (x, ic, k, y) => G(x, y, socle(0, ic), k);
+    const dr = E(200, 300, 220, 340, U('lb')) + signe() + promesse() + R(2, 682, 396, 10, U('acier'), `rx="4" ${K}`) + appui(68, verrou, .66, 532) + appui(200, cadran, .66, 532) + appui(332, contrat, .66, 532);
+    const tel = E(195, 130, 220, 160, U('lb')) + G(63, -2, signe(), .66) + appui(42, verrou, .44, 180) + appui(348, contrat, .44, 180);
+    return ciel(DEFS() + CSS + fond)
+      + sol(quai) + gauche(K_('g', E(200, 450, 210, 250, U('lv')) + G(66, 289, portique(), .63))) + droite(K_('d', dr))
       + haut(tel);
   }
 

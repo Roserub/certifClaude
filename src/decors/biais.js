@@ -11,8 +11,8 @@
   const CSS = '<style>svg:has(>.bi-d){overflow:visible}.bi-po,.bi-tb{display:none}@media(max-width:700px){.bi-pc,.bi-nt{display:none}.bi-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="bi-${c}">${s}</g>`;
 
-  const BLEU = '#55c8e0', OCRE = '#ffb347';
-  const DEFS = () => `<defs>${lg('or', ['#fff1bc', '#cf9631', '#6b4112'], 1, 1)}${lg('tube', ['#6b4112', '#ffeaa8', '#c28a2c', '#543408'], 1, 0)}${lg('mar', ['#fff6ea', '#d9bfae', '#8f6f78'], 1, 0)}${lg('b', ['#b8f2fb', '#2fa0c0', '#135a75'], 1, 1)}${lg('o', ['#ffe0a8', '#e08a30', '#8a4810'], 1, 1)}${lg('p', ['#fff9ec', '#e6cfb2'])}${lg('ciel', ['#a8c8ff', '#f0a88c'])}${lg('sol', ['#6d5080', '#2a1a3e'])}${lg('mur', ['#5a4a8c', '#3a2a62'])}${rg('l', '#ffd9a0', .45)}</defs>`;
+  const n1 = (v) => v.toFixed(1);
+  const DEFS = () => `<defs>${lg('or', ['#fff1bc', '#cf9631', '#6b4112'], 1, 1)}${lg('tube', ['#6b4112', '#ffeaa8', '#c28a2c', '#543408'], 1, 0)}${lg('mar', ['#fff6ea', '#d9bfae', '#8f6f78'], 1, 0)}${lg('b', ['#b8f2fb', '#2fa0c0', '#135a75'], 1, 1)}${lg('o', ['#ffe0a8', '#e08a30', '#8a4810'], 1, 1)}${lg('p', ['#fff9ec', '#e6cfb2'])}${lg('ciel', ['#a8c8ff', '#f0a88c'])}${lg('sol', ['#6d5080', '#2a1a3e'])}${lg('mur', ['#5a4a8c', '#3a2a62'])}${lg('tour', ['#ffc08a', '#ff9480'])}${rg('l', '#ffd9a0', .45)}</defs>`;
   const dossier = (x, y, c, erreur) => G(x, y, F('M-40-8h26l7-9h20v9z', U(c), K) + R(-40, -8, 80, 20, U(c), `rx="4" ${K}`) + R(-31, -2, 62, 5, '#fff7e8', 'opacity=".8"') + (erreur ? L('M22-4l14 14M36-4L22 10', '#8a0f30', 5) : ''));
   /* La balance : deux groupes, deux piles de dossiers, des erreurs plus nombreuses d'un côté ; l'aiguille dit l'écart. */
   function balance() {
@@ -25,12 +25,19 @@
       + L(`M${xa} ${ya}L${xb} ${yb}`, ENCRE, 22) + L(`M${xa} ${ya}L${xb} ${yb}`, U('or'), 15) + C(200, 198, 24, U('or'), K) + C(200, 198, 8, '#3a2348') + C(200, 92, 15, U('or'), K) + R(194, 100, 12, 20, U('tube'))
       + plateau(xa, ya + 158, 'b', 2, 0) + plateau(xb, yb + 158, 'o', 5, 2);
   }
-  /* La toise à deux colonnes : les taux par groupe, chacun avec sa fourchette (même laiton, même marbre). */
-  function toise() {
-    const col = (x, c, v, mar) => { const yv = 520 - v; return R(x - 30, 150, 60, 378, '#dff1ff', `rx="28" opacity=".22" ${K}`) + R(x - 22, yv, 44, 520 - yv, U(c), `rx="6" ${K}`) + R(x - 18, 160, 7, 356, '#fff', 'rx="3" opacity=".4"') + R(x - 36, 140, 72, 20, U('or'), `rx="6" ${K}`) + R(x - 36, 520, 72, 22, U('or'), `rx="6" ${K}`) + L(`M${x} ${yv - mar}V${yv + mar}M${x - 24} ${yv - mar}h48M${x - 24} ${yv + mar}h48`, ENCRE, 8); };
-    return E(200, 612, 160, 15, '#150a26', 'opacity=".55"') + R(70, 578, 260, 36, U('mar'), `rx="4" ${K}`) + R(96, 542, 208, 38, U('mar'), `rx="3" ${K}`) + R(189, 130, 22, 414, U('tube'), K) + C(200, 112, 22, U('or'), K)
-      + fois(17, (i) => L(`M${211} ${160 + i * 22}h${i % 4 ? 8 : 16}`, '#ffe6a6', 3)) + col(132, 'b', 150, 34) + col(268, 'o', 300, 40)
-      + L('M166 370H200V220H232', '#ff5f7a', 5, 'stroke-dasharray="9 7"') + C(200, 296, 24, U('p'), K) + T(200, 308, 'Δ', 32, '#a81f46');
+  /* Le signe du bâtiment : la tour penchée à arcades, son fanion rose, et le fil à plomb bien droit qui dit l'écart. */
+  function tour() {
+    const p = .17, X = (x, y) => n1(x + (680 - y) * p);
+    const bloc = (x0, x1, y0, y1, c) => F(`M${X(x1, y1)} ${y1}L${X(x1, y0)} ${y0}l24 13L${n1(+X(x1, y1) + 24)} ${y1 + 13}z`, '#7c2c58', K) + F(`M${X(x0, y1)} ${y1}L${X(x0, y0)} ${y0}H${X(x1, y0)}L${X(x1, y1)} ${y1}z`, c, K);
+    const arc = (x, y, l, h) => F(`M${x} ${y}v${-h + l / 2}a${l / 2} ${l / 2} 0 0 1 ${l} 0v${h - l / 2}z`, '#fff2a8', `stroke="#3a1420" stroke-width="5"`);
+    let s = E(176, 682, 170, 12, '#150a26', 'opacity=".55"') + L('M30 150V680', '#3fd0cc', 7) + C(30, 150, 9, U('or'), K) + F('M18 650h24l-12 34z', U('or'), K);
+    s += bloc(56, 282, 592, 680, U('tour')) + G(+X(169, 636), 680, arc(-30, 0, 28, 72) + arc(2, 0, 28, 72));
+    for (let i = 0; i < 5; i++) {
+      const y1 = 586 - i * 88, y0 = y1 - 80;
+      s += R(+X(46, y1), y1, 246, 9, '#9a48a0', K) + bloc(58, 280, y0, y1, U('tour')) + fois(4, (j) => arc(+X(76 + j * 50, y1 - 38), y1 - 11, 34, 58));
+    }
+    return s + R(+X(54, 154), 146, 238, 10, '#9a48a0', K) + bloc(112, 226, 78, 146, U('tour')) + fois(2, (j) => arc(+X(128 + j * 48, 110), 136, 32, 48))
+      + L(`M${X(174, 78)} 78V14`, '#8a2c60', 7) + F(`M${+X(174, 78) + 3} 14l60 22-60 22z`, '#ff9fd0', K);
   }
   /* Deux dossiers jumeaux sur leurs socles : un seul détail change. */
   const jumeau = (x, y, c, ok) => G(x, y, E(0, 82, 74, 9, '#150a26', 'opacity=".5"') + R(-52, 62, 104, 18, U('mar'), K) + R(-24, 38, 48, 26, U('mar'), K) + R(-60, -60, 120, 100, U('p'), `rx="9" ${K}`) + R(-48, -48, 48, 15, U(c), 'rx="4"') + L('M-46-16H46M-46 2H46M-46 20H6', '#7a5a70', 6) + C(52, 32, 24, ok ? '#2fa872' : '#d2405c', K) + L(ok ? 'M41 32l8 8 14-16' : 'M43 23l18 18M61 23L43 41', '#fff', 6));
@@ -39,12 +46,12 @@
     /* La salle de mesure : hautes baies sur le soir, sol de marbre. */
     const baie = (x, y, l) => { const d = `M${x} 590V${y + l / 2}a${l / 2} ${l / 2} 0 0 1 ${l} 0V590z`; return F(d, U('ciel'), 'opacity=".38"') + L(d + `M${x + l / 2} ${y}V590M${x} ${y + l / 2}h${l}`, '#e8c8b0', 8, 'opacity=".4"') + R(x - 22, 586, l + 44, 20, U('mar'), 'rx="4" opacity=".55"'); };
     const fond = baie(85, 380, 220) + baie(1300, 120, 260) + E(1420, 320, 320, 300, U('l'));
-    const bande = R(-40, 170, 1680, 100, U('sol')) + R(-40, 170, 1680, 6, '#e8c0a8') + fois(15, (i) => L(`M${i * 120 - 40} 176L${800 + (i * 120 - 840) * 1.5} 262`, '#c9a0c0', 2, 'opacity=".3"')) + L('M-40 214H1640', '#c9a0c0', 2, 'opacity=".25"')
-      + K_('nt', E(800, 190, 300, 60, U('l')) + jumeau(660, 130, 'b', 1) + jumeau(940, 130, 'o', 0) + signe(800, 118))
-      + K_('tb', jumeau(660, 160, 'b', 1) + jumeau(940, 160, 'o', 0) + signe(800, 150));
-    return ciel(DEFS() + CSS + fond + K_('po', G(1180, 30, balance(), .6)))
-      + sol(bande) + gauche(K_('g', E(200, 360, 200, 270, U('l')) + toise())) + droite(K_('d', E(200, 300, 230, 300, U('l')) + G(2, 24, balance(), .95)))
-      + haut(E(195, 150, 220, 170, U('l')) + G(85, -10, balance(), .46) + E(195, 280, 190, 6, '#150a26', 'opacity=".25"'));
+    const bande = R(-40, 170, 1680, 100, U('sol')) + R(-40, 170, 1680, 6, '#e8c0a8') + fois(15, (i) => L(`M${i * 120 - 40} 176L${800 + (i * 120 - 840) * 1.5} 262`, '#c9a0c0', 2, 'opacity=".28"')) + L('M-40 214H1640', '#c9a0c0', 2, 'opacity=".25"');
+    /* À gauche : la balance des deux groupes, puis les deux dossiers jumeaux où un seul détail change. */
+    const cote = E(200, 440, 220, 260, U('l')) + G(68, 158, balance(), .66) + G(88, 634, jumeau(0, 0, 'b', 1), .62) + G(312, 634, jumeau(0, 0, 'o', 0), .62) + G(200, 624, signe(0, 0), .6);
+    return ciel(DEFS() + CSS + fond)
+      + sol(bande) + gauche(K_('g', cote)) + droite(K_('d', E(220, 340, 220, 340, U('l')) + tour()))
+      + haut(E(195, 150, 220, 170, U('l')) + G(195, 6, tour(), .41) + G(12, 40, balance(), .4) + E(195, 286, 190, 6, '#150a26', 'opacity=".25"'));
   }
 
   DECORS['biais'] = { ...DECORS['biais'], art, fond: 'linear-gradient(#232f66,#5a4686 44%,#a8647a 74%,#3a2444)' };

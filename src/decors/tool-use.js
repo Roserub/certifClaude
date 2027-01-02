@@ -1,4 +1,4 @@
-/* Les outils et la boucle d'agent : un atelier. La pièce maîtresse est la grande boucle (demande, appel d'outil, exécution, résultat) ; les outils sont rangés au mur, le travail se fait à l'établi. */
+/* Les outils et la boucle d'agent : la grande roue du bâtiment, dont les nacelles sont les temps de la boucle (demande, appel d'outil, exécution, résultat) ; les outils au mur. */
 (() => {
   const { ciel, sol, gauche, droite, haut, rond, lueur, R, F, L, G, T, fois, ENCRE } = DKIT;
   const K = `stroke="${ENCRE}" stroke-width="3.5" stroke-linejoin="round"`;
@@ -25,50 +25,41 @@
       + fois(8 * 12, (i) => rond(45 + (i % 8) * 38.5, 45 + Math.floor(i / 8) * 37.5, 3.6, '#3a1c22', 'opacity=".75"'))
       + [[o.cle, 74, 140], [o.marteau, 178, 136], [o.scie, 288, 138], [o.pince, 76, 360], [o.loupe, 180, 352], [o.tournevis, 290, 356]].map(([f, x, y]) => G(x + 9, y + 11, f, 1, 0, 'style="filter:brightness(0)" opacity=".28"') + G(x, y, f) + clou(x, y - 96)).join('');
   }
-  /* La boucle : quatre postes sur un anneau de laiton, centre (0,0), rayon 150. */
+  /* La grande roue du bâtiment (cercle bleu, cercle rose, huit rayons, étoile), centre (0,0), rayon 190 ; ses quatre nacelles sont les temps de la boucle. */
   function boucle(p) {
-    const u = (n) => `url(#${p}${n})`, RA = 150;
-    const pt = (a, r = RA) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
-    const arc = (a, b) => `M${pt(a).map((v) => v.toFixed(1))}A${RA} ${RA} 0 0 1 ${pt(b).map((v) => v.toFixed(1))}`;
-    const demande = F('M-34-30H34q8 0 8 8v30q0 8-8 8H-8l-20 18V16h-6q-8 0-8-8v-30q0-8 8-8z', u('creme'), K) + L('M-26-16h52M-26-2h36', '#6a4a96', 6);
-    const appel = R(-42, -32, 84, 56, u('creme'), `rx="9" ${K}`) + T(0, 7, '{ }', 36, '#1a6a78');
-    const engr = fois(9, (i) => R(-7, -39, 14, 16, u('or'), `rx="3" transform="rotate(${i * 40})" ${K}`)) + rond(0, 0, 28, u('or'), K) + rond(0, 0, 11, '#43264a', K);
-    const res = R(-30, -38, 60, 70, u('creme'), `rx="7" ${K}`) + L('M-18-22h36M-18-9h24', '#6a4a96', 6) + rond(14, 18, 19, '#2fbf7f', K) + L('M5 18l7 7 12-14', '#fff', 5);
-    const poste = (a, c, ic, nom, l) => { const [x, y] = pt(a); return G(x, y, rond(8, 12, 66, '#0b0318', 'opacity=".45"') + rond(0, 0, 66, u('or'), K) + rond(0, 0, 55, c, K) + F('M-46-22A50 50 0 0 1 24-46Q-16-36-46-22z', '#fff', 'opacity=".22"') + G(0, -6, ic)
-      + R(-l / 2, 40, l, 34, u('nuit'), `rx="9" ${K}`) + R(-l / 2 + 4, 44, l - 8, 26, 'none', 'stroke="#e5a73e" stroke-width="2" rx="6"') + T(0, 64, nom, 20, '#fff0cc')); };
-    return rond(10, 16, RA + 34, '#0b0318', 'opacity=".4"') + rond(0, 0, RA + 30, u('bois'), K) + rond(0, 0, RA + 18, u('nuit'), K)
-      + fois(24, (i) => rond(...pt(i * 15 + 7.5, RA + 24), 3.5, '#ffe2a0'))
-      + L(arc(0, 179.9) + arc(180, 359.9), ENCRE, 32) + L(arc(0, 179.9) + arc(180, 359.9), `url(#${p}or)`, 23) + L(arc(200, 340), '#fff', 4, 'opacity=".5"')
-      + [-45, 45, 135, 225].map((a) => G(...pt(a), F('M-18-22L24 0L-18 22L-7 0z', '#5ef0e4', K), 1, a + 90)).join('')
-      + rond(0, 0, 62, u('or'), K) + rond(0, 0, 51, u('nuit'), K)
-      + L('M-22-14a24 24 0 0 1 42-5M22-2a24 24 0 0 1-42 5', '#5ef0e4', 8) + F('M27-34l-2 24-21-9zM-27 18l2-24 21 9z', '#5ef0e4') + T(0, 37, 'agent', 19, '#fff0cc')
-      + poste(-90, '#6a34a0', demande, 'demande', 128) + poste(0, '#1c7f8a', appel, 'appel', 104) + poste(90, '#b03a66', engr, 'exécution', 140) + poste(180, '#34358a', res, 'résultat', 124);
+    const u = (n) => `url(#${p}${n})`;
+    const pt = (a, r) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
+    const demande = F('M-26-22H26q7 0 7 7v22q0 7-7 7H-6l-15 14V14h-5q-7 0-7-7v-22q0-7 7-7z', u('creme'), K) + L('M-18-11h36M-18 1h24', '#6a4a96', 5);
+    const appel = R(-33, -24, 66, 44, u('creme'), `rx="8" ${K}`) + T(0, 8, '{ }', 28, '#1a6a78');
+    const engr = fois(9, (i) => R(-6, -29, 12, 13, u('or'), `rx="3" transform="rotate(${i * 40})" ${K}`)) + rond(0, 0, 20, u('or'), K) + rond(0, 0, 8, '#43264a', K);
+    const res = R(-22, -27, 44, 52, u('creme'), `rx="6" ${K}`) + L('M-13-15h26M-13-4h17', '#6a4a96', 5) + rond(11, 13, 14, '#2fbf7f', K) + L('M4 13l5 5 9-10', '#fff', 4);
+    const nacelle = (a, c, ic, nom) => { const [x, y] = pt(a, 138); return G(x, y, R(-52, -40, 112, 100, '#0b0318', 'rx="22" opacity=".45"') + F('M-56-26Q0-70 56-26z', '#ff9ff0', K) + R(-52, -30, 104, 82, c, `rx="20" ${K}`)
+      + G(0, -1, ic, .92) + R(-58, 26, 116, 32, u('nuit'), `rx="9" ${K}`) + T(0, 49, nom, 22, '#fff0cc')); };
+    const etoile = 'M' + Array.from({ length: 10 }, (_, i) => pt(-90 + i * 36, i % 2 ? 19 : 42).map((v) => v.toFixed(1))).join('L') + 'Z';
+    return rond(0, 0, 190, '#1a0c3a', 'opacity=".55"')
+      + fois(8, (i) => L(`M0 0L${pt(i * 45, 188).map((v) => v.toFixed(1))}`, '#9a84e0', 7))
+      + rond(0, 0, 190, 'none', `stroke="${ENCRE}" stroke-width="17"`) + rond(0, 0, 190, 'none', 'stroke="#5ff6f4" stroke-width="10"') + rond(0, 0, 190, 'none', 'stroke="#5ff6f4" stroke-width="22" opacity=".18"')
+      + rond(0, 0, 82, 'none', `stroke="${ENCRE}" stroke-width="15"`) + rond(0, 0, 82, 'none', 'stroke="#ff9ff0" stroke-width="9"')
+      + [45, 135, 225, 315].map((a, i) => G(...pt(a, 136), rond(0, 0, 13, ['#ffb03b', '#ff9ff0', '#ffb03b', '#ff9ff0'][i], K)) + G(...pt(a, 190), F('M-16-19L22 0L-16 19L-7 0z', '#fff45c', K), 1, a + 90)).join('')
+      + F(etoile, '#fff45c', K) + R(-42, 44, 84, 30, u('nuit'), `rx="9" ${K}`) + T(0, 66, 'agent', 21, '#fff45c')
+      + nacelle(-90, '#6a34a0', demande, 'demande') + nacelle(0, '#1c7f8a', appel, 'appel') + nacelle(90, '#b03a66', engr, 'exécution') + nacelle(180, '#34358a', res, 'résultat');
   }
-  const lampe = (p, x, y0, y, l = 240) => L(`M${x} ${y0}V${y}`, '#170a2a', 5) + F(`M${x - 30} ${y + 36}L${x - 110} ${y + l}H${x + 110}L${x + 30} ${y + 36}z`, '#ffd98a', 'opacity=".08"') + lueur(p + 'lp' + x, x, y + 34, 80, 60, '#ffd98a', .5)
-    + R(x - 11, y - 8, 22, 16, `url(#${p}or)`, K) + F(`M${x - 44} ${y + 34}Q${x - 40} ${y} ${x} ${y}Q${x + 40} ${y} ${x + 44} ${y + 34}z`, '#2c8c82', K) + `<ellipse cx="${x}" cy="${y + 35}" rx="34" ry="7" fill="#fff2bc"/>`;
-  /* Un établi : plateau à la cote y, pieds jusqu'à y + h. */
-  const etabli = (p, x, y, l, h) => ombre(x + l / 2, y + h, l * .6) + [x + 14, x + l - 40].map((a) => R(a, y + 16, 26, h - 18, `url(#${p}bois)`, K)).join('') + R(x + 30, y + h * .6, l - 60, 16, '#582c1c', K)
-    + R(x, y, l, 30, `url(#${p}bois)`, `rx="5" ${K}`) + L(`M${x + 6} ${y + 5}h${l - 12}`, '#f6c088', 4) + L(`M${x + 20} ${y + 19}h${l * .3}M${x + l * .55} ${y + 14}h${l * .25}`, '#582c1c', 2.5);
+  /* Les deux pieds de la roue et leur plate-forme ; (0,0) = le moyeu, h = hauteur jusqu'au sol. */
+  const pieds = (p, h) => [-1, 1].map((d) => L(`M${d * 9} 10L${d * h * .3} ${h}`, ENCRE, 25) + L(`M${d * 9} 10L${d * h * .3} ${h}`, '#d2b0ff', 17)).join('')
+    + R(-h * .3 - 50, h, h * .6 + 100, 22, '#8a4a92', `rx="5" ${K}`) + fois(7, (i) => rond(-h * .3 - 30 + i * (h * .6 + 60) / 6, h + 11, 4.5, '#ffe2a0'));
   const coffre = (p, x, y) => G(x, y, L('M-34-66v-10q0-10 10-10h48q10 0 10 10v10', '#c9c0ea', 9) + R(-70, -68, 140, 68, `url(#${p}rouge)`, `rx="9" ${K}`) + R(-70, -46, 140, 8, '#73122e') + R(-13, -52, 26, 22, `url(#${p}or)`, `rx="4" ${K}`) + L('M-62-60h124', '#fff', 3, 'opacity=".4"'));
-  const ecran = (p, x, y) => G(x, y, R(-14, -22, 28, 22, `url(#${p}acier)`, K) + R(-40, -6, 80, 8, `url(#${p}acier)`, `rx="3" ${K}`) + R(-66, -108, 132, 88, `url(#${p}acier)`, `rx="9" ${K}`) + R(-56, -98, 112, 68, '#0e0a24', 'rx="4"') + L('M-44-84l12 10-12 10', '#5ef0a0', 5) + L('M-22-62h18', '#5ef0a0', 5) + L('M-44-48h58M-44-40h36', '#8c7fc0', 4));
-  const base = (p, x, y) => G(x, y, fois(3, (i) => G(0, -20 - i * 24, F('M-36-12v22c0 16 72 16 72 0v-22z', `url(#${p}acier)`, K) + `<ellipse cy="-12" rx="36" ry="11" fill="#eee8ff" ${K}/>` + rond(18, 8, 4, '#5ef0a0'))));
   function art() {
     const css = '<style>.d-tool-use .d-art .d-g,.d-tool-use .d-art .d-d{overflow:visible}</style>';
     /* Le mur de briques, qui s'efface vers le bas. */
     const mur = fois(20, (j) => { const y = j * 32; return `<g opacity="${(.3 * (1 - j / 20)).toFixed(3)}">` + L(`M0 ${y}H1600`, '#0c0420', 3) + fois(21, (i) => L(`M${i * 80 + (j % 2) * 40} ${y}v32`, '#0c0420', 3)) + '</g>'; });
     const etab = defs('tu-s') + `<defs>${lg('tu-sol', ['#6c3446', '#200c28'])}</defs>` + R(0, 100, 1600, 160, 'url(#tu-sol)') + R(0, 94, 1600, 8, '#b76a78')
       + fois(6, (i) => L(`M0 ${118 + i * i * 4 + i * 16}H1600`, '#1c0818', 2, 'opacity=".5"')) + fois(23, (i) => L(`M${800 + (i - 11) * 76} 104L${800 + (i - 11) * 130} 260`, '#1c0818', 2, 'opacity=".4"'))
-      + lueur('tu-ls', 800, 160, 500, 110, '#ffd28a', .28)
-      + etabli('tu-s', 440, 150, 290, 80) + etabli('tu-s', 876, 150, 290, 80)
-      + coffre('tu-s', 640, 150) + G(528, 137, outils('tu-s').cle, .7, 78) + G(956, 149, ecran('tu-s', 0, 0), .78) + G(1070, 158, base('tu-s', 0, 0), .82);
-    const vis = R(40, 452, 70, 22, 'url(#tu-gacier)', K) + R(48, 420, 20, 34, 'url(#tu-gacier)', K) + R(86, 420, 20, 34, 'url(#tu-gacier)', K) + R(106, 434, 34, 9, 'url(#tu-gacier)', K) + L('M140 420v38', '#c9c0ea', 7);
-    const g = css + defs('tu-g') + '<g class="tu-g">' + lueur('tu-lg', 190, 60, 300, 380, '#ffcf8a', .22) + G(20, -190, panneau('tu-g')) + etabli('tu-g', 6, 474, 250, 186) + vis + G(192, 474, coffre('tu-g', 0, 0), .72) + '</g>';
-    const plans = R(24, 452, 104, 22, 'url(#tu-dcreme)', `rx="10" ${K}`) + rond(34, 463, 6, '#a88ac0');
-    const d = defs('tu-d') + '<g class="tu-b">' + L('M170-760V-160', '#170a2a', 8) + lueur('tu-lb', 170, 35, 340, 340, '#ffb47a', .26) + G(170, 35, boucle('tu-d')) + '</g>'
-      + '<g class="tu-e">' + etabli('tu-d', 14, 474, 372, 186) + plans + R(236, 424, 76, 52, 'url(#tu-dbois)', `rx="5" ${K}`) + L('M240 438h68M240 458h68', '#582c1c', 4) + G(318, 400, outils('tu-d').tournevis, .62, 14) + G(340, 402, outils('tu-d').pince, .55, 24) + R(300, 426, 52, 50, 'url(#tu-dacier)', `rx="8" ${K}`) + R(300, 440, 52, 14, 'url(#tu-drouge)', K) + '</g>';
-    const tel = defs('tu-t') + lueur('tu-lt', 195, 150, 220, 180, '#ffb47a', .3) + G(195, 152, boucle('tu-t'), .6)
+      + lueur('tu-ls', 800, 160, 500, 110, '#ffd28a', .28);
+    const g = css + defs('tu-g') + '<g class="tu-g">' + lueur('tu-lg', 110, 260, 200, 200, '#ffcf8a', .22) + G(16, 174, panneau('tu-g'), .41) + '</g>';
+    const d = defs('tu-d') + '<g class="tu-b">' + lueur('tu-lb', 200, 130, 300, 300, '#ffb47a', .26) + G(200, 130, pieds('tu-d', 536) + boucle('tu-d')) + coffre('tu-d', 200, 666) + '</g>';
+    const tel = defs('tu-t') + lueur('tu-lt', 195, 150, 220, 180, '#ffb47a', .3) + G(195, 136, pieds('tu-t', 232) + boucle('tu-t'), .6)
       + G(30, 130, outils('tu-t').cle, .72) + G(360, 134, outils('tu-t').marteau, .72) + rond(30, 60, 5, 'url(#tu-tor)', K) + rond(360, 64, 5, 'url(#tu-tor)', K);
-    return ciel(css + '<style>@media(max-width:700px){.tu-mur{display:none}}</style>' + defs('tu-c') + '<g class="tu-mur">' + mur + lampe('tu-c', 1060, 0, 92, 300) + '</g>') + sol(etab) + gauche(g) + droite(d) + haut(tel);
+    return ciel(css + '<style>@media(max-width:700px){.tu-mur{display:none}}</style>' + defs('tu-c') + '<g class="tu-mur">' + mur + '</g>') + sol(etab) + gauche(g) + droite(d) + haut(tel);
   }
   DECORS['tool-use'] = { ...DECORS['tool-use'], art, fond: 'linear-gradient(#221044,#44205e 40%,#703060 68%,#924a5c 84%,#3a1430)' };
 })();

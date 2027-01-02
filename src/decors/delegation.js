@@ -1,9 +1,9 @@
-/* Déléguer : le poste de travail partagé. La table de l'humain (il signe), celle de la machine, et les six étapes réparties entre Claude, le code et l'humain. */
+/* Déléguer : le poste de travail partagé. La table de l'humain (il signe), celle de la machine, les paliers d'autonomie, et le visage moitié humain moitié robot. */
 (() => {
   const { ciel, sol, gauche, droite, haut, rond, lueur, R, F, L, G, T, fois } = DKIT;
   const CL = '#f0794a', CO = '#2fc0c4', HU = '#a97be8';
   const lg = (id, s, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${s.map((c, i) => `<stop offset="${(i / (s.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-  const defs = `<defs>${lg('dg-bois', ['#d29158', '#8e5230', '#52291a'])}${lg('dg-acier', ['#9fc0d6', '#466482', '#1c2c48'])}${lg('dg-or', ['#fff0ba', '#cf9a3c', '#6f4612'], 1, 0)}${lg('dg-pap', ['#fffaf0', '#e4d4bc'])}${lg('dg-ecran', ['#123a54', '#06142a'])}${lg('dg-verre', ['#ff9b78', '#b5452c'], 1, 0)}</defs>`;
+  const defs = `<defs>${lg('dg-bois', ['#d29158', '#8e5230', '#52291a'])}${lg('dg-acier', ['#9fc0d6', '#466482', '#1c2c48'])}${lg('dg-or', ['#fff0ba', '#cf9a3c', '#6f4612'], 1, 0)}${lg('dg-pap', ['#fffaf0', '#e4d4bc'])}${lg('dg-ecran', ['#123a54', '#06142a'])}${lg('dg-peau', ['#ffa284', '#ffc6a0'])}${lg('dg-robot', ['#6cd8f4', '#5ff4fa', '#78ffff'])}${lg('dg-cheveux', ['#f2703c', '#ff8048', '#e0622a'])}</defs>`;
   const E = 'stroke="#160a14" stroke-width="3" stroke-linejoin="round"';
   const ombre = (x, y, rx, ry = 10) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#0a0410" opacity=".5"/>`;
   const etoile = (x, y, r, c) => fois(8, (i) => L(`M${x} ${y - r * 0.28}V${y - r}`, c, r * 0.22, `transform="rotate(${i * 45 + 10} ${x} ${y})"`)) + rond(x, y, r * 0.25, c);
@@ -29,31 +29,29 @@
       + ombre(320, 532, 56, 8) + R(274, 370, 96, 164, 'url(#dg-acier)', `rx="10" ${E}`) + R(286, 384, 72, 44, 'url(#dg-ecran)', `rx="6" ${E}`) + T(322, 415, '{ }', 30, CO) + fois(4, (i) => R(286, 442 + i * 18, 72, 9, '#0c1830', 'rx="4"') + rond(346, 446.5 + i * 18, 3.5, i < 3 ? '#6ee49a' : '#ffc24a'))
       + F('M80 536l16-22h130l10 22Z', '#2a3c5c', E) + L('M102 522h112M96 530h126', '#9fc0d6', 3, 'stroke-dasharray="7 5"') + emb(166, 616, 'c', 28) + emb(232, 616, 'k', 28);
   }
-  const ICONE = [
-    rond(-5, -5, 12, 'none', 'stroke="#3a2140" stroke-width="5"') + L('M4 5L17 18', '#3a2140', 7),
-    R(-17, -15, 34, 32, '#fff', 'rx="4" stroke="#3a2140" stroke-width="3.5"') + R(-17, -15, 34, 9, '#c8475a') + L('M-8 5l5 6 11-12', '#2f8f6a', 4.5),
-    R(-20, -16, 40, 32, '#fff', 'rx="3" stroke="#3a2140" stroke-width="3.5"') + F('M-16 11L-5-1 2 7 8 1 16 11Z', '#3e7fa8') + rond(8, -7, 4, '#f2b33d'),
-    F('M0-18L19-9V3Q16 14 0 20-16 14-19 3V-9Z', '#ffd36b', 'stroke="#3a2140" stroke-width="3.5"') + L('M0-8V5M0 12v0', '#3a2140', 5),
-    [11, 2, -7].map((y) => `<ellipse cx="0" cy="${y}" rx="17" ry="6.5" fill="#f2b33d" stroke="#5a370c" stroke-width="3"/>`).join('') + T(0, -3, '€', 13, '#5a370c'),
-    R(-20, -13, 40, 28, '#fff', 'rx="3" stroke="#3a2140" stroke-width="3.5"') + L('M-18-11L0 4 18-11', '#3a2140', 3.5),
-  ];
-  const QUI = ['c', 'k', 'ch', 'h', 'k', 'c'], COL = { c: CL, k: CO, h: HU };
-  const carte = (x, y, i, l, ht) => {
-    const [a, b] = QUI[i];
-    return R(x + 5, y + 7, l, ht, '#0a0410', 'rx="10" opacity=".45"') + R(x, y, l, ht, 'url(#dg-pap)', `rx="10" ${E}`) + R(x + 2, y + ht - 16, l - 4, 14, COL[a], 'rx="5"') + (b ? R(x + l / 2, y + ht - 16, l / 2 - 2, 14, COL[b], 'rx="5"') : '') + (l < 70 ? T(x + 12, y + 18, i + 1, 16, '#6a4660') + G(x + l / 2, y + 40, ICONE[i], 0.8) : T(x + 16, y + 26, i + 1, 22, '#6a4660') + G(x + l / 2 + 6, y + ht / 2 - 10, ICONE[i]));
-  };
-  const etapes = fois(6, (i) => { const x = 506 + i * 100; return carte(x, 62, i, 88, 98) + (QUI[i][1] ? emb(x + 26, 182, QUI[i][0], 21) + emb(x + 64, 182, QUI[i][1], 21) : emb(x + 44, 182, QUI[i], 24)) + (i < 5 ? L(`M${x + 90} 110h7`, '#ffe6b0', 5) : ''); });
+  /* Le signe du bâtiment : un visage, moitié humain, moitié robot. */
+  function visage() {
+    const T3 = 'stroke="#3a1840" stroke-width="9" stroke-linejoin="round"';
+    return lueur('dg-v', 360, 390, 290, 330, '#ffb0c0', 0.28)
+      + F('M372 205H560q28 4 28 34V628q0 24-28 24H372Z', '#6a2c4c') + F('M345 612Q150 590 140 420Q135 250 240 235L345 220Z', 'url(#dg-peau)', T3)
+      + R(345, 196, 215, 442, 'url(#dg-robot)', `rx="24" ${T3}`) + R(358, 209, 190, 416, 'none', 'rx="14" stroke="#b8ffff" stroke-width="7"')
+      + L('M453 190V142', '#8a4a78', 12) + rond(453, 133, 19, '#ff9ec4', 'stroke="#3a1840" stroke-width="6"')
+      + F('M350 140Q140 135 131 285Q132 345 182 365Q228 276 350 273Z', 'url(#dg-cheveux)', T3)
+      + rond(266, 385, 38, '#fff4d8', T3) + rond(272, 389, 17, '#140a14') + rond(278, 382, 5, '#fff')
+      + R(405, 349, 107, 79, '#0c0814', 'rx="10"') + R(428, 367, 63, 43, '#a8ffff', 'rx="4"')
+      + L('M259 518Q298 560 352 558', '#160a14', 13) + fois(4, (i) => R(353 + i * 32, 534, 30, 38, '#a8ffff', 'stroke="#0c2030" stroke-width="7"'));
+  }
   /* Les paliers d'autonomie, gagnés un à un. */
   const paliers = R(1228, 336, 272, 14, 'url(#dg-or)', `rx="4" ${E}`) + fois(4, (i) => { const x = 1238 + i * 64, ht = 52 + i * 40; return R(x, 336 - ht, 58, ht, i < 2 ? '#a24a44' : '#2a4470', `rx="6" ${E}`) + R(x + 5, 341 - ht, 48, 6, '#fff', 'rx="3" opacity=".3"') + T(x + 29, 326, i, 27, '#fff1dc'); }) + emb(1331, 214, 'c', 28);
   function art() {
     const mur = F('M0 0H820L760 640H0Z', '#c05a3a', 'opacity=".16"') + F('M820 0H1600V640H760Z', '#2a80a8', 'opacity=".18"') + L('M820 0L760 640', '#f0cf8a', 3, 'opacity=".25"')
       + fois(3, (i) => R(20, 300 + i * 70, 290, 7, '#ffb48a', 'opacity=".14"') + fois(8, (k) => R(32 + k * 34, 258 + i * 70 + (k * 7 + i * 5) % 15, 22, 42 - (k * 7 + i * 5) % 15, '#ffb48a', 'opacity=".09" rx="3"')))
       + fois(7, (i) => L(`M${1150 + i * 70} 250V640`, '#7fd8ff', 1.5, 'opacity=".12"')) + fois(6, (i) => L(`M1130 ${300 + i * 60}H1600`, '#7fd8ff', 1.5, 'opacity=".12"'));
-    const style = '<style>.dg-t{display:none}@media(max-width:700px){.dg-e{display:none}.dg-t{display:inline}}</style>';
-    return ciel(defs + style + mur + lueur('dg-a', 1340, 240, 260, 220, '#7fd8ff', 0.16) + G(356, 26, paliers, 0.72))
-      + sol(R(0, 215, 800, 45, '#4a2418') + R(800, 215, 800, 45, '#142b48') + R(0, 213, 800, 5, '#e6ad72') + R(800, 213, 800, 5, '#8fc8e8') + `<g class="dg-e">${lueur('dg-s', 800, 130, 380, 130, '#ffe0b0', 0.2)}${etapes}</g><g class="dg-t">${fois(4, (i) => { const x = 600 + i * 104, ht = 60 + i * 40; return R(x, 232 - ht, 92, ht, i < 2 ? '#a24a44' : '#2a4470', `rx="8" ${E}`) + R(x + 8, 240 - ht, 76, 8, '#fff', 'rx="4" opacity=".3"') + T(x + 46, 216, i, 38, '#fff1dc'); }) + emb(750, 98, 'c', 30)}</g>`)
-      + gauche(`<g class="dg-g">${humain()}</g>`) + droite(`<g class="dg-d">${machine()}</g>`)
-      + haut(G(6, -78, humain(), 0.37) + G(236, -78, machine(), 0.37) + fois(6, (i) => { const x = 14 + i * 62; return carte(x, 176, i, 52, 78) + (QUI[i][1] ? emb(x + 13, 270, QUI[i][0], 13) + emb(x + 39, 270, QUI[i][1], 13) : emb(x + 26, 270, QUI[i], 15)); }));
+    const cou = R(166, 396, 26, 44, 'url(#dg-acier)', E);
+    return ciel(defs + mur + lueur('dg-a', 1390, 340, 260, 260, '#7fd8ff', 0.16))
+      + sol(R(0, 215, 800, 45, '#4a2418') + R(800, 215, 800, 45, '#142b48') + R(0, 213, 800, 5, '#e6ad72') + R(800, 213, 800, 5, '#8fc8e8') + lueur('dg-s', 800, 130, 380, 130, '#ffe0b0', 0.2))
+      + gauche(`<g class="dg-g">${G(-765, 40, paliers, 0.7)}${humain()}</g>`) + droite(`<g class="dg-d">${cou}${G(-23, -3, visage(), 0.62)}${G(68, 249, machine(), 0.66)}</g>`)
+      + haut(G(0, 90, humain(), 0.3) + G(274, 90, machine(), 0.3) + G(66, -32, visage(), 0.36));
   }
   DECORS.delegation = { ...DECORS.delegation, art, fond: 'linear-gradient(100deg,#3c1620,#3a1c38 40%,#16254c 62%,#0a3048)' };
 })();

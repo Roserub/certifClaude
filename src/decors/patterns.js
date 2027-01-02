@@ -1,8 +1,8 @@
-/* Workflow, agent ou Skill : le poste d'aiguillage au crépuscule. Un panneau à voie tracée d'avance, un panneau où l'on choisit à chaque arrêt, la mallette Skill. */
+/* Workflow, agent ou Skill : le poste d'aiguillage au crépuscule. Le plan de lignes du bâtiment, le panneau à voie tracée d'avance, le panneau où l'on choisit à chaque arrêt, la mallette Skill. */
 (() => {
   const { ciel, sol, gauche, droite, haut, des, rond, lueur, R, F, L, G, T, fois } = DKIT;
   const lg = (id, s, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${s.map((c, i) => `<stop offset="${(i / (s.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-  const defs = `<defs>${lg('pa-email', ['#1d4a54', '#0b1f2c'])}${lg('pa-cadre', ['#ffe4a8', '#c48a3a', '#6a4418'], 1, 1)}${lg('pa-mat', ['#2a1830', '#9a6a72', '#2a1830'], 1, 0)}${lg('pa-loco', ['#e8644c', '#a8303c', '#5c1830'])}${lg('pa-vitre', ['#fff4c0', '#eaa040'])}${lg('pa-cuir', ['#c8743c', '#8a421e', '#4e2010'])}${lg('pa-acier', ['#e9dcd6', '#7a6a80', '#3a2c48'])}</defs>`;
+  const defs = `<defs>${lg('pa-email', ['#1d4a54', '#0b1f2c'])}${lg('pa-cadre', ['#ffe4a8', '#c48a3a', '#6a4418'], 1, 1)}${lg('pa-mat', ['#2a1830', '#9a6a72', '#2a1830'], 1, 0)}${lg('pa-loco', ['#e8644c', '#a8303c', '#5c1830'])}${lg('pa-vitre', ['#fff4c0', '#eaa040'])}${lg('pa-cuir', ['#c8743c', '#8a421e', '#4e2010'])}${lg('pa-acier', ['#e9dcd6', '#7a6a80', '#3a2c48'])}${lg('pa-boitier', ['#8a5cb4', '#9a74e0', '#c292ff'])}</defs>`;
   const E = 'stroke="#140a1c" stroke-width="3" stroke-linejoin="round"';
   const ombre = (x, y, rx, ry = 10) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#08030c" opacity=".55"/>`;
   const AQ = '#5fe0d2', RO = '#ff7fae', JA = '#ffd166';
@@ -33,23 +33,33 @@
       + fois(5, (i) => R(596 + i * 66, 88, 52, 42, 'url(#pa-vitre)', `rx="8" ${E}`) + L(`M${604 + i * 66} 124l20-28`, '#fff', 4, 'opacity=".55"')) + F('M934 88h20q36 6 52 42h-72Z', 'url(#pa-vitre)', E)
       + R(572, 142, 466, 10, 'url(#pa-cadre)') + R(574, 158, 470, 4, '#ffe4a8', 'opacity=".7"') + L('M590 78H940', '#ffd0bc', 4, 'opacity=".6"') + rond(1030, 166, 9, '#fff2b8', E);
   }
+  /* Le signe du bâtiment : le plan de lignes lumineux. */
+  function plan() {
+    const ligne = (d, c) => L(d, '#2a1418', 34) + L(d, c, 21) + L(d, '#fff', 5, 'opacity=".4"');
+    return F('M590 138l68 38q14 8 14 26V850l-56 30-26-2Z', '#8a3462', E) + R(119, 133, 497, 747, 'url(#pa-boitier)', `rx="30" ${E}`)
+      + R(141, 158, 453, 664, '#08040e', 'rx="20" stroke="#5a2c70" stroke-width="10"') + R(150, 167, 435, 646, 'none', 'rx="13" stroke="#f4d8ff" stroke-width="8"')
+      + ligne('M245 231V770', '#8ffcff') + ligne('M364 231V532L245 644', '#ff9ef8') + ligne('M364 532L490 651V763', '#fff6cf') + ligne('M483 231V343L364 461', '#fff35c')
+      + [[245, 231], [364, 231], [483, 231], [245, 427], [364, 350], [483, 343], [364, 532], [245, 644], [490, 651], [245, 770], [490, 763]].map(([x, y]) => rond(x, y, 30, '#ffe9a0', 'opacity=".28"') + rond(x, y, 20, '#fff8d0', 'stroke="#2a1418" stroke-width="7"')).join('')
+      + F('M284 836H450L478 880H256Z', '#6a2c7a', E) + fois(7, (i) => rond(269 + i * 32.7, 884, 9, '#ffeeb0', 'stroke="#3a1840" stroke-width="5"'));
+  }
   function art() {
     const h = des(4);
-    let loin = lueur('pa-soleil', 800, 600, 760, 320, '#ff9a5a', 0.6);
+    let loin = '';
     for (let x = 0; x < 1600; x += 60) { const t = 30 + h() * 70; loin += R(x, 620 - t, 52, t + 20, '#3a1e46', 'opacity=".55" rx="3"'); }
     /* Les portiques et leurs signaux, au loin. */
     [330, 1180].forEach((x) => { loin += L(`M${x} 640V330M${x + 90} 640V330M${x - 30} 336H${x + 120}M${x} 336l90 56M${x + 90} 336l-90 56`, '#2c1638', 7, 'opacity=".6"') + rond(x + 20, 352, 7, '#ff6a6a', 'opacity=".8"') + rond(x + 70, 352, 7, '#6affb0', 'opacity=".8"'); });
-    loin += fois(4, (i) => L(`M0 ${70 + i * 44}Q800 ${120 + i * 44} 1600 ${60 + i * 44}`, '#d8a0b8', 1.5, 'opacity=".16"'));
-    const applique = L('M1360 0V90', '#140a1c', 6) + F('M1360 86q-48 0-56 40h112q-8-40-56-40Z', '#1d4a54', E) + `<ellipse cx="1360" cy="128" rx="36" ry="6" fill="#fff0bd"/>` + F('M1320 130L1250 340H1470L1400 130Z', '#ffd98a', 'opacity=".1"')
-      + R(1240, 338, 240, 16, 'url(#pa-acier)', `rx="4" ${E}`) + F('M1268 354v30l30-30ZM1452 354v30l-30-30Z', '#3a2c48') + skill(1352, 266);
+    const fils = fois(4, (i) => L(`M0 ${70 + i * 44}Q800 ${120 + i * 44} 1600 ${60 + i * 44}`, '#d8a0b8', 1.5, 'opacity=".16"'));
+    const console_ = R(70, 312, 260, 16, 'url(#pa-acier)', `rx="4" ${E}`) + F('M98 328v26l26-26ZM302 328v26l-26-26Z', '#3a2c48');
     let voies = R(0, 196, 1600, 64, '#1c0f24');
     for (let x = 6; x < 1600; x += 44) voies += F(`M${x} 210h22l-8 44h-22Z`, '#6a4050');
     voies += L('M0 214H1600', '#140a1c', 10) + L('M0 212H1600', 'url(#pa-acier)', 6) + R(0, 212, 1600, 3, '#f0d8d0', 'opacity=".7"') + L('M0 244H1600', '#8a7090', 7);
-    const style = '<style></style>';
-    return ciel(defs + style + loin + lueur('pa-l', 1350, 250, 230, 200, '#ffd08a', 0.3) + applique)
-      + sol(voies + lueur('pa-ph', 1060, 165, 130, 80, '#fff0b0', 0.5) + loco())
-      + gauche(`<g class="pa-g">${workflow}</g>`) + droite(`<g class="pa-d">${agent}</g>`)
-      + haut(G(-6, -46, workflow, 0.5) + G(196, -46, agent, 0.5));
+    const mat = R(110, 520, 22, 130, 'url(#pa-mat)', E) + R(268, 520, 22, 130, 'url(#pa-mat)', E);
+    const rail = R(20, 686, 362, 10, 'url(#pa-cadre)', 'rx="4"');
+    return ciel(defs + lueur('pa-soleil', 800, 600, 760, 320, '#ff9a5a', 0.6) + `<g opacity=".28">${loin}</g>` + fils)
+      + sol(voies)
+      + gauche(`<g class="pa-g">${lueur('pa-l', 200, 290, 190, 100, '#ffd08a', 0.35)}${console_}${skill(200, 252, 0.8)}${G(-28, 278, workflow, 0.62)}${G(176, 278, agent, 0.62)}</g>`)
+      + droite(`<g class="pa-d">${lueur('pa-n', 200, 310, 200, 280, '#d9a0ff', 0.28)}${mat}${G(-38, -2, plan(), 0.62)}${rail}${G(-283, 560, loco(), 0.6)}</g>`)
+      + haut(G(-13, 86, workflow, 0.3) + G(280, 86, agent, 0.3) + G(63, -36, plan(), 0.36));
   }
   DECORS['patterns'] = { ...DECORS['patterns'], art, fond: 'linear-gradient(#150f2e,#3a1c48 40%,#7a3450 68%,#b85a48 80%,#1c0f24)' };
 })();

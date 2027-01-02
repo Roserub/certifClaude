@@ -3,7 +3,7 @@
   const gr = (id, c, x = 0, y = 1) => `<linearGradient id="gf-${id}" x1="0" y1="0" x2="${x}" y2="${y}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
   const bo = (id, c) => `<radialGradient id="gf-${id}" cx=".34" cy=".3" r=".8">${c.map((k, i) => `<stop offset="${[0, .35, 1][i]}" stop-color="${k}"/>`).join('')}</radialGradient>`;
   const U = (id) => `url(#gf-${id})`;
-  const DEFS = () => `<defs>${gr('piste', ['#6e3c22', '#e9b975'])}${gr('acier', ['#5a6290', '#f1f4ff', '#69719c'], 1, 0)}${gr('quille', ['#c9bba6', '#fffaf0', '#a8988a'], 1, 0)}${gr('ecran', ['#1a2e60', '#080e28'])}${gr('caisse', ['#5a2a8a', '#1e0c3c'])}${bo('boule', ['#d8feff', '#2fc9d0', '#0b3a55'])}${bo('rouge', ['#ffd0d6', '#e83e5c', '#4e0a24'])}</defs>`;
+  const DEFS = () => `<defs>${gr('piste', ['#6e3c22', '#e9b975'])}${gr('acier', ['#5a6290', '#f1f4ff', '#69719c'], 1, 0)}${gr('quille', ['#c9bba6', '#fffaf0', '#a8988a'], 1, 0)}${gr('ecran', ['#1a2e60', '#080e28'])}${gr('caisse', ['#5a2a8a', '#1e0c3c'])}${bo('boule', ['#d8feff', '#2fc9d0', '#0b3a55'])}${bo('rouge', ['#ffd0d6', '#e83e5c', '#4e0a24'])}${bo('rose', ['#ffe8f4', '#ff8fd0', '#8a2460'])}</defs>`;
   const ct = (e = 3) => `stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"`;
   const CY = '#4be3df', RO = '#ff4f9a', RG = '#ff3f62', JA = '#ffe45c';
   const ombre = (x, y, rx, ry = 14, o = .55) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#06020f" opacity="${o}"/>`;
@@ -31,7 +31,7 @@
       + [[170, -170], [230, -170], [200, -164], [148, -152], [252, -152], [180, -146], [220, -146], [200, -132]].map(([a, b]) => quille(a, b, .78)).join('')
       + F(`M${x(-1, Y0, 46)} ${Y0}L${x(-1, Y1, 30)} ${Y1}H${x(1, Y1, 30)}L${x(1, Y0, 46)} ${Y0}Z`, '#170929', ct(4.5))
       + F(`M${x(-1, Y0)} ${Y0}L${x(-1, Y1)} ${Y1}H${x(1, Y1)}L${x(1, Y0)} ${Y0}Z`, U('piste'), ct(3.5)) + planches
-      + [-3, -2, -1, 0, 1, 2, 3].map((i) => F(`M${200 + i * 30} ${420 + Math.abs(i) * 24}l10 34h-20Z`, '#8a2a4a', 'opacity=".85"')).join('') + F('M182 -10L200 -40L150 660H96Z', '#fff', 'opacity=".07"')
+      + [486, 398, 310].map((y) => L(`M166 ${y + 30}L200 ${y - 12}L234 ${y + 30}`, ENCRE, 13)).join('') + F('M182 -10L200 -40L150 660H96Z', '#fff', 'opacity=".07"')
       + R(124, -132, 152, 14, U('acier'), `rx="4" ${ct(3)}`)
       + bumper(-1) + bumper(1)
       /* la trajectoire : l'écart (rouge), le choc, le retour dans l'axe (cyan) */
@@ -39,7 +39,12 @@
       + L(`M${xr - 26} 206C236 130 206 40 200 -96`, ENCRE, 16, 'stroke-dasharray="6 22"') + L(`M${xr - 26} 206C236 130 206 40 200 -96`, '#8dfffb', 9, 'stroke-dasharray="6 22"') + F('M188 -86L200 -116L214 -88Z', '#8dfffb', ct(2.5))
       + lueur('gf-choc', xr + 24, 244, 90, 90, JA, .9)
       + [-100, -60, -20, 25, 70, 110].map((a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return L(`M${(xr + 26 + c * 38).toFixed(0)} ${(244 + s * 38).toFixed(0)}l${(c * 30).toFixed(0)} ${(s * 30).toFixed(0)}`, ENCRE, 13) + L(`M${(xr + 26 + c * 38).toFixed(0)} ${(244 + s * 38).toFixed(0)}l${(c * 30).toFixed(0)} ${(s * 30).toFixed(0)}`, JA, 7); }).join('')
-      + boule(xr - 10, 252, 40, 'rouge') + boule(194, 590, 56, 'boule');
+      + boule(xr - 10, 252, 40, 'rouge') + boule(194, 590, 56, 'rose');
+  }
+  /* L'enseigne « STRIKE » du bâtiment : cadre rose, lettres jaunes. */
+  function enseigne() {
+    return R(46, -300, 308, 92, '#0d0418', `rx="8" ${ct(5)}`) + lueur('gf-st', 200, -254, 220, 90, RO, .45) + R(58, -289, 284, 70, 'none', 'rx="6" stroke="#ff8fe8" stroke-width="8"')
+      + T(200, -231, 'STRIKE', 66, '#fff6b8', `letter-spacing="3" stroke="${ENCRE}" stroke-width="6" paint-order="stroke"`);
   }
   /* Le tableau de contrôle : le coup droit passe, le rebond passe, l'abus est arrêté. */
   function tableau() {
@@ -51,13 +56,6 @@
       + [254, 358].map((y) => rond(322, y, 23, '#2faa6a', ct(3)) + L(`M311 ${y}l8 9 15-17`, '#fff', 6)).join('') + rond(322, 462, 23, '#e83e5c', ct(3)) + L('M312 452l20 20m0-20l-20 20', '#fff', 6)
       + F('M50 186H160L90 520H42Z', '#fff', 'opacity=".045"');
   }
-  /* Le retour des boules : trois contrôles à la suite, la rouge reste au dernier. */
-  function retour() {
-    const porte = (x, c, ouverte) => R(x - 40, 84, 14, 110, U('acier'), ct(3)) + R(x + 26, 84, 14, 110, U('acier'), ct(3)) + R(x - 48, 62, 96, 28, U('caisse'), `rx="9" ${ct(3.5)}`) + neon(`M${x - 30} 76h60`, c, 5) + (ouverte ? R(x - 26, 90, 52, 18, U('acier'), ct(2.5)) : R(x - 26, 92, 52, 98, RG, 'opacity=".28"') + fois(4, (i) => neon(`M${x - 24} ${112 + i * 24}h48`, RG, 4)));
-    return ombre(800, 228, 400, 12) + [470, 640, 800, 960, 1130].map((x) => R(x - 8, 190, 16, 36, U('acier'), ct(2.5))).join('') + R(430, 180, 740, 18, U('acier'), `rx="9" ${ct(3)}`)
-      + R(404, 120, 50, 82, U('caisse'), `rx="14" ${ct(3.5)}`) + R(1150, 120, 50, 82, U('caisse'), `rx="14" ${ct(3.5)}`)
-      + porte(610, CY, true) + porte(790, CY, true) + porte(970, RG, false) + boule(516, 153, 28, 'boule') + boule(700, 153, 28, 'boule') + boule(878, 153, 28, 'rouge') + boule(1080, 153, 28, 'boule');
-  }
   function art() {
     const h = des(631);
     const css = '<style>.d-garde-fous .d-d{overflow:visible}</style>';
@@ -66,10 +64,10 @@
       + fois(34, () => rond(h() * 1600, 30 + h() * 300, 1 + h() * 2.5, [RO, CY, JA][Math.floor(h() * 3)], 'opacity=".4"'));
     const parquet = R(0, 140, 1600, 120, '#170a2e') + neon('M0 142H1600', '#8a4bd8', 3) + fois(17, (i) => L(`M${i * 100} 146L${800 + (i * 100 - 800) * 1.5} 260`, '#3a1d66', 2));
     return ciel(css + DEFS() + lueur('gf-l1', 1440, 260, 340, 320, RO, .3) + lueur('gf-l2', 150, 520, 360, 300, CY, .18) + salle)
-      + sol(DEFS() + parquet + '<style>@media(max-width:700px){.gf-s{transform:translate(264px,66px) scale(.67)}}</style>' + `<g class="gf-s">${retour()}</g>`)
+      + sol(DEFS() + parquet)
       + gauche(DEFS() + `<g class="gf-g">${tableau()}</g>`)
-      + droite(DEFS() + lueur('gf-d', 200, 220, 260, 460, CY, .14) + `<g class="gf-r">${G(-26, 0, piste())}</g>`)
-      + haut(DEFS() + lueur('gf-h', 195, 150, 190, 150, RO, .22) + G(210, 101, piste(), .27) + G(-4, -31, tableau(), .47));
+      + droite(DEFS() + lueur('gf-d', 200, 220, 260, 460, CY, .14) + `<g class="gf-r">${G(-4, 74, piste(), .89)}${G(-26, 0, enseigne())}</g>`)
+      + haut(DEFS() + lueur('gf-h', 195, 150, 190, 150, RO, .22) + G(210, 101, piste(), .27) + G(210, 101, enseigne(), .27) + G(-4, -31, tableau(), .47));
   }
   DECORS['garde-fous'] = { ...DECORS['garde-fous'], art, fond: 'linear-gradient(#0d0724,#24104a 44%,#451652 74%,#0d0518)' };
 })();

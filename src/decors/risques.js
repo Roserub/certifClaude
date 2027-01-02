@@ -20,20 +20,35 @@
     for (let y = top + 16 * k; y < sol_ - 60 * k; y += 46 * k) r += F(`M${n(x - w)} ${n(y + 18 * k)}L${n(x + w)} ${n(y)}v${n(15 * k)}L${n(x - w)} ${n(y + 33 * k)}z`, '#fff0d2', 'opacity=".88"');
     return r + R(x - w * .55, top, w * .35, h, '#fff', 'opacity=".25"') + F(`M${x - 32 * k} ${sol_ + 4}l${12 * k} ${-34 * k}h${40 * k}l${12 * k} ${34 * k}z`, U('or'), K) + R(x - 24 * k, fil - 2 * k, 48 * k, 13 * k, U('or'), `rx="${3 * k}" ${K}`) + R(x - 18 * k, fil - 12 * k, 36 * k, 8 * k, U('bois'), K) + R(x - 18 * k, top - 8 * k, 36 * k, 13 * k, U('or'), `rx="${4 * k}" ${K}`) + C(x, top - 22 * k, 14 * k, U('or'), K) + L(`M${x} ${top - 34 * k}v${-26 * k}`, '#e8cfa8', 3 * k) + F(`M${x} ${top - 60 * k}q${-s * 22 * k} ${-2 * k} ${-s * 42 * k} ${10 * k}q${s * 22 * k} ${-2 * k} ${s * 42 * k} ${10 * k}z`, '#ffc64a', K);
   }
-  /* La grande scène : fil tendu entre deux mâts, filet dessous, et le balancier seul, posé en équilibre. */
-  function fil(x0, x1, top, y, yf, sol_, k) {
-    const m = (x0 + x1) / 2, cr = 20 * k, l = x1 - x0;
-    const filet = (() => { const q = (t, y0, c) => [x0 + l * t, y0 + 4 * t * (1 - t) * c], N = 16; let s = '';
-      const haut_ = (t) => q(t, yf, 42 * k), bas = (t) => q(t, yf + 8 * k, 96 * k), pt = (p) => `${n(p[0])} ${n(p[1])}`;
-      for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N; s += `M${pt(haut_(a))}L${pt(bas(b))}M${pt(haut_(b))}L${pt(bas(a))}`; }
-      return F(`M${x0} ${yf}Q${m} ${yf + 84 * k} ${x1} ${yf}L${x1} ${yf + 8 * k}Q${m} ${yf + 200 * k} ${x0} ${yf + 8 * k}z`, '#1c0410', 'opacity=".28"') + L(s, '#ffe6c4', 1.8 * k, 'opacity=".8"') + L(`M${x0} ${yf}Q${m} ${yf + 84 * k} ${x1} ${yf}`, U('or'), 8 * k) + L(`M${x0} ${yf + 8 * k}Q${m} ${yf + 200 * k} ${x1} ${yf + 8 * k}`, '#ffe6c4', 4 * k); })();
-    /* Le balancier : une perche d'acier, son manchon posé sur le fil, deux charges pendues. */
-    const e = l * .29, py = y + cr - 30 * k, bout = (s) => [m + s * e, py + s * 9 * k];
-    const charge = (s) => { const [x, yy] = bout(s); return L(`M${x} ${yy}v${34 * k}`, '#ffe6c4', 3 * k) + G(x, yy + 62 * k, E(0, 0, 25 * k, 29 * k, U('poids'), K) + R(-9 * k, -36 * k, 18 * k, 10 * k, U('or'), K) + E(-9 * k, -10 * k, 6 * k, 9 * k, '#fff', 'opacity=".35"')) + C(x, yy, 9 * k, U('or'), K); };
-    return mat(x0, top, y, sol_, -1, k) + mat(x1, top, y, sol_, 1, k) + filet
-      + L(`M${x0} ${y}Q${m} ${y + cr * 2} ${x1} ${y}`, ENCRE, 9 * k) + L(`M${x0} ${y}Q${m} ${y + cr * 2} ${x1} ${y}`, U('or'), 5 * k)
-      + F(`M${m} ${py - 4 * k}l${-22 * k} ${34 * k}h${44 * k}z`, U('or'), K) + L(`M${bout(-1.12).join(' ')}L${bout(1.12).join(' ')}`, ENCRE, 13 * k) + L(`M${bout(-1.12).join(' ')}L${bout(1.12).join(' ')}`, '#e4e0f4', 7 * k) + R(m - 17 * k, py - 10 * k, 34 * k, 20 * k, U('b'), `rx="${5 * k}" ${K}`)
-      + charge(-1) + charge(1);
+  /* Le signe du bâtiment : l'équilibriste au chapeau pointu, son balancier, le fil jaune ; dessous le filet (les contrôles) et les pointes (le risque). */
+  const membre = (d, c, e) => L(d, ENCRE, e + 7) + L(d, c, e);
+  const etoile = (x, y, r, c) => F(Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5, q = i % 2 ? r * .45 : r; return `${i ? 'L' : 'M'}${n(x + q * Math.sin(a))} ${n(y - q * Math.cos(a))}`; }).join('') + 'z', c, K);
+  function artiste() {
+    return etoile(70, 82, 19, '#ff9fe8') + etoile(332, 66, 19, '#8ffcff')
+      /* jambes, l'une devant l'autre sur le fil, chaussons */
+      + membre('M184 262L172 318L180 372', '#d9c4ff', 23) + membre('M216 262L232 316L214 374', '#eadcff', 23)
+      + F('M158 374q4-16 24-12l14 6q4 12-8 14l-24 1q-8-2-6-9z', '#ef5268', K) + F('M194 378q4-18 24-14l14 5q6 14-8 16l-24 1q-8-1-6-8z', '#ef5268', K)
+      /* veste */
+      + F('M160 148q40-16 80 0l10 118q-50 16-100 0z', U('b'), K) + L('M154 258q46 14 92 0', '#ffd9e2', 6) + F('M172 142l28 24 28-24-10-6h-36z', '#fff0d2', K) + R(180, 178, 40, 62, '#17040c', `rx="6" ${K}`) + R(185, 183, 30, 52, '#ffd877', 'rx="3"') + L('M200 183v52', '#a8641c', 3)
+      /* tête : joues, yeux, sourire, mèches ; chapeau pointu à pompon */
+      + R(188, 124, 24, 22, '#f5c39a', K) + C(200, 100, 40, '#ffdcb6', K) + L('M164 90q-8 12-4 26M236 90q8 12 4 26', '#7a3a1c', 9) + C(186, 102, 5, ENCRE) + C(214, 102, 5, ENCRE) + C(187.5, 100, 1.6, '#fff') + C(215.5, 100, 1.6, '#fff') + C(174, 114, 7, '#ff7a90', 'opacity=".6"') + C(226, 114, 7, '#ff7a90', 'opacity=".6"') + L('M188 118q12 11 24 0', '#8a1c30', 4.5)
+      + F('M158 82L200 -14L242 82q-42-16-84 0z', '#fff3c8', K) + F('M164 68q36-14 72 0l6 14q-42-16-84 0z', '#ef5268', K) + C(200, 44, 6, '#43c2bd') + C(200, -20, 15, '#ffe04a', K)
+      /* bras pliés et mains refermées sur la perche */
+      + membre('M166 162L138 200L106 212', '#ef5268', 20) + membre('M234 162L262 200L294 212', '#ef5268', 20)
+      + membre('M30 214H370', '#7ff3fa', 11) + C(28, 214, 19, '#ffd93a', K) + C(372, 214, 19, '#ffd93a', K) + C(22, 208, 5, '#fff', 'opacity=".8"') + C(366, 208, 5, '#fff', 'opacity=".8"')
+      + C(106, 214, 14, '#ffdcb6', K) + C(294, 214, 14, '#ffdcb6', K);
+  }
+  /* La scène complète : deux mâts, le fil, l'artiste ; « bas » est le pied des mâts. */
+  function fil(bas) {
+    const yf = 424, tendu = 'M50 374Q200 392 350 374';
+    let s = mat(50, 350, 374, bas, -.5, .85) + mat(350, 350, 374, bas, .5, .85);
+    if (bas > 600) {
+      const q = (t, y0, c) => `${n(62 + 276 * t)} ${n(y0 + 4 * t * (1 - t) * c)}`;
+      let maille = ''; for (let i = 0; i < 14; i++) { const a = i / 14, b = (i + 1) / 14; maille += `M${q(a, yf, 24)}L${q(b, yf + 8, 66)}M${q(b, yf, 24)}L${q(a, yf + 8, 66)}`; }
+      s += F(`M108 ${bas}l30-100 28 100zM162 ${bas}l36-136 36 136zM230 ${bas}l30-104 30 104z`, '#ff9fc4', K)
+        + L(maille, '#ffe6c4', 2.2) + L(`M62 ${yf}Q200 ${yf + 48} 338 ${yf}`, U('or'), 8) + L(`M62 ${yf + 8}Q200 ${yf + 140} 338 ${yf + 8}`, '#ffe6c4', 4);
+    }
+    return s + L(tendu, ENCRE, 13) + L(tendu, '#ffd93a', 8) + artiste();
   }
   const COUL = ['#3f9e7c', '#dfb23e', '#e4773a', '#cc2b48'];
   /* La matrice probabilité x impact, panneau de foire à ampoules. */
@@ -46,22 +61,16 @@
       + fois(9, (i) => C(48 + i * 38, i === 0 || i === 8 ? 140 : i === 1 || i === 7 ? 118 : 107, 6, '#fff3bd', K)) + fois(6, (i) => C(34, 190 + i * 52, 5, '#fff3bd') + C(366, 190 + i * 52, 5, '#fff3bd'));
     return s + R(16, 466, 368, 20, U('bois'), `rx="6" ${K}`);
   }
-  /* La liste ordonnée : trois marches, trois charges de taille décroissante. */
-  function podium() {
-    const bloc = (x, h, t) => R(x, 228 - h, 120, h, U('b'), K) + F(`M${x} ${228 - h}l16-16h120l-16 16z`, '#ff8b98', K) + F(`M${x + 120} ${228 - h}l16-16v${h}l-16 16z`, '#6a0c28', K) + R(x + 8, 228 - h + 8, 104, 8, U('or'), 'rx="3"') + T(x + 60, 228 - h / 2 + 20, t, 40, '#fff0d2');
-    const kg = (x, y, k) => G(x, y, L('M-14-62a14 14 0 0 1 28 0', U('or'), 8) + F('M-26-60H26L40 0H-40z', U('poids'), K) + L('M-19-50l-9 40', '#fff', 5, 'opacity=".3"'), k);
-    return E(800, 232, 260, 14, '#14040c', 'opacity=".55"') + bloc(612, 68, '2') + bloc(732, 104, '1') + bloc(852, 46, '3') + kg(672, 154, .85) + kg(792, 118, 1.15) + kg(912, 176, .6);
-  }
   function art() {
     const toile = R(-200, -40, 2000, 700, U('toile')) + fois(17, (i) => F(`M800 -260L${-620 + i * 174} 700h87z`, '#f07a5c', 'opacity=".13"'))
       + K_('pc', E(1420, 300, 330, 380, U('l')));
     const feston = K_('pc', fois(5, (i) => L(`M${400 + i * 200} -4q100 44 200 0`, U('or'), 6) + fois(4, (j) => F(`M${432 + i * 200 + j * 40} ${[12, 22, 22, 12][j]}h24l-12 26z`, ['#ffc64a', '#fff0d2', '#43c2bd', '#ef5268'][j], K))));
     const piste = E(800, 300, 900, 120, '#b9743e') + E(800, 312, 860, 108, '#8a4a2c') + E(800, 200, 420, 60, U('l')) + L('M-40 214Q800 150 1640 214', U('or'), 7);
-    return ciel(DEFS() + CSS + toile + feston + K_('po', fil(1135, 1440, 70, 190, 280, 405, .8)))
-      + sol(piste + G(800, 228, G(-800, -228, podium()), .84))
-      + gauche(K_('g', E(200, 330, 250, 280, U('l')) + matrice()))
-      + droite(K_('d', E(200, 616, 210, 30, '#14040c', 'opacity=".35"') + fil(48, 340, -110, 200, 390, 610, 1.2)))
-      + haut(E(195, 150, 210, 160, U('l')) + fil(46, 344, 70, 126, 188, 276, .85));
+    return ciel(DEFS() + CSS + toile + feston)
+      + sol(piste)
+      + gauche(K_('g', E(200, 440, 240, 250, U('l')) + G(36, 182, matrice(), .82)))
+      + droite(K_('d', E(200, 672, 190, 22, '#14040c', 'opacity=".35"') + G(0, 20, fil(650))))
+      + haut(E(195, 150, 210, 160, U('l')) + G(75, 22, fil(450), .6));
   }
 
   DECORS['risques'] = { ...DECORS['risques'], art, fond: 'linear-gradient(#22081a,#4c0f28 46%,#73292c 76%,#1c0810)' };

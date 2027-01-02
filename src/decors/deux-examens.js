@@ -32,12 +32,6 @@
     + L('M145 0V462M0 150H290M0 306H290', '#5a3a72', 13) + L('M142 4V462M0 146H290M0 302H290', '#b494cc', 3, 'opacity=".7"')
     + R(-36, 470, 362, 22, `url(#${p}bois)`, `rx="4" ${K}`);
   const lampe = (p, x, y, s = 1) => G(x, y, ombre(0, 2, 40, 7) + F('M-28 0q28-16 56 0z', `url(#${p}or)`, K) + L('M0-8V-96q0-22 30-26', '#e0a440', 8) + F('M10-140q36-24 66 10l-10 26-60-6z', `url(#${p}vert)`, K) + `<ellipse cx="38" cy="-106" rx="30" ry="6" fill="#fff0b0" transform="rotate(6 38 -106)"/>` + F('M12-104L-30 0H120L66-100z', '#ffd98a', 'opacity=".13"'), s);
-  /* Table d'élève vue de trois quarts. */
-  function table(p, x, y, s) {
-    return G(x, y, ombre(0, 112, 130, 14) + R(-46, -34, 92, 24, `url(#${p}bois)`, `rx="8" ${K}`) + R(-38, -14, 9, 40, '#3a1d12') + R(29, -14, 9, 40, '#3a1d12')
-      + R(-96, 30, 13, 82, '#3a1d12', K) + R(83, 30, 13, 82, '#3a1d12', K) + F('M-92 0H92L120 36H-120z', `url(#${p}bois)`, K) + R(-120, 36, 240, 13, '#5a2f1c', K) + L('M-88 4H88', '#f0bc80', 3, 'opacity=".7"')
-      + F('M-46 6H16L24 32H-52z', `url(#${p}papier)`, K) + L('M-36 13h40M-38 19h46M-40 25h32', '#7a63ab', 2.5) + L('M36 28l36-18', '#f0b23c', 6) + L('M72 10l7-4', ENCRE, 4), s);
-  }
   /* Premier plan à gauche : le bureau, la copie à cocher, la lampe, la toque posée. */
   const bureau = (p) => ombre(190, 668, 220, 18) + R(34, 500, 24, 166, '#3a1d12', K) + R(316, 500, 24, 166, '#3a1d12', K) + R(52, 508, 268, 66, `url(#${p}bois)`, K) + R(140, 528, 92, 12, `url(#${p}or)`, 'rx="6"')
     + F('M26 420H354L378 492H2z', `url(#${p}bois)`, K) + R(2, 492, 376, 20, '#5a2f1c', `rx="3" ${K}`) + L('M30 426H350', '#f0bc80', 4, 'opacity=".7"')
@@ -46,23 +40,28 @@
     + lampe(p, 268, 450, 1.05)
     /* la toque, à sa taille */
     + G(46, 416, ombre(16, 14, 44, 7) + F('M-8-4v18q24 12 48 0V-4z', '#241650', K) + F('M-36-8L16-30L68-8L16 14z', '#3a2a74', K) + L('M16-8L54 0v26', '#ffc64a', 4) + F('M48 24h12l3 16H45z', '#ffc64a', K), .9);
+  /* Le signe du bâtiment : la toque au néon, le fronton et son horloge. */
+  const toque = (p) => F('M-52 6v44q52 14 104 0V6z', '#a88aff', K) + F('M-128 0L0-52L128 0L0 52z', '#2f9fc4', K) + L('M-116 0L0-46L116 0L0 46z', '#8ff8ff', 8)
+    + rond(0, -2, 13, '#3a2a74', 'stroke="#ffe45c" stroke-width="7"') + L('M10 0L88 20V66', '#ffe45c', 8) + F('M74 64h28l-5 42h-18z', '#ff9fe6', K);
+  const fronton = (p) => F('M-178 62L0-66L178 62z', '#d9806a', K) + L('M-160 52L0-62L160 52z', '#ffe0a0', 7) + R(-190, 58, 380, 18, '#8a4a92', `rx="4" ${K}`)
+    + G(0, 12, rond(0, 0, 43, '#5a2f1c', K) + rond(0, 0, 36, '#ffe45c', K) + fois(12, (i) => L('M0-31v6', '#5a3a10', 3, `transform="rotate(${i * 30})"`)) + T(0, 22, '120', 16, '#3a2460') + L('M0 0V-25M0 0L19-11', ENCRE, 6));
   function art() {
         const css = '<style>.d-deux-examens .d-art .d-g,.d-deux-examens .d-art .d-d{overflow:visible}</style>';
     const salle = defs('dx-s') + `<defs>${lg('dx-sol', ['#6a3a38', '#2c1224'])}${lg('dx-lam', ['#5a3668', '#341c48'])}</defs>`
       + R(0, 52, 1600, 50, 'url(#dx-lam)') + R(0, 48, 1600, 8, '#a87ab4') + fois(21, (i) => R(i * 80 + 8, 64, 64, 28, 'none', 'stroke="#8a5c9c" stroke-width="2.5" rx="3"'))
       + R(0, 100, 1600, 160, 'url(#dx-sol)') + R(0, 100, 1600, 4, '#c98a6a')
       + fois(23, (i) => L(`M${800 + (i - 11) * 74} 104L${800 + (i - 11) * 150} 260`, '#1c0a14', 2.5, 'opacity=".6"')) + L('M0 132H1600M0 180H1600', '#1c0a14', 1.5, 'opacity=".4"')
-      + lueur('dx-lu', 800, 170, 520, 100, '#ffd28a', .3) + [590, 800, 1010].map((x) => table('dx-s', x, 112, .82)).join('');
-    const g = css + defs('dx-g') + '<g class="dx-g">' + G(52, -170, fenetre('dx-g')) + F('M50 322L300 322L400 668H70z', '#b9a8ff', 'opacity=".06"') + lueur('dx-gl', 290, 370, 190, 180, '#ffd98a', .4) + bureau('dx-g') + '</g>';
+      + lueur('dx-lu', 800, 170, 520, 100, '#ffd28a', .3);
+    const g = css + defs('dx-g') + '<g class="dx-g">' + G(112, 148, fenetre('dx-g'), .54) + F('M50 422L300 422L400 668H70z', '#b9a8ff', 'opacity=".06"') + lueur('dx-gl', 290, 370, 190, 180, '#ffd98a', .4) + bureau('dx-g') + '</g>';
     /* À droite : l'horloge, le tableau des deux sujets, le bureau du surveillant avec les copies. */
     const pupitre = ombre(190, 668, 210, 18) + F('M44 470H336L352 664H28z', 'url(#dx-dboisv)', K) + R(72, 498, 236, 134, 'none', 'stroke="#f0bc80" stroke-width="3" rx="6" opacity=".5"')
       + R(140, 552, 100, 14, 'url(#dx-dor)', 'rx="7"') + L('M72 606H308', '#5a2f1c', 3) + R(20, 452, 340, 24, 'url(#dx-dbois)', `rx="5" ${K}`)
       + fois(6, (i) => R(74 + (i % 2) * 5, 441 - i * 9, 122, 11, 'url(#dx-dpapier)', `rx="2" ${K}`)) + L('M92 392h70', '#6a54a0', 4)
       + F('M244 452v-44q0-8 8-8h34q8 0 8 8v44z', 'url(#dx-da)', K) + L('M256 400l-6-38M270 400v-46M282 400l10-36', '#f4b93c', 6) + rond(252, 360, 4, '#e98aa8');
-    const d = defs('dx-d') + '<g class="dx-hor">' + L('M170-480V-400', '#e0a440', 6) + lueur('dx-h', 170, -310, 190, 190, '#ffd98a', .3) + G(170, -310, horloge('dx-d', 84)) + '</g>'
-      + '<g class="dx-tab">' + lueur('dx-t', 180, 20, 340, 320, '#ffd9a8', .22) + G(-40, -160, tableau('dx-d')) + '</g><g class="dx-bu">' + pupitre + '</g>';
+    const d = defs('dx-d') + '<g transform="translate(20 69) scale(0.9)"><g class="dx-fr">' + lueur('dx-h', 190, -130, 220, 200, '#ffd98a', .3) + G(190, -110, fronton('dx-d')) + G(190, -246, toque('dx-d'), 1.02) + '</g>'
+      + '<g class="dx-tab">' + lueur('dx-t', 190, 160, 320, 260, '#ffd9a8', .18) + G(-20, -30, tableau('dx-d'), 1) + '</g><g class="dx-bu">' + pupitre + '</g></g>';
     const tel = defs('dx-t') + lueur('dx-tl', 214, 140, 220, 180, '#ffd98a', .3)
-      + G(112, 26, tableau('dx-t'), .62) + G(56, 140, horloge('dx-t', 80), .46) + L('M56 0V96', '#e0a440', 4)
+      + G(112, 26, tableau('dx-t'), .62) + G(56, 72, toque('dx-t'), .4) + G(56, 172, horloge('dx-t', 80), .46)
       + R(10, 272, 370, 6, '#a87ab4', 'rx="3"');
     return ciel('') + sol(salle) + gauche(g) + droite(d) + haut(tel);
   }
