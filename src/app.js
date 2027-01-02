@@ -508,11 +508,11 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
-/* En bas d'une leçon, les cours que sa vidéo conseille, chacun montré par son bâtiment : allumé s'il est fini, au clair de lune sinon. */
+/* En bas d'une leçon, les cours que sa vidéo conseille, en cartes comme à la fin de la vidéo : la vignette du cours visé et les couleurs de sa salle. */
 function plusLoin(id) {
-  const blocs = (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs), cites = blocs.flatMap((b) => (b.t === 'plusloin' ? b.items.map((x) => x.vers) : b.t === 'renvoi' ? [b.vers] : []));
-  const l = [...new Set(cites)].filter((m) => m !== id && D.mods[m] && LECONS_BAT[m]); if (!l.length) return '';
-  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt="" decoding="sync"></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
+  const quoi = {}; for (const b of (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs)) for (const x of b.t === 'plusloin' ? b.items : b.t === 'renvoi' ? [b] : []) quoi[x.vers] ||= x.quoi || '';
+  const l = Object.keys(quoi).filter((m) => m !== id && D.mods[m] && AFFICHE.url(m)); if (!l.length) return '';
+  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean), c = AFFICHE.couleurs(m); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''} style="--h:${c.h};--m:${c.m};--o:${c.o}"><img src="${AFFICHE.url(m)}" width="320" height="200" alt="" loading="lazy"><span>${quoi[m] ? `<small>${e(quoi[m])}</small>` : ''}<b>${e(D.mods[m].t)}</b></span>${fini ? '<i>Fait</i>' : ''}</a>`; }).join('')}</div></section>`;
 }
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();

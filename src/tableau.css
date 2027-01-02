@@ -106,20 +106,19 @@
 .meubles .a-bas .piece{width:min(30%,180px)}
 /* En haut d'une leçon : son bâtiment devant le ciel du soir, posé sur le trottoir. */
 .bati-t{display:flex;justify-content:center;align-items:flex-end;width:clamp(230px,24vw,340px);height:290px;padding:12px 14px 20px;border-radius:18px;box-shadow:0 14px 40px -14px #000,inset 0 0 0 1px #ffffff1a}
-.bati-t,.plus-loin a>span{background:linear-gradient(#0f0826 0 0) 0 100%/100% 20px no-repeat,linear-gradient(#c98a26 0 0) 0 calc(100% - 20px)/100% 2px no-repeat,
+.bati-t{background:linear-gradient(#0f0826 0 0) 0 100%/100% 20px no-repeat,linear-gradient(#c98a26 0 0) 0 calc(100% - 20px)/100% 2px no-repeat,
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' fill='%23241048' opacity='.85'%3E%3Cpath d='M0 64V34h22v10h14V18h26v30h16V30h12v-8h8v8h12v18h18V8h20v38h16V26h30v20h14V36h20v10h12V34z'/%3E%3C/svg%3E") 0 calc(100% - 22px)/240px 64px repeat-x,
   radial-gradient(1px 1px at 18% 16%,#fff9,transparent),radial-gradient(1px 1px at 72% 9%,#fff8,transparent),radial-gradient(1.5px 1.5px at 86% 30%,#fff6,transparent),radial-gradient(1px 1px at 38% 8%,#fff7,transparent),radial-gradient(1px 1px at 8% 42%,#fff5,transparent),
   linear-gradient(#150c36,#34186a 45%,#72307c 76%,#c85a78)}
-/* En bas d'une leçon : les cours conseillés par sa vidéo, une petite rue de bâtiments. Un cours fini est cerclé de lumière. */
-.plus-loin{margin:2.8rem 0 1.6rem}.plus-loin h2{margin:0 0 1rem}.plus-loin>div{display:flex;gap:clamp(.5rem,2vw,1.4rem)}
-.plus-loin a{flex:1 1 0;min-width:0;max-width:16rem;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:#1b0d38;color:var(--ink);text-decoration:none;box-shadow:0 14px 34px -16px #000,0 0 0 1px #ffffff1f;transition:translate .2s}
-.plus-loin a.fini{box-shadow:0 0 0 2px var(--lampe),0 0 26px -2px rgb(255 160 90/.55)}
-/* Le survol soulève sans dorer : le cercle doré veut dire « fini ». */
-@media(hover:hover){.plus-loin a:hover{translate:0 -4px}.plus-loin a:not(.fini):hover{box-shadow:0 18px 38px -16px #000,0 0 0 2px var(--violet)}}
-.plus-loin a>span{display:flex;justify-content:center;align-items:flex-end;height:230px;padding:10px 8px 20px}.plus-loin img{max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;min-height:0}
-.plus-loin b{padding:.65rem .6rem .75rem;text-align:center;font-size:var(--t3);line-height:1.25;overflow-wrap:break-word}
-@media(max-width:700px){.plus-loin a>span{height:150px;padding-inline:4px}.plus-loin b{padding-inline:.3rem;font-size:var(--t1)}}
-@media print{.plus-loin a>span{display:none}}
+/* En bas d'une leçon : les cours conseillés par sa vidéo, en cartes comme à la fin de la vidéo. Vignette et couleurs (--h --m --o) sont celles du cours visé. */
+.plus-loin{margin:2.8rem 0 1.6rem}.plus-loin h2{margin:0 0 1rem}.plus-loin>div{display:flex;gap:clamp(.6rem,2vw,1.2rem)}
+.plus-loin a{position:relative;flex:1 1 0;min-width:0;max-width:18rem;display:flex;flex-direction:column;padding:7px;border:3px solid color-mix(in srgb,var(--o) 75%,#fff);border-radius:17px;background:linear-gradient(var(--m),var(--h));color:#fffaf0;text-decoration:none;box-shadow:0 14px 34px -16px #000;transition:translate .2s}
+@media(hover:hover){.plus-loin a:hover{translate:0 -4px}}
+.plus-loin img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:11px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--o) 70%,transparent)}
+.plus-loin a>span{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.25rem;padding:.6rem .35rem .4rem;text-align:center}.plus-loin small{color:color-mix(in srgb,var(--o) 60%,#fff);font-size:var(--t1);font-weight:700}.plus-loin b{font-size:var(--t3);line-height:1.25;overflow-wrap:break-word}
+.plus-loin i{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:.4rem;padding:.2rem .65rem;border-radius:999px;background:#0e081f;font-style:normal;font-size:var(--t1);font-weight:700}.plus-loin i::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#5dffad;box-shadow:0 0 8px 1px #5dffad}
+@media(max-width:700px){.plus-loin>div{flex-direction:column}.plus-loin a{flex:none;max-width:none;flex-direction:row;align-items:center;gap:.7rem}.plus-loin img{width:42%;flex:none}.plus-loin a>span{padding:0 .2rem 0 0;text-align:left}.plus-loin i{right:auto;left:14px}}
+@media print{.plus-loin img{display:none}}
 .bati-t img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
 @media(max-width:700px){.tete .bati-t{order:-1;width:100%;height:210px}}
 /* Dans la pièce, le bâtiment est au mur, dans le cadre doré de l'hôtel, à côté de l'enseigne. */

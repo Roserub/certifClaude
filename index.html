@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1b5eaa8878bf">
+<meta name="version" content="c710e2bd7096">
 <meta name="donnees" content="m-deux-examens:7c257ff07738 m-intro:592b5039cca4 m-modeles:e89a6f44eb67 m-messages-api:63771547bfc8 m-tool-use:13b73307a762 m-mcp-bases:cca010aa1480 m-claude-code-bases:5c18346d7ccf m-sdk-managed-agents:b847846db07e m-prompts:c4a7651bb0a0 m-contexte-memoire:49bfe470c38f m-prompt-caching:f079e7861390 m-decouverte-progressive:b3b9c48fed42 m-choix-modele-effort:63c2d31489d4 m-delegation:b233fa5b5ac8 m-patterns:d3f3f6392e99 m-multi-agents:4cd92f4b1ad9 m-surfaces-runtimes:f27f56e3de72 m-architecture-valeur:a03b58b4799e m-valeur:33f11312f54a m-connexions:d468aa8938ea m-rag:ea178b102052 m-ancrage:cb7c634abef5 m-outils-moindre-privilege:20b25539ffd3 m-identite-secrets:9b72fb243ec5 m-fiabilite:f93487d52d5d m-execution-durable:3e2f522b1e4d m-debit-capacite:89e87d405f5f m-latence:fe102fd71a67 m-cout:27060fd0339e m-mcp-production:862543ca1164 m-evals:38ab812b1b4e m-juge-llm:3ad0d9f754a5 m-experiences:bd92f959b7f9 m-changements:1422b8d5b5f7 m-migration-modele:07fede142f82 m-telemetrie:0a7dd6c65b6e m-monitoring:6f2188088ab9 m-traces:bdfebe8e41b4 m-diagnostic:cac6afc5dec8 m-incidents:12ccb77b7fc8 m-injection-menaces:aa07d0601f9d m-garde-fous:51865cdf460d m-hitl:398452ef66cb m-risques:793ab53dc38d m-conformite:933e63313024 m-biais:bd3c2f42582d m-exigences-sla:909d04626994 m-adr:513e50e66f8e m-handoff:61ca9e166f67 m-config-entreprise:f99bf5a24efe m-plugins-distribution:75cc7179f266 m-flotte-parallele:15fd6bd99485 m-revue-responsabilite:d21cafc9e571 m-sans-surveillance:72c8b306fee4 examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:19c00daadeef sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -914,20 +914,19 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .meubles .a-bas .piece{width:min(30%,180px)}
 /* En haut d'une leçon : son bâtiment devant le ciel du soir, posé sur le trottoir. */
 .bati-t{display:flex;justify-content:center;align-items:flex-end;width:clamp(230px,24vw,340px);height:290px;padding:12px 14px 20px;border-radius:18px;box-shadow:0 14px 40px -14px #000,inset 0 0 0 1px #ffffff1a}
-.bati-t,.plus-loin a>span{background:linear-gradient(#0f0826 0 0) 0 100%/100% 20px no-repeat,linear-gradient(#c98a26 0 0) 0 calc(100% - 20px)/100% 2px no-repeat,
+.bati-t{background:linear-gradient(#0f0826 0 0) 0 100%/100% 20px no-repeat,linear-gradient(#c98a26 0 0) 0 calc(100% - 20px)/100% 2px no-repeat,
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' fill='%23241048' opacity='.85'%3E%3Cpath d='M0 64V34h22v10h14V18h26v30h16V30h12v-8h8v8h12v18h18V8h20v38h16V26h30v20h14V36h20v10h12V34z'/%3E%3C/svg%3E") 0 calc(100% - 22px)/240px 64px repeat-x,
   radial-gradient(1px 1px at 18% 16%,#fff9,transparent),radial-gradient(1px 1px at 72% 9%,#fff8,transparent),radial-gradient(1.5px 1.5px at 86% 30%,#fff6,transparent),radial-gradient(1px 1px at 38% 8%,#fff7,transparent),radial-gradient(1px 1px at 8% 42%,#fff5,transparent),
   linear-gradient(#150c36,#34186a 45%,#72307c 76%,#c85a78)}
-/* En bas d'une leçon : les cours conseillés par sa vidéo, une petite rue de bâtiments. Un cours fini est cerclé de lumière. */
-.plus-loin{margin:2.8rem 0 1.6rem}.plus-loin h2{margin:0 0 1rem}.plus-loin>div{display:flex;gap:clamp(.5rem,2vw,1.4rem)}
-.plus-loin a{flex:1 1 0;min-width:0;max-width:16rem;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:#1b0d38;color:var(--ink);text-decoration:none;box-shadow:0 14px 34px -16px #000,0 0 0 1px #ffffff1f;transition:translate .2s}
-.plus-loin a.fini{box-shadow:0 0 0 2px var(--lampe),0 0 26px -2px rgb(255 160 90/.55)}
-/* Le survol soulève sans dorer : le cercle doré veut dire « fini ». */
-@media(hover:hover){.plus-loin a:hover{translate:0 -4px}.plus-loin a:not(.fini):hover{box-shadow:0 18px 38px -16px #000,0 0 0 2px var(--violet)}}
-.plus-loin a>span{display:flex;justify-content:center;align-items:flex-end;height:230px;padding:10px 8px 20px}.plus-loin img{max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;min-height:0}
-.plus-loin b{padding:.65rem .6rem .75rem;text-align:center;font-size:var(--t3);line-height:1.25;overflow-wrap:break-word}
-@media(max-width:700px){.plus-loin a>span{height:150px;padding-inline:4px}.plus-loin b{padding-inline:.3rem;font-size:var(--t1)}}
-@media print{.plus-loin a>span{display:none}}
+/* En bas d'une leçon : les cours conseillés par sa vidéo, en cartes comme à la fin de la vidéo. Vignette et couleurs (--h --m --o) sont celles du cours visé. */
+.plus-loin{margin:2.8rem 0 1.6rem}.plus-loin h2{margin:0 0 1rem}.plus-loin>div{display:flex;gap:clamp(.6rem,2vw,1.2rem)}
+.plus-loin a{position:relative;flex:1 1 0;min-width:0;max-width:18rem;display:flex;flex-direction:column;padding:7px;border:3px solid color-mix(in srgb,var(--o) 75%,#fff);border-radius:17px;background:linear-gradient(var(--m),var(--h));color:#fffaf0;text-decoration:none;box-shadow:0 14px 34px -16px #000;transition:translate .2s}
+@media(hover:hover){.plus-loin a:hover{translate:0 -4px}}
+.plus-loin img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:11px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--o) 70%,transparent)}
+.plus-loin a>span{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.25rem;padding:.6rem .35rem .4rem;text-align:center}.plus-loin small{color:color-mix(in srgb,var(--o) 60%,#fff);font-size:var(--t1);font-weight:700}.plus-loin b{font-size:var(--t3);line-height:1.25;overflow-wrap:break-word}
+.plus-loin i{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:.4rem;padding:.2rem .65rem;border-radius:999px;background:#0e081f;font-style:normal;font-size:var(--t1);font-weight:700}.plus-loin i::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#5dffad;box-shadow:0 0 8px 1px #5dffad}
+@media(max-width:700px){.plus-loin>div{flex-direction:column}.plus-loin a{flex:none;max-width:none;flex-direction:row;align-items:center;gap:.7rem}.plus-loin img{width:42%;flex:none}.plus-loin a>span{padding:0 .2rem 0 0;text-align:left}.plus-loin i{right:auto;left:14px}}
+@media print{.plus-loin img{display:none}}
 .bati-t img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
 @media(max-width:700px){.tete .bati-t{order:-1;width:100%;height:210px}}
 /* Dans la pièce, le bâtiment est au mur, dans le cadre doré de l'hôtel, à côté de l'enseigne. */
@@ -1822,6 +1821,70 @@ globalThis.DECORS = (() => {
 /* Le décor d'une leçon, inscrit à la première demande. Un dessin chargé à la main pour l'essayer (tools/decors-cache.mjs) garde la priorité,
    et un dessin qui casse laisse les autres entiers. */
 globalThis.decorDe = (id) => { const l = globalThis.DECOR_ATTENTE; while (l?.length) { const [k, dessine] = l.shift(); if (!DECORS[k]) try { dessine(); } catch (e) { console.error(e); } } return DECORS[id]; };
+
+/* La vignette de chaque leçon (apercus/), prise dans son film. Fichier écrit par tools/affiches.mjs : ne pas le modifier à la main.
+   AFFICHE(id) : l'image en SVG (160 × 100), lisible de 110 à 300 px de large. AFFICHE.url(id) : son adresse. AFFICHE.couleurs(id) : { h, m, o } (haut, mur, accent). */
+globalThis.AFFICHE = (() => {
+  const A = {"deux-examens":["21ab4f58","#2c1e4e","#432c5c","#df9950"],
+    "intro":["6a30c3b9","#2a1e50","#502e5b","#db964d"],
+    "modeles":["ccfa05a6","#16193a","#30255a","#de9d51"],
+    "messages-api":["187aa333","#2a4e57","#374b56","#ce9743"],
+    "tool-use":["09903581","#29164a","#52275f","#dd455d"],
+    "mcp-bases":["7ebe2747","#533421","#5d2d1f","#dcb47b"],
+    "claude-code-bases":["31677f17","#121130","#241a49","#f2b83d"],
+    "sdk-managed-agents":["e51e0cb9","#321233","#541c3e","#c62f52"],
+    "prompts":["d57caa37","#281430","#411c3a","#da5263"],
+    "contexte-memoire":["8701a979","#271d47","#3b2b5d","#db9e5d"],
+    "prompt-caching":["5fc50641","#0d1e38","#3a4856","#dd9f4c"],
+    "decouverte-progressive":["a0365aab","#153129","#3f5841","#d1974e"],
+    "choix-modele-effort":["1d9be39e","#1d2844","#18213a","#f7d65e"],
+    "delegation":["5bf09f94","#2f1e34","#4e4248","#e3a35b"],
+    "patterns":["d1800485","#474e42","#233d43","#e3b444"],
+    "multi-agents":["aca2093f","#105573","#11345f","#fc71e0"],
+    "surfaces-runtimes":["f35683b3","#29295e","#4c325a","#ecae41"],
+    "architecture-valeur":["eaa6ce92","#0f2651","#243d71","#dd8f46"],
+    "valeur":["fd826be6","#2e1d2e","#3f213c","#dfb36c"],
+    "connexions":["4d8cb9e5","#252b58","#4c3e4e","#eea855"],
+    "rag":["2f9037dd","#172523","#3b4338","#efce66"],
+    "ancrage":["9b7dc586","#151e40","#24426f","#ecc757"],
+    "outils-moindre-privilege":["a0222883","#2a3f2f","#365139","#d2994b"],
+    "identite-secrets":["e75525cf","#243247","#36475b","#f4d06f"],
+    "fiabilite":["8c58ff21","#293772","#4d3a51","#e1aa6f"],
+    "execution-durable":["10deb637","#102633","#1c485a","#db9d48"],
+    "debit-capacite":["b16c5380","#1c0f30","#4d2756","#dda141"],
+    "latence":["28b3f7cd","#2e1b3c","#3e264c","#f1b050"],
+    "cout":["1bf1f3e3","#431c3c","#622650","#dba348"],
+    "mcp-production":["9cd99cc0","#241a4c","#292051","#e36f55"],
+    "evals":["4b93d61c","#173544","#35574c","#dc4e57"],
+    "juge-llm":["74b8ad19","#422223","#68372e","#e19f5a"],
+    "experiences":["4c923f06","#1a1028","#3c1f43","#dba039"],
+    "changements":["cfe48177","#3e2b56","#633c39","#e8a069"],
+    "migration-modele":["790396d8","#3e3367","#593946","#de9b4e"],
+    "telemetrie":["72aa4ad3","#143028","#0c271f","#eeb865"],
+    "monitoring":["9d51a477","#0f2032","#162449","#ea4867"],
+    "traces":["177b62b6","#111b3f","#1b285a","#e1af5b"],
+    "diagnostic":["ee7c419a","#252141","#363054","#df8c46"],
+    "incidents":["3641fea4","#1e214b","#3d3b60","#39abd0"],
+    "injection-menaces":["41d05d4e","#1b0e35","#54234a","#e8b57a"],
+    "garde-fous":["ce66e1fe","#201835","#2d4367","#da9f5f"],
+    "hitl":["43b8d5db","#282358","#2f2862","#e14059"],
+    "risques":["548766a5","#611f32","#7c2339","#d13f54"],
+    "conformite":["61c08203","#1f362f","#354e40","#e9bd60"],
+    "biais":["8b85a6a5","#383665","#4e3e4c","#dc9b50"],
+    "exigences-sla":["9803c35b","#0f193b","#1c2853","#ebc46a"],
+    "adr":["eb66eba2","#414c3b","#36493c","#d09b44"],
+    "handoff":["d2c8dbf6","#191e4f","#392e68","#f3b15b"],
+    "config-entreprise":["d5d6c506","#0a1b33","#132d4e","#cf9632"],
+    "plugins-distribution":["a6faa911","#10282e","#193a3f","#dda965"],
+    "flotte-parallele":["7e589767","#0f1336","#464151","#f9c556"],
+    "revue-responsabilite":["9394e14d","#0b2126","#263f3e","#edb06c"],
+    "sans-surveillance":["3181d99d","#051222","#122a39","#eebe48"]};
+  const url = (id) => (A[id] ? `apercus/${id}.webp?v=${A[id][0]}` : '');
+  const f = (id) => (A[id] ? `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${url(id)}" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>` : '');
+  f.url = url;
+  f.couleurs = (id) => (A[id] ? { h: A[id][1], m: A[id][2], o: A[id][3] } : { h: '#241a49', m: '#3a2a5c', o: '#f2b83d' });
+  return f;
+})();
 
 /* Films sur mesure (src/films/) : des leçons en vidéo dessinées en SVG dans la direction artistique de leur page.
    La page ne porte que ce moteur : le dessin d'un film arrive avec sa leçon (donnees/m-<id>.js), où le build le range dans FILM_ATTENTE.
@@ -4660,11 +4723,11 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
-/* En bas d'une leçon, les cours que sa vidéo conseille, chacun montré par son bâtiment : allumé s'il est fini, au clair de lune sinon. */
+/* En bas d'une leçon, les cours que sa vidéo conseille, en cartes comme à la fin de la vidéo : la vignette du cours visé et les couleurs de sa salle. */
 function plusLoin(id) {
-  const blocs = (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs), cites = blocs.flatMap((b) => (b.t === 'plusloin' ? b.items.map((x) => x.vers) : b.t === 'renvoi' ? [b.vers] : []));
-  const l = [...new Set(cites)].filter((m) => m !== id && D.mods[m] && LECONS_BAT[m]); if (!l.length) return '';
-  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt="" decoding="sync"></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
+  const quoi = {}; for (const b of (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs)) for (const x of b.t === 'plusloin' ? b.items : b.t === 'renvoi' ? [b] : []) quoi[x.vers] ||= x.quoi || '';
+  const l = Object.keys(quoi).filter((m) => m !== id && D.mods[m] && AFFICHE.url(m)); if (!l.length) return '';
+  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean), c = AFFICHE.couleurs(m); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''} style="--h:${c.h};--m:${c.m};--o:${c.o}"><img src="${AFFICHE.url(m)}" width="320" height="200" alt="" loading="lazy"><span>${quoi[m] ? `<small>${e(quoi[m])}</small>` : ''}<b>${e(D.mods[m].t)}</b></span>${fini ? '<i>Fait</i>' : ''}</a>`; }).join('')}</div></section>`;
 }
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
