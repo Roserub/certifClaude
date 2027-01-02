@@ -134,7 +134,7 @@ const chaine = (q) => { const c = q.ch && D.chaines[q.ch[0]]; if (!c) return '';
 /* La lumière descend la chaîne quand elle arrive à l'écran, pas avant. */
 const OEIL_CHN = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('go'); OEIL_CHN.unobserve(x.target); } }), { threshold: 0.3 });
 /* « Revoir la leçon » mène à la partie qui explique la question (content/textes, « indices »). */
-const revoirLecon = (q) => { const k = mots(q.src).indices?.[q.id]; return `<a class="btn" href="#/m/${q.src}${k ? '/' + k : ''}">${signe('porte')}Revoir la leçon</a>`; };
+const revoirLecon = (q) => { const k = mots(q.src).indices?.[q.id]; return `<a class="btn" data-revoir href="#/m/${q.src}${k ? '/' + k : ''}">${signe('porte')}Revoir la leçon</a>`; };
 /* Chaque réponse est un interrupteur. mode : 'learn' corrige tout de suite, 'exam' ne montre rien, 'review' montre la correction.
    onDone(ok) dit si la première réponse était juste ; onTry(ok) suit chaque essai.
    boutons(ok, finie) rend les boutons de suite. Après une erreur, la question n'est pas finie : rien de la réponse n'est dévoilé, et « Montre-moi la réponse » s'ajoute aux boutons. */
@@ -818,7 +818,12 @@ function enchaine(box, pool, bilan, apres, lang) {
         /* Passée sans avoir vu la réponse : elle compte comme ratée. */
         $('button', r).onclick = () => { if (!finie) res[i] = false; i++; step(); suivre(box); }; return r; } })); $('.q', box).classList.add('entre');
   };
-  step(); return () => i < pool.length && sfx('quiz-leave');
+  step();
+  /* À appeler en quittant la page ; « ou » et « reprend » servent à retrouver la série où on l'a laissée. */
+  const part = () => { if (i < pool.length) sfx('quiz-leave'); };
+  part.ou = () => (i < pool.length ? `${i + 1} sur ${pool.length}` : '');
+  part.reprend = () => sfx('quiz-start', { mode: 'module', total: pool.length });
+  return part;
 }
 
 /* ---------- Séance : ce qui risque de s'oublier revient avant le neuf ; dessous, les séries à la carte ---------- */
@@ -845,7 +850,11 @@ function serie(v, n) {
   else pool = all.filter((q) => q.obj.some((o) => o.startsWith(v.length === 1 ? v : v + '.')));
   return pool.map((q) => [Math.random() + (S.q[q.id]?.last === 1 ? 1 : 0), q]).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, n);
 }
+/* La série mise de côté le temps d'aller « Revoir la leçon ». Partir autrement l'abandonne. */
+let aReprendre = null;
+const rappelSeance = (surUneLecon) => { const avant = $('#reprise'); if (avant) avant.remove(); if (surUneLecon && aReprendre) document.body.append(h(`<a id="reprise" class="btn pri sm" href="#/seance">Reprendre ma séance · ${aReprendre.ou}</a>`).firstElementChild); };
 function seance() {
+  if (aReprendre) { const { noeuds, remet } = aReprendre; aReprendre = null; main.replaceChildren(...noeuds); return remet(); }
   const p = page(`<h1>Séance</h1><p class="lead">Ce qui risque de s'oublier revient d'abord, puis un peu de neuf. Ou choisis ta série.</p><div id="se"></div>`, true), z = $('#se', p);
   if (!S.hotel) { z.innerHTML = `<div class="verdict"><b>Celui-là en premier.</b> La séance s'ouvre quand le Raclette Palace est allumé. <a class="btn pri" href="#/${PALACE}">Y aller</a></div>`; return; }
   const tableau = () => {
@@ -868,8 +877,15 @@ function seance() {
     if (!await charger(...new Set(choix.map((q) => paquet(q.src)))) || !p.isConnected) return;
     const pool = shuffle(choix, Date.now() % 1e6).map((i) => choix[i]).map((q) => D.quiz[q.src].find((x) => x.id === q.id));
     z.innerHTML = '<div id="serie"></div>';
-    cleanup = enchaine($('#serie', z), pool, (g) => `<b>${g} sur ${pool.length}.</b> ${g === pool.length ? 'Sans faute.' : g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les ratées restent à revoir ; les autres reviendront plus tard.'}<p class="row"><button class="btn pri" data-encore>Encore une série</button><a class="btn" href="#/">Retour à la ville</a></p>`,
+    const boite = $('#serie', z), fin = enchaine(boite, pool, (g) => `<b>${g} sur ${pool.length}.</b> ${g === pool.length ? 'Sans faute.' : g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les ratées restent à revoir ; les autres reviendront plus tard.'}<p class="row"><button class="btn pri" data-encore>Encore une série</button><a class="btn" href="#/">Retour à la ville</a></p>`,
       (g) => { if (g / pool.length >= 0.8) party(); $('[data-encore]', z).onclick = () => { tableau(); scrollTo(0, 0); }; }, langueSeance);
+    let versLecon = false;
+    boite.addEventListener('click', (ev) => { if (ev.target.closest('[data-revoir]') && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) versLecon = true; });
+    const quitte = () => {
+      if (versLecon && fin.ou()) { const y = scrollY; aReprendre = { noeuds: [...main.childNodes], ou: fin.ou(), remet: () => { cleanup = quitte; fin.reprend(); $$('.q', main).forEach((q) => q.parle?.()); scrollTo(0, y); } }; }
+      versLecon = false; fin();
+    };
+    cleanup = quitte;
     scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   }
   tableau();
@@ -1106,7 +1122,7 @@ function render() {
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
   cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: () => glossary(r.slice(1).join("/")), progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
-  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | Claude City Certified` : 'Claude City Certified : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
+  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); rappelSeance(r[0] === 'm'); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | Claude City Certified` : 'Claude City Certified : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
 }
