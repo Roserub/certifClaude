@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="4482d134cfb7">
+<meta name="version" content="d0fc88b2868a">
 <meta name="donnees" content="m-deux-examens:aabbaccb23f0 m-intro:2a6ff34a1451 m-modeles:d702abe37e92 m-messages-api:f7bf3bf3141b m-tool-use:b83c46b51b21 m-mcp-bases:9633691bf559 m-claude-code-bases:ae1f66b37d37 m-sdk-managed-agents:787a604eb178 m-prompts:4de70068c4e3 m-contexte-memoire:fb3522b79f2d m-prompt-caching:581f84aa5366 m-decouverte-progressive:e433a3c835b2 m-choix-modele-effort:6bfabaf51a73 m-delegation:b86d0650a238 m-patterns:2c5a8523968a m-multi-agents:4b6c71e74acd m-surfaces-runtimes:7ef171c18424 m-architecture-valeur:01a239ae98a0 m-valeur:76e1d5478c4d m-connexions:eeab1464602f m-rag:89653abf950f m-ancrage:e4ef42c5284b m-outils-moindre-privilege:a138fc4c3425 m-identite-secrets:f158ca3b59aa m-fiabilite:92fea43d8169 m-execution-durable:ac116ba29d45 m-debit-capacite:7d3aa57cff79 m-latence:9642e11558d3 m-cout:caa21e75cb4a m-mcp-production:8f82341b9877 m-evals:a75fce0ae840 m-juge-llm:fc0f9ff6e549 m-experiences:07810e2b8b17 m-changements:e62336bbf62b m-migration-modele:97bca9dd7703 m-telemetrie:0ec4237feb64 m-monitoring:39f037b120de m-traces:e46b10243ee1 m-diagnostic:23277329d079 m-incidents:3eab64d40416 m-injection-menaces:c19a4749c3db m-garde-fous:bcb9564f6419 m-hitl:c8eafc631ff7 m-risques:23605e9ee731 m-conformite:bce6e81b35e2 m-biais:0c6a2f88c44e m-exigences-sla:861466edeed0 m-adr:57395c3deb09 m-handoff:b51c1a5be75a m-config-entreprise:dcf78a798094 m-plugins-distribution:98d7935148ea m-flotte-parallele:1161f1634efc m-revue-responsabilite:371fe842b40f m-sans-surveillance:bda19f897867 examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:119b5b6591a1 sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -71,7 +71,7 @@ th,td{text-align:left;vertical-align:top;padding:.65rem .9rem .65rem 0;border-bo
 .top{position:sticky;top:0;z-index:20;height:calc(var(--haut) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--g) 0;display:flex;align-items:center;gap:.35rem;background:var(--bg);transition:background-color .3s}
 .top::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--rose) 18%,var(--orange) 50%,var(--violet) 82%,transparent);opacity:calc(.25 + var(--lum)*.6)}
 .accueil .top{position:fixed;inset:0 0 auto}.accueil .top:not(.pose){background:none}.accueil .top:not(.pose)::after{display:none}
-.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-stretch:112%;font-size:var(--t4);text-decoration:none;margin-right:1rem;white-space:nowrap}.brand svg{width:28px;height:28px}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-stretch:112%;font-size:var(--t4);text-decoration:none;margin-right:1rem;white-space:nowrap}.brand .marque{width:40px;height:40px;flex:none}.brand span{line-height:1;font-size:var(--t3);color:var(--ink);text-shadow:0 0 12px rgb(255 95 162/.65)}.brand small{display:block;margin-top:3px;font-size:var(--t1);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--jaune);text-shadow:0 0 10px rgb(255 176 46/.6)}
 .liens{display:flex;gap:.2rem}.liens a,.top .btn{white-space:nowrap}.liens a{text-decoration:none;font-weight:600;padding:.55rem .75rem;border-radius:10px}.liens a:hover{background:rgb(180 146 255/.14)}.liens a[aria-current=page]{color:var(--lampe)}.accueil .top:not(.pose) .liens a{text-shadow:0 1px 6px #1a0b2e,0 0 2px #1a0b2e}.grow{flex:1}
 /* .btn impose un display : sans cette règle, « hidden » ne cache pas un bouton. */
 .btn[hidden],.b[hidden]{display:none}
@@ -262,6 +262,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 #sound-slot{position:relative;display:inline-flex}.son-dit{position:absolute;top:calc(100% + .4rem);left:50%;translate:-50% -.4rem;white-space:nowrap;background:#fff0e2;color:#2b1040;font-size:var(--t2);font-weight:600;line-height:1;padding:.55rem .8rem;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s}.son-dit.la{opacity:1;translate:-50% 0}
 
 @media(max-width:1340px){.liens a{padding:.55rem .5rem}}
+@media(max-width:1440px){.brand{gap:.4rem;margin-right:.4rem}.brand .marque{width:36px;height:36px}}
 /* Barre du haut : aucun bouton ne sort de l'écran ni ne s'écrase, quels que soient le compteur et la série. Les liens sans place passent à la ligne, hors de vue : « Menu » les garde tous. */
 .top>.brand,.top>.score,.top>.btn,.top>#sound-slot,.top .ic{flex:none}
 @media(min-width:1001px){.top>.grow{display:none}.top>.liens{flex:1;min-width:0;flex-wrap:wrap;align-content:flex-start;row-gap:16px;height:44px;overflow:clip;overflow-clip-margin:6px}}
@@ -281,11 +282,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .cours>.between{margin-bottom:1.1rem}.cours>.between h2{margin-bottom:.4rem}
   .s-fiche,.box.case{padding-left:1.05rem;padding-right:1.05rem}.sit-n .btn{flex:1}.jeu-d{width:100vw;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
 }
-/* Sous 1536, le nom passe sur deux lignes : les liens de l'en-tête gardent leur place. */
-@media(max-width:1535px){.brand span{width:min-content;white-space:normal;line-height:1;font-size:var(--t2)}}
-@media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand svg{width:24px;height:24px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
+@media(max-width:1535px){.brand span{font-size:var(--t2)}}
+@media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand .marque{width:36px;height:36px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
 /* Les quatre boutons et le score doivent tenir à côté du nom sur 360 de large. */
-@media(max-width:380px){.brand span{font-size:var(--t1)}.top .ic{width:38px}}
+@media(max-width:380px){.brand{gap:.3rem}.brand .marque{width:32px;height:32px}.brand span{font-size:var(--t1)}.brand small{letter-spacing:0;font-stretch:100%}.top .ic{width:38px}}
 @media(max-width:345px){.brand span{display:none}}
 /* Flashcards sur un téléphone tenu debout : la carte et ses deux boutons se posent en bas, sous le pouce. */
 @media(max-width:700px) and (min-height:500px){
@@ -1122,7 +1122,7 @@ return fn=>{Promise.race([pret,new Promise((_,ko)=>setTimeout(ko,PATIENCE,new Er
 </script>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="top no-print">
-  <a class="brand" href="#/" aria-label="Claude City Certified, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Claude&nbsp;City Certified</span></a>
+  <a class="brand" href="#/" aria-label="Claude City Certified, la ville"><svg class="marque" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mq-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc2"/><stop offset=".6" stop-color="#e0679a"/><stop offset="1" stop-color="#b04784"/></linearGradient><linearGradient id="mq-t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a51b8"/><stop offset=".35" stop-color="#a98cf5"/><stop offset="1" stop-color="#553a9c"/></linearGradient><linearGradient id="mq-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#ffb45c"/></linearGradient></defs><path d="M2 31h16v31H2zM46 31h16v31H46z" fill="url(#mq-m)"/><path d="M1.500 31C1.500 23 5 18.500 10 18.500S18.500 23 18.500 31ZM45.500 31C45.500 23 49 18.500 54 18.500S62.500 23 62.500 31Z" fill="url(#mq-t)"/><circle cx="10" cy="17" r="2.200" fill="#ffd27a"/><circle cx="54" cy="17" r="2.200" fill="#ffd27a"/><path d="M13 25h38v37H13z" fill="url(#mq-m)"/><path d="M13 25C13 13.500 21 8 32 8s19 5.500 19 17Z" fill="url(#mq-t)"/><path d="M31 1h2.200v8H31z" fill="#ffd27a"/><path d="M33 1.200 43 4.500 33 8Z" fill="#ff5fa2"/><rect x="11" y="23.500" width="42" height="4" rx="1.500" fill="#ffe3cc"/><rect x=".5" y="29.500" width="13" height="3.500" rx="1.200" fill="#ffe3cc"/><rect x="50.500" y="29.500" width="13" height="3.500" rx="1.200" fill="#ffe3cc"/><path d="M5 45V39a3.5 3.5 0 0 1 7 0V45ZM5 58V52a3.5 3.5 0 0 1 7 0V58ZM52 45V39a3.5 3.5 0 0 1 7 0V45ZM52 58V52a3.5 3.5 0 0 1 7 0V58Z" fill="url(#mq-v)"/><path d="M17 62V44a15 15 0 0 1 30 0V62Z" fill="#ffe3cc"/><path d="M19.5 62V44.5a12.5 12.5 0 0 1 25 0V62Z" fill="url(#mq-v)"/><g fill="#2a1250"><circle cx="25" cy="46.500" r="4"/><path d="M19.500 59c0-6 2.500-8 5.500-8s5.500 2 5.500 8Z"/><circle cx="39" cy="46.500" r="4"/><circle cx="42.500" cy="43" r="1.900"/><path d="M33.500 59c0-6 2.500-8 5.500-8s5.500 2 5.500 8Z"/><path d="M19.500 58.500h25V62h-25z"/></g><path d="M28.500 58.500 30 54h4.500l1.500 4.500Z" fill="#ffcf4a"/></svg><span>Claude&nbsp;City <small>Certified</small></span></a>
   <nav class="liens" aria-label="Navigation principale"><a href="#/seance">Séance</a><a href="#/examens-blancs">Examens blancs</a><a href="#/flashcards">Flashcards</a><a href="#/fiches">Fiches</a><a href="#/glossaire">Glossaire</a></nav>
   <span class="grow"></span>
   <span class="score" id="score" title="Fenêtres allumées, et ta série en cours"></span>
@@ -1136,7 +1136,7 @@ return fn=>{Promise.race([pret,new Promise((_,ko)=>setTimeout(ko,PATIENCE,new Er
 <main id="main" tabindex="-1"><noscript><p class="page">Cette page a besoin de JavaScript pour afficher le cours, les QCM et ta progression.</p></noscript></main>
 <p class="auteur no-print">Fait par Claude, pour Claude, avec Claude. <span>Relu (vite fait) par <a href="https://www.linkedin.com/in/corentin-ghyselinck" target="_blank" rel="noopener">Corentin Ghyselinck</a>&nbsp;&nbsp;-&nbsp; corentin&#64;linux.com</span></p>
 <nav class="tabs no-print" aria-label="Navigation du téléphone">
-  <a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M3 21V10h7v11M10 21V4h10v17M13.5 8h3M13.5 12h3M13.5 16h3"/></svg>Ville</a>
+  <a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M2 21h20M3.500 21V11.500a2.500 3 0 0 1 4.500-1.800M20.500 21V11.500a2.500 3 0 0 0-4.500-1.800M8 21V10h8v11M8 10c0-3 1.700-5 4-5s4 2 4 5M12 5V2.500l3.500 1.200L12 5M10.500 21v-3.500a1.500 1.500 0 0 1 3 0V21"/></svg>Ville</a>
   <button data-jeu="tout" data-sfx="none"><svg viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h5.500L9.500 21.500 18 10.5h-5.500z"/></svg>Flash</button>
   <a href="#/seance" data-r="seance"><svg viewBox="0 0 24 24"><path d="M5 5.500h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>Séance</a>
   <a href="#/flashcards" data-r="flashcards"><svg viewBox="0 0 24 24"><path d="M7 3h13v14H7z"/><path d="M4 7v14h13"/></svg>Cartes</a>
