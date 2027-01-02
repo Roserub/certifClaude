@@ -47,6 +47,19 @@ if (!part) {
   if ([avant, pendant, await vus()].join() !== '0,2,0') { bad++; console.log('installation : blocs affichés avant, pendant, après', avant, pendant, await vus()); }
   await p.close();
 }
+/* Un schéma de leçon reste à sa place dans son cadre : une classe réutilisée ailleurs (« pc », « tel ») l'avait sorti de la page, sur PC et sur téléphone. */
+if (!part) {
+  for (const w of [1360, 390]) {
+    const p = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' }); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}'));
+    for (const id of ['cout', 'monitoring']) {
+      await p.goto('about:blank'); await p.goto(url + '#/m/' + id); await p.waitForSelector('#body .dg svg', { state: 'attached' });
+      const mal = await p.evaluate(() => { const vus = (l) => l.filter((x) => x.getClientRects().length); document.querySelector('.volets button[data-v=detail]')?.click(); const pas = [];
+        for (const bt of [...document.querySelectorAll('.menu>div button')]) { bt.click(); for (const s of vus([...document.querySelectorAll('.lecon .dg-scroll svg, .lecon .scene')])) { const c = s.closest('.dg-scroll, #film'), r = s.getBoundingClientRect(), q = c.getBoundingClientRect(); if (getComputedStyle(s).position === 'absolute' || r.top < q.top - 1 || r.bottom > q.bottom + 1 || (s.matches('.scene') && r.width < Math.min(280, q.width * 0.55))) pas.push(`${bt.title} : ${Math.round(r.width)}×${Math.round(r.height)} dans ${Math.round(q.width)}×${Math.round(q.height)}`); } } return pas; });
+      if (mal.length) { bad++; console.log(w, id, 'schéma hors de son cadre', mal.slice(0, 3).join(' | ')); }
+    }
+    await p.close();
+  }
+}
 /* La correction d'un examen blanc arrive repliée : la question ne se construit qu'à l'ouverture. */
 if (!part) {
   const p = await b.newPage(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', JSON.stringify({ v: 1, hotel: 1, exams: [{ id: 'architecte-1', t: Date.now(), g: 0, n: 70, a: {}, used: 60, seed: 1 }] })));
