@@ -32,7 +32,7 @@
     + `<g transform="translate(0 -62) rotate(9)">${R(-212, -8, 220, 15, '#fff3dc', `rx="6" ${K}`) + fois(6, (i) => F(`M${-200 + i * 34} -7h17l-10 13h-17z`, '#de3f4c'))}</g>` + rond(0, -62, 11, U('acier'), K));
   function art() {
     const h = des(523);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.ev-d{transform:scale(.6);transform-origin:400px 660px}.ev-g{transform:scale(.62);transform-origin:0 660px}}@media(max-width:700px){.ev-v,.ev-b{display:none}}@media(min-width:1500px){.ev-p{display:none}}@media(max-width:1499px){.ev-q{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.ev-v,.ev-b{display:none}}</style>';
     const sapins = (base, n, t, c, o) => fois(n, (i) => { const x = i * 1600 / n + h() * 30, k = t * (0.6 + h() * 0.7) * (Math.abs(x - 800) < 300 ? 0.5 : 1); return F(`M${x} ${base - k}l${k * 0.16} ${k * 0.34}h-${k * 0.06}l${k * 0.18} ${k * 0.32}h-${k * 0.08}l${k * 0.18} ${k * 0.34}h-${k * 0.76}l${k * 0.18}-${k * 0.34}h-${k * 0.08}l${k * 0.18}-${k * 0.32}h-${k * 0.06}z`, c, `opacity="${o}"`); });
     const fond = css + defs + etoiles(h, 45, 200, '#eaffff') + `<g class="ev-v"><circle cx="1420" cy="150" r="110" fill="url(#ev-or)"/>${rond(1420, 150, 34, '#ffeec2')}${rond(1436, 140, 30, '#163444')}</g>` + '<ellipse cx="1180" cy="560" rx="760" ry="230" fill="url(#ev-sol)"/>'
       + F('M0 486Q260 420 520 476T1040 462T1600 436V640H0z', '#7a9a80', 'opacity=".38"') + sapins(540, 44, 66, '#31574a', 0.7) + F('M0 540Q300 506 640 532T1240 520T1600 526V640H0z', '#31574a', 'opacity=".75"') + sapins(600, 26, 104, '#1c3a2c', 1) + F('M0 590Q400 560 800 588T1600 576V640H0z', '#1c3a2c');

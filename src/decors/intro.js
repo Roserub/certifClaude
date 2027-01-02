@@ -52,7 +52,7 @@
       + R(230, 120, 1080, 46, '#1a0f40', `rx="23" ${K}`) + fois(18, (i) => rond(256 + i * 58.4, 143, 15, 'url(#in-sacier)', K) + rond(256 + i * 58.4, 143, 4, ENCRE)) + R(248, 120, 1044, 7, '#b9a2ff', 'opacity=".75"')
       + lueur('in-n', 933, 70, 140, 100, '#ffd257', .8) + mots.map(([m, x, l]) => tuile('in-s', x, 56, m, l, 58)).join('') + tuile('in-s', 866, 48, 'bleu', 134, 62, true)
       + R(1024, 58, 96, 56, 'none', 'rx="11" stroke="#fff2b0" stroke-width="3.5" stroke-dasharray="11 9" opacity=".75"');
-    const g = '<style>.d-intro .d-art .d-g,.d-intro .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.in-g{transform:translate(0px,252px) scale(.62)}.in-d{transform:translate(72px,-582px) scale(.72)}.in-sup{display:none}}@media(min-width:1501px),(max-width:700px){.in-haut{display:none}}</style>'
+    const g = '<style>.d-intro .d-art .d-g,.d-intro .d-art .d-d{overflow:visible}@media(max-width:700px){.in-haut{display:none}}</style>'
       + defs('in-g') + '<g class="in-g">' + lueur('in-h', 184, 268, 300, 300, '#ffb84d', .28) + turbine('in-g')
       + L('M340 356C396 370 416 420 416 540', '#120a2c', 24) + L('M340 356C396 370 416 420 416 540', '#ffc64a', 9) + R(380, 520, 76, 82, 'url(#in-gacier)', `rx="10" ${K}`) + rond(418, 560, 20, '#1a0f40', K) + rond(418, 560, 9, '#ffd257') + R(392, 602, 52, 44, '#2a1c5a', K) + R(378, 644, 80, 14, 'url(#in-gbrique)', `rx="4" ${K}`) + R(330, 338, 26, 36, '#6b55b0', `rx="6" ${K}`) + '</g>';
     const d = defs('in-d') + '<g class="in-d">' + lueur('in-p', 180, 140, 330, 330, '#b48cff', .38) + `<ellipse class="in-sup" cx="180" cy="668" rx="240" ry="14" fill="#0b0520" opacity=".5"/>`

@@ -23,7 +23,7 @@
   const etats = (x, y, n) => G(x, y, R(-74, -17, 148, 34, U('vc'), `rx="17" ${K}`) + ['#55e39a', '#ffd257', '#ff9440', '#3a2040'].map((c, i) => (i === n ? rond(-51 + i * 34, 0, 18, c, 'opacity=".4"') : '') + rond(-51 + i * 34, 0, 10, c, `${K} opacity="${i === n ? 1 : 0.3}"`)).join('') + L('M46-5l10 10m0-10l-10 10', '#ff5470', 3));
   function art() {
     const h = des(77);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.mg-d{transform:scale(.58);transform-origin:400px 578px}.mg-g{transform:scale(.58);transform-origin:0 578px}}@media(max-width:700px){.mg-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.mg-v{display:none}}</style>';
     const monts = (base, t, c, o) => { let d = `M0 640V${base}`; for (let x = 0; x <= 1600; x += 100) d += `L${x} ${(base - h() * t * (Math.abs(x - 800) < 400 ? 0.4 : 1)).toFixed(0)}`; return F(d + 'V640z', c, `opacity="${o}"`); };
     const nuage = (x, y, s, o, c) => G(x, y, F('M-120 30C-140 30-140-8-104-8C-100-42-48-50-30-22C-12-58 56-52 62-14C92-30 128-8 116 12C142 12 142 30 120 30Z', c), s, 0, `opacity="${o}"`);
     const fond = css + defs + '<g class="mg-v">' + etoiles(h, 70, 260).replace(/cx="(\d+)/g, (m, x) => `cx="${Math.round(x * 0.4)}`) + '<ellipse cx="1420" cy="520" rx="520" ry="420" fill="url(#mg-aube)"/>' + nuage(1310, 150, 1.1, 0.5, '#ffe6da') + nuage(1500, 300, 0.75, 0.55, '#ffd9d0') + nuage(190, 400, 1, 0.22, '#b8a4d8') + '</g>'

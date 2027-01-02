@@ -49,7 +49,7 @@
       + tube(100, OR) + tube(172, ROSE) + [360, 500, 800, 1100, 1240].map((x) => collier(x, 100) + collier(x, 172)).join('')
       + capsule(690, 100, 'ma-s', OR, 1) + capsule(910, 172, 'ma-s', ROSE, -1)
       + plaque(950, 100, 'requête →', OR) + plaque(650, 172, '← réponse', ROSE) + lueur('ma-lb', 800, 228, 520, 50, '#ffcf7a', .25);
-    const g = '<style>.d-messages-api .d-art .d-g,.d-messages-api .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.ma-g{transform:translate(0px,333px) scale(.52)}.ma-d{transform:translate(192px,333px) scale(.52)}}</style>'
+    const g = '<style>.d-messages-api .d-art .d-g,.d-messages-api .d-art .d-d{overflow:visible}</style>'
       + defs('ma-g') + '<g class="ma-g">' + lueur('ma-lg', 200, 150, 300, 380, '#ffcf7a', .3) + guichet('ma-g', OR) + G(20, -135, requete('ma-g')) + '</g>';
     const d = defs('ma-d') + '<g class="ma-d">' + lueur('ma-ld', 200, 150, 300, 380, '#ff9fd0', .24) + guichet('ma-d', ROSE) + G(20, -135, reponse('ma-d')) + '</g>';
     /* Téléphone : les deux panneaux en réduction, l'aller et le retour entre eux. */

@@ -68,7 +68,7 @@
         + T(x - 12, 199, ['modèle', 'harness', 'outil', 'données'][i], 19, '#fff', 'font-family="monospace"') + rond(x + 42, 192, 7, k ? KO : OK, ct(2)); });
   }
   function art() {
-    const css = '<style>.d-diagnostic .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.di-r{transform:translate(100px,175px) scale(.75)}.di-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.di-r{transform:translate(180px,315px) scale(.55)}.di-g{transform:translate(0px,315px) scale(.55)}.di-x{display:none}}@media(max-width:700px){.di-pc{display:none}}</style>';
+    const css = '<style>.d-diagnostic .d-d{overflow:visible}@media(max-width:700px){.di-pc{display:none}}</style>';
     /* La salle machine : allées de baies au loin, chemin de câbles au plafond. */
     const loin = (x, y, o) => { const h = des(x); let s = R(x, y, 74, 700 - y, '#221b48'); for (let j = y + 12; j < 640; j += 22) s += R(x + 8, j, 58, 14, '#16112f') + rond(x + 56, j + 7, 2.5, h() > .85 ? KO : h() > .4 ? OK : CY); return `<g opacity="${o}">${s}</g>`; };
     const allee = loin(-10, 300, .55) + loin(76, 340, .4) + loin(162, 372, .28) + loin(1150, 372, .28) + loin(1236, 340, .4);

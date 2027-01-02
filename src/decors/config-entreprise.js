@@ -42,7 +42,7 @@
       + sol(DEFS + `<g stroke="#6f97d0" fill="none" opacity=".26" stroke-width="2">${fois(23, (i) => `<path d="M${800 + (i - 11) * 78} 0L${800 + (i - 11) * 190} 260"/>`)}<path d="M0 44H1600M0 96H1600M0 168H1600M0 252H1600"/></g>`
         /* la goulotte qui relie chaque poste à la politique centrale */
         + F('M0 150H1600V178H0z', '#0b1427', 'opacity=".9"') + L('M0 149H1600', '#87a6d8', 3) + L('M0 179H1600', '#33507e', 4) + L('M0 160H1600', '#f0b84a', 5) + L('M0 170H1600', '#49c8e8', 4) + fois(9, (i) => R(70 + i * 182, 146, 16, 36, 'url(#ce-chrome)', `rx="3" stroke="${ENCRE}" stroke-width="2"`)))
-      + gauche('<style>@media (min-width:701px) and (max-width:1640px){.d-config-entreprise .d-g .k{transform:scale(0.62);transform-origin:0 665px}.d-config-entreprise .d-d .k{transform:scale(0.64);transform-origin:400px 665px}}</style>' + DEFS + baies(41, [12, 100, 188, 276]) + `<g class="k">${pupitre()}</g>`)
+      + gauche('<style></style>' + DEFS + baies(41, [12, 100, 188, 276]) + `<g class="k">${pupitre()}</g>`)
       + droite(DEFS + baies(77, [6, 94, 182, 270]) + lueur('ce-la', 220, 420, 210, 300, '#7fd0ff', 0.25) + `<g class="k">${G(84, 180, armoire(), 1.1)}</g>`)
       + haut(DEFS + lueur('ce-lt', 195, 150, 190, 150, '#7fd0ff', 0.28) + '<path d="M30 281H360" stroke="#87a6d8" stroke-width="3"/>' + G(122, 16, armoire(), 0.61));
   }

@@ -64,7 +64,7 @@
         + [1206, 1438].map((x) => L(`M${x} 27V160`, '#c9b08a', 3) + rond(x, 28, 7, U('or'), tr(2))).join('') + G(1322, 160, nuage()) + valance)
       + sol(plancher + [565, 722, 878, 1035].map(rampe).join(''))
       + gauche(estrade(0, 340, 238) + G(112, 340, manivelle(), 1.1) + G(122, 640, ressort(), 1))
-      + droite(`<g class="sdk-m">${G(212, 642, moteur(), 1.18)}</g><style>@media(max-width:1499px){.sdk-m{transform:translate(98px,160px) scale(.75)}}</style>`)
+      + droite(`<g class="sdk-m">${G(212, 642, moteur(), 1.18)}</g><style></style>`)
       + haut(cintres(0, 390, 16) + G(98, 140, manivelle(), 0.46) + G(92, 280, ressort(), 0.46) + G(292, 281, moteur(), 0.44)
         + L('M262 27V60M322 27V60', '#c9b08a', 2) + G(292, 76, nuage(), 0.46));
   }

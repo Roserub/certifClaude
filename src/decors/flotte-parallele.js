@@ -56,7 +56,7 @@
     return ciel(DEFS + etoiles(des(3), 60, 330) + rond(1420, 235, 34, '#fdf1d6') + lueur('fp-lune', 1420, 235, 130, 130, '#fdf1d6', 0.3) + lueur('fp-h', 800, 640, 900, 260, '#b069c0', 0.28))
       + sol(DEFS + R(0, 166, 1600, 44, '#241a34') + fois(54, (i) => R(i * 30 + 4, 170, 11, 36, '#5d3a44')) + [176, 196].map((y) => L(`M0 ${y}H1600`, ENCRE, 8) + L(`M0 ${y}H1600`, '#cdd3f6', 4)).join(''))
       + gauche(DEFS + `<g class="k">${poste()}</g>`)
-      + droite('<style>.d-flotte-parallele .d-d{overflow:visible}@media (min-width:701px) and (max-width:1640px){.d-flotte-parallele .d-d .k{transform:scale(.56);transform-origin:400px 665px}.d-flotte-parallele .d-g .k{transform:scale(.6);transform-origin:0 665px}}</style>' + DEFS + `<g class="k">${gareD()}</g>`)
+      + droite('<style>.d-flotte-parallele .d-d{overflow:visible}</style>' + DEFS + `<g class="k">${gareD()}</g>`)
       + haut(DEFS + lueur('fp-lt', 195, 170, 190, 130, '#b069c0', 0.3) + G(39, -1, depot(), 0.68) + voie([[123, 271], [123, 278], [135, 280], [195, 290]], 8, 11, 8) + voie([[195, 271], [195, 278], [195, 282], [195, 292]], 8, 11, 6) + voie([[266, 271], [266, 278], [255, 280], [195, 290]], 8, 11, 8) + G(123, 262, loco(1, 1), 0.5) + G(195, 270, loco(2, 2), 0.6) + G(266, 280, loco(3, 3), 0.7));
   }
   DECORS['flotte-parallele'] = { ...DECORS['flotte-parallele'], art, fond: 'linear-gradient(transparent calc(100% - 300px),#8b83c0 0 calc(100% - 297px),transparent 0),linear-gradient(transparent calc(100% - 297px),#332a4e 0,#14101f),linear-gradient(#0b1030,#222a5c 45%,#57417c calc(100% - 297px))' };

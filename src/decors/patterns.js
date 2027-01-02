@@ -45,7 +45,7 @@
     let voies = R(0, 196, 1600, 64, '#1c0f24');
     for (let x = 6; x < 1600; x += 44) voies += F(`M${x} 210h22l-8 44h-22Z`, '#6a4050');
     voies += L('M0 214H1600', '#140a1c', 10) + L('M0 212H1600', 'url(#pa-acier)', 6) + R(0, 212, 1600, 3, '#f0d8d0', 'opacity=".7"') + L('M0 244H1600', '#8a7090', 7);
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.pa-g{transform:scale(.6);transform-origin:0 700px}.pa-d{transform:scale(.6);transform-origin:400px 700px}}</style>';
+    const style = '<style></style>';
     return ciel(defs + style + loin + lueur('pa-l', 1350, 250, 230, 200, '#ffd08a', 0.3) + applique)
       + sol(voies + lueur('pa-ph', 1060, 165, 130, 80, '#fff0b0', 0.5) + loco())
       + gauche(`<g class="pa-g">${workflow}</g>`) + droite(`<g class="pa-d">${agent}</g>`)

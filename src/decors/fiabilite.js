@@ -38,7 +38,7 @@
       + fois(15, (i) => lueur('fi-b' + i, 60 + i * 106, 226, 14, 9, '#ffd27a', 0.9) + rond(60 + i * 106, 226, 3, '#fff2c8'))
       /* Sous la vidéo : la trajectoire du nouvel essai. */
       + '<g class="fi-arc">' + L('M520 196C640 60 900 60 1080 192', '#140b28', 11, 'opacity=".3" stroke-dasharray="4 30"') + L('M520 192C640 56 900 56 1080 188', '#fff3dc', 9, 'stroke-dasharray="4 30"') + F('M1068 160L1090 196 1050 190Z', '#fff3dc') + reprise(795, 91, 36) + '</g>');
-    const style = '<style>@media(min-width:701px) and (max-width:1499px){.fi-mg{transform:translate(0px,240px) scale(.62)}.fi-md{transform:translate(212px,296px) scale(.47)}}@media(max-width:700px){.fi-arc{display:none}}</style>';
+    const style = '<style>@media(max-width:700px){.fi-arc{display:none}}</style>';
     const mat = R(56, 352, 13, 290, '#4b4170') + R(56, 352, 4, 290, '#a99fd0') + ombre(62, 642, 40, 9) + R(40, 632, 45, 12, '#2a2348', 'rx="4"')
       + R(22, 318, 150, 78, '#2a1a3c', 'rx="14" stroke="#d8435a" stroke-width="5"') + lueur('fi-g2', 97, 357, 120, 80, '#ff5c74', 0.35) + T(97, 375, '529', 50, '#ff8e9c') + coche(97, 274, false, 34);
     const g = gauche(style + defs('fi-g') + `<g class="fi-mg">${lueur('fi-g1', 200, 570, 210, 130, '#ff8a7a', 0.3)}${mat}${G(206, 634, epave('fi-g'), 1.08)}</g>`);

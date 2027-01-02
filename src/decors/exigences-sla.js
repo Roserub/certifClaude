@@ -8,7 +8,7 @@
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.sl-d){overflow:visible}.sl-po,.sl-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.sl-d{transform:scale(.72);transform-origin:400px 660px}.sl-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.sl-d,.sl-pc{display:none}.sl-po{display:inline}.sl-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.sl-pc,.sl-nt{display:none}.sl-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.sl-d){overflow:visible}.sl-po,.sl-tb{display:none}@media(max-width:700px){.sl-pc,.sl-nt{display:none}.sl-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="sl-${c}">${s}</g>`;
 
   const VERT = '#55e69a', OR = '#ffd36b', ROU = '#ff5f7e';

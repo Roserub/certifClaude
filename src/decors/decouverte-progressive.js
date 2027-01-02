@@ -45,9 +45,9 @@
   function art() {
     const mur = R(0, 0, 1600, 640, 'url(#dp-mur)', 'opacity=".6"') + fois(9, (i) => R(i * 200 - 20, 280, 150, 330, 'none', 'rx="6" stroke="#5fae94" stroke-width="3" opacity=".16"')) + R(0, 250, 1600, 8, '#d9a845', 'opacity=".18"')
       + fois(34, (i) => R(i * 48 + 6, 0, 3, 244, '#7fc4a8', 'opacity=".06"'));
-    const lampe = L('M1355 0V60', '#0b1a16', 5) + F('M1355 56q-66 4-78 58h156q-12-54-78-58Z', '#1f7a66', E) + L('M1277 114h156', 'url(#dp-or)', 7) + `<ellipse cx="1355" cy="118" rx="52" ry="8" fill="#fff0bd"/>` + F('M1300 120L1210 420H1500L1410 120Z', '#ffe3a0', 'opacity=".09"');
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.dp-g{transform:scale(.6);transform-origin:0 700px}.dp-d{transform:scale(.54);transform-origin:400px 700px}}</style>';
-    return ciel(defs + style + mur + lueur('dp-a', 1355, 260, 300, 240, '#ffd98a', 0.25) + lampe + G(-24, 0, etagere()))
+    const lampe = L('M1660 56H1355V60', '#0b1a16', 5) + F('M1355 56q-66 4-78 58h156q-12-54-78-58Z', '#1f7a66', E) + L('M1277 114h156', 'url(#dp-or)', 7) + `<ellipse cx="1355" cy="118" rx="52" ry="8" fill="#fff0bd"/>` + F('M1300 120L1210 420H1500L1410 120Z', '#ffe3a0', 'opacity=".09"');
+    const style = '<style></style>';
+    return ciel(defs + style + mur + lueur('dp-a', 1360, 260, 300, 240, '#ffd98a', 0.25) + G(344, 123, lampe, 0.75) + G(522, 110, etagere(), 0.62))
       + sol(R(0, 205, 1600, 55, '#241309') + R(0, 205, 1600, 4, '#c98d52') + lueur('dp-sl', 800, 150, 400, 110, '#ffd98a', 0.18) + jauges())
       + gauche(`<g class="dp-g">${meuble()}</g>`) + droite(`<g class="dp-d">${tas()}</g>`)
       + haut(lueur('dp-th', 100, 140, 130, 150, '#ffd98a', 0.3) + G(4, -53, meuble(), 0.5) + G(196, -8, tas(), 0.44) + L('M188 60V270', '#d9a845', 3, 'stroke-dasharray="3 10" opacity=".6"'));

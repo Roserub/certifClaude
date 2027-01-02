@@ -60,11 +60,11 @@
   };
   function art() {
     const parquet = R(0, 158, 1600, 102, U('sol')) + R(0, 150, 1600, 12, U('bois')) + R(0, 150, 1600, 3, '#e8a870') + fois(4, (i) => R(0, 180 + i * 22, 1600, 2.5, '#1d0d18', 'opacity=".6"')) + fois(24, (i) => R((i * 271) % 1600, 180 + (i % 4) * 22, 2.5, 22, '#1d0d18', 'opacity=".6"'));
-    return ciel(defs() + G(213, 1, fenetre(), 0.86))
+    return ciel(defs() + G(678, 139, fenetre(), 0.52))
       + sol(lueur('ctx-s', 800, 190, 660, 90, '#ffbf80', 0.22) + parquet
         + corbeille(566, 206) + presse(766, 206) + fleche(900, 152, 0.9) + resume(1020, 206))
-      + gauche(lueur('ctx-g', 130, 380, 190, 300, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(134, 644, silo(), 1.12)}</g><style>@media(min-width:701px) and (max-width:1499px){.ctx-si{transform:translate(0,122px) scale(.81)}}</style>`)
-      + droite(`<g class="ctx-m">${G(218, 644, classeur(), 1.16)}</g><style>@media(min-width:701px) and (max-width:1499px){.ctx-m{transform:translate(104px,167px) scale(.74)}}</style>`)
+      + gauche(lueur('ctx-g', 130, 380, 190, 300, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(134, 644, silo(), 1.12)}</g><style></style>`)
+      + droite(`<g class="ctx-m">${G(218, 644, classeur(), 1.16)}</g><style></style>`)
       + haut(lueur('ctx-t', 195, 160, 190, 140, '#c9a8ff', 0.25) + R(0, 274, 390, 11, U('bois'), `rx="4" ${tr(2.5)}`) + G(78, 274, silo(), 0.51) + G(268, 274, classeur(), 0.66));
   }
   DECORS['contexte-memoire'] = { ...DECORS['contexte-memoire'], art, fond: 'linear-gradient(#171233,#33214f 40%,#5a3560 74%,#1d1020)' };

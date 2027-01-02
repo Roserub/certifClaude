@@ -49,8 +49,8 @@
     const mur = F('M0 0H820L760 640H0Z', '#c05a3a', 'opacity=".16"') + F('M820 0H1600V640H760Z', '#2a80a8', 'opacity=".18"') + L('M820 0L760 640', '#f0cf8a', 3, 'opacity=".25"')
       + fois(3, (i) => R(20, 300 + i * 70, 290, 7, '#ffb48a', 'opacity=".14"') + fois(8, (k) => R(32 + k * 34, 258 + i * 70 + (k * 7 + i * 5) % 15, 22, 42 - (k * 7 + i * 5) % 15, '#ffb48a', 'opacity=".09" rx="3"')))
       + fois(7, (i) => L(`M${1150 + i * 70} 250V640`, '#7fd8ff', 1.5, 'opacity=".12"')) + fois(6, (i) => L(`M1130 ${300 + i * 60}H1600`, '#7fd8ff', 1.5, 'opacity=".12"'));
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.dg-g{transform:scale(.57);transform-origin:0 700px}.dg-d{transform:scale(.55);transform-origin:400px 700px}}@media(min-width:701px){.dg-t{display:none}}@media(max-width:700px){.dg-e{display:none}}</style>';
-    return ciel(defs + style + mur + lueur('dg-a', 1340, 240, 260, 220, '#7fd8ff', 0.16) + G(-30, 0, paliers))
+    const style = '<style>.dg-t{display:none}@media(max-width:700px){.dg-e{display:none}.dg-t{display:inline}}</style>';
+    return ciel(defs + style + mur + lueur('dg-a', 1340, 240, 260, 220, '#7fd8ff', 0.16) + G(356, 26, paliers, 0.72))
       + sol(R(0, 215, 800, 45, '#4a2418') + R(800, 215, 800, 45, '#142b48') + R(0, 213, 800, 5, '#e6ad72') + R(800, 213, 800, 5, '#8fc8e8') + `<g class="dg-e">${lueur('dg-s', 800, 130, 380, 130, '#ffe0b0', 0.2)}${etapes}</g><g class="dg-t">${fois(4, (i) => { const x = 600 + i * 104, ht = 60 + i * 40; return R(x, 232 - ht, 92, ht, i < 2 ? '#a24a44' : '#2a4470', `rx="8" ${E}`) + R(x + 8, 240 - ht, 76, 8, '#fff', 'rx="4" opacity=".3"') + T(x + 46, 216, i, 38, '#fff1dc'); }) + emb(750, 98, 'c', 30)}</g>`)
       + gauche(`<g class="dg-g">${humain()}</g>`) + droite(`<g class="dg-d">${machine()}</g>`)
       + haut(G(6, -78, humain(), 0.37) + G(236, -78, machine(), 0.37) + fois(6, (i) => { const x = 14 + i * 62; return carte(x, 176, i, 52, 78) + (QUI[i][1] ? emb(x + 13, 270, QUI[i][0], 13) + emb(x + 39, 270, QUI[i][1], 13) : emb(x + 26, 270, QUI[i], 15)); }));

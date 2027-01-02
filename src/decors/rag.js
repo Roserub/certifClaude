@@ -48,7 +48,7 @@
     const fleche = (x) => G(x, 136, F('M-30-8H2v-13L30 0 2 21V8h-32z', '#ffd75e', ct()));
     /* Le fond : les voûtes de la salle de lecture, une fenêtre de lune. */
     const voutes = fois(9, (i) => { const x = i * 200 - 60; return F(`M${x} 660V330Q${x} 240 ${x + 80} 220Q${x + 160} 240 ${x + 160} 330V660Z`, '#06191d', 'opacity=".38"') + L(`M${x} 660V330Q${x} 240 ${x + 80} 220Q${x + 160} 240 ${x + 160} 330V660`, '#6fb6a6', 3, 'opacity=".2"'); });
-    const css = '<style>.d-d{overflow:visible}@media(max-width:1500px){.rg-d{transform:scale(.52);transform-origin:400px 700px}.rg-c{transform:scale(.52);transform-origin:0px 700px}}@media(max-width:700px){.rg-s{transform:translate(181px,45px) scale(.75)}}</style>';
+    const css = '<style>.d-d{overflow:visible}@media(max-width:700px){.rg-s{transform:translate(181px,45px) scale(.75)}}</style>';
     return ciel(defs + voutes)
       + sol(css + R(0, 190, 1600, 70, B) + R(0, 186, 1600, 7, '#d39a58') + fois(11, (i) => L(`M${i * 160} 194L${800 + (i * 160 - 800) * 1.35} 260`, '#2a140a', 2.500))
         + '<ellipse cx="800" cy="185" rx="300" ry="90" fill="url(#rg-l)"/>' + `<g class="rg-s">${piles}${fleche(672)}${loupe}${fleche(916)}${page(1000, 136, -7, 0.68, 1)}${page(1076, 142, 2, 0.68, 2)}${page(1150, 148, 10, 0.68, 3)}</g>`)

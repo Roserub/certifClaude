@@ -45,12 +45,12 @@
     /* L'usine au loin : cuves bombées et cheminées. */
     const silo = (x, y, w, o) => G(x, y, F(`M${-w} 0V${-w * 1.4}Q${-w} ${-w * 2} 0 ${-w * 2}T${w} ${-w * 1.4}V0Z`, '#6a4a8a', `opacity="${o}"`) + R(-w, -w * 1.2, w * 2, 5, '#c79ad0', `opacity="${o}"`) + R(-w, -w * 0.5, w * 2, 5, '#c79ad0', `opacity="${o}"`) + R(-w * 0.4, -w * 2.05, w * 0.8, 8, '#c79ad0', `opacity="${o}"`));
     const c = ciel(defs('db-c') + lueur('db-l', 800, 470, 900, 230, '#d0587a', 0.4) + silo(70, 540, 70, 0.3) + silo(215, 540, 48, 0.22) + silo(1180, 540, 55, 0.22) + silo(1520, 540, 78, 0.28) + R(330, 280, 22, 260, '#5a3f7a', 'opacity=".25"') + R(1100, 250, 22, 290, '#5a3f7a', 'opacity=".25"')
-      + fois(26, (i) => rond(30 + ((i * 397) % 1540), 400 + ((i * 53) % 110), 2.5, '#ffd98a', 'opacity=".55"')) + tableau('db-c', 1358, 185));
+      + fois(26, (i) => rond(30 + ((i * 397) % 1540), 400 + ((i * 53) % 110), 2.5, '#ffd98a', 'opacity=".55"')) + G(440, 111, tableau('db-c', 1358, 185), 0.68));
     const s = sol(defs('db-s') + `<defs>${lg('db-sol', ['#4a2c58', '#1a0d2c'])}</defs>` + R(0, 160, 1600, 100, 'url(#db-sol)') + R(0, 158, 1600, 4, '#e4a338') + fois(12, (i) => R(40 + i * 136, 232, 70, 7, '#b5a6dc', 'opacity=".4" rx="3"'))
       /* Sous la vidéo : la conduite qui vient du réservoir, se resserre à la vanne, et les requêtes en file. */
       + tuyau('M240 120H1360', 22) + [560, 1040].map((x) => R(x - 6, 128, 12, 32, 'url(#db-sme)')).join('') + bride('db-s', 800, 120, 40, 40) + R(796, 84, 8, 20, '#c9b8ff') + volant(800, 76, 20) + bride('db-s', 520, 120, 16, 38) + bride('db-s', 1080, 120, 16, 38)
       + [[592, '#49dfe0'], [696, '#c79bff'], [800, '#ff86b4'], [904, '#ffd26a'], [1008, '#49dfe0']].map(([x, k]) => requete('db-s', x, 207, k)).join('') + F('M1064 172l24 12-24 12Z', '#ffd26a') );
-    const style = '<style>@media(min-width:701px) and (max-width:1499px){.db-mg{transform:translate(0px,262px) scale(.58)}.db-md{transform:translate(168px,262px) scale(.58)}}</style>';
+    const style = '<style></style>';
     const g = gauche(style + defs('db-g') + `<g class="db-mg">${lueur('db-g1', 185, 450, 240, 240, '#ffb46a', 0.25)}${tuyau('M185 196V120H-30')}${bride('db-g', 60, 120, 20, 54)}${volant(62, 72, 27)}${G(185, 634, cuve('db-g'))}</g>`);
     const d = droite(defs('db-d') + `<g class="db-md">${lueur('db-d1', 190, 390, 220, 250, '#ff4d6d', 0.2)}${G(236, 632, peage('db-d'), 1)}</g>`);
     const t = haut(defs('db-t') + lueur('db-t1', 195, 150, 220, 160, '#ffb46a', 0.25) + tuyau('M95 60V30H230V52', 12) + G(95, 276, cuve('db-t'), 0.54) + G(0, 0, tableau('db-t', 0, 0), 0.9).replace('translate(0 0)', 'translate(284 82)'));

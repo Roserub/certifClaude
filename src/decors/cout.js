@@ -50,7 +50,7 @@
         + R(x - 18, 180, 36, 30, '#1c0a22', `rx="6" stroke="${k}" stroke-width="3"`) + T(x, 202, n, 21, '#fff2d8'); };
     const s = sol(defs('co-s') + `<defs>${lg('co-pl', ['#6a2a58', '#1c0a22'])}</defs>` + R(0, 150, 1600, 110, 'url(#co-pl)') + R(0, 148, 1600, 6, 'url(#co-sor)') + lueur('co-s1', 800, 160, 400, 80, '#ffb46a', 0.35)
       + [580, 680, 780, 910, 1010].map((x, i) => levier(x, i + 1)).join('') + pile('co-s', 390, 202, 4) + pile('co-s', 446, 210, 7, 26) + pile('co-s', 1130, 208, 6, 26) + pile('co-s', 1192, 200, 3));
-    const style = '<style>@media(max-width:700px){.co-mur{opacity:.25}}@media(min-width:701px) and (max-width:1499px){.co-mg{transform:translate(0px,265px) scale(.58)}.co-md{transform:translate(168px,265px) scale(.58)}}</style>';
+    const style = '<style>@media(max-width:700px){.co-mur{opacity:.25}}</style>';
     const g = gauche(style + defs('co-g') + `<g class="co-mg">${lueur('co-g1', 190, 430, 240, 260, '#ffb46a', 0.3)}${G(186, 632, caisse('co-g'))}</g>`);
     const d = droite(defs('co-d') + `<g class="co-md">${lueur('co-d1', 200, 370, 220, 260, '#ffb46a', 0.25)}${G(200, 632, balance('co-d'), 0.84)}${pile('co-d', 52, 638, 5, 25)}</g>`);
     const t = haut(defs('co-t') + lueur('co-t1', 195, 160, 220, 160, '#ffb46a', 0.3) + G(106, 274, caisse('co-t'), 0.52) + jauge('co-t', 297, 116, 80) + R(10, 274, 370, 5, 'url(#co-tor)', 'rx="2"'));

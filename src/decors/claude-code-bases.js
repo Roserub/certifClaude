@@ -55,10 +55,10 @@
     for (let x = -20; x < 1620;) { const l = 40 + h() * 80, t = 30 + h() * 110; ville += R(x, 545 - t, l, t + 95, '#231c4a') + fois(4, () => R(x + 6 + h() * (l - 16), 553 - t + h() * t, 5, 7, '#ffcf7a', 'opacity=".5"')); x += l + 5; }
     const route = R(0, 158, 1600, 102, U('route')) + R(0, 158, 1600, 4, '#7a74b8') + fois(15, (i) => R(i * 112 + 20, 222, 58, 6, '#e8e4ff', 'rx="3" opacity=".55"')) + R(0, 246, 1600, 3, '#ffbf3a', 'opacity=".5"');
     const glissiere = R(0, 142, 1600, 7, '#5a558c') + fois(22, (i) => R(i * 76 + 10, 142, 6, 18, '#433e70'));
-    return ciel(defs() + etoiles(h, 120, 380) + G(1030, 110, lueur('ccb-lune', 60, 60, 90, 90, '#cfd8ff', 0.4) + rond(60, 60, 24, '#eef0ff') + rond(70, 52, 21, '#121236')) + `<g opacity=".8">${ville}</g>` + lueur('ccb-h', 800, 545, 900, 130, '#c2568a', 0.28) + message())
+    return ciel(defs() + etoiles(h, 120, 380) + G(1030, 110, lueur('ccb-lune', 60, 60, 90, 90, '#cfd8ff', 0.4) + rond(60, 60, 24, '#eef0ff') + rond(70, 52, 21, '#121236')) + `<g opacity=".8">${ville}</g>` + lueur('ccb-h', 800, 545, 900, 130, '#c2568a', 0.28) + G(522, 129, message(), 0.62))
       + sol(glissiere + route + [[640, 'deny'], [968, 'ask']].map(([x, k]) => G(x, 203, poste(k, false), 0.9)).join(''))
       + gauche(scanner() + G(8, 628, auto(), 0.92) + G(306, 628, poste('hook', false, 62, true), 0.95))
-      + droite(`<g class="ccb-d">${portique()}${G(262, 628, poste('allow', true), 1.15)}</g><style>@media(max-width:1499px){.ccb-d{transform:translate(148px,238px) scale(.62)}}</style>`)
+      + droite(`<g class="ccb-d">${portique()}${G(262, 628, poste('allow', true), 1.15)}</g><style></style>`)
       + haut(lueur('ccb-t', 195, 150, 200, 140, '#8a78ff', 0.25)
         + R(20, 44, 11, 222, U('acier'), tr(2.5)) + R(359, 44, 11, 222, U('acier'), tr(2.5)) + R(8, 30, 374, 104, '#12284a', `rx="14" stroke="#eaf0ff" stroke-width="4"`)
         + ['hook', 'deny', 'ask', 'allow'].map((k, i) => feu(k, 55 + i * 93, 74, 22) + T(55 + i * 93, 122, k, 19, '#f2f5ff', mono) + (i < 3 ? L(`M${93 + i * 93} 74h16m-6-7l8 7-8 7`, '#eaf0ff', 3.5) : '')).join('')

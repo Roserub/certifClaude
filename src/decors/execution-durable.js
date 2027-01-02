@@ -36,7 +36,7 @@
     const s = sol(defs('ex-s') + `<defs>${lg('ex-m1', ['#2a6473', '#123241'])}${lg('ex-m2', ['#174658', '#0a1c2a'])}</defs>` + vague(100, 26, 'url(#ex-m1)', 0) + chaine('M318 200Q440 238 590 182M668 188Q740 214 790 190M880 154Q900 204 948 194M1022 190Q1180 238 1320 150')
       + '<g>' + eclair('M826 88L806 124 826 128 802 166') + rond(800, 192, 4, '#eaf6ff') + rond(866, 156, 4, '#eaf6ff') + '</g>'
       + balise('ex-s', 628, 200, 0.64, '4', false) + balise('ex-s', 985, 202, 0.64, '5', false) + vague(228, 18, 'url(#ex-m2)', -30) + ecume(840, 206, 0.8));
-    const style = '<style>.d-execution-durable .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1499px){.ex-mg{transform:translate(0px,265px) scale(.58)}.ex-md{transform:translate(170px,262px) scale(.58)}}</style>';
+    const style = '<style>.d-execution-durable .d-art .d-d{overflow:visible}</style>';
     const g = gauche(style + defs('ex-g') + `<g class="ex-mg">${chaine('M-10 500Q40 560 74 556Q130 590 235 576Q330 640 410 628')}${balise('ex-g', 66, 562, 0.68, '1', true)}${balise('ex-g', 160, 580, 0.86, '2', true)}${balise('ex-g', 292, 610, 1.25, '3', true)}${marque('ex-g', 250, 292, 1.18)}${ecume(60, 648, 1.2)}${ecume(230, 662, 1)}</g>`);
     const d = droite(defs('ex-d') + `<g class="ex-md">${F('M196 168L-640-190V60Z', 'url(#ex-dfx)', 'opacity=".5"')}${G(218, 590, phare('ex-d'), 1)}${roche('ex-d', 220, 616, 1.15)}${ecume(70, 650, 1.1)}${ecume(330, 652, 1.3)}</g>`);
     const t = haut(defs('ex-t') + F('M293 55L-20 8V120Z', 'url(#ex-tfx)', 'opacity=".55"') + G(300, 252, phare('ex-t'), 0.47) + roche('ex-t', 300, 262, 0.55) + chaine('M-6 226Q30 262 62 248Q100 266 160 244Q220 268 264 252')

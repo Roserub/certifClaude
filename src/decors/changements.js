@@ -24,7 +24,7 @@
     + L('M-28-184Q22-214 58-164', ENCRE, 13) + L('M-28-184Q22-214 58-164', '#fff3dc', 7) + F('M72-146l-32-14 30-20z', '#fff3dc', K), s);
   function art() {
     const h = des(31);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.cg-d{transform:scale(.6);transform-origin:400px 690px}.cg-g{transform:scale(.62);transform-origin:0 660px}}@media(max-width:700px){.cg-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.cg-v{display:none}}</style>';
     let ville = '';
     for (let x = -10; x < 1600;) { const l = 36 + h() * 56, t = 12 + h() * (Math.abs(x - 800) < 300 ? 30 : 78); ville += R(x, 590 - t, l, t + 60, '#6a3868', 'opacity=".55"'); if (h() > 0.55) ville += R(x + 9, 600 - t, 4, 6, '#ffd9a0', 'opacity=".8"'); x += l + 3; }
     const nuage = (x, y, s, o) => G(x, y, F('M0 20q60-12 90-10q30-16 66-8q30-2 52 8q40 0 72 10q-140 8-280 0z', '#f0a08a', `opacity="${o}"`), s);

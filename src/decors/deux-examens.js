@@ -47,7 +47,7 @@
     /* la toque, à sa taille */
     + G(46, 416, ombre(16, 14, 44, 7) + F('M-8-4v18q24 12 48 0V-4z', '#241650', K) + F('M-36-8L16-30L68-8L16 14z', '#3a2a74', K) + L('M16-8L54 0v26', '#ffc64a', 4) + F('M48 24h12l3 16H45z', '#ffc64a', K), .9);
   function art() {
-        const css = '<style>.d-deux-examens .d-art .d-g,.d-deux-examens .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.dx-g{transform:translate(0px,317px) scale(.52)}.dx-bu{transform:translate(188px,330px) scale(.5)}.dx-tab{transform:translate(58px,-625px) scale(.7)}.dx-hor{transform:translate(-180px,-435px) scale(.65)}}</style>';
+        const css = '<style>.d-deux-examens .d-art .d-g,.d-deux-examens .d-art .d-d{overflow:visible}</style>';
     const salle = defs('dx-s') + `<defs>${lg('dx-sol', ['#6a3a38', '#2c1224'])}${lg('dx-lam', ['#5a3668', '#341c48'])}</defs>`
       + R(0, 52, 1600, 50, 'url(#dx-lam)') + R(0, 48, 1600, 8, '#a87ab4') + fois(21, (i) => R(i * 80 + 8, 64, 64, 28, 'none', 'stroke="#8a5c9c" stroke-width="2.5" rx="3"'))
       + R(0, 100, 1600, 160, 'url(#dx-sol)') + R(0, 100, 1600, 4, '#c98a6a')

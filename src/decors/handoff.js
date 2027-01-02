@@ -54,7 +54,7 @@
     return ciel('<style>.d-handoff .d-ciel{overflow:visible}</style>' + DEFS + etoiles(des(5), 70, 330) + lueur('ho-lune', 800, 640, 800, 260, '#ff9a7a', 0.28) + mat(1372, 240, 700, 0.95) + mat(96, 330, 700, 0.7))
       + sol(DEFS + piste())
       + gauche(DEFS + runbook())
-      + droite('<style>@media (min-width:701px) and (max-width:1640px){.d-handoff .d-d .k{transform:scale(0.72);transform-origin:400px 665px}}</style>' + DEFS + lueur('ho-lp', 250, 390, 220, 240, '#ffd36b', 0.32) + `<g class="k">${G(222, 390, passe(520), 1.02, -38)}</g>`)
+      + droite('<style></style>' + DEFS + lueur('ho-lp', 250, 390, 220, 240, '#ffd36b', 0.32) + `<g class="k">${G(222, 390, passe(520), 1.02, -38)}</g>`)
       + haut(DEFS + lueur('ho-lt', 195, 120, 200, 130, '#ffd36b', 0.3) + G(195, 100, passe(460), 0.68, -4));
   }
   /* Les gradins sont peints dans le fond : ils touchent la piste quelle que soit la hauteur de page. */

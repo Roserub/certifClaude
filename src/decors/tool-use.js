@@ -53,7 +53,7 @@
   const ecran = (p, x, y) => G(x, y, R(-14, -22, 28, 22, `url(#${p}acier)`, K) + R(-40, -6, 80, 8, `url(#${p}acier)`, `rx="3" ${K}`) + R(-66, -108, 132, 88, `url(#${p}acier)`, `rx="9" ${K}`) + R(-56, -98, 112, 68, '#0e0a24', 'rx="4"') + L('M-44-84l12 10-12 10', '#5ef0a0', 5) + L('M-22-62h18', '#5ef0a0', 5) + L('M-44-48h58M-44-40h36', '#8c7fc0', 4));
   const base = (p, x, y) => G(x, y, fois(3, (i) => G(0, -20 - i * 24, F('M-36-12v22c0 16 72 16 72 0v-22z', `url(#${p}acier)`, K) + `<ellipse cy="-12" rx="36" ry="11" fill="#eee8ff" ${K}/>` + rond(18, 8, 4, '#5ef0a0'))));
   function art() {
-    const css = '<style>.d-tool-use .d-art .d-g,.d-tool-use .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.tu-g{transform:translate(0px,336px) scale(.52)}.tu-b{transform:translate(102px,-697px) scale(.72)}.tu-e{transform:translate(188px,329px) scale(.53)}}</style>';
+    const css = '<style>.d-tool-use .d-art .d-g,.d-tool-use .d-art .d-d{overflow:visible}</style>';
     /* Le mur de briques, qui s'efface vers le bas. */
     const mur = fois(20, (j) => { const y = j * 32; return `<g opacity="${(.3 * (1 - j / 20)).toFixed(3)}">` + L(`M0 ${y}H1600`, '#0c0420', 3) + fois(21, (i) => L(`M${i * 80 + (j % 2) * 40} ${y}v32`, '#0c0420', 3)) + '</g>'; });
     const etab = defs('tu-s') + `<defs>${lg('tu-sol', ['#6c3446', '#200c28'])}</defs>` + R(0, 100, 1600, 160, 'url(#tu-sol)') + R(0, 94, 1600, 8, '#b76a78')

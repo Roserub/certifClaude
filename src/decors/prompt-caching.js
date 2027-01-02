@@ -39,8 +39,8 @@
       for (let r = 0; r < 5; r++) { const y = 298 + r * 78; let cx = x + 14; while (cx < x + 214) { const l = 10 + h() * 14, ht = 34 + h() * 24; fond += R(cx, y - ht, l, ht, ['#3f6f9e', '#54489a', '#2f7f8e', '#7f9ec0'][h() * 4 | 0], 'opacity=".26"') ; cx += l + 3; } fond += R(x + 8, y, 224, 6, '#9fd4f0', 'opacity=".3"'); }
     }
     const console_ = lueur('pc-sa', 1355, 210, 240, 260, '#7fd8ff', 0.22) + R(1228, 338, 262, 18, 'url(#pc-pierre)', 'rx="4"') + F('M1228 338l14-10h262l-14 10Z', '#b8cfee') + F('M1252 356v34l34-34ZM1466 356v34l-34-34Z', '#28365a') + sablier(1300, 178, 1, '5 min', 0.65) + sablier(1424, 178, 1, '1 h', 0.15);
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.pc-g{transform:scale(.6);transform-origin:0 700px}.pc-d{transform:scale(.56);transform-origin:400px 700px}.pc-hd{transform:translate(0,0)}}</style>';
-    return ciel(defs + style + fond + lueur('pc-froid', 180, 430, 340, 300, '#6fdcff', 0.24) + `<g class="pc-hd">${console_}</g>`)
+    const style = '<style></style>';
+    return ciel(defs + style + fond + lueur('pc-froid', 180, 430, 340, 300, '#6fdcff', 0.24) + `<g class="pc-hd">${G(522, 105, console_, 0.62)}</g>`)
       + sol(R(0, 205, 1600, 55, '#0b1632') + R(0, 205, 1600, 4, '#8fc8ec', 'opacity=".5"') + lueur('pc-sl', 800, 150, 420, 120, '#6fdcff', 0.2) + requetes())
       + gauche(`<g class="pc-g">${pile()}</g>`) + droite(`<g class="pc-d">${prix()}</g>`)
       + haut(G(30, -121, pile(), 0.62) + sablier(338, 130, 0.62, '5 min', 0.6));

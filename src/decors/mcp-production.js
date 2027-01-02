@@ -39,7 +39,7 @@
   }
   function art() {
     const h = des(31);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.mp-d{transform:scale(.62);transform-origin:400px 608px}.mp-g{transform:scale(.72);transform-origin:0 608px}.mp-b{transform:translate(0,0)}.mp-t{display:none}}@media(max-width:700px){.mp-t,.mp-b,.mp-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.mp-t,.mp-b,.mp-v{display:none}}</style>';
     let ville = '';
     for (let x = -10; x < 1600;) { const l = 30 + h() * 50, t = 16 + h() * 62, bord = Math.abs(x - 800) > 260; ville += R(x, 506 - t, l, t + 140, '#3a2456', `opacity="${bord ? 0.65 : 0.3}"`); if (bord && h() > 0.5) ville += R(x + 8, 516 - t, 4, 5, '#ffd9a0', 'opacity=".8"') + R(x + l - 14, 530 - t, 4, 5, '#ffd9a0', 'opacity=".6"'); x += l + 3; }
     const ciel_ = css + defs + etoiles(h, 70, 230, '#ffe9d6') + `<g class="mp-v"><circle cx="1420" cy="170" r="150" fill="url(#mp-lune)"/>${rond(1420, 170, 44, '#ffe7c4') + rond(1434, 158, 9, '#eac6a4', 'opacity=".7"') + rond(1406, 184, 6, '#eac6a4', 'opacity=".7"')}</g>`

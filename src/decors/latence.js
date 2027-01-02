@@ -42,7 +42,7 @@
       + R(528, 140, 544, 30, 'url(#lt-sfe)', 'rx="15"') + R(544, 140, 512, 4, '#c9bfe8', 'opacity=".7"') + fois(14, (i) => rond(548 + i * 38.8, 155, 8, 'url(#lt-sla)'))
       + fois(3, (i) => rond(560 + i * 22, 126, 5.5, '#8fe6f0', `opacity="${0.35 + i * 0.25}"`)) + lueur('lt-s2', 652, 112, 60, 58, '#52dcec', 0.75) + jeton(652, 139, '#bdf6ff') + T(652, 82, '1er', 22, '#bdf6ff')
       + fois(3, (i) => jeton(724 + i * 44, 139, '#ff7b93')) + fois(5, (i) => jeton(868 + i * 44, 139, '#ffc04d')));
-    const style = '<style>@media(max-width:700px){.lt-mur{opacity:.3}}@media(min-width:701px) and (max-width:1499px){.lt-mg{transform:translate(0px,265px) scale(.58)}.lt-md{transform:translate(168px,265px) scale(.58)}}</style>';
+    const style = '<style>@media(max-width:700px){.lt-mur{opacity:.3}}</style>';
     const g = gauche(style + defs('lt-g') + `<g class="lt-mg">${lueur('lt-g1', 190, 470, 240, 230, '#ffb86a', 0.3)}${G(188, 630, guichet('lt-g'), 1.08)}</g>`);
     const d = droite(defs('lt-d') + `<g class="lt-md">${lueur('lt-d1', 210, 540, 220, 160, '#ffb86a', 0.25)}${G(205, 630, banc('lt-d'), 1.05)}</g>`);
     const t = haut(defs('lt-t') + lueur('lt-t1', 200, 150, 220, 160, '#ffb86a', 0.35) + G(102, 270, guichet('lt-t'), 0.52) + suspension('lt-t', 291, 130, 80) + horloge('lt-t', 291, 130, 82) + R(8, 270, 374, 5, '#d8965e', 'rx="2"'));

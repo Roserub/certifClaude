@@ -8,7 +8,7 @@
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.bi-d){overflow:visible}.bi-po,.bi-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.bi-d{transform:scale(.72);transform-origin:400px 660px}.bi-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.bi-d,.bi-pc{display:none}.bi-po{display:inline}.bi-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.bi-pc,.bi-nt{display:none}.bi-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.bi-d){overflow:visible}.bi-po,.bi-tb{display:none}@media(max-width:700px){.bi-pc,.bi-nt{display:none}.bi-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="bi-${c}">${s}</g>`;
 
   const BLEU = '#55c8e0', OCRE = '#ffb347';

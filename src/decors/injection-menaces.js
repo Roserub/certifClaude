@@ -82,7 +82,7 @@
   }
   function art() {
     const h = des(17);
-    const css = '<style>.d-injection-menaces .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.in-r{transform:translate(100px,175px) scale(.75)}.in-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.in-r{transform:translate(209px,364px) scale(.48)}.in-g{transform:translate(0px,315px) scale(.55)}}@media(max-width:700px){.in-pc{display:none}}</style>';
+    const css = '<style>.d-injection-menaces .d-d{overflow:visible}@media(max-width:700px){.in-pc{display:none}}</style>';
     const loin = F('M-10 640V470H40v-20h30v20h40v-20h30v20h60v-90h16v-18h24v18h16v-18h24v18h16v90H640v-20h30v20h40v-20h30v20h300v-70h16v-18h24v18h16v-18h24v18h16v70H1610V640Z', '#4a2a52', 'opacity=".55"');
     let pierres = ''; for (let j = 0; j < 4; j++) for (let x = (j % 2) * -34; x < 1600; x += 68) pierres += R(x + 2, 140 + j * 30, 64, 27, h() > 0.6 ? '#5e3e5c' : '#4e3250', 'rx="3"') + R(x + 5, 142 + j * 30, 58, 3, '#b98aa0', 'opacity=".35"');
     const merlons = fois(24, (i) => { const x = i * 68 + 2; return F(`M${x} 112l8-8h34l-8 8Z`, '#8a6484', trait) + F(`M${x + 34} 112l8-8v24l-8 8Z`, '#2c1a38', trait) + R(x, 112, 34, 26, '#5e3e5c', trait); });
@@ -93,10 +93,10 @@
       + fois(5, (i) => { const x = 756 + i * 22; return R(x - 4, 96 + Math.abs(i - 2) * 9, 8, 150 - Math.abs(i - 2) * 9, U('fer'), `stroke="${ENCRE}" stroke-width="2"`) + F(`M${x - 6} 244h12l-6 16Z`, U('fer')); }) + [128, 168, 208].map((y) => R(738, y, 124, 9, U('fer'), `rx="3" stroke="${ENCRE}" stroke-width="2"`)).join('')
       + rond(800, 172, 24, U('or'), trait) + R(789, 168, 22, 18, ENCRE, 'rx="3"') + L('M793 168v-6a7 7 0 0 1 14 0v6', ENCRE, 4);
     const mur = R(0, 136, 1600, 124, '#33203c') + pierres + merlons + porte + flamme(660, 112, 0.8, 1) + flamme(940, 112, 0.8, 2);
-    return ciel(css + defs() + etoiles(h, 80, 300, '#ffeede') + lueur('in-l', 950, 330, 500, 220, '#d0703c', 0.25) + rond(1176, 70, 26, '#ffedc4') + rond(1188, 62, 22, '#17102f') + loin + `<defs><linearGradient id="in-fg" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="635"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="in-mk" maskUnits="userSpaceOnUse" x="1200" y="0" width="300" height="640"><rect x="1200" width="300" height="640" fill="url(#in-fg)"/></mask></defs><g class="in-pc" mask="url(#in-mk)">${tour()}</g>`)
+    return ciel(css + defs() + etoiles(h, 80, 300, '#ffeede') + lueur('in-l', 950, 330, 500, 220, '#d0703c', 0.25) + rond(1176, 46, 26, '#ffedc4') + rond(1188, 38, 22, '#17102f') + loin + `<defs><linearGradient id="in-fg" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="635"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="in-mk" maskUnits="userSpaceOnUse" x="1200" y="0" width="300" height="640"><rect x="1200" width="300" height="640" fill="url(#in-fg)"/></mask></defs><g class="in-pc" mask="url(#in-mk)">${G(278, 130, tour(), 0.8)}</g>`)
       + sol(defs() + '<style>@media(max-width:700px){.in-m{transform:translate(0px,0px)}}</style>' + mur)
       + gauche(defs() + `<g class="in-g">${parchemin()}</g>`)
-      + droite(defs() + `<g class="in-r">${G(-70, -74, cheval(), 1.11)}</g>`)
+      + droite(defs() + `<g class="in-r">${G(-18, 12, cheval(), 0.98)}</g>`)
       + haut(defs() + lueur('in-h', 195, 150, 190, 150, '#d0703c', .2) + G(8, 34, parchemin(), .37) + G(196, 42, cheval(), .34));
   }
   DECORS['injection-menaces'] = { ...DECORS['injection-menaces'], art, fond: 'linear-gradient(#0e0a28,#2a1442 42%,#5c2a40 70%,#a85c38 86%,#231018)' };

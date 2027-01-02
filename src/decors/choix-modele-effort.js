@@ -44,7 +44,7 @@
   function art() {
     const mur = R(0, 0, 1600, 640, 'url(#ch-mur)', 'opacity=".65"') + fois(8, (i) => R(i * 220 - 30, 268, 190, 380, 'none', 'rx="10" stroke="#6f8fd0" stroke-width="3" opacity=".15"') + rond(i * 220 - 14, 286, 4, '#c8932f', 'opacity=".4"') + rond(i * 220 + 144, 286, 4, '#c8932f', 'opacity=".4"'))
       + R(0, 244, 1600, 5, 'url(#ch-or)', 'opacity=".3"') + L('M0 262H1600', '#6f8fd0', 2, 'opacity=".2"');
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.ch-g{transform:scale(.56);transform-origin:0 700px}.ch-d{transform:scale(.54);transform-origin:400px 700px}}</style>';
+    const style = '<style></style>';
     return ciel(defs + style + mur + lueur('ch-a', 1350, 220, 280, 250, '#ffc66a', 0.25) + lueur('ch-b', 170, 500, 330, 280, '#5f8fff', 0.16) + chrono(1352, 220))
       + sol(R(0, 220, 1600, 40, '#1a2138') + R(0, 220, 1600, 5, '#c8932f') + lueur('ch-c', 800, 170, 300, 110, '#ffd27a', 0.3) + balance())
       + gauche(`<g class="ch-g">${cadran()}</g>`) + droite(`<g class="ch-d">${moteurs()}</g>`)

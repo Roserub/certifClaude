@@ -71,11 +71,11 @@
 
   function art() {
     const plancher = R(0, 160, 1600, 100, U('mur')) + R(0, 158, 1600, 6, U('laiton')) + fois(3, (i) => R(0, 171 + i * 15, 1600, 12, '#1d0a06', 'opacity=".7"')) + fois(17, (i) => L(`M${i * 100 - 20} 220l-36 44`, '#1d0a06', 3, 'opacity=".5"'));
-    const voies = `<g class="mcb-v">${fois(3, (i) => cordon(`M320 ${176.7 + i * 15}H1400`, C[i], 7))}${[600, 800, 1000].map((x) => G(x, 0, R(-9, 167, 18, 52, U('tube'), `rx="4" ${tr(2.5)}`) + vis(0, 172) + vis(0, 214))).join('')}</g><style>@media(min-width:701px) and (max-width:1499px){.mcb-v{transform:translateY(-5px)}}</style>`;
+    const voies = `<g class="mcb-v">${fois(3, (i) => cordon(`M320 ${176.7 + i * 15}H1400`, C[i], 7))}${[600, 800, 1000].map((x) => G(x, 0, R(-9, 167, 18, 52, U('tube'), `rx="4" ${tr(2.5)}`) + vis(0, 172) + vis(0, 214))).join('')}</g><style></style>`;
     return ciel(defs() + mur(-20, 250, 9, 9) + mur(1190, 360, 9, 7) + lampe() + horloge())
       + sol(lueur('mcb-f', 800, 166, 700, 90, '#ffb867', 0.22) + plancher + voies)
-      + gauche(`<g class="mcb-r">${serveurs() + cablesG()}</g><style>@media(min-width:701px) and (max-width:1499px){.mcb-r{transform:translate(0,204px) scale(.67)}}</style>`)
-      + droite(fois(3, (i) => cordon(`M-2 ${600 + i * 18}H250`, C[i], 9)) + `<g class="mcb-p">${pupitre()}</g><style>@media(max-width:1499px){.mcb-p{transform:translate(139px,231px) scale(.65)}}</style>`)
+      + gauche(`<g class="mcb-r">${serveurs() + cablesG()}</g><style></style>`)
+      + droite(fois(3, (i) => cordon(`M-2 ${600 + i * 18}H250`, C[i], 9)) + `<g class="mcb-p">${pupitre()}</g><style></style>`)
       + haut(lueur('mcb-t', 195, 130, 190, 150, '#ffc56e', 0.3) + G(82, 16, pupitre(), 0.41, 0) + [18, 312].map((x, k) => G(x, 120, ombre(30, 150, 36, 5) + R(0, 0, 60, 146, U('bois'), `rx="8" ${tr(2.5)}`) + (k ? [2] : [0, 1]).map((i, j) => G(30, k ? 72 : 40 + j * 68, R(-23, -27, 46, 54, U('ebonite'), `rx="6" stroke="${U('laiton')}" stroke-width="2.5"`) + icone(i))).join(''))).join('')
         + cordon('M78 160C102 160 84 244 112 246', C[0], 5) + cordon('M78 228C96 230 88 266 112 268', C[1], 5) + cordon('M312 192C280 192 268 256 234 258', C[2], 5)
         + [[110, 246, 0], [110, 268, 1], [234, 258, 2]].map(([x, y, i]) => R(x - 5, y - 7, 10, 14, U('tube'), `rx="2" ${tr(1.5)}`)).join(''));

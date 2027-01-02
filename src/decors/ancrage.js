@@ -47,7 +47,7 @@
     const nuage = (x, y, k) => G(x, y, F('M0 40q10-24 44-20q16-32 58-20q30-24 62 4q40-6 50 20q30 2 36 16z', '#243a6e', 'opacity=".7"'), k);
     const eau = fois(46, () => { const y = 572 + h() * 68; return L(`M${h() * 1600} ${y}h${12 + h() * 40}`, '#7fb8e8', 2, 'opacity=".28"'); });
     const horizon = `<linearGradient id="an-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6a94" stop-opacity=".8"/><stop offset="1" stop-color="#1d4a74" stop-opacity="0"/></linearGradient>` + R(0, 560, 1600, 80, 'url(#an-h)') + L('M0 560H1600', '#8fc4f0', 2, 'opacity=".45"') + eau + R(1330, 566, 60, 3, '#fff1c4', 'opacity=".4"') + R(1342, 580, 36, 3, '#fff1c4', 'opacity=".3"');
-    const css = '<style>@media(min-width:701px) and (max-width:1500px){.an-d{transform:scale(.55);transform-origin:400px 700px}.an-g{transform:scale(.55);transform-origin:0px 700px}.an-ph{transform:translate(-70px,0)}}@media(max-width:700px){.an-hz,.an-ph{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.an-hz,.an-ph{display:none}}</style>';
     const fondmer = R(0, 150, 1600, 110, 'url(#an-eau)') + L(mer(150, 0, 1600), '#9fe0ff', 2.500, 'opacity=".6"') + L(mer(196, 30, 1600), '#9fe0ff', 2, 'opacity=".18"')
       + [[620, 1, 1], [800, 2, 1], [980, 3, 0]].map(([x, n, ok]) => chaine([x, 178, x + 18, 196, x + 4, 236], 4, 0.65) + G(x, 156, bouee(n, ok), 0.9)).join('');
     return ciel(defs + etoiles(h, 90, 330) + lune + nuage(1240, 150, 1.4) + `<g class="an-hz">${horizon}</g>` + css + `<g class="an-ph">${phare(230, 562, 0.9)}</g>`) + sol(defs + fondmer)

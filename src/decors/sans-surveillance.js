@@ -52,7 +52,7 @@
     return s;
   }
   const herbe = (graine, n) => { const h = des(graine); return fois(n, () => { const x = h() * 1600, y = 60 + h() * 190; return L(`M${x} ${y}q-3-10-10-16M${x} ${y}v-20M${x} ${y}q3-10 10-15`, '#2c6a6c', 2.5, 'opacity=".55"'); }); };
-  const k = '<style>.d-sans-surveillance .d-d{overflow:visible}@media (min-width:701px) and (max-width:1640px){.d-sans-surveillance .d-g .k{transform:scale(.58);transform-origin:0 665px}.d-sans-surveillance .d-d .k{transform:scale(.6);transform-origin:400px 665px}}</style>';
+  const k = '<style>.d-sans-surveillance .d-d{overflow:visible}</style>';
   function art() {
     return ciel(DEFS + etoiles(des(9), 80, 420, '#e6f4ff') + lune(1370, 265, 70))
       + sol(DEFS + herbe(6, 70) + [[700, 215, 50], [820, 175, 38], [905, 142, 28], [968, 116, 20]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.27}" fill="#5b8086" stroke="#0a1a20" stroke-width="3"/><ellipse cx="${x - r * 0.15}" cy="${y - r * 0.07}" rx="${r * 0.6}" ry="${r * 0.1}" fill="#a9cdd0" opacity=".5"/>`).join(''))

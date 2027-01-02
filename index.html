@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="b8cc73376565">
+<meta name="version" content="4bcad00ed3e2">
 <meta name="donnees" content="m-deux-examens:cc6f23e8428b m-intro:967ffc712f3f m-modeles:9df48260c6c1 m-messages-api:ef458b7dbc99 m-tool-use:1b3faa715533 m-mcp-bases:e3416f2ff58a m-claude-code-bases:96872f64e747 m-sdk-managed-agents:5d85aa79c95f m-prompts:a34a24978022 m-contexte-memoire:34e0a1417b37 m-prompt-caching:19bfd2d1670e m-decouverte-progressive:cb57a411f38d m-choix-modele-effort:d5ead7ca9e12 m-delegation:e0c82812e169 m-patterns:86d5971b6055 m-multi-agents:d70f8afe98f6 m-surfaces-runtimes:c4e262d592f1 m-architecture-valeur:7f7ab5839b05 m-connexions:545b04668bb1 m-rag:96080bf4a8f0 m-ancrage:1f123edd3a03 m-outils-moindre-privilege:827f72322af6 m-identite-secrets:6d526d003b07 m-fiabilite:69309f7a2a27 m-execution-durable:46ccd1bac89f m-debit-capacite:8eaeaae3b9fc m-latence:b847e7dc333b m-cout:d3c90d148b17 m-mcp-production:042754be13d7 m-evals:e4b4ec5e85ba m-juge-llm:a58246c93353 m-experiences:08f0fad11e3d m-changements:fadbc6997e96 m-migration-modele:ee4c74d708f2 m-telemetrie:fd79c6d18d1a m-monitoring:75d3ec93da7e m-diagnostic:75528ff02ad0 m-incidents:faf776668b8d m-injection-menaces:688f0508496b m-garde-fous:cb132b3e8a25 m-hitl:69e2a56facd5 m-risques:5d363698abfe m-conformite:b0bb4fab0ba2 m-biais:435df4da76e1 m-exigences-sla:726acf639ef3 m-adr:a91b04fa30e1 m-handoff:52ec5a8cf32e m-config-entreprise:f021ad484514 m-plugins-distribution:1a1b8fbf4233 m-flotte-parallele:034a7c0527bc m-revue-responsabilite:b6e140249e8a m-sans-surveillance:80d8f9aad8d8 examens:60bf400500ae cartes:93aad40e8517 glossaire:487b0ff57e91 palace:76be866fb1ab sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -944,8 +944,15 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* V3 (aperçu) : la bande sous la vidéo est plus haute, le bâtiment n'est plus dessiné en haut (sa place reste), et au téléphone les côtés ne passent plus sous la vidéo.
    « .ancien » (le bouton de comparaison) rend la mise en page d'avant. */
 .decor:not(.ancien):not(.sans-film){padding-bottom:270px}
+/* Sur un très grand écran, la bande du bas grandit avec la largeur : sinon le haut de ses dessins est rogné. */
+@media(min-width:1941px){.decor:not(.ancien) .d-art .d-sol{height:min(13.4vw,350px)}.decor:not(.ancien):not(.sans-film){padding-bottom:calc(min(13.4vw,350px) + 10px)}}
 .decor:not(.ancien) .d-bat{visibility:hidden}
 @media(max-width:700px){.decor:not(.ancien):not(.sans-film){padding-bottom:200px}.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}}
+/* La vidéo est une zone interdite : elle se resserre un peu sur les petits écrans, et les côtés du décor tiennent exactement dans les marges qu'elle laisse. */
+.decor:not(.ancien){--film:clamp(820px,calc(100vw - 600px),960px)}
+.decor:not(.ancien)>.video{max-width:var(--film)}
+@media(min-width:701px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{width:max(0px,min(440px,calc((100% - var(--film))/2 - 22px)))}}
+@media(min-width:701px) and (max-width:1100px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}}
 .choix{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:10px;width:min(1100px,calc(100vw - 20px));box-sizing:border-box;padding:8px;border-radius:14px;background:#160c2ef2;border:2px solid #ffc83d;box-shadow:0 10px 30px #05020ecc;color:#ffe9a8;font-size:.92rem;display:flex;align-items:center;gap:8px}
 .choix button{font:inherit;font-weight:700;white-space:nowrap;color:#ffe9a8;background:#251350;border:2px solid #6a4fb0;border-radius:10px;min-height:40px;padding:4px 10px;cursor:pointer}
 .choix button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#1b0d38}
@@ -2529,7 +2536,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.ad-d){overflow:visible}.ad-po,.ad-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.ad-d{transform:scale(.72);transform-origin:400px 660px}.ad-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.ad-d,.ad-pc{display:none}.ad-po{display:inline}.ad-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.ad-pc,.ad-nt{display:none}.ad-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.ad-d){overflow:visible}.ad-po,.ad-tb{display:none}@media(max-width:700px){.ad-pc,.ad-nt{display:none}.ad-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="ad-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('chene', ['#c88a4e', '#85502a', '#43220f'], 1, 1)}${lg('fil', ['#5c3016', '#a86c3a', '#6a3a1c'], 1, 0)}${lg('laiton', ['#ffeaa8', '#cf962f', '#6e4212'], 1, 1)}${lg('page', ['#fffaea', '#efdfb8'], 1, 0)}${lg('pageb', ['#e2cd9e', '#fffaea'], 1, 0)}${lg('cuir', ['#b0386a', '#6e1a48', '#3a0a28'], 1, 1)}${lg('cuirv', ['#6a54b8', '#2e2068'], 1, 1)}${lg('vert', ['#b8ffd9', '#2f9b6f', '#0d4a38'])}${lg('mur', ['#1f4a3c', '#0b2019'])}${rg('l', '#ffe2a0', .38)}</defs>`;
@@ -2634,7 +2641,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const nuage = (x, y, k) => G(x, y, F('M0 40q10-24 44-20q16-32 58-20q30-24 62 4q40-6 50 20q30 2 36 16z', '#243a6e', 'opacity=".7"'), k);
     const eau = fois(46, () => { const y = 572 + h() * 68; return L(`M${h() * 1600} ${y}h${12 + h() * 40}`, '#7fb8e8', 2, 'opacity=".28"'); });
     const horizon = `<linearGradient id="an-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6a94" stop-opacity=".8"/><stop offset="1" stop-color="#1d4a74" stop-opacity="0"/></linearGradient>` + R(0, 560, 1600, 80, 'url(#an-h)') + L('M0 560H1600', '#8fc4f0', 2, 'opacity=".45"') + eau + R(1330, 566, 60, 3, '#fff1c4', 'opacity=".4"') + R(1342, 580, 36, 3, '#fff1c4', 'opacity=".3"');
-    const css = '<style>@media(min-width:701px) and (max-width:1500px){.an-d{transform:scale(.55);transform-origin:400px 700px}.an-g{transform:scale(.55);transform-origin:0px 700px}.an-ph{transform:translate(-70px,0)}}@media(max-width:700px){.an-hz,.an-ph{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.an-hz,.an-ph{display:none}}</style>';
     const fondmer = R(0, 150, 1600, 110, 'url(#an-eau)') + L(mer(150, 0, 1600), '#9fe0ff', 2.500, 'opacity=".6"') + L(mer(196, 30, 1600), '#9fe0ff', 2, 'opacity=".18"')
       + [[620, 1, 1], [800, 2, 1], [980, 3, 0]].map(([x, n, ok]) => chaine([x, 178, x + 18, 196, x + 4, 236], 4, 0.65) + G(x, 156, bouee(n, ok), 0.9)).join('');
     return ciel(defs + etoiles(h, 90, 330) + lune + nuage(1240, 150, 1.4) + `<g class="an-hz">${horizon}</g>` + css + `<g class="an-ph">${phare(230, 562, 0.9)}</g>`) + sol(defs + fondmer)
@@ -2705,7 +2712,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + [530, 670, 990, 1120].map((x) => R(x - 7, 100, 14, 56, 'url(#arv-ac)', `rx="4" ${ct()}`)).join('')
       + station(600, 1, '#cfe6ff') + station(750, 2, '#cfe6ff') + station(910, 3, '#ff8a96') + station(1056, 4, '#cfe6ff') + colis
       + L('M1090 152V209H556V158', '#5cf0b8', 3, 'stroke-dasharray="2 10"') + F('M548 166l8-14 8 14Z', '#5cf0b8'));
-    const css = '<style>@media(min-width:701px) and (max-width:1500px){.arv-c{transform:translate(-55px,0)}.arv-g{transform:scale(.55);transform-origin:0px 700px}.arv-d{transform:scale(.55);transform-origin:400px 700px}}</style>';
+    const css = '<style></style>';
     /* téléphone : la grue entière à gauche, la balance entière à droite */
     const tel = haut(DEFS + G(4, 14, treillis(12, 28, 24, 242, 9, 1) + treillis(36, 28, 104, 20, 4) + R(4, 268, 40, 12, 'url(#arv-ac)', `rx="3" ${ct()}`)
       + R(100, 48, 36, 12, '#2a3554', ct()) + G(118, 80, face(0, 0), 0.75) + G(118, 110, profil(0, 0), 0.75) + G(118, 142, casse(0, 0), 0.75) + G(118, 176, profil(0, 0), 0.75)
@@ -2726,7 +2733,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.bi-d){overflow:visible}.bi-po,.bi-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.bi-d{transform:scale(.72);transform-origin:400px 660px}.bi-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.bi-d,.bi-pc{display:none}.bi-po{display:inline}.bi-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.bi-pc,.bi-nt{display:none}.bi-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.bi-d){overflow:visible}.bi-po,.bi-tb{display:none}@media(max-width:700px){.bi-pc,.bi-nt{display:none}.bi-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="bi-${c}">${s}</g>`;
 
   const BLEU = '#55c8e0', OCRE = '#ffb347';
@@ -2794,7 +2801,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     + L('M-28-184Q22-214 58-164', ENCRE, 13) + L('M-28-184Q22-214 58-164', '#fff3dc', 7) + F('M72-146l-32-14 30-20z', '#fff3dc', K), s);
   function art() {
     const h = des(31);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.cg-d{transform:scale(.6);transform-origin:400px 690px}.cg-g{transform:scale(.62);transform-origin:0 660px}}@media(max-width:700px){.cg-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.cg-v{display:none}}</style>';
     let ville = '';
     for (let x = -10; x < 1600;) { const l = 36 + h() * 56, t = 12 + h() * (Math.abs(x - 800) < 300 ? 30 : 78); ville += R(x, 590 - t, l, t + 60, '#6a3868', 'opacity=".55"'); if (h() > 0.55) ville += R(x + 9, 600 - t, 4, 6, '#ffd9a0', 'opacity=".8"'); x += l + 3; }
     const nuage = (x, y, s, o) => G(x, y, F('M0 20q60-12 90-10q30-16 66-8q30-2 52 8q40 0 72 10q-140 8-280 0z', '#f0a08a', `opacity="${o}"`), s);
@@ -2864,7 +2871,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   function art() {
     const mur = R(0, 0, 1600, 640, 'url(#ch-mur)', 'opacity=".65"') + fois(8, (i) => R(i * 220 - 30, 268, 190, 380, 'none', 'rx="10" stroke="#6f8fd0" stroke-width="3" opacity=".15"') + rond(i * 220 - 14, 286, 4, '#c8932f', 'opacity=".4"') + rond(i * 220 + 144, 286, 4, '#c8932f', 'opacity=".4"'))
       + R(0, 244, 1600, 5, 'url(#ch-or)', 'opacity=".3"') + L('M0 262H1600', '#6f8fd0', 2, 'opacity=".2"');
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.ch-g{transform:scale(.56);transform-origin:0 700px}.ch-d{transform:scale(.54);transform-origin:400px 700px}}</style>';
+    const style = '<style></style>';
     return ciel(defs + style + mur + lueur('ch-a', 1350, 220, 280, 250, '#ffc66a', 0.25) + lueur('ch-b', 170, 500, 330, 280, '#5f8fff', 0.16) + chrono(1352, 220))
       + sol(R(0, 220, 1600, 40, '#1a2138') + R(0, 220, 1600, 5, '#c8932f') + lueur('ch-c', 800, 170, 300, 110, '#ffd27a', 0.3) + balance())
       + gauche(`<g class="ch-g">${cadran()}</g>`) + droite(`<g class="ch-d">${moteurs()}</g>`)
@@ -2930,10 +2937,10 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     for (let x = -20; x < 1620;) { const l = 40 + h() * 80, t = 30 + h() * 110; ville += R(x, 545 - t, l, t + 95, '#231c4a') + fois(4, () => R(x + 6 + h() * (l - 16), 553 - t + h() * t, 5, 7, '#ffcf7a', 'opacity=".5"')); x += l + 5; }
     const route = R(0, 158, 1600, 102, U('route')) + R(0, 158, 1600, 4, '#7a74b8') + fois(15, (i) => R(i * 112 + 20, 222, 58, 6, '#e8e4ff', 'rx="3" opacity=".55"')) + R(0, 246, 1600, 3, '#ffbf3a', 'opacity=".5"');
     const glissiere = R(0, 142, 1600, 7, '#5a558c') + fois(22, (i) => R(i * 76 + 10, 142, 6, 18, '#433e70'));
-    return ciel(defs() + etoiles(h, 120, 380) + G(1030, 110, lueur('ccb-lune', 60, 60, 90, 90, '#cfd8ff', 0.4) + rond(60, 60, 24, '#eef0ff') + rond(70, 52, 21, '#121236')) + `<g opacity=".8">${ville}</g>` + lueur('ccb-h', 800, 545, 900, 130, '#c2568a', 0.28) + message())
+    return ciel(defs() + etoiles(h, 120, 380) + G(1030, 110, lueur('ccb-lune', 60, 60, 90, 90, '#cfd8ff', 0.4) + rond(60, 60, 24, '#eef0ff') + rond(70, 52, 21, '#121236')) + `<g opacity=".8">${ville}</g>` + lueur('ccb-h', 800, 545, 900, 130, '#c2568a', 0.28) + G(522, 129, message(), 0.62))
       + sol(glissiere + route + [[640, 'deny'], [968, 'ask']].map(([x, k]) => G(x, 203, poste(k, false), 0.9)).join(''))
       + gauche(scanner() + G(8, 628, auto(), 0.92) + G(306, 628, poste('hook', false, 62, true), 0.95))
-      + droite(`<g class="ccb-d">${portique()}${G(262, 628, poste('allow', true), 1.15)}</g><style>@media(max-width:1499px){.ccb-d{transform:translate(148px,238px) scale(.62)}}</style>`)
+      + droite(`<g class="ccb-d">${portique()}${G(262, 628, poste('allow', true), 1.15)}</g><style></style>`)
       + haut(lueur('ccb-t', 195, 150, 200, 140, '#8a78ff', 0.25)
         + R(20, 44, 11, 222, U('acier'), tr(2.5)) + R(359, 44, 11, 222, U('acier'), tr(2.5)) + R(8, 30, 374, 104, '#12284a', `rx="14" stroke="#eaf0ff" stroke-width="4"`)
         + ['hook', 'deny', 'ask', 'allow'].map((k, i) => feu(k, 55 + i * 93, 74, 22) + T(55 + i * 93, 122, k, 19, '#f2f5ff', mono) + (i < 3 ? L(`M${93 + i * 93} 74h16m-6-7l8 7-8 7`, '#eaf0ff', 3.5) : '')).join('')
@@ -2987,7 +2994,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + sol(DEFS + `<g stroke="#6f97d0" fill="none" opacity=".26" stroke-width="2">${fois(23, (i) => `<path d="M${800 + (i - 11) * 78} 0L${800 + (i - 11) * 190} 260"/>`)}<path d="M0 44H1600M0 96H1600M0 168H1600M0 252H1600"/></g>`
         /* la goulotte qui relie chaque poste à la politique centrale */
         + F('M0 150H1600V178H0z', '#0b1427', 'opacity=".9"') + L('M0 149H1600', '#87a6d8', 3) + L('M0 179H1600', '#33507e', 4) + L('M0 160H1600', '#f0b84a', 5) + L('M0 170H1600', '#49c8e8', 4) + fois(9, (i) => R(70 + i * 182, 146, 16, 36, 'url(#ce-chrome)', `rx="3" stroke="${ENCRE}" stroke-width="2"`)))
-      + gauche('<style>@media (min-width:701px) and (max-width:1640px){.d-config-entreprise .d-g .k{transform:scale(0.62);transform-origin:0 665px}.d-config-entreprise .d-d .k{transform:scale(0.64);transform-origin:400px 665px}}</style>' + DEFS + baies(41, [12, 100, 188, 276]) + `<g class="k">${pupitre()}</g>`)
+      + gauche('<style></style>' + DEFS + baies(41, [12, 100, 188, 276]) + `<g class="k">${pupitre()}</g>`)
       + droite(DEFS + baies(77, [6, 94, 182, 270]) + lueur('ce-la', 220, 420, 210, 300, '#7fd0ff', 0.25) + `<g class="k">${G(84, 180, armoire(), 1.1)}</g>`)
       + haut(DEFS + lueur('ce-lt', 195, 150, 190, 150, '#7fd0ff', 0.28) + '<path d="M30 281H360" stroke="#87a6d8" stroke-width="3"/>' + G(122, 16, armoire(), 0.61));
   }
@@ -3004,7 +3011,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.co-d){overflow:visible}.co-po,.co-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.co-d{transform:scale(.72);transform-origin:400px 660px}.co-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.co-d,.co-pc{display:none}.co-po{display:inline}.co-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.co-pc,.co-nt{display:none}.co-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.co-d){overflow:visible}.co-po,.co-tb{display:none}@media(max-width:700px){.co-pc,.co-nt{display:none}.co-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="co-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('laiton', ['#fff0b4', '#d29c3a', '#6a430f'], 1, 1)}${lg('tube', ['#6a4110', '#ffeaa8', '#c28a2c', '#5a3608'], 1, 0)}${lg('bois', ['#4a1c10', '#c06a3c', '#7a3320', '#2c0e08'], 1, 0)}${lg('plat', ['#a8603a', '#5c2a1c'])}${lg('pied', ['#6a3020', '#240c08'], 1, 0)}${lg('page', ['#fffaea', '#ecdcb4'], 1, 0)}${lg('pageb', ['#e4d2a8', '#fffaea'], 1, 0)}${lg('cuir', ['#b24a34', '#5a1a18'])}${lg('vitre', ['#7cc0ac', '#1d4038'])}${lg('violet', ['#8c74d8', '#3a2a80'])}<radialGradient id="co-mer" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#9ce2da"/><stop offset=".5" stop-color="#1f7f86"/><stop offset="1" stop-color="#0a2c3c"/></radialGradient>${rg('l', '#ffdf90', .4)}</defs>`;
@@ -3098,7 +3105,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const h = des(9);
     const sapin = (x, y, s) => G(x, y, R(-4, -14, 8, 16, '#241630') + F('M0-100l22 34h-10l24 32h-12l24 34h-96l24-34h-12l24-32h-10z', 'url(#cx-m2)') + F('M0-100l22 34h-10l-12-9-12 9h-10z', 'url(#cx-n)') + F('M-34-34q14 6 26-2l-22 10Z', '#dfe8ff', 'opacity=".7"'), s);
     const chalet = (x, y) => G(x, y, R(0, 0, 64, 36, '#2a1c3a') + F('M-9 2L32-26 73 2z', 'url(#cx-n)') + R(9, 11, 14, 14, 'url(#cx-v)') + R(40, 11, 14, 14, 'url(#cx-v)'));
-    const css = '<style>.d-g,.d-d{overflow:visible}.cx-n{display:none}@media(max-width:1500px){.cx-w{display:none}.cx-n{display:inline}.cx-g{transform:scale(.55);transform-origin:0px 700px}.cx-d{transform:scale(.55);transform-origin:400px 700px}}</style>';
+    const css = '<style>.d-g,.d-d{overflow:visible}.cx-n{display:none}</style>';
     return ciel(DEFS() + etoiles(h, 80, 340, '#dfe8ff') + lueur('cx-lune', 1330, 170, 170, 170, '#cfe0ff', 0.35) + rond(1330, 170, 36, '#f2f5ff') + rond(1320, 162, 7, '#ccd6f4') + rond(1344, 184, 9, '#ccd6f4')
       + F('M-20 640V480L120 400l90 60 130-100 150 140 160-60 180 90 170-130 130 90 140-110 130 70 90-60 130 80v480z', 'url(#cx-m1)', 'opacity=".5"')
       + F('M340 360l44 41-22-5-14 12-16-14-26 8zM1240 350l42 30-24-3-15 11-14-15-24 7zM1460 370l34 27-18-2-12 10-14-14-16 6z', 'url(#cx-n)', 'opacity=".75"'))
@@ -3177,11 +3184,11 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   };
   function art() {
     const parquet = R(0, 158, 1600, 102, U('sol')) + R(0, 150, 1600, 12, U('bois')) + R(0, 150, 1600, 3, '#e8a870') + fois(4, (i) => R(0, 180 + i * 22, 1600, 2.5, '#1d0d18', 'opacity=".6"')) + fois(24, (i) => R((i * 271) % 1600, 180 + (i % 4) * 22, 2.5, 22, '#1d0d18', 'opacity=".6"'));
-    return ciel(defs() + G(213, 1, fenetre(), 0.86))
+    return ciel(defs() + G(678, 139, fenetre(), 0.52))
       + sol(lueur('ctx-s', 800, 190, 660, 90, '#ffbf80', 0.22) + parquet
         + corbeille(566, 206) + presse(766, 206) + fleche(900, 152, 0.9) + resume(1020, 206))
-      + gauche(lueur('ctx-g', 130, 380, 190, 300, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(134, 644, silo(), 1.12)}</g><style>@media(min-width:701px) and (max-width:1499px){.ctx-si{transform:translate(0,122px) scale(.81)}}</style>`)
-      + droite(`<g class="ctx-m">${G(218, 644, classeur(), 1.16)}</g><style>@media(min-width:701px) and (max-width:1499px){.ctx-m{transform:translate(104px,167px) scale(.74)}}</style>`)
+      + gauche(lueur('ctx-g', 130, 380, 190, 300, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(134, 644, silo(), 1.12)}</g><style></style>`)
+      + droite(`<g class="ctx-m">${G(218, 644, classeur(), 1.16)}</g><style></style>`)
       + haut(lueur('ctx-t', 195, 160, 190, 140, '#c9a8ff', 0.25) + R(0, 274, 390, 11, U('bois'), `rx="4" ${tr(2.5)}`) + G(78, 274, silo(), 0.51) + G(268, 274, classeur(), 0.66));
   }
   DECORS['contexte-memoire'] = { ...DECORS['contexte-memoire'], art, fond: 'linear-gradient(#171233,#33214f 40%,#5a3560 74%,#1d1020)' };
@@ -3239,7 +3246,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
         + R(x - 18, 180, 36, 30, '#1c0a22', `rx="6" stroke="${k}" stroke-width="3"`) + T(x, 202, n, 21, '#fff2d8'); };
     const s = sol(defs('co-s') + `<defs>${lg('co-pl', ['#6a2a58', '#1c0a22'])}</defs>` + R(0, 150, 1600, 110, 'url(#co-pl)') + R(0, 148, 1600, 6, 'url(#co-sor)') + lueur('co-s1', 800, 160, 400, 80, '#ffb46a', 0.35)
       + [580, 680, 780, 910, 1010].map((x, i) => levier(x, i + 1)).join('') + pile('co-s', 390, 202, 4) + pile('co-s', 446, 210, 7, 26) + pile('co-s', 1130, 208, 6, 26) + pile('co-s', 1192, 200, 3));
-    const style = '<style>@media(max-width:700px){.co-mur{opacity:.25}}@media(min-width:701px) and (max-width:1499px){.co-mg{transform:translate(0px,265px) scale(.58)}.co-md{transform:translate(168px,265px) scale(.58)}}</style>';
+    const style = '<style>@media(max-width:700px){.co-mur{opacity:.25}}</style>';
     const g = gauche(style + defs('co-g') + `<g class="co-mg">${lueur('co-g1', 190, 430, 240, 260, '#ffb46a', 0.3)}${G(186, 632, caisse('co-g'))}</g>`);
     const d = droite(defs('co-d') + `<g class="co-md">${lueur('co-d1', 200, 370, 220, 260, '#ffb46a', 0.25)}${G(200, 632, balance('co-d'), 0.84)}${pile('co-d', 52, 638, 5, 25)}</g>`);
     const t = haut(defs('co-t') + lueur('co-t1', 195, 160, 220, 160, '#ffb46a', 0.3) + G(106, 274, caisse('co-t'), 0.52) + jauge('co-t', 297, 116, 80) + R(10, 274, 370, 5, 'url(#co-tor)', 'rx="2"'));
@@ -3295,12 +3302,12 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     /* L'usine au loin : cuves bombées et cheminées. */
     const silo = (x, y, w, o) => G(x, y, F(`M${-w} 0V${-w * 1.4}Q${-w} ${-w * 2} 0 ${-w * 2}T${w} ${-w * 1.4}V0Z`, '#6a4a8a', `opacity="${o}"`) + R(-w, -w * 1.2, w * 2, 5, '#c79ad0', `opacity="${o}"`) + R(-w, -w * 0.5, w * 2, 5, '#c79ad0', `opacity="${o}"`) + R(-w * 0.4, -w * 2.05, w * 0.8, 8, '#c79ad0', `opacity="${o}"`));
     const c = ciel(defs('db-c') + lueur('db-l', 800, 470, 900, 230, '#d0587a', 0.4) + silo(70, 540, 70, 0.3) + silo(215, 540, 48, 0.22) + silo(1180, 540, 55, 0.22) + silo(1520, 540, 78, 0.28) + R(330, 280, 22, 260, '#5a3f7a', 'opacity=".25"') + R(1100, 250, 22, 290, '#5a3f7a', 'opacity=".25"')
-      + fois(26, (i) => rond(30 + ((i * 397) % 1540), 400 + ((i * 53) % 110), 2.5, '#ffd98a', 'opacity=".55"')) + tableau('db-c', 1358, 185));
+      + fois(26, (i) => rond(30 + ((i * 397) % 1540), 400 + ((i * 53) % 110), 2.5, '#ffd98a', 'opacity=".55"')) + G(440, 111, tableau('db-c', 1358, 185), 0.68));
     const s = sol(defs('db-s') + `<defs>${lg('db-sol', ['#4a2c58', '#1a0d2c'])}</defs>` + R(0, 160, 1600, 100, 'url(#db-sol)') + R(0, 158, 1600, 4, '#e4a338') + fois(12, (i) => R(40 + i * 136, 232, 70, 7, '#b5a6dc', 'opacity=".4" rx="3"'))
       /* Sous la vidéo : la conduite qui vient du réservoir, se resserre à la vanne, et les requêtes en file. */
       + tuyau('M240 120H1360', 22) + [560, 1040].map((x) => R(x - 6, 128, 12, 32, 'url(#db-sme)')).join('') + bride('db-s', 800, 120, 40, 40) + R(796, 84, 8, 20, '#c9b8ff') + volant(800, 76, 20) + bride('db-s', 520, 120, 16, 38) + bride('db-s', 1080, 120, 16, 38)
       + [[592, '#49dfe0'], [696, '#c79bff'], [800, '#ff86b4'], [904, '#ffd26a'], [1008, '#49dfe0']].map(([x, k]) => requete('db-s', x, 207, k)).join('') + F('M1064 172l24 12-24 12Z', '#ffd26a') );
-    const style = '<style>@media(min-width:701px) and (max-width:1499px){.db-mg{transform:translate(0px,262px) scale(.58)}.db-md{transform:translate(168px,262px) scale(.58)}}</style>';
+    const style = '<style></style>';
     const g = gauche(style + defs('db-g') + `<g class="db-mg">${lueur('db-g1', 185, 450, 240, 240, '#ffb46a', 0.25)}${tuyau('M185 196V120H-30')}${bride('db-g', 60, 120, 20, 54)}${volant(62, 72, 27)}${G(185, 634, cuve('db-g'))}</g>`);
     const d = droite(defs('db-d') + `<g class="db-md">${lueur('db-d1', 190, 390, 220, 250, '#ff4d6d', 0.2)}${G(236, 632, peage('db-d'), 1)}</g>`);
     const t = haut(defs('db-t') + lueur('db-t1', 195, 150, 220, 160, '#ffb46a', 0.25) + tuyau('M95 60V30H230V52', 12) + G(95, 276, cuve('db-t'), 0.54) + G(0, 0, tableau('db-t', 0, 0), 0.9).replace('translate(0 0)', 'translate(284 82)'));
@@ -3356,9 +3363,9 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   function art() {
     const mur = R(0, 0, 1600, 640, 'url(#dp-mur)', 'opacity=".6"') + fois(9, (i) => R(i * 200 - 20, 280, 150, 330, 'none', 'rx="6" stroke="#5fae94" stroke-width="3" opacity=".16"')) + R(0, 250, 1600, 8, '#d9a845', 'opacity=".18"')
       + fois(34, (i) => R(i * 48 + 6, 0, 3, 244, '#7fc4a8', 'opacity=".06"'));
-    const lampe = L('M1355 0V60', '#0b1a16', 5) + F('M1355 56q-66 4-78 58h156q-12-54-78-58Z', '#1f7a66', E) + L('M1277 114h156', 'url(#dp-or)', 7) + `<ellipse cx="1355" cy="118" rx="52" ry="8" fill="#fff0bd"/>` + F('M1300 120L1210 420H1500L1410 120Z', '#ffe3a0', 'opacity=".09"');
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.dp-g{transform:scale(.6);transform-origin:0 700px}.dp-d{transform:scale(.54);transform-origin:400px 700px}}</style>';
-    return ciel(defs + style + mur + lueur('dp-a', 1355, 260, 300, 240, '#ffd98a', 0.25) + lampe + G(-24, 0, etagere()))
+    const lampe = L('M1660 56H1355V60', '#0b1a16', 5) + F('M1355 56q-66 4-78 58h156q-12-54-78-58Z', '#1f7a66', E) + L('M1277 114h156', 'url(#dp-or)', 7) + `<ellipse cx="1355" cy="118" rx="52" ry="8" fill="#fff0bd"/>` + F('M1300 120L1210 420H1500L1410 120Z', '#ffe3a0', 'opacity=".09"');
+    const style = '<style></style>';
+    return ciel(defs + style + mur + lueur('dp-a', 1360, 260, 300, 240, '#ffd98a', 0.25) + G(344, 123, lampe, 0.75) + G(522, 110, etagere(), 0.62))
       + sol(R(0, 205, 1600, 55, '#241309') + R(0, 205, 1600, 4, '#c98d52') + lueur('dp-sl', 800, 150, 400, 110, '#ffd98a', 0.18) + jauges())
       + gauche(`<g class="dp-g">${meuble()}</g>`) + droite(`<g class="dp-d">${tas()}</g>`)
       + haut(lueur('dp-th', 100, 140, 130, 150, '#ffd98a', 0.3) + G(4, -53, meuble(), 0.5) + G(196, -8, tas(), 0.44) + L('M188 60V270', '#d9a845', 3, 'stroke-dasharray="3 10" opacity=".6"'));
@@ -3417,8 +3424,8 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const mur = F('M0 0H820L760 640H0Z', '#c05a3a', 'opacity=".16"') + F('M820 0H1600V640H760Z', '#2a80a8', 'opacity=".18"') + L('M820 0L760 640', '#f0cf8a', 3, 'opacity=".25"')
       + fois(3, (i) => R(20, 300 + i * 70, 290, 7, '#ffb48a', 'opacity=".14"') + fois(8, (k) => R(32 + k * 34, 258 + i * 70 + (k * 7 + i * 5) % 15, 22, 42 - (k * 7 + i * 5) % 15, '#ffb48a', 'opacity=".09" rx="3"')))
       + fois(7, (i) => L(`M${1150 + i * 70} 250V640`, '#7fd8ff', 1.5, 'opacity=".12"')) + fois(6, (i) => L(`M1130 ${300 + i * 60}H1600`, '#7fd8ff', 1.5, 'opacity=".12"'));
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.dg-g{transform:scale(.57);transform-origin:0 700px}.dg-d{transform:scale(.55);transform-origin:400px 700px}}@media(min-width:701px){.dg-t{display:none}}@media(max-width:700px){.dg-e{display:none}}</style>';
-    return ciel(defs + style + mur + lueur('dg-a', 1340, 240, 260, 220, '#7fd8ff', 0.16) + G(-30, 0, paliers))
+    const style = '<style>.dg-t{display:none}@media(max-width:700px){.dg-e{display:none}.dg-t{display:inline}}</style>';
+    return ciel(defs + style + mur + lueur('dg-a', 1340, 240, 260, 220, '#7fd8ff', 0.16) + G(356, 26, paliers, 0.72))
       + sol(R(0, 215, 800, 45, '#4a2418') + R(800, 215, 800, 45, '#142b48') + R(0, 213, 800, 5, '#e6ad72') + R(800, 213, 800, 5, '#8fc8e8') + `<g class="dg-e">${lueur('dg-s', 800, 130, 380, 130, '#ffe0b0', 0.2)}${etapes}</g><g class="dg-t">${fois(4, (i) => { const x = 600 + i * 104, ht = 60 + i * 40; return R(x, 232 - ht, 92, ht, i < 2 ? '#a24a44' : '#2a4470', `rx="8" ${E}`) + R(x + 8, 240 - ht, 76, 8, '#fff', 'rx="4" opacity=".3"') + T(x + 46, 216, i, 38, '#fff1dc'); }) + emb(750, 98, 'c', 30)}</g>`)
       + gauche(`<g class="dg-g">${humain()}</g>`) + droite(`<g class="dg-d">${machine()}</g>`)
       + haut(G(6, -78, humain(), 0.37) + G(236, -78, machine(), 0.37) + fois(6, (i) => { const x = 14 + i * 62; return carte(x, 176, i, 52, 78) + (QUI[i][1] ? emb(x + 13, 270, QUI[i][0], 13) + emb(x + 39, 270, QUI[i][1], 13) : emb(x + 26, 270, QUI[i], 15)); }));
@@ -3475,7 +3482,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     /* la toque, à sa taille */
     + G(46, 416, ombre(16, 14, 44, 7) + F('M-8-4v18q24 12 48 0V-4z', '#241650', K) + F('M-36-8L16-30L68-8L16 14z', '#3a2a74', K) + L('M16-8L54 0v26', '#ffc64a', 4) + F('M48 24h12l3 16H45z', '#ffc64a', K), .9);
   function art() {
-        const css = '<style>.d-deux-examens .d-art .d-g,.d-deux-examens .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.dx-g{transform:translate(0px,317px) scale(.52)}.dx-bu{transform:translate(188px,330px) scale(.5)}.dx-tab{transform:translate(58px,-625px) scale(.7)}.dx-hor{transform:translate(-180px,-435px) scale(.65)}}</style>';
+        const css = '<style>.d-deux-examens .d-art .d-g,.d-deux-examens .d-art .d-d{overflow:visible}</style>';
     const salle = defs('dx-s') + `<defs>${lg('dx-sol', ['#6a3a38', '#2c1224'])}${lg('dx-lam', ['#5a3668', '#341c48'])}</defs>`
       + R(0, 52, 1600, 50, 'url(#dx-lam)') + R(0, 48, 1600, 8, '#a87ab4') + fois(21, (i) => R(i * 80 + 8, 64, 64, 28, 'none', 'stroke="#8a5c9c" stroke-width="2.5" rx="3"'))
       + R(0, 100, 1600, 160, 'url(#dx-sol)') + R(0, 100, 1600, 4, '#c98a6a')
@@ -3567,7 +3574,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
         + T(x - 12, 199, ['modèle', 'harness', 'outil', 'données'][i], 19, '#fff', 'font-family="monospace"') + rond(x + 42, 192, 7, k ? KO : OK, ct(2)); });
   }
   function art() {
-    const css = '<style>.d-diagnostic .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.di-r{transform:translate(100px,175px) scale(.75)}.di-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.di-r{transform:translate(180px,315px) scale(.55)}.di-g{transform:translate(0px,315px) scale(.55)}.di-x{display:none}}@media(max-width:700px){.di-pc{display:none}}</style>';
+    const css = '<style>.d-diagnostic .d-d{overflow:visible}@media(max-width:700px){.di-pc{display:none}}</style>';
     /* La salle machine : allées de baies au loin, chemin de câbles au plafond. */
     const loin = (x, y, o) => { const h = des(x); let s = R(x, y, 74, 700 - y, '#221b48'); for (let j = y + 12; j < 640; j += 22) s += R(x + 8, j, 58, 14, '#16112f') + rond(x + 56, j + 7, 2.5, h() > .85 ? KO : h() > .4 ? OK : CY); return `<g opacity="${o}">${s}</g>`; };
     const allee = loin(-10, 300, .55) + loin(76, 340, .4) + loin(162, 372, .28) + loin(1150, 372, .28) + loin(1236, 340, .4);
@@ -3616,7 +3623,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     + `<g transform="translate(0 -62) rotate(9)">${R(-212, -8, 220, 15, '#fff3dc', `rx="6" ${K}`) + fois(6, (i) => F(`M${-200 + i * 34} -7h17l-10 13h-17z`, '#de3f4c'))}</g>` + rond(0, -62, 11, U('acier'), K));
   function art() {
     const h = des(523);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.ev-d{transform:scale(.6);transform-origin:400px 660px}.ev-g{transform:scale(.62);transform-origin:0 660px}}@media(max-width:700px){.ev-v,.ev-b{display:none}}@media(min-width:1500px){.ev-p{display:none}}@media(max-width:1499px){.ev-q{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.ev-v,.ev-b{display:none}}</style>';
     const sapins = (base, n, t, c, o) => fois(n, (i) => { const x = i * 1600 / n + h() * 30, k = t * (0.6 + h() * 0.7) * (Math.abs(x - 800) < 300 ? 0.5 : 1); return F(`M${x} ${base - k}l${k * 0.16} ${k * 0.34}h-${k * 0.06}l${k * 0.18} ${k * 0.32}h-${k * 0.08}l${k * 0.18} ${k * 0.34}h-${k * 0.76}l${k * 0.18}-${k * 0.34}h-${k * 0.08}l${k * 0.18}-${k * 0.32}h-${k * 0.06}z`, c, `opacity="${o}"`); });
     const fond = css + defs + etoiles(h, 45, 200, '#eaffff') + `<g class="ev-v"><circle cx="1420" cy="150" r="110" fill="url(#ev-or)"/>${rond(1420, 150, 34, '#ffeec2')}${rond(1436, 140, 30, '#163444')}</g>` + '<ellipse cx="1180" cy="560" rx="760" ry="230" fill="url(#ev-sol)"/>'
       + F('M0 486Q260 420 520 476T1040 462T1600 436V640H0z', '#7a9a80', 'opacity=".38"') + sapins(540, 44, 66, '#31574a', 0.7) + F('M0 540Q300 506 640 532T1240 520T1600 526V640H0z', '#31574a', 'opacity=".75"') + sapins(600, 26, 104, '#1c3a2c', 1) + F('M0 590Q400 560 800 588T1600 576V640H0z', '#1c3a2c');
@@ -3668,7 +3675,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const s = sol(defs('ex-s') + `<defs>${lg('ex-m1', ['#2a6473', '#123241'])}${lg('ex-m2', ['#174658', '#0a1c2a'])}</defs>` + vague(100, 26, 'url(#ex-m1)', 0) + chaine('M318 200Q440 238 590 182M668 188Q740 214 790 190M880 154Q900 204 948 194M1022 190Q1180 238 1320 150')
       + '<g>' + eclair('M826 88L806 124 826 128 802 166') + rond(800, 192, 4, '#eaf6ff') + rond(866, 156, 4, '#eaf6ff') + '</g>'
       + balise('ex-s', 628, 200, 0.64, '4', false) + balise('ex-s', 985, 202, 0.64, '5', false) + vague(228, 18, 'url(#ex-m2)', -30) + ecume(840, 206, 0.8));
-    const style = '<style>.d-execution-durable .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1499px){.ex-mg{transform:translate(0px,265px) scale(.58)}.ex-md{transform:translate(170px,262px) scale(.58)}}</style>';
+    const style = '<style>.d-execution-durable .d-art .d-d{overflow:visible}</style>';
     const g = gauche(style + defs('ex-g') + `<g class="ex-mg">${chaine('M-10 500Q40 560 74 556Q130 590 235 576Q330 640 410 628')}${balise('ex-g', 66, 562, 0.68, '1', true)}${balise('ex-g', 160, 580, 0.86, '2', true)}${balise('ex-g', 292, 610, 1.25, '3', true)}${marque('ex-g', 250, 292, 1.18)}${ecume(60, 648, 1.2)}${ecume(230, 662, 1)}</g>`);
     const d = droite(defs('ex-d') + `<g class="ex-md">${F('M196 168L-640-190V60Z', 'url(#ex-dfx)', 'opacity=".5"')}${G(218, 590, phare('ex-d'), 1)}${roche('ex-d', 220, 616, 1.15)}${ecume(70, 650, 1.1)}${ecume(330, 652, 1.3)}</g>`);
     const t = haut(defs('ex-t') + F('M293 55L-20 8V120Z', 'url(#ex-tfx)', 'opacity=".55"') + G(300, 252, phare('ex-t'), 0.47) + roche('ex-t', 300, 262, 0.55) + chaine('M-6 226Q30 262 62 248Q100 266 160 244Q220 268 264 252')
@@ -3688,7 +3695,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.sl-d){overflow:visible}.sl-po,.sl-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.sl-d{transform:scale(.72);transform-origin:400px 660px}.sl-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.sl-d,.sl-pc{display:none}.sl-po{display:inline}.sl-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.sl-pc,.sl-nt{display:none}.sl-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.sl-d){overflow:visible}.sl-po,.sl-tb{display:none}@media(max-width:700px){.sl-pc,.sl-nt{display:none}.sl-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="sl-${c}">${s}</g>`;
 
   const VERT = '#55e69a', OR = '#ffd36b', ROU = '#ff5f7e';
@@ -3781,7 +3788,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     return s;
   }
   function art() {
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.ex-d{transform:scale(.6);transform-origin:400px 660px}.ex-g{transform:scale(.66);transform-origin:0 660px}}@media(max-width:700px){.ex-v{display:none}}@media(max-width:1499px){.ex-p{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.ex-v{display:none}}</style>';
     const mur = fois(6, (i) => { const x = i < 3 ? 20 + i * 100 : 1290 + (i - 3) * 100; return R(x, 60, 80, 500, '#fff', 'opacity=".018"') + L(`M${x} 60V560`, '#b49ae0', 1.5, 'opacity=".16"'); });
     const fond = css + defs + mur + '<g class="ex-v ex-p">' + R(1392, 26, 210, 9, U('met')) + projo(1418, 70, 'fa', 1372, 640) + projo(1540, 70, 'fb', 1503, 640) + '</g>';
     const scene = R(0, 210, 1600, 50, U('plat')) + L('M0 211H1600', '#c9a8ee', 2, 'opacity=".6"') + '<ellipse cx="800" cy="210" rx="420" ry="80" fill="url(#ex-g)" opacity=".5"/>' + '<g class="ex-v">' + cas() + '</g>';
@@ -3834,7 +3841,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + fois(15, (i) => lueur('fi-b' + i, 60 + i * 106, 226, 14, 9, '#ffd27a', 0.9) + rond(60 + i * 106, 226, 3, '#fff2c8'))
       /* Sous la vidéo : la trajectoire du nouvel essai. */
       + '<g class="fi-arc">' + L('M520 196C640 60 900 60 1080 192', '#140b28', 11, 'opacity=".3" stroke-dasharray="4 30"') + L('M520 192C640 56 900 56 1080 188', '#fff3dc', 9, 'stroke-dasharray="4 30"') + F('M1068 160L1090 196 1050 190Z', '#fff3dc') + reprise(795, 91, 36) + '</g>');
-    const style = '<style>@media(min-width:701px) and (max-width:1499px){.fi-mg{transform:translate(0px,240px) scale(.62)}.fi-md{transform:translate(212px,296px) scale(.47)}}@media(max-width:700px){.fi-arc{display:none}}</style>';
+    const style = '<style>@media(max-width:700px){.fi-arc{display:none}}</style>';
     const mat = R(56, 352, 13, 290, '#4b4170') + R(56, 352, 4, 290, '#a99fd0') + ombre(62, 642, 40, 9) + R(40, 632, 45, 12, '#2a2348', 'rx="4"')
       + R(22, 318, 150, 78, '#2a1a3c', 'rx="14" stroke="#d8435a" stroke-width="5"') + lueur('fi-g2', 97, 357, 120, 80, '#ff5c74', 0.35) + T(97, 375, '529', 50, '#ff8e9c') + coche(97, 274, false, 34);
     const g = gauche(style + defs('fi-g') + `<g class="fi-mg">${lueur('fi-g1', 200, 570, 210, 130, '#ff8a7a', 0.3)}${mat}${G(206, 634, epave('fi-g'), 1.08)}</g>`);
@@ -3905,7 +3912,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     return ciel(DEFS + etoiles(des(3), 60, 330) + rond(1420, 235, 34, '#fdf1d6') + lueur('fp-lune', 1420, 235, 130, 130, '#fdf1d6', 0.3) + lueur('fp-h', 800, 640, 900, 260, '#b069c0', 0.28))
       + sol(DEFS + R(0, 166, 1600, 44, '#241a34') + fois(54, (i) => R(i * 30 + 4, 170, 11, 36, '#5d3a44')) + [176, 196].map((y) => L(`M0 ${y}H1600`, ENCRE, 8) + L(`M0 ${y}H1600`, '#cdd3f6', 4)).join(''))
       + gauche(DEFS + `<g class="k">${poste()}</g>`)
-      + droite('<style>.d-flotte-parallele .d-d{overflow:visible}@media (min-width:701px) and (max-width:1640px){.d-flotte-parallele .d-d .k{transform:scale(.56);transform-origin:400px 665px}.d-flotte-parallele .d-g .k{transform:scale(.6);transform-origin:0 665px}}</style>' + DEFS + `<g class="k">${gareD()}</g>`)
+      + droite('<style>.d-flotte-parallele .d-d{overflow:visible}</style>' + DEFS + `<g class="k">${gareD()}</g>`)
       + haut(DEFS + lueur('fp-lt', 195, 170, 190, 130, '#b069c0', 0.3) + G(39, -1, depot(), 0.68) + voie([[123, 271], [123, 278], [135, 280], [195, 290]], 8, 11, 8) + voie([[195, 271], [195, 278], [195, 282], [195, 292]], 8, 11, 6) + voie([[266, 271], [266, 278], [255, 280], [195, 290]], 8, 11, 8) + G(123, 262, loco(1, 1), 0.5) + G(195, 270, loco(2, 2), 0.6) + G(266, 280, loco(3, 3), 0.7));
   }
   DECORS['flotte-parallele'] = { ...DECORS['flotte-parallele'], art, fond: 'linear-gradient(transparent calc(100% - 300px),#8b83c0 0 calc(100% - 297px),transparent 0),linear-gradient(transparent calc(100% - 297px),#332a4e 0,#14101f),linear-gradient(#0b1030,#222a5c 45%,#57417c calc(100% - 297px))' };
@@ -3973,7 +3980,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   }
   function art() {
     const h = des(631);
-    const css = '<style>.d-garde-fous .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.gf-r{transform:translate(100px,175px) scale(.75)}.gf-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.gf-r{transform:translate(180px,315px) scale(.55)}.gf-g{transform:translate(0px,315px) scale(.55)}}</style>';
+    const css = '<style>.d-garde-fous .d-d{overflow:visible}</style>';
     /* La salle : lambris néon, panneaux et rampes de lumière au plafond. */
     const salle = fois(9, (i) => R(i * 200 - 40, 250, 180, 390, '#1e0b3e', `rx="90" opacity=".35"`) + L(`M${i * 200 + 50} 280V640`, '#8a4bd8', 2, 'opacity=".18"'))
       + fois(34, () => rond(h() * 1600, 30 + h() * 300, 1 + h() * 2.5, [RO, CY, JA][Math.floor(h() * 3)], 'opacity=".4"'));
@@ -4043,7 +4050,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     return ciel('<style>.d-handoff .d-ciel{overflow:visible}</style>' + DEFS + etoiles(des(5), 70, 330) + lueur('ho-lune', 800, 640, 800, 260, '#ff9a7a', 0.28) + mat(1372, 240, 700, 0.95) + mat(96, 330, 700, 0.7))
       + sol(DEFS + piste())
       + gauche(DEFS + runbook())
-      + droite('<style>@media (min-width:701px) and (max-width:1640px){.d-handoff .d-d .k{transform:scale(0.72);transform-origin:400px 665px}}</style>' + DEFS + lueur('ho-lp', 250, 390, 220, 240, '#ffd36b', 0.32) + `<g class="k">${G(222, 390, passe(520), 1.02, -38)}</g>`)
+      + droite('<style></style>' + DEFS + lueur('ho-lp', 250, 390, 220, 240, '#ffd36b', 0.32) + `<g class="k">${G(222, 390, passe(520), 1.02, -38)}</g>`)
       + haut(DEFS + lueur('ho-lt', 195, 120, 200, 130, '#ffd36b', 0.3) + G(195, 100, passe(460), 0.68, -4));
   }
   /* Les gradins sont peints dans le fond : ils touchent la piste quelle que soit la hauteur de page. */
@@ -4061,7 +4068,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.hi-d){overflow:visible}.hi-po,.hi-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.hi-d{transform:scale(.72);transform-origin:400px 660px}.hi-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.hi-d,.hi-pc{display:none}.hi-po{display:inline}.hi-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.hi-pc,.hi-nt{display:none}.hi-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.hi-d){overflow:visible}.hi-po,.hi-tb{display:none}@media(max-width:700px){.hi-pc,.hi-nt{display:none}.hi-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="hi-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('acier', ['#9aa3dc', '#4a508e', '#23264e'])}${lg('cote', ['#30346a', '#12132e'], 1, 0)}${lg('dome', ['#9b86f0', '#5b45b4', '#2b1f62'], 1, 1)}${lg('laiton', ['#ffe9a6', '#c8922e', '#6d440f'], 1, 1)}${lg('ecran', ['#17304a', '#08101f'])}${lg('vert', ['#b4ffd4', '#2fbd72', '#0c5c34'])}${lg('rouge', ['#ffb0a8', '#e0344c', '#72081f'])}${lg('caisse', ['#d99a58', '#8e5627'], .3)}${lg('mur', ['#6a5ac0', '#1b1a48'])}${rg('lr', '#ff3f5f', .55)}${rg('lv', '#52e39a', .35)}${rg('la', '#ffd98a', .34)}${rg('lb', '#8fa4ff', .3)}</defs>`;
@@ -4160,7 +4167,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const poteau = (x) => ombre(x, 204, 30, 6) + R(x - 22, 192, 44, 12, 'url(#id-sla)', 'rx="5"') + R(x - 5, 96, 10, 100, 'url(#id-sla)') + rond(x, 92, 13, 'url(#id-sla)') + rond(x - 4, 88, 4, '#fff4d0');
     const cordon = (a, b) => L(`M${a} 104Q${(a + b) / 2} 176 ${b} 104`, '#5c1224', 15) + L(`M${a} 101Q${(a + b) / 2} 172 ${b} 101`, '#c13a52', 8);
     const s = sol(defs('id-s') + `<defs>${lg('id-sf', ['#47607a', '#25374f', '#142034'])}</defs>` + dalle + lueur('id-s1', 800, 185, 520, 60, '#ffd48a', 0.35) + cordon(560, 800) + cordon(800, 1040) + poteau(560) + poteau(800) + poteau(1040));
-    const g = gauche(`<style>@media(min-width:701px) and (max-width:1499px){.id-mg{transform:translate(0px,176px) scale(.72)}.id-md{transform:translate(112px,176px) scale(.72)}}</style>` + defs('id-g') + lueur('id-g1', 180, 480, 230, 220, '#ffc866', 0.35) + `<g class="id-mg">${G(8, 314, coffre('id-g'), 0.985)}</g>`);
+    const g = gauche(`<style></style>` + defs('id-g') + lueur('id-g1', 180, 480, 230, 220, '#ffc866', 0.35) + `<g class="id-mg">${G(8, 314, coffre('id-g'), 0.985)}</g>`);
     const d = droite(defs('id-d') + lueur('id-d1', 225, 420, 180, 240, '#7fe8d0', 0.18) + `<g class="id-md">${G(92, 210, borne('id-d'))}</g>`);
     const h = haut(defs('id-t') + lueur('id-t1', 170, 160, 210, 150, '#ffc866', 0.4) + G(40, 20, coffre('id-t'), 0.8));
     return c + s + g + d + h;
@@ -4171,7 +4178,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
 (() => {
   const { ciel, sol, gauche, droite, haut, des, rond, halo, lueur, R, F, L, G, T, fois, etoiles, ENCRE } = DKIT;
   const lg = (id, c, h = 0) => `<linearGradient id="${id}" x1="0" y1="0" x2="${h ? 1 : 0}" y2="${h ? 0 : 1}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
-  const DEFS = `<style>.d-incidents .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.inc-r{transform:translate(100px,175px) scale(.75)}.inc-m{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.inc-r{transform:translate(180px,315px) scale(.55)}.inc-m{transform:translate(0px,315px) scale(.55)}}@media(max-width:700px){.inc-pc{display:none}}</style><defs>${lg('inc-ar', ['#39465f', '#93a2bd', '#4a5874', '#1a2236'], 1)}${lg('inc-ja', ['#ffd84a', '#e59a14'])}${lg('inc-ve', ['#7af0c0', '#138a6a'])}<radialGradient id="inc-bt" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".45" stop-color="#e81f3c"/><stop offset="1" stop-color="#6a0418"/></radialGradient><pattern id="inc-ru" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="40" height="40" fill="#ffc83d"/><rect width="20" height="40" fill="#160a22"/></pattern>${halo('inc-r', '#ff2f4f', 0.65)}${halo('inc-c', '#5fd8ff', 0.4)}</defs>`;
+  const DEFS = `<style>.d-incidents .d-d{overflow:visible}@media(max-width:700px){.inc-pc{display:none}}</style><defs>${lg('inc-ar', ['#39465f', '#93a2bd', '#4a5874', '#1a2236'], 1)}${lg('inc-ja', ['#ffd84a', '#e59a14'])}${lg('inc-ve', ['#7af0c0', '#138a6a'])}<radialGradient id="inc-bt" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".45" stop-color="#e81f3c"/><stop offset="1" stop-color="#6a0418"/></radialGradient><pattern id="inc-ru" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="40" height="40" fill="#ffc83d"/><rect width="20" height="40" fill="#160a22"/></pattern>${halo('inc-r', '#ff2f4f', 0.65)}${halo('inc-c', '#5fd8ff', 0.4)}</defs>`;
   const trait = (e = 4) => `stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"`;
   const vis = (pts) => pts.map(([x, y]) => rond(x, y, 7, 'url(#inc-ar)', trait(2.5)) + L(`M${x - 3} ${y + 3}l6-6`, ENCRE, 2)).join('');
   /* La boucle d'apprentissage : la panne devient un test, une alerte, une action datée. */
@@ -4309,7 +4316,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   }
   function art() {
     const h = des(17);
-    const css = '<style>.d-injection-menaces .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.in-r{transform:translate(100px,175px) scale(.75)}.in-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.in-r{transform:translate(209px,364px) scale(.48)}.in-g{transform:translate(0px,315px) scale(.55)}}@media(max-width:700px){.in-pc{display:none}}</style>';
+    const css = '<style>.d-injection-menaces .d-d{overflow:visible}@media(max-width:700px){.in-pc{display:none}}</style>';
     const loin = F('M-10 640V470H40v-20h30v20h40v-20h30v20h60v-90h16v-18h24v18h16v-18h24v18h16v90H640v-20h30v20h40v-20h30v20h300v-70h16v-18h24v18h16v-18h24v18h16v70H1610V640Z', '#4a2a52', 'opacity=".55"');
     let pierres = ''; for (let j = 0; j < 4; j++) for (let x = (j % 2) * -34; x < 1600; x += 68) pierres += R(x + 2, 140 + j * 30, 64, 27, h() > 0.6 ? '#5e3e5c' : '#4e3250', 'rx="3"') + R(x + 5, 142 + j * 30, 58, 3, '#b98aa0', 'opacity=".35"');
     const merlons = fois(24, (i) => { const x = i * 68 + 2; return F(`M${x} 112l8-8h34l-8 8Z`, '#8a6484', trait) + F(`M${x + 34} 112l8-8v24l-8 8Z`, '#2c1a38', trait) + R(x, 112, 34, 26, '#5e3e5c', trait); });
@@ -4320,10 +4327,10 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + fois(5, (i) => { const x = 756 + i * 22; return R(x - 4, 96 + Math.abs(i - 2) * 9, 8, 150 - Math.abs(i - 2) * 9, U('fer'), `stroke="${ENCRE}" stroke-width="2"`) + F(`M${x - 6} 244h12l-6 16Z`, U('fer')); }) + [128, 168, 208].map((y) => R(738, y, 124, 9, U('fer'), `rx="3" stroke="${ENCRE}" stroke-width="2"`)).join('')
       + rond(800, 172, 24, U('or'), trait) + R(789, 168, 22, 18, ENCRE, 'rx="3"') + L('M793 168v-6a7 7 0 0 1 14 0v6', ENCRE, 4);
     const mur = R(0, 136, 1600, 124, '#33203c') + pierres + merlons + porte + flamme(660, 112, 0.8, 1) + flamme(940, 112, 0.8, 2);
-    return ciel(css + defs() + etoiles(h, 80, 300, '#ffeede') + lueur('in-l', 950, 330, 500, 220, '#d0703c', 0.25) + rond(1176, 70, 26, '#ffedc4') + rond(1188, 62, 22, '#17102f') + loin + `<defs><linearGradient id="in-fg" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="635"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="in-mk" maskUnits="userSpaceOnUse" x="1200" y="0" width="300" height="640"><rect x="1200" width="300" height="640" fill="url(#in-fg)"/></mask></defs><g class="in-pc" mask="url(#in-mk)">${tour()}</g>`)
+    return ciel(css + defs() + etoiles(h, 80, 300, '#ffeede') + lueur('in-l', 950, 330, 500, 220, '#d0703c', 0.25) + rond(1176, 46, 26, '#ffedc4') + rond(1188, 38, 22, '#17102f') + loin + `<defs><linearGradient id="in-fg" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="635"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="in-mk" maskUnits="userSpaceOnUse" x="1200" y="0" width="300" height="640"><rect x="1200" width="300" height="640" fill="url(#in-fg)"/></mask></defs><g class="in-pc" mask="url(#in-mk)">${G(278, 130, tour(), 0.8)}</g>`)
       + sol(defs() + '<style>@media(max-width:700px){.in-m{transform:translate(0px,0px)}}</style>' + mur)
       + gauche(defs() + `<g class="in-g">${parchemin()}</g>`)
-      + droite(defs() + `<g class="in-r">${G(-70, -74, cheval(), 1.11)}</g>`)
+      + droite(defs() + `<g class="in-r">${G(-18, 12, cheval(), 0.98)}</g>`)
       + haut(defs() + lueur('in-h', 195, 150, 190, 150, '#d0703c', .2) + G(8, 34, parchemin(), .37) + G(196, 42, cheval(), .34));
   }
   DECORS['injection-menaces'] = { ...DECORS['injection-menaces'], art, fond: 'linear-gradient(#0e0a28,#2a1442 42%,#5c2a40 70%,#a85c38 86%,#231018)' };
@@ -4383,7 +4390,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + R(230, 120, 1080, 46, '#1a0f40', `rx="23" ${K}`) + fois(18, (i) => rond(256 + i * 58.4, 143, 15, 'url(#in-sacier)', K) + rond(256 + i * 58.4, 143, 4, ENCRE)) + R(248, 120, 1044, 7, '#b9a2ff', 'opacity=".75"')
       + lueur('in-n', 933, 70, 140, 100, '#ffd257', .8) + mots.map(([m, x, l]) => tuile('in-s', x, 56, m, l, 58)).join('') + tuile('in-s', 866, 48, 'bleu', 134, 62, true)
       + R(1024, 58, 96, 56, 'none', 'rx="11" stroke="#fff2b0" stroke-width="3.5" stroke-dasharray="11 9" opacity=".75"');
-    const g = '<style>.d-intro .d-art .d-g,.d-intro .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.in-g{transform:translate(0px,252px) scale(.62)}.in-d{transform:translate(72px,-582px) scale(.72)}.in-sup{display:none}}@media(min-width:1501px),(max-width:700px){.in-haut{display:none}}</style>'
+    const g = '<style>.d-intro .d-art .d-g,.d-intro .d-art .d-d{overflow:visible}@media(max-width:700px){.in-haut{display:none}}</style>'
       + defs('in-g') + '<g class="in-g">' + lueur('in-h', 184, 268, 300, 300, '#ffb84d', .28) + turbine('in-g')
       + L('M340 356C396 370 416 420 416 540', '#120a2c', 24) + L('M340 356C396 370 416 420 416 540', '#ffc64a', 9) + R(380, 520, 76, 82, 'url(#in-gacier)', `rx="10" ${K}`) + rond(418, 560, 20, '#1a0f40', K) + rond(418, 560, 9, '#ffd257') + R(392, 602, 52, 44, '#2a1c5a', K) + R(378, 644, 80, 14, 'url(#in-gbrique)', `rx="4" ${K}`) + R(330, 338, 26, 36, '#6b55b0', `rx="6" ${K}`) + '</g>';
     const d = defs('in-d') + '<g class="in-d">' + lueur('in-p', 180, 140, 330, 330, '#b48cff', .38) + `<ellipse class="in-sup" cx="180" cy="668" rx="240" ry="14" fill="#0b0520" opacity=".5"/>`
@@ -4428,7 +4435,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + cas(0, 0, true, '41') + cas(1, 0, false, '3') + cas(0, 1, false, '5') + cas(1, 1, true, '51');
   }
   function art() {
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.jg-d{transform:scale(.6);transform-origin:400px 660px}.jg-g{transform:scale(.6);transform-origin:0 660px}}@media(max-width:700px){.jg-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.jg-v{display:none}}</style>';
     /* Une haute fenêtre cintrée et le rai de lumière qui en tombe. */
     const fenetre = (x) => F(`M${x - 58} 400V150a58 58 0 0 1 116 0V400z`, U('jour'), 'opacity=".5"') + L(`M${x - 58} 400V150a58 58 0 0 1 116 0V400zM${x} 92V400M${x - 58} 175H${x + 58}M${x - 58} 250H${x + 58}M${x - 58} 325H${x + 58}`, '#2a0e0a', 7) + R(x - 74, 398, 148, 16, U('boisv'), K) + F(`M${x - 58} 150L${x - 330} 640H${x - 130}L${x + 58} 180z`, '#ffcf86', 'opacity=".07"');
     const pilastre = (x) => R(x - 25, 40, 50, 450, U('boisv'), 'opacity=".55"') + R(x - 36, 26, 72, 18, U('bois')) + fois(3, (i) => L(`M${x - 12 + i * 12} 56V480`, '#2a0e0a', 3, 'opacity=".55"'));
@@ -4488,7 +4495,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + R(528, 140, 544, 30, 'url(#lt-sfe)', 'rx="15"') + R(544, 140, 512, 4, '#c9bfe8', 'opacity=".7"') + fois(14, (i) => rond(548 + i * 38.8, 155, 8, 'url(#lt-sla)'))
       + fois(3, (i) => rond(560 + i * 22, 126, 5.5, '#8fe6f0', `opacity="${0.35 + i * 0.25}"`)) + lueur('lt-s2', 652, 112, 60, 58, '#52dcec', 0.75) + jeton(652, 139, '#bdf6ff') + T(652, 82, '1er', 22, '#bdf6ff')
       + fois(3, (i) => jeton(724 + i * 44, 139, '#ff7b93')) + fois(5, (i) => jeton(868 + i * 44, 139, '#ffc04d')));
-    const style = '<style>@media(max-width:700px){.lt-mur{opacity:.3}}@media(min-width:701px) and (max-width:1499px){.lt-mg{transform:translate(0px,265px) scale(.58)}.lt-md{transform:translate(168px,265px) scale(.58)}}</style>';
+    const style = '<style>@media(max-width:700px){.lt-mur{opacity:.3}}</style>';
     const g = gauche(style + defs('lt-g') + `<g class="lt-mg">${lueur('lt-g1', 190, 470, 240, 230, '#ffb86a', 0.3)}${G(188, 630, guichet('lt-g'), 1.08)}</g>`);
     const d = droite(defs('lt-d') + `<g class="lt-md">${lueur('lt-d1', 210, 540, 220, 160, '#ffb86a', 0.25)}${G(205, 630, banc('lt-d'), 1.05)}</g>`);
     const t = haut(defs('lt-t') + lueur('lt-t1', 200, 150, 220, 160, '#ffb86a', 0.35) + G(102, 270, guichet('lt-t'), 0.52) + suspension('lt-t', 291, 130, 80) + horloge('lt-t', 291, 130, 82) + R(8, 270, 374, 5, '#d8965e', 'rx="2"'));
@@ -4570,11 +4577,11 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
 
   function art() {
     const plancher = R(0, 160, 1600, 100, U('mur')) + R(0, 158, 1600, 6, U('laiton')) + fois(3, (i) => R(0, 171 + i * 15, 1600, 12, '#1d0a06', 'opacity=".7"')) + fois(17, (i) => L(`M${i * 100 - 20} 220l-36 44`, '#1d0a06', 3, 'opacity=".5"'));
-    const voies = `<g class="mcb-v">${fois(3, (i) => cordon(`M320 ${176.7 + i * 15}H1400`, C[i], 7))}${[600, 800, 1000].map((x) => G(x, 0, R(-9, 167, 18, 52, U('tube'), `rx="4" ${tr(2.5)}`) + vis(0, 172) + vis(0, 214))).join('')}</g><style>@media(min-width:701px) and (max-width:1499px){.mcb-v{transform:translateY(-5px)}}</style>`;
+    const voies = `<g class="mcb-v">${fois(3, (i) => cordon(`M320 ${176.7 + i * 15}H1400`, C[i], 7))}${[600, 800, 1000].map((x) => G(x, 0, R(-9, 167, 18, 52, U('tube'), `rx="4" ${tr(2.5)}`) + vis(0, 172) + vis(0, 214))).join('')}</g><style></style>`;
     return ciel(defs() + mur(-20, 250, 9, 9) + mur(1190, 360, 9, 7) + lampe() + horloge())
       + sol(lueur('mcb-f', 800, 166, 700, 90, '#ffb867', 0.22) + plancher + voies)
-      + gauche(`<g class="mcb-r">${serveurs() + cablesG()}</g><style>@media(min-width:701px) and (max-width:1499px){.mcb-r{transform:translate(0,204px) scale(.67)}}</style>`)
-      + droite(fois(3, (i) => cordon(`M-2 ${600 + i * 18}H250`, C[i], 9)) + `<g class="mcb-p">${pupitre()}</g><style>@media(max-width:1499px){.mcb-p{transform:translate(139px,231px) scale(.65)}}</style>`)
+      + gauche(`<g class="mcb-r">${serveurs() + cablesG()}</g><style></style>`)
+      + droite(fois(3, (i) => cordon(`M-2 ${600 + i * 18}H250`, C[i], 9)) + `<g class="mcb-p">${pupitre()}</g><style></style>`)
       + haut(lueur('mcb-t', 195, 130, 190, 150, '#ffc56e', 0.3) + G(82, 16, pupitre(), 0.41, 0) + [18, 312].map((x, k) => G(x, 120, ombre(30, 150, 36, 5) + R(0, 0, 60, 146, U('bois'), `rx="8" ${tr(2.5)}`) + (k ? [2] : [0, 1]).map((i, j) => G(30, k ? 72 : 40 + j * 68, R(-23, -27, 46, 54, U('ebonite'), `rx="6" stroke="${U('laiton')}" stroke-width="2.5"`) + icone(i))).join(''))).join('')
         + cordon('M78 160C102 160 84 244 112 246', C[0], 5) + cordon('M78 228C96 230 88 266 112 268', C[1], 5) + cordon('M312 192C280 192 268 256 234 258', C[2], 5)
         + [[110, 246, 0], [110, 268, 1], [234, 258, 2]].map(([x, y, i]) => R(x - 5, y - 7, 10, 14, U('tube'), `rx="2" ${tr(1.5)}`)).join(''));
@@ -4623,7 +4630,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   }
   function art() {
     const h = des(31);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.mp-d{transform:scale(.62);transform-origin:400px 608px}.mp-g{transform:scale(.72);transform-origin:0 608px}.mp-b{transform:translate(0,0)}.mp-t{display:none}}@media(max-width:700px){.mp-t,.mp-b,.mp-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.mp-t,.mp-b,.mp-v{display:none}}</style>';
     let ville = '';
     for (let x = -10; x < 1600;) { const l = 30 + h() * 50, t = 16 + h() * 62, bord = Math.abs(x - 800) > 260; ville += R(x, 506 - t, l, t + 140, '#3a2456', `opacity="${bord ? 0.65 : 0.3}"`); if (bord && h() > 0.5) ville += R(x + 8, 516 - t, 4, 5, '#ffd9a0', 'opacity=".8"') + R(x + l - 14, 530 - t, 4, 5, '#ffd9a0', 'opacity=".6"'); x += l + 3; }
     const ciel_ = css + defs + etoiles(h, 70, 230, '#ffe9d6') + `<g class="mp-v"><circle cx="1420" cy="170" r="150" fill="url(#mp-lune)"/>${rond(1420, 170, 44, '#ffe7c4') + rond(1434, 158, 9, '#eac6a4', 'opacity=".7"') + rond(1406, 184, 6, '#eac6a4', 'opacity=".7"')}</g>`
@@ -4690,7 +4697,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + tube(100, OR) + tube(172, ROSE) + [360, 500, 800, 1100, 1240].map((x) => collier(x, 100) + collier(x, 172)).join('')
       + capsule(690, 100, 'ma-s', OR, 1) + capsule(910, 172, 'ma-s', ROSE, -1)
       + plaque(950, 100, 'requête →', OR) + plaque(650, 172, '← réponse', ROSE) + lueur('ma-lb', 800, 228, 520, 50, '#ffcf7a', .25);
-    const g = '<style>.d-messages-api .d-art .d-g,.d-messages-api .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.ma-g{transform:translate(0px,333px) scale(.52)}.ma-d{transform:translate(192px,333px) scale(.52)}}</style>'
+    const g = '<style>.d-messages-api .d-art .d-g,.d-messages-api .d-art .d-d{overflow:visible}</style>'
       + defs('ma-g') + '<g class="ma-g">' + lueur('ma-lg', 200, 150, 300, 380, '#ffcf7a', .3) + guichet('ma-g', OR) + G(20, -135, requete('ma-g')) + '</g>';
     const d = defs('ma-d') + '<g class="ma-d">' + lueur('ma-ld', 200, 150, 300, 380, '#ff9fd0', .24) + guichet('ma-d', ROSE) + G(20, -135, reponse('ma-d')) + '</g>';
     /* Téléphone : les deux panneaux en réduction, l'aller et le retour entre eux. */
@@ -4730,7 +4737,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const etats = (x, y, n) => G(x, y, R(-74, -17, 148, 34, U('vc'), `rx="17" ${K}`) + ['#55e39a', '#ffd257', '#ff9440', '#3a2040'].map((c, i) => (i === n ? rond(-51 + i * 34, 0, 18, c, 'opacity=".4"') : '') + rond(-51 + i * 34, 0, 10, c, `${K} opacity="${i === n ? 1 : 0.3}"`)).join('') + L('M46-5l10 10m0-10l-10 10', '#ff5470', 3));
   function art() {
     const h = des(77);
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.mg-d{transform:scale(.58);transform-origin:400px 578px}.mg-g{transform:scale(.58);transform-origin:0 578px}}@media(max-width:700px){.mg-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.mg-v{display:none}}</style>';
     const monts = (base, t, c, o) => { let d = `M0 640V${base}`; for (let x = 0; x <= 1600; x += 100) d += `L${x} ${(base - h() * t * (Math.abs(x - 800) < 400 ? 0.4 : 1)).toFixed(0)}`; return F(d + 'V640z', c, `opacity="${o}"`); };
     const nuage = (x, y, s, o, c) => G(x, y, F('M-120 30C-140 30-140-8-104-8C-100-42-48-50-30-22C-12-58 56-52 62-14C92-30 128-8 116 12C142 12 142 30 120 30Z', c), s, 0, `opacity="${o}"`);
     const fond = css + defs + '<g class="mg-v">' + etoiles(h, 70, 260).replace(/cx="(\d+)/g, (m, x) => `cx="${Math.round(x * 0.4)}`) + '<ellipse cx="1420" cy="520" rx="520" ry="420" fill="url(#mg-aube)"/>' + nuage(1310, 150, 1.1, 0.5, '#ffe6da') + nuage(1500, 300, 0.75, 0.55, '#ffd9d0') + nuage(190, 400, 1, 0.22, '#b8a4d8') + '</g>'
@@ -4814,7 +4821,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       /* cuve et conduite d'ergols */
       + L('M420 176H1180', '#151030', 12) + L('M420 174H1180', '#7f7bb2', 7) + L('M420 172H1180', '#d6d3f4', 1.6) + fois(9, (i) => R(440 + i * 90, 165, 10, 20, '#57538a', 'rx="2"'))
       + fois(13, (i) => rond(440 + i * 60, 230, 12, '#ffe2a8', 'opacity=".16"') + rond(440 + i * 60, 230, 3.5, '#fff3d6'));
-    const G0 = '<style>.d-modeles .d-art .d-g,.d-modeles .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.mo-g{transform:translate(0px,214px) scale(.64)}.mo-d{transform:translate(172px,255px) scale(.57)}}</style>';
+    const G0 = '<style>.d-modeles .d-art .d-g,.d-modeles .d-art .d-d{overflow:visible}</style>';
     const pied = (x, l) => R(x - l / 2, 592, l, 14, '#6b64a0', K) + R(x - l / 2 + 8, 606, l - 16, 10, '#2a2450') + fois(2, (i) => R(x - l * .4 + i * l * .68, 578, l * .12, 16, '#4d4880', K));
     const g = G0 + defs('mo-g') + `<g class="mo-g">${lueur('mo-c', 200, 600, 230, 60, '#ffd9a0', 0.45) + tour(372, 592, 352, 30, 306, [.86, .52]) + pied(104, 130) + pied(274, 160)
       + fusee('mo-g', 'H', 104, 592, 300, 50) + fusee('mo-g', 'S', 274, 592, 440, 66)
@@ -4885,7 +4892,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   }
   function art() {
     const h = des(202);
-    const css = '<style>.d-monitoring .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.mo-r{transform:translate(100px,175px) scale(.75)}.mo-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.mo-r{transform:translate(180px,315px) scale(.55)}.mo-g{transform:translate(0px,315px) scale(.55)}}@media(max-width:700px){.mo-pc{display:none}}@media(max-width:1499px){.mo-o{display:none}.mo-s{transform:translate(135px,0)}}</style>';
+    const css = '<style>.d-monitoring .d-d{overflow:visible}@media(max-width:700px){.mo-pc{display:none}}</style>';
     let ville = '', loin = '';
     for (let x = -20; x < 1600; x += 44 + h() * 30) loin += R(x, 420 - h() * 70, 40 + h() * 26, 240, '#1a2454', 'opacity=".55"');
     for (let x = -20; x < 1600;) { const l = 46 + h() * 60, t = 20 + h() * 72; ville += R(x, 125 - t, l, t, '#161e46') + R(x, 125 - t, l, 3, '#3a4788'); for (let i = 8; i < l - 10; i += 15) for (let j = 10; j < t - 8; j += 17) if (h() > .74) ville += R(x + i, 125 - t + j, 6, 8, '#ffd98a', 'opacity=".6"'); x += l + 4; }
@@ -4896,7 +4903,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       + [448, 1124].map((x) => R(x, 52, 30, 170, U('beton'), `rx="12" ${ct(4)}`) + R(x - 5, 46, 40, 14, U('met'), `rx="5" ${ct(3)}`) + R(x - 5, 214, 40, 14, U('met'), `rx="5" ${ct(3)}`)).join('');
     const cable = (d) => L(d, ENCRE, 15) + L(d, '#4456a8', 8);
     return ciel(css + DEFS() + etoiles(h, 80, 330) + lueur('mo-l1', 1429, 330, 360, 300, '#3f8fd8', .3) + lueur('mo-l2', 150, 540, 380, 300, '#3a66d8', .22) + loin + ondes
-        + `<g class="mo-pc mo-s">${L('M990 -5V36M1180 -5V36', ENCRE, 12) + L('M990 -5V36M1180 -5V36', U('met'), 6) + G(918, 28, slo(), .84)}</g>`)
+        + `<g class="mo-pc mo-s">${L('M1660 210H1420', ENCRE, 12) + L('M1660 210H1420', U('met'), 6) + G(1232, 146, slo(), .52)}</g>`)
       + sol(DEFS() + ville + R(0, 124, 1600, 136, '#121838') + R(0, 122, 1600, 5, '#5d6db0') + fois(19, (i) => L(`M${i * 90} 127L${800 + (i * 90 - 800) * 1.6} 260`, '#2a3468', 1.5)) + L('M0 156H1600M0 204H1600', '#2a3468', 1.5)
         + '<style>.mo-t{display:none}@media(max-width:700px){.mo-t{display:inline}}</style>' + `<g class="mo-pc">${ombre(800, 226, 380, 10)}${cable('M300 196C360 226 420 200 452 180')}${cable('M1150 180C1190 214 1300 214 1420 194')}${enreg}</g><g class="mo-t">${ombre(800, 232, 260, 10)}${G(320, 62, enreg, .6)}</g>`)
       + gauche(DEFS() + lueur('mo-g', 190, 380, 230, 300, BLEU, .2) + `<g class="mo-g">${traces()}</g>`)
@@ -4939,7 +4946,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const h = des(9), neige = fois(60, () => rond(h() * 1600, h() * 640, 0.8 + h() * 1.8, '#d9fbff', `opacity="${(0.15 + h() * 0.35).toFixed(2)}"`));
     const loin = F('M0 640V470q90-70 170-40q60-90 150-20q80 30 130 100v130ZM1100 640V520q70-120 170-80q60-70 150-10q90-20 180 60v150Z', '#0d3a5a', 'opacity=".55"')
       + F('M-20-20H110L330 640H180ZM520-20H590L640 640H500ZM1130-20H1230L1100 640H960ZM1500-20H1560L1600 500H1470Z', U('ray'));
-    const style = '<style>.d-multi-agents .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.mag-d{transform:scale(.56);transform-origin:400px 700px}.mag-g{transform:translate(132px,255px) scale(.5)}}@media(max-width:700px){.mag-g,.mag-k{display:none}}</style>';
+    const style = '<style>.d-multi-agents .d-d{overflow:visible}@media(max-width:700px){.mag-g,.mag-k{display:none}}</style>';
     return ciel(defs + style + neige + loin + `<g class="mag-g">${dossiers()}${pod(130, 420, 1, 1.25)}${fiche(112, 300, 1, 1.15)}</g>`)
       + sol(rocher(180, 226, 0.9) + rocher(1420, 230, 1) + F('M0 226q200-26 420-8t420-4t400 2t360-14v58H0z', U('roc')) + L('M0 227q200-26 420-8t420-4t400 2t360-14', '#6fc3d6', 2.5, 'opacity=".45"')
         + `<g class="mag-k">${corail(470, 226, '#ff7aa8', 0.9)}${corail(560, 228, '#ffb05a', 0.6)}${corail(1070, 224, '#b98cff', 0.8)}${corail(1160, 226, '#ff7aa8', 0.6)}</g>`)
@@ -4995,7 +5002,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   function art() {
     const h = des(31);
     let pierres = ''; for (let j = 0; j < 11; j++) for (let x = (j % 2) * -60; x < 1600; x += 130) pierres += R(x + 2, j * 58 + 2, 124, 52, h() > 0.5 ? '#fff' : '#000', `rx="8" opacity="${(0.015 + h() * 0.03).toFixed(3)}"`);
-    const css = '<style>.d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.om-d{transform:scale(.52);transform-origin:400px 700px}.om-g{transform:scale(.52);transform-origin:0px 700px}.om-lp{transform:translate(-100px,0) scale(1)}}@media(max-width:700px){.om-lp{display:none}.om-p{transform:translate(0,14px)}}</style>';
+    const css = '<style>.d-d{overflow:visible}@media(max-width:700px){.om-lp{display:none}.om-p{transform:translate(0,14px)}}</style>';
     const lampe = L('M1370-10V110', '#0a1612', 8) + F('M1310 156q6-46 60-46t60 46Z', 'url(#om-acier)', K) + F('M1312 156L1220 420H1520L1428 156Z', '#ffe9ac', 'opacity=".07"') + lueur('om-h', 1370, 166, 90, 50, '#ffe9a8', 0.9) + `<ellipse cx="1370" cy="156" rx="58" ry="8" fill="#fff3c0"/>`;
     return ciel(defs + css + pierres + `<g class="om-lp">${lampe}</g>`)
       + sol(lueur('om-l', 800, 170, 560, 130, '#ffd08a', 0.35) + R(0, 198, 1600, 62, '#12140e') + L('M0 199H1600', '#4a5a38', 2) + `<g class="om-p">${plateau()}</g>`)
@@ -5053,7 +5060,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     let voies = R(0, 196, 1600, 64, '#1c0f24');
     for (let x = 6; x < 1600; x += 44) voies += F(`M${x} 210h22l-8 44h-22Z`, '#6a4050');
     voies += L('M0 214H1600', '#140a1c', 10) + L('M0 212H1600', 'url(#pa-acier)', 6) + R(0, 212, 1600, 3, '#f0d8d0', 'opacity=".7"') + L('M0 244H1600', '#8a7090', 7);
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.pa-g{transform:scale(.6);transform-origin:0 700px}.pa-d{transform:scale(.6);transform-origin:400px 700px}}</style>';
+    const style = '<style></style>';
     return ciel(defs + style + loin + lueur('pa-l', 1350, 250, 230, 200, '#ffd08a', 0.3) + applique)
       + sol(voies + lueur('pa-ph', 1060, 165, 130, 80, '#fff0b0', 0.5) + loco())
       + gauche(`<g class="pa-g">${workflow}</g>`) + droite(`<g class="pa-d">${agent}</g>`)
@@ -5115,7 +5122,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     s += R(-10, 146, 1620, 40, '#17353a', bord(4)) + fois(41, (i) => rond(10 + i * 40, 166, 13, 'url(#pl-acier)', bord(2.5)) + rond(10 + i * 40, 166, 3.5, '#17353a')) + R(-10, 140, 1620, 9, 'url(#pl-acier)', bord(2)) + R(-10, 183, 1620, 9, 'url(#pl-acier)', bord(2));
     return s + '<ellipse cx="808" cy="142" rx="80" ry="7" fill="#000" opacity=".4"/>' + colis(735, 70, 130, 70, '#3f6fd0', 'v1.4');
   }
-  const k = '<style>@media (min-width:701px) and (max-width:1640px){.d-plugins-distribution .d-g .k{transform:scale(.6);transform-origin:0 665px}.d-plugins-distribution .d-d .k{transform:scale(.56);transform-origin:400px 665px}}</style>';
+  const k = '<style></style>';
   function art() {
     return ciel(DEFS + entrepot())
       + sol(DEFS + L('M0 226H1600', '#e4a93a', 6, 'stroke-dasharray="54 46" opacity=".55"') + convoyeur())
@@ -5167,8 +5174,8 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
       for (let r = 0; r < 5; r++) { const y = 298 + r * 78; let cx = x + 14; while (cx < x + 214) { const l = 10 + h() * 14, ht = 34 + h() * 24; fond += R(cx, y - ht, l, ht, ['#3f6f9e', '#54489a', '#2f7f8e', '#7f9ec0'][h() * 4 | 0], 'opacity=".26"') ; cx += l + 3; } fond += R(x + 8, y, 224, 6, '#9fd4f0', 'opacity=".3"'); }
     }
     const console_ = lueur('pc-sa', 1355, 210, 240, 260, '#7fd8ff', 0.22) + R(1228, 338, 262, 18, 'url(#pc-pierre)', 'rx="4"') + F('M1228 338l14-10h262l-14 10Z', '#b8cfee') + F('M1252 356v34l34-34ZM1466 356v34l-34-34Z', '#28365a') + sablier(1300, 178, 1, '5 min', 0.65) + sablier(1424, 178, 1, '1 h', 0.15);
-    const style = '<style>@media(min-width:701px) and (max-width:1500px){.pc-g{transform:scale(.6);transform-origin:0 700px}.pc-d{transform:scale(.56);transform-origin:400px 700px}.pc-hd{transform:translate(0,0)}}</style>';
-    return ciel(defs + style + fond + lueur('pc-froid', 180, 430, 340, 300, '#6fdcff', 0.24) + `<g class="pc-hd">${console_}</g>`)
+    const style = '<style></style>';
+    return ciel(defs + style + fond + lueur('pc-froid', 180, 430, 340, 300, '#6fdcff', 0.24) + `<g class="pc-hd">${G(522, 105, console_, 0.62)}</g>`)
       + sol(R(0, 205, 1600, 55, '#0b1632') + R(0, 205, 1600, 4, '#8fc8ec', 'opacity=".5"') + lueur('pc-sl', 800, 150, 420, 120, '#6fdcff', 0.2) + requetes())
       + gauche(`<g class="pc-g">${pile()}</g>`) + droite(`<g class="pc-d">${prix()}</g>`)
       + haut(G(30, -121, pile(), 0.62) + sablier(338, 130, 0.62, '5 min', 0.6));
@@ -5240,10 +5247,10 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const crayon = (x, y, a, c) => G(x, y, ombre(95, 12, 104, 5) + R(0, 0, 160, 17, c, tr(2.5)) + R(0, 4, 160, 4, '#fff', 'opacity=".35"') + R(-16, 0, 17, 17, '#f4a0b4', `rx="4" ${tr(2.5)}`) + R(-2, 0, 11, 17, U('chrome'), tr(2)) + F('M160 0l32 8.500-32 8.500z', '#f2cf9e', tr(2.5)) + F('M180 5.500l12 3-12 3z', ENCRE), 1, a);
     /* sous la vidéo : la même consigne, avant et après la correction */
     const page = (x, y, a, apres) => G(x, y, R(-72, -50, 156, 104, '#170608', 'opacity=".4"') + R(-78, -56, 156, 104, U('papier'), tr(2.5)) + lignes(-62, -40, 124, 5, 16) + (apres ? R(-62, 7, 112, 8, '#1f9a6c', 'rx="4"') + rond(58, 30, 17, '#1f9a6c', tr(2.5)) + L('M49 30l7 7 12-14', '#fff', 4.5) : L('M-66-6L64-14', '#d8334a', 6)), 1, a);
-    return ciel(defs() + `<g class="prm-e">${etagere(22, 372, 9)}</g>` + etagere(1500, 400, 8) + G(0, -28, tableau()))
-      + sol(lueur('prm-s', 800, 170, 640, 100, '#ffd08a', 0.28) + bureau + page(688, 132, -4, false) + page(912, 132, 3, true) + L('M782 106q20-20 44-2', '#ffd98a', 6) + L('M816 91l11 14-17 3', '#ffd98a', 6) + `<g class="prm-c">${crayon(420, 178, -4, '#d8334a') + crayon(1040, 184, 3, '#3459a8')}</g><style>@media(max-width:1499px){.prm-c,.prm-e{display:none}}</style>`)
-      + gauche(lueur('prm-g', 150, 340, 190, 250, '#ffd98a', 0.3) + F('M76 112L-2 640H300L198 112Z', '#ffd98a', 'opacity=".08"') + lampe(137, 100) + `<g class="prm-p">${G(12, 642, portebloc())}</g><style>@media(min-width:701px) and (max-width:1499px){.prm-p{transform:translate(2px,109px) scale(.83)}}</style>`)
-      + droite(lueur('prm-d', 200, 420, 200, 300, '#9fc4ff', 0.14) + `<g class="prm-m prm-d">${G(0, 642, machine())}</g><style>@media(min-width:701px) and (max-width:1499px){.prm-m{transform:translate(112px,180px) scale(.72)}.prm-d .prm-l{display:none}}</style>`)
+    return ciel(defs() + `<g class="prm-e">${etagere(22, 372, 9)}</g>` + etagere(1500, 400, 8) + G(578, 123, tableau(), 0.58))
+      + sol(lueur('prm-s', 800, 170, 640, 100, '#ffd08a', 0.28) + bureau + page(688, 132, -4, false) + page(912, 132, 3, true) + L('M782 106q20-20 44-2', '#ffd98a', 6) + L('M816 91l11 14-17 3', '#ffd98a', 6) + `<g class="prm-c">${crayon(420, 178, -4, '#d8334a') + crayon(1040, 184, 3, '#3459a8')}</g><style></style>`)
+      + gauche(lueur('prm-g', 150, 340, 190, 250, '#ffd98a', 0.3) + F('M76 112L-2 640H300L198 112Z', '#ffd98a', 'opacity=".08"') + lampe(137, 100) + `<g class="prm-p">${G(12, 642, portebloc())}</g><style></style>`)
+      + droite(lueur('prm-d', 200, 420, 200, 300, '#9fc4ff', 0.14) + `<g class="prm-m prm-d">${G(0, 642, machine())}</g><style></style>`)
       + haut(lueur('prm-t', 195, 150, 190, 150, '#ffd08a', 0.28) + R(0, 272, 390, 13, U('bois'), `rx="4" ${tr(2.5)}`) + G(160, 272, machine(), 0.57) + G(12, 272, portebloc(), 0.53) + G(78, 44, lampe(0, 0), 0.5));
   }
   DECORS['prompts'] = { ...DECORS['prompts'], art, fond: 'linear-gradient(#1c0f2a,#361738 42%,#6a2c3a 76%,#240c14)' };
@@ -5299,7 +5306,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const fleche = (x) => G(x, 136, F('M-30-8H2v-13L30 0 2 21V8h-32z', '#ffd75e', ct()));
     /* Le fond : les voûtes de la salle de lecture, une fenêtre de lune. */
     const voutes = fois(9, (i) => { const x = i * 200 - 60; return F(`M${x} 660V330Q${x} 240 ${x + 80} 220Q${x + 160} 240 ${x + 160} 330V660Z`, '#06191d', 'opacity=".38"') + L(`M${x} 660V330Q${x} 240 ${x + 80} 220Q${x + 160} 240 ${x + 160} 330V660`, '#6fb6a6', 3, 'opacity=".2"'); });
-    const css = '<style>.d-d{overflow:visible}@media(max-width:1500px){.rg-d{transform:scale(.52);transform-origin:400px 700px}.rg-c{transform:scale(.52);transform-origin:0px 700px}}@media(max-width:700px){.rg-s{transform:translate(181px,45px) scale(.75)}}</style>';
+    const css = '<style>.d-d{overflow:visible}@media(max-width:700px){.rg-s{transform:translate(181px,45px) scale(.75)}}</style>';
     return ciel(defs + voutes)
       + sol(css + R(0, 190, 1600, 70, B) + R(0, 186, 1600, 7, '#d39a58') + fois(11, (i) => L(`M${i * 160} 194L${800 + (i * 160 - 800) * 1.35} 260`, '#2a140a', 2.500))
         + '<ellipse cx="800" cy="185" rx="300" ry="90" fill="url(#rg-l)"/>' + `<g class="rg-s">${piles}${fleche(672)}${loupe}${fleche(916)}${page(1000, 136, -7, 0.68, 1)}${page(1076, 142, 2, 0.68, 2)}${page(1150, 148, 10, 0.68, 3)}</g>`)
@@ -5348,7 +5355,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   }
   /* La façade du comptoir (son plateau est peint dans le fond, à hauteur fixe). */
   const comptoir = () => fois(9, (i) => R(22 + i * 178, 170, 160, 80, 'none', 'rx="6" stroke="#8fb0b4" stroke-width="2" opacity=".35"') + R(72 + i * 178, 182, 60, 8, 'url(#rv-inox)', 'rx="4" opacity=".8"'));
-  const k = '<style>@media (min-width:701px) and (max-width:1640px){.d-revue-responsabilite .d-g .k{transform:scale(.58);transform-origin:0 550px}.d-revue-responsabilite .d-d .k{transform:scale(.56);transform-origin:400px 550px}}</style>';
+  const k = '<style></style>';
   function art() {
     return ciel(DEFS + mur() + lampe(1400, 250, 0, 1))
       + sol(DEFS + comptoir())
@@ -5369,7 +5376,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.ri-d){overflow:visible}.ri-po,.ri-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.ri-d{transform:scale(.72);transform-origin:400px 660px}.ri-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.ri-d,.ri-pc{display:none}.ri-po{display:inline}.ri-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.ri-pc,.ri-nt{display:none}.ri-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.ri-d){overflow:visible}.ri-po,.ri-tb{display:none}@media(max-width:700px){.ri-pc,.ri-nt{display:none}.ri-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="ri-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('or', ['#fff3bd', '#eeb03e', '#8a5018'], 1, 1)}${lg('mat', ['#ffb0a4', '#d5324c', '#5e0d28'], 1, 0)}${lg('creme', ['#fff8e8', '#e6cda4'])}${lg('toile', ['#8c2a44', '#3a0a22'])}${lg('bois', ['#c98650', '#7a4020', '#3e1c10'], 1, 0)}${lg('a', ['#fff0d2', '#e2c496'])}${lg('b', ['#ef5268', '#9c1638'])}${rg('boule', '#fff', .0)}<radialGradient id="ri-poids" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#9c93c4"/><stop offset=".5" stop-color="#433866"/><stop offset="1" stop-color="#160f2a"/></radialGradient>${rg('l', '#ffd98a', .42)}</defs>`;
@@ -5482,7 +5489,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     return s;
   }
   const herbe = (graine, n) => { const h = des(graine); return fois(n, () => { const x = h() * 1600, y = 60 + h() * 190; return L(`M${x} ${y}q-3-10-10-16M${x} ${y}v-20M${x} ${y}q3-10 10-15`, '#2c6a6c', 2.5, 'opacity=".55"'); }); };
-  const k = '<style>.d-sans-surveillance .d-d{overflow:visible}@media (min-width:701px) and (max-width:1640px){.d-sans-surveillance .d-g .k{transform:scale(.58);transform-origin:0 665px}.d-sans-surveillance .d-d .k{transform:scale(.6);transform-origin:400px 665px}}</style>';
+  const k = '<style>.d-sans-surveillance .d-d{overflow:visible}</style>';
   function art() {
     return ciel(DEFS + etoiles(des(9), 80, 420, '#e6f4ff') + lune(1370, 265, 70))
       + sol(DEFS + herbe(6, 70) + [[700, 215, 50], [820, 175, 38], [905, 142, 28], [968, 116, 20]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.27}" fill="#5b8086" stroke="#0a1a20" stroke-width="3"/><ellipse cx="${x - r * 0.15}" cy="${y - r * 0.07}" rx="${r * 0.6}" ry="${r * 0.1}" fill="#a9cdd0" opacity=".5"/>`).join(''))
@@ -5559,7 +5566,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
         + [1206, 1438].map((x) => L(`M${x} 27V160`, '#c9b08a', 3) + rond(x, 28, 7, U('or'), tr(2))).join('') + G(1322, 160, nuage()) + valance)
       + sol(plancher + [565, 722, 878, 1035].map(rampe).join(''))
       + gauche(estrade(0, 340, 238) + G(112, 340, manivelle(), 1.1) + G(122, 640, ressort(), 1))
-      + droite(`<g class="sdk-m">${G(212, 642, moteur(), 1.18)}</g><style>@media(max-width:1499px){.sdk-m{transform:translate(98px,160px) scale(.75)}}</style>`)
+      + droite(`<g class="sdk-m">${G(212, 642, moteur(), 1.18)}</g><style></style>`)
       + haut(cintres(0, 390, 16) + G(98, 140, manivelle(), 0.46) + G(92, 280, ressort(), 0.46) + G(292, 281, moteur(), 0.44)
         + L('M262 27V60M322 27V60', '#c9b08a', 2) + G(292, 76, nuage(), 0.46));
   }
@@ -5613,7 +5620,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const vol = lueur('sr-soleil', 1330, 470, 340, 170, '#ff9a6a', 0.35) + nuage(1260, 400, 1.3, 0.5) + nuage(60, 250, 1.4, 0.35)
       + `<linearGradient id="sr-tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe6d0" stop-opacity=".7"/><stop offset="1" stop-color="#ffe6d0" stop-opacity="0"/></linearGradient>` + F('M1508 280L1700 246l2 16Z', 'url(#sr-tr)')
       + `<g class="sr-p">${G(1236, 332, avion(false), 0.7, -10)}</g>`;
-    const css = '<style>@media(min-width:701px) and (max-width:1500px){.sr-p{transform:translate(-112px,0)}.sr-d{transform:scale(.55);transform-origin:400px 700px}.sr-g{transform:scale(.72);transform-origin:0px 700px}}@media(max-width:700px){.sr-s{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.sr-s{display:none}}</style>';
     const loin = F('M0 132Q180 70 380 118T760 112T1120 96T1600 110V134H0z', '#4a2c5c', 'opacity=".85"') + R(330, 100, 150, 32, '#36224e') + F('M330 101q75-34 150 0z', '#36224e') + fois(8, (i) => R(342 + i * 17, 112, 8, 10, '#ffd08a', 'opacity=".55"'));
     const piste = R(0, 132, 1600, 128, 'url(#sr-piste)') + L('M0 134H1600', '#ffb784', 2, 'opacity=".6"') + L('M0 212H1600', '#ffc23d', 3, 'opacity=".6"') + fois(23, (i) => rond(20 + i * 72, 142, 8, '#4be3df', 'opacity=".18"') + rond(20 + i * 72, 142, 3, '#9ffaf4'));
     const panneau = (x, txt, c) => R(x + 20, 150, 6, 40, '#4a3f7a') + R(x + 114, 150, 6, 40, '#4a3f7a') + R(x, 104, 140, 50, 'url(#sr-cadre)', `rx="8" stroke="${c}" stroke-width="2.500"`) + T(x + 70, 138, txt, 22, '#fff', 'font-family="monospace"');
@@ -5677,7 +5684,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   }
   function art() {
     const h = des(61);
-    const css = '<style>.d-telemetrie .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.te-r{transform:translate(100px,175px) scale(.75)}.te-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.te-r{transform:translate(180px,315px) scale(.55)}.te-g{transform:translate(0px,315px) scale(.55)}}@media(max-width:700px){.te-pc{display:none}}</style>';
+    const css = '<style>.d-telemetrie .d-d{overflow:visible}@media(max-width:700px){.te-pc{display:none}}</style>';
     /* La fenêtre de la salle : au loin, la grande antenne qui reçoit les traces. */
     const antenne = G(1058, 162, L('M-26 20L-40 70M26 20L40 70M-34 52H34', '#6fa896', 5) + R(-14, 2, 28, 20, U('met'), ct(2.5))
       + G(0, -24, F('M-70-26C-66 40 30 64 74 14Z', U('bol'), ct(3.5)) + `<ellipse cx="2" cy="-6" rx="75" ry="22" transform="rotate(15 2 -6)" fill="#1d5145" ${ct(3)}/>` + L('M-56-20L14-66M60 14L14-66M2-2L14-66', '#cfe8de', 3) + rond(14, -66, 7, VERT, ct(2)) + rond(14, -66, 16, VERT, 'opacity=".2"'), .8)
@@ -5691,7 +5698,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
     const colliers = (xs) => xs.map((x) => R(x - 8, 146, 16, 44, U('met'), `rx="4" ${ct(3)}`) + R(x - 5, 190, 10, 16, '#1d4438', ct(2))).join('');
     const hublot = (x) => R(x - 46, 128, 92, 80, U('met'), `rx="14" ${ct(4)}`) + R(x - 36, 138, 72, 60, U('ecr'), `rx="8" ${ct(3)}`) + fiche(x + 1, 169, 1, .78) + F(`M${x - 34} 140h30l-22 56h-8Z`, '#fff', 'opacity=".08"');
     const sols = R(0, 120, 1600, 140, '#071b14') + R(0, 118, 1600, 4, '#2f7a60') + fois(19, (i) => L(`M${i * 90} 122L${800 + (i * 90 - 800) * 1.6} 260`, '#1d4a3a', 1.5)) + L('M0 150H1600M0 196H1600', '#1d4a3a', 1.5);
-    return ciel(css + DEFS() + etoiles(h, 30, 300, '#dfffee') + lueur('te-l1', 1340, 170, 340, 280, VERT, .2) + lueur('te-l2', 160, 500, 360, 300, AQ, .16) + mur + `<g class="te-pc">${fenetre}</g>`)
+    return ciel(css + DEFS() + etoiles(h, 30, 300, '#dfffee') + lueur('te-l1', 1340, 170, 340, 280, VERT, .2) + lueur('te-l2', 160, 500, 360, 300, AQ, .16) + mur + `<g class="te-pc">${G(314, 4, fenetre, .82)}</g>`)
       + sol(DEFS() + sols + `<g class="te-pc">${conduit(250, 1410) + colliers([430, 700, 900, 1170, 1300]) + hublot(565) + hublot(800) + hublot(1035)}</g>`
         + '<style>.te-t{display:none}@media(max-width:700px){.te-t{display:inline}}</style>' + `<g class="te-t">${conduit(540, 1060) + colliers([548, 690, 910, 1052]) + G(800, 150, ecu(.9))}</g>`)
       + gauche(DEFS() + lueur('te-g', 190, 400, 230, 300, AQ, .2) + `<g class="te-g">${masqueur()}</g>`)
@@ -5756,7 +5763,7 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   const ecran = (p, x, y) => G(x, y, R(-14, -22, 28, 22, `url(#${p}acier)`, K) + R(-40, -6, 80, 8, `url(#${p}acier)`, `rx="3" ${K}`) + R(-66, -108, 132, 88, `url(#${p}acier)`, `rx="9" ${K}`) + R(-56, -98, 112, 68, '#0e0a24', 'rx="4"') + L('M-44-84l12 10-12 10', '#5ef0a0', 5) + L('M-22-62h18', '#5ef0a0', 5) + L('M-44-48h58M-44-40h36', '#8c7fc0', 4));
   const base = (p, x, y) => G(x, y, fois(3, (i) => G(0, -20 - i * 24, F('M-36-12v22c0 16 72 16 72 0v-22z', `url(#${p}acier)`, K) + `<ellipse cy="-12" rx="36" ry="11" fill="#eee8ff" ${K}/>` + rond(18, 8, 4, '#5ef0a0'))));
   function art() {
-    const css = '<style>.d-tool-use .d-art .d-g,.d-tool-use .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.tu-g{transform:translate(0px,336px) scale(.52)}.tu-b{transform:translate(102px,-697px) scale(.72)}.tu-e{transform:translate(188px,329px) scale(.53)}}</style>';
+    const css = '<style>.d-tool-use .d-art .d-g,.d-tool-use .d-art .d-d{overflow:visible}</style>';
     /* Le mur de briques, qui s'efface vers le bas. */
     const mur = fois(20, (j) => { const y = j * 32; return `<g opacity="${(.3 * (1 - j / 20)).toFixed(3)}">` + L(`M0 ${y}H1600`, '#0c0420', 3) + fois(21, (i) => L(`M${i * 80 + (j % 2) * 40} ${y}v32`, '#0c0420', 3)) + '</g>'; });
     const etab = defs('tu-s') + `<defs>${lg('tu-sol', ['#6c3446', '#200c28'])}</defs>` + R(0, 100, 1600, 160, 'url(#tu-sol)') + R(0, 94, 1600, 8, '#b76a78')

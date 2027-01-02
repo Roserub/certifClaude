@@ -58,7 +58,7 @@
       + [530, 670, 990, 1120].map((x) => R(x - 7, 100, 14, 56, 'url(#arv-ac)', `rx="4" ${ct()}`)).join('')
       + station(600, 1, '#cfe6ff') + station(750, 2, '#cfe6ff') + station(910, 3, '#ff8a96') + station(1056, 4, '#cfe6ff') + colis
       + L('M1090 152V209H556V158', '#5cf0b8', 3, 'stroke-dasharray="2 10"') + F('M548 166l8-14 8 14Z', '#5cf0b8'));
-    const css = '<style>@media(min-width:701px) and (max-width:1500px){.arv-c{transform:translate(-55px,0)}.arv-g{transform:scale(.55);transform-origin:0px 700px}.arv-d{transform:scale(.55);transform-origin:400px 700px}}</style>';
+    const css = '<style></style>';
     /* téléphone : la grue entière à gauche, la balance entière à droite */
     const tel = haut(DEFS + G(4, 14, treillis(12, 28, 24, 242, 9, 1) + treillis(36, 28, 104, 20, 4) + R(4, 268, 40, 12, 'url(#arv-ac)', `rx="3" ${ct()}`)
       + R(100, 48, 36, 12, '#2a3554', ct()) + G(118, 80, face(0, 0), 0.75) + G(118, 110, profil(0, 0), 0.75) + G(118, 142, casse(0, 0), 0.75) + G(118, 176, profil(0, 0), 0.75)

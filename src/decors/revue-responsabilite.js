@@ -36,7 +36,7 @@
   }
   /* La façade du comptoir (son plateau est peint dans le fond, à hauteur fixe). */
   const comptoir = () => fois(9, (i) => R(22 + i * 178, 170, 160, 80, 'none', 'rx="6" stroke="#8fb0b4" stroke-width="2" opacity=".35"') + R(72 + i * 178, 182, 60, 8, 'url(#rv-inox)', 'rx="4" opacity=".8"'));
-  const k = '<style>@media (min-width:701px) and (max-width:1640px){.d-revue-responsabilite .d-g .k{transform:scale(.58);transform-origin:0 550px}.d-revue-responsabilite .d-d .k{transform:scale(.56);transform-origin:400px 550px}}</style>';
+  const k = '<style></style>';
   function art() {
     return ciel(DEFS + mur() + lampe(1400, 250, 0, 1))
       + sol(DEFS + comptoir())

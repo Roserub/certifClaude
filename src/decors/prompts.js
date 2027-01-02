@@ -62,10 +62,10 @@
     const crayon = (x, y, a, c) => G(x, y, ombre(95, 12, 104, 5) + R(0, 0, 160, 17, c, tr(2.5)) + R(0, 4, 160, 4, '#fff', 'opacity=".35"') + R(-16, 0, 17, 17, '#f4a0b4', `rx="4" ${tr(2.5)}`) + R(-2, 0, 11, 17, U('chrome'), tr(2)) + F('M160 0l32 8.500-32 8.500z', '#f2cf9e', tr(2.5)) + F('M180 5.500l12 3-12 3z', ENCRE), 1, a);
     /* sous la vidéo : la même consigne, avant et après la correction */
     const page = (x, y, a, apres) => G(x, y, R(-72, -50, 156, 104, '#170608', 'opacity=".4"') + R(-78, -56, 156, 104, U('papier'), tr(2.5)) + lignes(-62, -40, 124, 5, 16) + (apres ? R(-62, 7, 112, 8, '#1f9a6c', 'rx="4"') + rond(58, 30, 17, '#1f9a6c', tr(2.5)) + L('M49 30l7 7 12-14', '#fff', 4.5) : L('M-66-6L64-14', '#d8334a', 6)), 1, a);
-    return ciel(defs() + `<g class="prm-e">${etagere(22, 372, 9)}</g>` + etagere(1500, 400, 8) + G(0, -28, tableau()))
-      + sol(lueur('prm-s', 800, 170, 640, 100, '#ffd08a', 0.28) + bureau + page(688, 132, -4, false) + page(912, 132, 3, true) + L('M782 106q20-20 44-2', '#ffd98a', 6) + L('M816 91l11 14-17 3', '#ffd98a', 6) + `<g class="prm-c">${crayon(420, 178, -4, '#d8334a') + crayon(1040, 184, 3, '#3459a8')}</g><style>@media(max-width:1499px){.prm-c,.prm-e{display:none}}</style>`)
-      + gauche(lueur('prm-g', 150, 340, 190, 250, '#ffd98a', 0.3) + F('M76 112L-2 640H300L198 112Z', '#ffd98a', 'opacity=".08"') + lampe(137, 100) + `<g class="prm-p">${G(12, 642, portebloc())}</g><style>@media(min-width:701px) and (max-width:1499px){.prm-p{transform:translate(2px,109px) scale(.83)}}</style>`)
-      + droite(lueur('prm-d', 200, 420, 200, 300, '#9fc4ff', 0.14) + `<g class="prm-m prm-d">${G(0, 642, machine())}</g><style>@media(min-width:701px) and (max-width:1499px){.prm-m{transform:translate(112px,180px) scale(.72)}.prm-d .prm-l{display:none}}</style>`)
+    return ciel(defs() + `<g class="prm-e">${etagere(22, 372, 9)}</g>` + etagere(1500, 400, 8) + G(578, 123, tableau(), 0.58))
+      + sol(lueur('prm-s', 800, 170, 640, 100, '#ffd08a', 0.28) + bureau + page(688, 132, -4, false) + page(912, 132, 3, true) + L('M782 106q20-20 44-2', '#ffd98a', 6) + L('M816 91l11 14-17 3', '#ffd98a', 6) + `<g class="prm-c">${crayon(420, 178, -4, '#d8334a') + crayon(1040, 184, 3, '#3459a8')}</g><style></style>`)
+      + gauche(lueur('prm-g', 150, 340, 190, 250, '#ffd98a', 0.3) + F('M76 112L-2 640H300L198 112Z', '#ffd98a', 'opacity=".08"') + lampe(137, 100) + `<g class="prm-p">${G(12, 642, portebloc())}</g><style></style>`)
+      + droite(lueur('prm-d', 200, 420, 200, 300, '#9fc4ff', 0.14) + `<g class="prm-m prm-d">${G(0, 642, machine())}</g><style></style>`)
       + haut(lueur('prm-t', 195, 150, 190, 150, '#ffd08a', 0.28) + R(0, 272, 390, 13, U('bois'), `rx="4" ${tr(2.5)}`) + G(160, 272, machine(), 0.57) + G(12, 272, portebloc(), 0.53) + G(78, 44, lampe(0, 0), 0.5));
   }
   DECORS['prompts'] = { ...DECORS['prompts'], art, fond: 'linear-gradient(#1c0f2a,#361738 42%,#6a2c3a 76%,#240c14)' };

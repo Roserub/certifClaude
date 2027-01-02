@@ -53,7 +53,7 @@
     const poteau = (x) => ombre(x, 204, 30, 6) + R(x - 22, 192, 44, 12, 'url(#id-sla)', 'rx="5"') + R(x - 5, 96, 10, 100, 'url(#id-sla)') + rond(x, 92, 13, 'url(#id-sla)') + rond(x - 4, 88, 4, '#fff4d0');
     const cordon = (a, b) => L(`M${a} 104Q${(a + b) / 2} 176 ${b} 104`, '#5c1224', 15) + L(`M${a} 101Q${(a + b) / 2} 172 ${b} 101`, '#c13a52', 8);
     const s = sol(defs('id-s') + `<defs>${lg('id-sf', ['#47607a', '#25374f', '#142034'])}</defs>` + dalle + lueur('id-s1', 800, 185, 520, 60, '#ffd48a', 0.35) + cordon(560, 800) + cordon(800, 1040) + poteau(560) + poteau(800) + poteau(1040));
-    const g = gauche(`<style>@media(min-width:701px) and (max-width:1499px){.id-mg{transform:translate(0px,176px) scale(.72)}.id-md{transform:translate(112px,176px) scale(.72)}}</style>` + defs('id-g') + lueur('id-g1', 180, 480, 230, 220, '#ffc866', 0.35) + `<g class="id-mg">${G(8, 314, coffre('id-g'), 0.985)}</g>`);
+    const g = gauche(`<style></style>` + defs('id-g') + lueur('id-g1', 180, 480, 230, 220, '#ffc866', 0.35) + `<g class="id-mg">${G(8, 314, coffre('id-g'), 0.985)}</g>`);
     const d = droite(defs('id-d') + lueur('id-d1', 225, 420, 180, 240, '#7fe8d0', 0.18) + `<g class="id-md">${G(92, 210, borne('id-d'))}</g>`);
     const h = haut(defs('id-t') + lueur('id-t1', 170, 160, 210, 150, '#ffc866', 0.4) + G(40, 20, coffre('id-t'), 0.8));
     return c + s + g + d + h;

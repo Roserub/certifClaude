@@ -52,7 +52,7 @@
   }
   function art() {
     const h = des(202);
-    const css = '<style>.d-monitoring .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.mo-r{transform:translate(100px,175px) scale(.75)}.mo-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.mo-r{transform:translate(180px,315px) scale(.55)}.mo-g{transform:translate(0px,315px) scale(.55)}}@media(max-width:700px){.mo-pc{display:none}}@media(max-width:1499px){.mo-o{display:none}.mo-s{transform:translate(135px,0)}}</style>';
+    const css = '<style>.d-monitoring .d-d{overflow:visible}@media(max-width:700px){.mo-pc{display:none}}</style>';
     let ville = '', loin = '';
     for (let x = -20; x < 1600; x += 44 + h() * 30) loin += R(x, 420 - h() * 70, 40 + h() * 26, 240, '#1a2454', 'opacity=".55"');
     for (let x = -20; x < 1600;) { const l = 46 + h() * 60, t = 20 + h() * 72; ville += R(x, 125 - t, l, t, '#161e46') + R(x, 125 - t, l, 3, '#3a4788'); for (let i = 8; i < l - 10; i += 15) for (let j = 10; j < t - 8; j += 17) if (h() > .74) ville += R(x + i, 125 - t + j, 6, 8, '#ffd98a', 'opacity=".6"'); x += l + 4; }
@@ -63,7 +63,7 @@
       + [448, 1124].map((x) => R(x, 52, 30, 170, U('beton'), `rx="12" ${ct(4)}`) + R(x - 5, 46, 40, 14, U('met'), `rx="5" ${ct(3)}`) + R(x - 5, 214, 40, 14, U('met'), `rx="5" ${ct(3)}`)).join('');
     const cable = (d) => L(d, ENCRE, 15) + L(d, '#4456a8', 8);
     return ciel(css + DEFS() + etoiles(h, 80, 330) + lueur('mo-l1', 1429, 330, 360, 300, '#3f8fd8', .3) + lueur('mo-l2', 150, 540, 380, 300, '#3a66d8', .22) + loin + ondes
-        + `<g class="mo-pc mo-s">${L('M990 -5V36M1180 -5V36', ENCRE, 12) + L('M990 -5V36M1180 -5V36', U('met'), 6) + G(918, 28, slo(), .84)}</g>`)
+        + `<g class="mo-pc mo-s">${L('M1660 210H1420', ENCRE, 12) + L('M1660 210H1420', U('met'), 6) + G(1232, 146, slo(), .52)}</g>`)
       + sol(DEFS() + ville + R(0, 124, 1600, 136, '#121838') + R(0, 122, 1600, 5, '#5d6db0') + fois(19, (i) => L(`M${i * 90} 127L${800 + (i * 90 - 800) * 1.6} 260`, '#2a3468', 1.5)) + L('M0 156H1600M0 204H1600', '#2a3468', 1.5)
         + '<style>.mo-t{display:none}@media(max-width:700px){.mo-t{display:inline}}</style>' + `<g class="mo-pc">${ombre(800, 226, 380, 10)}${cable('M300 196C360 226 420 200 452 180')}${cable('M1150 180C1190 214 1300 214 1420 194')}${enreg}</g><g class="mo-t">${ombre(800, 232, 260, 10)}${G(320, 62, enreg, .6)}</g>`)
       + gauche(DEFS() + lueur('mo-g', 190, 380, 230, 300, BLEU, .2) + `<g class="mo-g">${traces()}</g>`)

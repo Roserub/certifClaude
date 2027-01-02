@@ -60,7 +60,7 @@
   }
   function art() {
     const h = des(631);
-    const css = '<style>.d-garde-fous .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.gf-r{transform:translate(100px,175px) scale(.75)}.gf-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.gf-r{transform:translate(180px,315px) scale(.55)}.gf-g{transform:translate(0px,315px) scale(.55)}}</style>';
+    const css = '<style>.d-garde-fous .d-d{overflow:visible}</style>';
     /* La salle : lambris néon, panneaux et rampes de lumière au plafond. */
     const salle = fois(9, (i) => R(i * 200 - 40, 250, 180, 390, '#1e0b3e', `rx="90" opacity=".35"`) + L(`M${i * 200 + 50} 280V640`, '#8a4bd8', 2, 'opacity=".18"'))
       + fois(34, () => rond(h() * 1600, 30 + h() * 300, 1 + h() * 2.5, [RO, CY, JA][Math.floor(h() * 3)], 'opacity=".4"'));

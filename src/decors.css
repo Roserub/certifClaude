@@ -35,8 +35,15 @@
 /* V3 (aperçu) : la bande sous la vidéo est plus haute, le bâtiment n'est plus dessiné en haut (sa place reste), et au téléphone les côtés ne passent plus sous la vidéo.
    « .ancien » (le bouton de comparaison) rend la mise en page d'avant. */
 .decor:not(.ancien):not(.sans-film){padding-bottom:270px}
+/* Sur un très grand écran, la bande du bas grandit avec la largeur : sinon le haut de ses dessins est rogné. */
+@media(min-width:1941px){.decor:not(.ancien) .d-art .d-sol{height:min(13.4vw,350px)}.decor:not(.ancien):not(.sans-film){padding-bottom:calc(min(13.4vw,350px) + 10px)}}
 .decor:not(.ancien) .d-bat{visibility:hidden}
 @media(max-width:700px){.decor:not(.ancien):not(.sans-film){padding-bottom:200px}.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}}
+/* La vidéo est une zone interdite : elle se resserre un peu sur les petits écrans, et les côtés du décor tiennent exactement dans les marges qu'elle laisse. */
+.decor:not(.ancien){--film:clamp(820px,calc(100vw - 600px),960px)}
+.decor:not(.ancien)>.video{max-width:var(--film)}
+@media(min-width:701px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{width:max(0px,min(440px,calc((100% - var(--film))/2 - 22px)))}}
+@media(min-width:701px) and (max-width:1100px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}}
 .choix{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:10px;width:min(1100px,calc(100vw - 20px));box-sizing:border-box;padding:8px;border-radius:14px;background:#160c2ef2;border:2px solid #ffc83d;box-shadow:0 10px 30px #05020ecc;color:#ffe9a8;font-size:.92rem;display:flex;align-items:center;gap:8px}
 .choix button{font:inherit;font-weight:700;white-space:nowrap;color:#ffe9a8;background:#251350;border:2px solid #6a4fb0;border-radius:10px;min-height:40px;padding:4px 10px;cursor:pointer}
 .choix button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#1b0d38}

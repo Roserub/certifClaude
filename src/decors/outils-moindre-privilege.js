@@ -44,7 +44,7 @@
   function art() {
     const h = des(31);
     let pierres = ''; for (let j = 0; j < 11; j++) for (let x = (j % 2) * -60; x < 1600; x += 130) pierres += R(x + 2, j * 58 + 2, 124, 52, h() > 0.5 ? '#fff' : '#000', `rx="8" opacity="${(0.015 + h() * 0.03).toFixed(3)}"`);
-    const css = '<style>.d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.om-d{transform:scale(.52);transform-origin:400px 700px}.om-g{transform:scale(.52);transform-origin:0px 700px}.om-lp{transform:translate(-100px,0) scale(1)}}@media(max-width:700px){.om-lp{display:none}.om-p{transform:translate(0,14px)}}</style>';
+    const css = '<style>.d-d{overflow:visible}@media(max-width:700px){.om-lp{display:none}.om-p{transform:translate(0,14px)}}</style>';
     const lampe = L('M1370-10V110', '#0a1612', 8) + F('M1310 156q6-46 60-46t60 46Z', 'url(#om-acier)', K) + F('M1312 156L1220 420H1520L1428 156Z', '#ffe9ac', 'opacity=".07"') + lueur('om-h', 1370, 166, 90, 50, '#ffe9a8', 0.9) + `<ellipse cx="1370" cy="156" rx="58" ry="8" fill="#fff3c0"/>`;
     return ciel(defs + css + pierres + `<g class="om-lp">${lampe}</g>`)
       + sol(lueur('om-l', 800, 170, 560, 130, '#ffd08a', 0.35) + R(0, 198, 1600, 62, '#12140e') + L('M0 199H1600', '#4a5a38', 2) + `<g class="om-p">${plateau()}</g>`)

@@ -31,7 +31,7 @@
     const h = des(9), neige = fois(60, () => rond(h() * 1600, h() * 640, 0.8 + h() * 1.8, '#d9fbff', `opacity="${(0.15 + h() * 0.35).toFixed(2)}"`));
     const loin = F('M0 640V470q90-70 170-40q60-90 150-20q80 30 130 100v130ZM1100 640V520q70-120 170-80q60-70 150-10q90-20 180 60v150Z', '#0d3a5a', 'opacity=".55"')
       + F('M-20-20H110L330 640H180ZM520-20H590L640 640H500ZM1130-20H1230L1100 640H960ZM1500-20H1560L1600 500H1470Z', U('ray'));
-    const style = '<style>.d-multi-agents .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.mag-d{transform:scale(.56);transform-origin:400px 700px}.mag-g{transform:translate(132px,255px) scale(.5)}}@media(max-width:700px){.mag-g,.mag-k{display:none}}</style>';
+    const style = '<style>.d-multi-agents .d-d{overflow:visible}@media(max-width:700px){.mag-g,.mag-k{display:none}}</style>';
     return ciel(defs + style + neige + loin + `<g class="mag-g">${dossiers()}${pod(130, 420, 1, 1.25)}${fiche(112, 300, 1, 1.15)}</g>`)
       + sol(rocher(180, 226, 0.9) + rocher(1420, 230, 1) + F('M0 226q200-26 420-8t420-4t400 2t360-14v58H0z', U('roc')) + L('M0 227q200-26 420-8t420-4t400 2t360-14', '#6fc3d6', 2.5, 'opacity=".45"')
         + `<g class="mag-k">${corail(470, 226, '#ff7aa8', 0.9)}${corail(560, 228, '#ffb05a', 0.6)}${corail(1070, 224, '#b98cff', 0.8)}${corail(1160, 226, '#ff7aa8', 0.6)}</g>`)

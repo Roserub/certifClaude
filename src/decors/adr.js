@@ -8,7 +8,7 @@
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.ad-d){overflow:visible}.ad-po,.ad-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.ad-d{transform:scale(.72);transform-origin:400px 660px}.ad-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.ad-d,.ad-pc{display:none}.ad-po{display:inline}.ad-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.ad-pc,.ad-nt{display:none}.ad-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.ad-d){overflow:visible}.ad-po,.ad-tb{display:none}@media(max-width:700px){.ad-pc,.ad-nt{display:none}.ad-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="ad-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('chene', ['#c88a4e', '#85502a', '#43220f'], 1, 1)}${lg('fil', ['#5c3016', '#a86c3a', '#6a3a1c'], 1, 0)}${lg('laiton', ['#ffeaa8', '#cf962f', '#6e4212'], 1, 1)}${lg('page', ['#fffaea', '#efdfb8'], 1, 0)}${lg('pageb', ['#e2cd9e', '#fffaea'], 1, 0)}${lg('cuir', ['#b0386a', '#6e1a48', '#3a0a28'], 1, 1)}${lg('cuirv', ['#6a54b8', '#2e2068'], 1, 1)}${lg('vert', ['#b8ffd9', '#2f9b6f', '#0d4a38'])}${lg('mur', ['#1f4a3c', '#0b2019'])}${rg('l', '#ffe2a0', .38)}</defs>`;

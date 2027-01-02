@@ -8,7 +8,7 @@
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.co-d){overflow:visible}.co-po,.co-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.co-d{transform:scale(.72);transform-origin:400px 660px}.co-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.co-d,.co-pc{display:none}.co-po{display:inline}.co-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.co-pc,.co-nt{display:none}.co-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.co-d){overflow:visible}.co-po,.co-tb{display:none}@media(max-width:700px){.co-pc,.co-nt{display:none}.co-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="co-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('laiton', ['#fff0b4', '#d29c3a', '#6a430f'], 1, 1)}${lg('tube', ['#6a4110', '#ffeaa8', '#c28a2c', '#5a3608'], 1, 0)}${lg('bois', ['#4a1c10', '#c06a3c', '#7a3320', '#2c0e08'], 1, 0)}${lg('plat', ['#a8603a', '#5c2a1c'])}${lg('pied', ['#6a3020', '#240c08'], 1, 0)}${lg('page', ['#fffaea', '#ecdcb4'], 1, 0)}${lg('pageb', ['#e4d2a8', '#fffaea'], 1, 0)}${lg('cuir', ['#b24a34', '#5a1a18'])}${lg('vitre', ['#7cc0ac', '#1d4038'])}${lg('violet', ['#8c74d8', '#3a2a80'])}<radialGradient id="co-mer" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#9ce2da"/><stop offset=".5" stop-color="#1f7f86"/><stop offset="1" stop-color="#0a2c3c"/></radialGradient>${rg('l', '#ffdf90', .4)}</defs>`;

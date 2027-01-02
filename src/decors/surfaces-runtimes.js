@@ -45,7 +45,7 @@
     const vol = lueur('sr-soleil', 1330, 470, 340, 170, '#ff9a6a', 0.35) + nuage(1260, 400, 1.3, 0.5) + nuage(60, 250, 1.4, 0.35)
       + `<linearGradient id="sr-tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe6d0" stop-opacity=".7"/><stop offset="1" stop-color="#ffe6d0" stop-opacity="0"/></linearGradient>` + F('M1508 280L1700 246l2 16Z', 'url(#sr-tr)')
       + `<g class="sr-p">${G(1236, 332, avion(false), 0.7, -10)}</g>`;
-    const css = '<style>@media(min-width:701px) and (max-width:1500px){.sr-p{transform:translate(-112px,0)}.sr-d{transform:scale(.55);transform-origin:400px 700px}.sr-g{transform:scale(.72);transform-origin:0px 700px}}@media(max-width:700px){.sr-s{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.sr-s{display:none}}</style>';
     const loin = F('M0 132Q180 70 380 118T760 112T1120 96T1600 110V134H0z', '#4a2c5c', 'opacity=".85"') + R(330, 100, 150, 32, '#36224e') + F('M330 101q75-34 150 0z', '#36224e') + fois(8, (i) => R(342 + i * 17, 112, 8, 10, '#ffd08a', 'opacity=".55"'));
     const piste = R(0, 132, 1600, 128, 'url(#sr-piste)') + L('M0 134H1600', '#ffb784', 2, 'opacity=".6"') + L('M0 212H1600', '#ffc23d', 3, 'opacity=".6"') + fois(23, (i) => rond(20 + i * 72, 142, 8, '#4be3df', 'opacity=".18"') + rond(20 + i * 72, 142, 3, '#9ffaf4'));
     const panneau = (x, txt, c) => R(x + 20, 150, 6, 40, '#4a3f7a') + R(x + 114, 150, 6, 40, '#4a3f7a') + R(x, 104, 140, 50, 'url(#sr-cadre)', `rx="8" stroke="${c}" stroke-width="2.500"`) + T(x + 70, 138, txt, 22, '#fff', 'font-family="monospace"');

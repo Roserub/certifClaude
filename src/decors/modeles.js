@@ -61,7 +61,7 @@
       /* cuve et conduite d'ergols */
       + L('M420 176H1180', '#151030', 12) + L('M420 174H1180', '#7f7bb2', 7) + L('M420 172H1180', '#d6d3f4', 1.6) + fois(9, (i) => R(440 + i * 90, 165, 10, 20, '#57538a', 'rx="2"'))
       + fois(13, (i) => rond(440 + i * 60, 230, 12, '#ffe2a8', 'opacity=".16"') + rond(440 + i * 60, 230, 3.5, '#fff3d6'));
-    const G0 = '<style>.d-modeles .d-art .d-g,.d-modeles .d-art .d-d{overflow:visible}@media(min-width:701px) and (max-width:1500px){.mo-g{transform:translate(0px,214px) scale(.64)}.mo-d{transform:translate(172px,255px) scale(.57)}}</style>';
+    const G0 = '<style>.d-modeles .d-art .d-g,.d-modeles .d-art .d-d{overflow:visible}</style>';
     const pied = (x, l) => R(x - l / 2, 592, l, 14, '#6b64a0', K) + R(x - l / 2 + 8, 606, l - 16, 10, '#2a2450') + fois(2, (i) => R(x - l * .4 + i * l * .68, 578, l * .12, 16, '#4d4880', K));
     const g = G0 + defs('mo-g') + `<g class="mo-g">${lueur('mo-c', 200, 600, 230, 60, '#ffd9a0', 0.45) + tour(372, 592, 352, 30, 306, [.86, .52]) + pied(104, 130) + pied(274, 160)
       + fusee('mo-g', 'H', 104, 592, 300, 50) + fusee('mo-g', 'S', 274, 592, 440, 66)

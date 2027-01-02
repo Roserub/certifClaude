@@ -8,7 +8,7 @@
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.ri-d){overflow:visible}.ri-po,.ri-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.ri-d{transform:scale(.72);transform-origin:400px 660px}.ri-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.ri-d,.ri-pc{display:none}.ri-po{display:inline}.ri-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.ri-pc,.ri-nt{display:none}.ri-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.ri-d){overflow:visible}.ri-po,.ri-tb{display:none}@media(max-width:700px){.ri-pc,.ri-nt{display:none}.ri-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="ri-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('or', ['#fff3bd', '#eeb03e', '#8a5018'], 1, 1)}${lg('mat', ['#ffb0a4', '#d5324c', '#5e0d28'], 1, 0)}${lg('creme', ['#fff8e8', '#e6cda4'])}${lg('toile', ['#8c2a44', '#3a0a22'])}${lg('bois', ['#c98650', '#7a4020', '#3e1c10'], 1, 0)}${lg('a', ['#fff0d2', '#e2c496'])}${lg('b', ['#ef5268', '#9c1638'])}${rg('boule', '#fff', .0)}<radialGradient id="ri-poids" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#9c93c4"/><stop offset=".5" stop-color="#433866"/><stop offset="1" stop-color="#160f2a"/></radialGradient>${rg('l', '#ffd98a', .42)}</defs>`;

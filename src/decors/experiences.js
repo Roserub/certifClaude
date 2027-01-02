@@ -39,7 +39,7 @@
     return s;
   }
   function art() {
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.ex-d{transform:scale(.6);transform-origin:400px 660px}.ex-g{transform:scale(.66);transform-origin:0 660px}}@media(max-width:700px){.ex-v{display:none}}@media(max-width:1499px){.ex-p{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.ex-v{display:none}}</style>';
     const mur = fois(6, (i) => { const x = i < 3 ? 20 + i * 100 : 1290 + (i - 3) * 100; return R(x, 60, 80, 500, '#fff', 'opacity=".018"') + L(`M${x} 60V560`, '#b49ae0', 1.5, 'opacity=".16"'); });
     const fond = css + defs + mur + '<g class="ex-v ex-p">' + R(1392, 26, 210, 9, U('met')) + projo(1418, 70, 'fa', 1372, 640) + projo(1540, 70, 'fb', 1503, 640) + '</g>';
     const scene = R(0, 210, 1600, 50, U('plat')) + L('M0 211H1600', '#c9a8ee', 2, 'opacity=".6"') + '<ellipse cx="800" cy="210" rx="420" ry="80" fill="url(#ex-g)" opacity=".5"/>' + '<g class="ex-v">' + cas() + '</g>';

@@ -8,7 +8,7 @@
   const C = (x, y, r, f, p = '') => E(x, y, r, r, f, p);
   const K = `stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"`;
   /* Bureau : le sujet à droite. Portable : il monte à droite du titre. Téléphone : en haut. */
-  const CSS = '<style>svg:has(>.hi-d){overflow:visible}.hi-po,.hi-tb{display:none}@media(min-width:1500px) and (max-width:1800px){.hi-d{transform:scale(.72);transform-origin:400px 660px}.hi-g{transform:scale(.72);transform-origin:0px 660px}}@media(min-width:701px) and (max-width:1499px){.hi-d,.hi-pc{display:none}.hi-po{display:inline}.hi-g{transform:translate(0px,-22px) scale(.54);transform-origin:0px 700px}}@media(max-width:700px){.hi-pc,.hi-nt{display:none}.hi-tb{display:inline}}</style>';
+  const CSS = '<style>svg:has(>.hi-d){overflow:visible}.hi-po,.hi-tb{display:none}@media(max-width:700px){.hi-pc,.hi-nt{display:none}.hi-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="hi-${c}">${s}</g>`;
 
   const DEFS = () => `<defs>${lg('acier', ['#9aa3dc', '#4a508e', '#23264e'])}${lg('cote', ['#30346a', '#12132e'], 1, 0)}${lg('dome', ['#9b86f0', '#5b45b4', '#2b1f62'], 1, 1)}${lg('laiton', ['#ffe9a6', '#c8922e', '#6d440f'], 1, 1)}${lg('ecran', ['#17304a', '#08101f'])}${lg('vert', ['#b4ffd4', '#2fbd72', '#0c5c34'])}${lg('rouge', ['#ffb0a8', '#e0344c', '#72081f'])}${lg('caisse', ['#d99a58', '#8e5627'], .3)}${lg('mur', ['#6a5ac0', '#1b1a48'])}${rg('lr', '#ff3f5f', .55)}${rg('lv', '#52e39a', .35)}${rg('la', '#ffd98a', .34)}${rg('lb', '#8fa4ff', .3)}</defs>`;

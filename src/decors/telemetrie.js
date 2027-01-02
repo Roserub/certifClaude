@@ -48,7 +48,7 @@
   }
   function art() {
     const h = des(61);
-    const css = '<style>.d-telemetrie .d-d{overflow:visible}@media(min-width:1500px) and (max-width:1699px){.te-r{transform:translate(100px,175px) scale(.75)}.te-g{transform:translate(0px,175px) scale(.75)}}@media(max-width:1499px){.te-r{transform:translate(180px,315px) scale(.55)}.te-g{transform:translate(0px,315px) scale(.55)}}@media(max-width:700px){.te-pc{display:none}}</style>';
+    const css = '<style>.d-telemetrie .d-d{overflow:visible}@media(max-width:700px){.te-pc{display:none}}</style>';
     /* La fenêtre de la salle : au loin, la grande antenne qui reçoit les traces. */
     const antenne = G(1058, 162, L('M-26 20L-40 70M26 20L40 70M-34 52H34', '#6fa896', 5) + R(-14, 2, 28, 20, U('met'), ct(2.5))
       + G(0, -24, F('M-70-26C-66 40 30 64 74 14Z', U('bol'), ct(3.5)) + `<ellipse cx="2" cy="-6" rx="75" ry="22" transform="rotate(15 2 -6)" fill="#1d5145" ${ct(3)}/>` + L('M-56-20L14-66M60 14L14-66M2-2L14-66', '#cfe8de', 3) + rond(14, -66, 7, VERT, ct(2)) + rond(14, -66, 16, VERT, 'opacity=".2"'), .8)
@@ -62,7 +62,7 @@
     const colliers = (xs) => xs.map((x) => R(x - 8, 146, 16, 44, U('met'), `rx="4" ${ct(3)}`) + R(x - 5, 190, 10, 16, '#1d4438', ct(2))).join('');
     const hublot = (x) => R(x - 46, 128, 92, 80, U('met'), `rx="14" ${ct(4)}`) + R(x - 36, 138, 72, 60, U('ecr'), `rx="8" ${ct(3)}`) + fiche(x + 1, 169, 1, .78) + F(`M${x - 34} 140h30l-22 56h-8Z`, '#fff', 'opacity=".08"');
     const sols = R(0, 120, 1600, 140, '#071b14') + R(0, 118, 1600, 4, '#2f7a60') + fois(19, (i) => L(`M${i * 90} 122L${800 + (i * 90 - 800) * 1.6} 260`, '#1d4a3a', 1.5)) + L('M0 150H1600M0 196H1600', '#1d4a3a', 1.5);
-    return ciel(css + DEFS() + etoiles(h, 30, 300, '#dfffee') + lueur('te-l1', 1340, 170, 340, 280, VERT, .2) + lueur('te-l2', 160, 500, 360, 300, AQ, .16) + mur + `<g class="te-pc">${fenetre}</g>`)
+    return ciel(css + DEFS() + etoiles(h, 30, 300, '#dfffee') + lueur('te-l1', 1340, 170, 340, 280, VERT, .2) + lueur('te-l2', 160, 500, 360, 300, AQ, .16) + mur + `<g class="te-pc">${G(314, 4, fenetre, .82)}</g>`)
       + sol(DEFS() + sols + `<g class="te-pc">${conduit(250, 1410) + colliers([430, 700, 900, 1170, 1300]) + hublot(565) + hublot(800) + hublot(1035)}</g>`
         + '<style>.te-t{display:none}@media(max-width:700px){.te-t{display:inline}}</style>' + `<g class="te-t">${conduit(540, 1060) + colliers([548, 690, 910, 1052]) + G(800, 150, ecu(.9))}</g>`)
       + gauche(DEFS() + lueur('te-g', 190, 400, 230, 300, AQ, .2) + `<g class="te-g">${masqueur()}</g>`)

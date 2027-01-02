@@ -43,7 +43,7 @@
     const h = des(9);
     const sapin = (x, y, s) => G(x, y, R(-4, -14, 8, 16, '#241630') + F('M0-100l22 34h-10l24 32h-12l24 34h-96l24-34h-12l24-32h-10z', 'url(#cx-m2)') + F('M0-100l22 34h-10l-12-9-12 9h-10z', 'url(#cx-n)') + F('M-34-34q14 6 26-2l-22 10Z', '#dfe8ff', 'opacity=".7"'), s);
     const chalet = (x, y) => G(x, y, R(0, 0, 64, 36, '#2a1c3a') + F('M-9 2L32-26 73 2z', 'url(#cx-n)') + R(9, 11, 14, 14, 'url(#cx-v)') + R(40, 11, 14, 14, 'url(#cx-v)'));
-    const css = '<style>.d-g,.d-d{overflow:visible}.cx-n{display:none}@media(max-width:1500px){.cx-w{display:none}.cx-n{display:inline}.cx-g{transform:scale(.55);transform-origin:0px 700px}.cx-d{transform:scale(.55);transform-origin:400px 700px}}</style>';
+    const css = '<style>.d-g,.d-d{overflow:visible}.cx-n{display:none}</style>';
     return ciel(DEFS() + etoiles(h, 80, 340, '#dfe8ff') + lueur('cx-lune', 1330, 170, 170, 170, '#cfe0ff', 0.35) + rond(1330, 170, 36, '#f2f5ff') + rond(1320, 162, 7, '#ccd6f4') + rond(1344, 184, 9, '#ccd6f4')
       + F('M-20 640V480L120 400l90 60 130-100 150 140 160-60 180 90 170-130 130 90 140-110 130 70 90-60 130 80v480z', 'url(#cx-m1)', 'opacity=".5"')
       + F('M340 360l44 41-22-5-14 12-16-14-26 8zM1240 350l42 30-24-3-15 11-14-15-24 7zM1460 370l34 27-18-2-12 10-14-14-16 6z', 'url(#cx-n)', 'opacity=".75"'))

@@ -51,7 +51,7 @@
     s += R(-10, 146, 1620, 40, '#17353a', bord(4)) + fois(41, (i) => rond(10 + i * 40, 166, 13, 'url(#pl-acier)', bord(2.5)) + rond(10 + i * 40, 166, 3.5, '#17353a')) + R(-10, 140, 1620, 9, 'url(#pl-acier)', bord(2)) + R(-10, 183, 1620, 9, 'url(#pl-acier)', bord(2));
     return s + '<ellipse cx="808" cy="142" rx="80" ry="7" fill="#000" opacity=".4"/>' + colis(735, 70, 130, 70, '#3f6fd0', 'v1.4');
   }
-  const k = '<style>@media (min-width:701px) and (max-width:1640px){.d-plugins-distribution .d-g .k{transform:scale(.6);transform-origin:0 665px}.d-plugins-distribution .d-d .k{transform:scale(.56);transform-origin:400px 665px}}</style>';
+  const k = '<style></style>';
   function art() {
     return ciel(DEFS + entrepot())
       + sol(DEFS + L('M0 226H1600', '#e4a93a', 6, 'stroke-dasharray="54 46" opacity=".55"') + convoyeur())

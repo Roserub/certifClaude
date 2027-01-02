@@ -31,7 +31,7 @@
       + cas(0, 0, true, '41') + cas(1, 0, false, '3') + cas(0, 1, false, '5') + cas(1, 1, true, '51');
   }
   function art() {
-    const css = '<style>@media(min-width:701px) and (max-width:1499px){.jg-d{transform:scale(.6);transform-origin:400px 660px}.jg-g{transform:scale(.6);transform-origin:0 660px}}@media(max-width:700px){.jg-v{display:none}}</style>';
+    const css = '<style>@media(max-width:700px){.jg-v{display:none}}</style>';
     /* Une haute fenêtre cintrée et le rai de lumière qui en tombe. */
     const fenetre = (x) => F(`M${x - 58} 400V150a58 58 0 0 1 116 0V400z`, U('jour'), 'opacity=".5"') + L(`M${x - 58} 400V150a58 58 0 0 1 116 0V400zM${x} 92V400M${x - 58} 175H${x + 58}M${x - 58} 250H${x + 58}M${x - 58} 325H${x + 58}`, '#2a0e0a', 7) + R(x - 74, 398, 148, 16, U('boisv'), K) + F(`M${x - 58} 150L${x - 330} 640H${x - 130}L${x + 58} 180z`, '#ffcf86', 'opacity=".07"');
     const pilastre = (x) => R(x - 25, 40, 50, 450, U('boisv'), 'opacity=".55"') + R(x - 36, 26, 72, 18, U('bois')) + fois(3, (i) => L(`M${x - 12 + i * 12} 56V480`, '#2a0e0a', 3, 'opacity=".55"'));
