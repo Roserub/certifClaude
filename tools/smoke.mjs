@@ -58,7 +58,11 @@ if (!part) {
   const lu = () => p.$$eval('#search-r li', (l) => l.map((x) => (x.classList.contains('grp') ? x.textContent : x.querySelector('b')?.textContent || '')));
   const rag = (await lu()).slice(0, 4).join(' | '); if (rag !== 'Glossaire | RAG | Leçons | RAG, agentic search ou corpus complet') { bad++; console.log('recherche « RAG » :', rag); }
   await p.fill('#search-i', 'hooks'); const hooks = await lu(); if (hooks[0] !== 'Glossaire' || !hooks[1].startsWith('Hook')) { bad++; console.log('recherche « hooks » :', hooks.slice(0, 3).join(' | ')); }
-  await p.fill('#search-i', 'token'); const avant = await p.locator('#search-r a').count(); await p.click('#search-r [data-plus]');
+  /* Une définition choisie ouvre le glossaire sur ce terme, pas la leçon. */
+  await p.fill('#search-i', 'denial of wallet'); await p.press('#search-i', 'Enter'); await p.waitForSelector('.glo details.vise', { timeout: 8000 });
+  const terme = await p.evaluate(() => { const d = document.querySelector('.glo details.vise'), r = d.getBoundingClientRect(); return [location.hash.startsWith('#/glossaire/'), d.open, d.dataset.t, r.top > 0 && r.bottom < innerHeight]; });
+  if (terme.join() !== 'true,true,Denial of wallet,true') { bad++; console.log('recherche : la définition n’ouvre pas le glossaire sur son terme', terme.join()); }
+  await p.click('#search-open'); await p.fill('#search-i', 'token'); const avant = await p.locator('#search-r a').count(); await p.click('#search-r [data-plus]');
   if (!(await p.locator('#search[open]').count()) || await p.locator('#search-r a').count() <= avant) { bad++; console.log('recherche : « Voir les autres termes » ne déplie pas'); }
   await p.close();
 }
