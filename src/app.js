@@ -323,12 +323,15 @@ const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ espace: true, q: m
 /* Un bâtiment vaut la part de ses fenêtres allumées. Sans bonne réponse, il reste noir, enseigne comprise : ouvrir une leçon n'allume rien. « veille » : les rares lumières voulues la nuit (batiments-lecons.js). */
 const part = (m) => { if (m === PALACE) return S.hotel ? 1 : 0; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, BATIMENTS.PLANS[LECONS_BAT[m]]?.veille || 0); }, niveaux = () => LIEUX.map(part);
 /* Le bâtiment d'une leçon en petit, avec les lumières gagnées. Tous à la même échelle ; la place du halo déborde sur les voisins. */
-/* La photo n'est peinte que lorsqu'elle approche de l'écran, et par petites fournées : cinquante d'un coup figeaient le téléphone plusieurs secondes. */
-const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" style="--l:${l + 2 * k};--h:${haut + k}">`; };
+/* Les photos sont toutes peintes dès que la page est là, par petites fournées dans l'ordre de la page (cinquante d'un coup figeaient le téléphone plusieurs secondes). N'attendre que l'approche de l'écran les faisait surgir pendant le défilement. */
+const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" decoding="sync" style="--l:${l + 2 * k};--h:${haut + k}">`; };
 const aPeindre = []; let peintre = 0;
-const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 12) { const x = aPeindre.shift(); if (x.isConnected) x.src = BATIMENTS.photo(LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75).url; } peintre = aPeindre.length ? setTimeout(peindre, 30) : 0; };
-const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); aPeindre.push(x.target); } if (aPeindre.length && !peintre) peintre = setTimeout(peindre, 0); }, { rootMargin: '300px 100px' });
-const peins = (zone) => $$('img[data-bati]:not([src])', zone).forEach((x) => OEIL.observe(x));
+const cliche = (x) => [LECONS_BAT[x.dataset.bati], part(x.dataset.bati), +x.dataset.k || 0.75];
+const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 8) { const x = aPeindre.shift(); if (x.isConnected) BATIMENTS.vignette(...cliche(x)).then((u) => { x.src = u; }); } peintre = aPeindre.length ? setTimeout(peindre, 16) : 0; };
+/* Celle qu'on approche en défilant passe devant les autres. */
+const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); const i = aPeindre.indexOf(x.target); if (i > 0) aPeindre.unshift(...aPeindre.splice(i, 1)); } }, { rootMargin: '300px 100px' });
+/* Déjà peintes, elles se posent tout de suite. Les autres attendent un instant : la page et la ville passent d'abord. */
+const peins = (zone) => { for (const x of $$('img[data-bati]:not([src])', zone)) { const u = BATIMENTS.prete(...cliche(x)); if (u) x.src = u; else { aPeindre.push(x); OEIL.observe(x); } } peintre ||= setTimeout(peindre, 200); };
 let CITE = null, accueil = null;
 /* Tant que l'hôtel est éteint, toucher une leçon ne l'ouvre pas : la caméra glisse jusqu'à l'hôtel, une souris dessinée va dessus et l'étiquette dit « Celui-là en premier ». « envoi » : une leçon demandée depuis une autre page, qui ramène d'abord ici. */
 let montreHotel = null, envoi = false, souris = null;
@@ -485,7 +488,7 @@ const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] }
 function plusLoin(id) {
   const blocs = (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs), cites = blocs.flatMap((b) => (b.t === 'plusloin' ? b.items.map((x) => x.vers) : b.t === 'renvoi' ? [b.vers] : []));
   const l = [...new Set(cites)].filter((m) => m !== id && D.mods[m] && LECONS_BAT[m]); if (!l.length) return '';
-  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt=""></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
+  return `<section class="plus-loin"><h2>Pour aller plus loin</h2><div>${l.map((m) => { const fini = lights(m).every(Boolean); return `<a href="#/m/${m}"${fini ? ' class="fini"' : ''}><span><img data-bati="${m}" data-k="1.3" alt="" decoding="sync"></span><b>${e(D.mods[m].t)}</b>${fini ? '<small class="vh">tout allumé</small>' : ''}</a>`; }).join('')}</div></section>`;
 }
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
