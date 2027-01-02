@@ -2,7 +2,7 @@
 
 Écrit par `node tools/videos.mjs --plan`. Ne pas modifier à la main.
 
-**Images : 52 / 52. Voix : 52 / 52.** Toutes les images sont faites.
+**Images : 53 / 53. Voix : 52 / 53.** Toutes les images sont faites.
 
 ## Introduction
 
@@ -78,7 +78,8 @@
 | Leçon | Images | Voix | Durée |
 |---|---|---|---|
 | Télémétrie et instrumentation (`telemetrie`) | fait | femme, fait | 8 min 23 |
-| Supervision, SLO et analyse de traces à grande échelle (`monitoring`) | fait | homme, fait | 9 min 03 |
+| Supervision et SLO (`monitoring`) | fait | homme, fait | 9 min 03 |
+| Analyser des traces à grande échelle (`traces`) | fait | femme, à faire | 8 min 09 (estimée) |
 | Diagnostiquer une panne complexe (`diagnostic`) | fait | femme, fait | 9 min 19 |
 | Réponse à incident et boucle d'apprentissage (`incidents`) | fait | homme, fait | 10 min 57 |
 

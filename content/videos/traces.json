@@ -1,0 +1,939 @@
+{
+ "question": "Comment trouver un problème qu'aucune conversation ne montre ?",
+ "retenir": "Lis pour savoir quoi compter, compte pour savoir où chercher, et chiffre avant de décider.",
+ "metaphore": "Un médecin voit un malade, jamais l'épidémie : elle n'apparaît que sur la carte où l'on reporte tous les cas.",
+ "termes": [
+  "problème systémique",
+  "échantillonnage",
+  "trace",
+  "Message Batches",
+  "lift",
+  "cohorte",
+  "échecs évitables",
+  "agrégation"
+ ],
+ "notions": {
+  "expliquees": [
+   "problème systémique",
+   "échantillon au hasard, ciblé sur les échecs, stratifié",
+   "pourquoi un échantillon ciblé ne donne pas un taux",
+   "une seule décision par tâche",
+   "notes libres puis types d'échec",
+   "étiquetage par un modèle, en lot",
+   "contrôle de l'étiqueteur type par type",
+   "cohorte, lift, croisement",
+   "échecs évitables et gravité",
+   "agrégation entre traces : doublons, retries, tours qui s'allongent",
+   "règle de trois",
+   "de la cohorte aux tests et au signal"
+  ],
+  "renvoyees": {
+   "telemetrie": "comment la trace s'écrit",
+   "evals": "les cas de régression",
+   "monitoring": "le signal et son seuil"
+  },
+  "fiche": [
+   "head et tail sampling",
+   "decision_wait",
+   "traceparent et ParentBased",
+   "repondération",
+   "limites de la Message Batches API",
+   "custom_id",
+   "matrice lift et volume",
+   "tableau des agrégations"
+  ]
+ },
+ "plans": [
+  {
+   "titre": "Les clients rappellent",
+   "mot": "Le problème",
+   "couvre": [
+    "pourquoi-lire-ne-suffit-plus"
+   ],
+   "dit": [
+    "Au Raclette Palace, Virginie, la directrice, a un souci. Depuis trois semaines, des clients rappellent : leur remboursement n'est jamais arrivé.",
+    "Albert, qui développe l'assistant, ouvre cinq conversations. Elles sont parfaites : polies, rapides, sans erreur. Et à la fin : « Votre remboursement est lancé. »",
+    "L'assistant traite deux mille demandes par jour. Albert peut en lire cent. Et celles qu'il lit ont l'air réussies.",
+    "Alors, comment trouver un problème qu'aucune conversation ne montre ?"
+   ],
+   "blocs": [
+    {
+     "t": "fil",
+     "a": "ouvre cinq conversations",
+     "fin": "L'assistant traite deux",
+     "items": [
+      {
+       "qui": "Client",
+       "cote": "g",
+       "c": "turq",
+       "txt": "Je voudrais être remboursé.",
+       "a": "ouvre cinq conversations"
+      },
+      {
+       "qui": "Assistant",
+       "cote": "d",
+       "c": "rose",
+       "txt": "Votre remboursement est lancé.",
+       "a": "Votre remboursement est lancé"
+      }
+     ]
+    },
+    {
+     "t": "cartes",
+     "a": "L'assistant traite deux",
+     "fin": "Alors comment trouver",
+     "items": [
+      {
+       "g": "pile",
+       "c": "turq",
+       "titre": "2 000 par jour",
+       "txt": "Les demandes traitées",
+       "a": "L'assistant traite deux"
+      },
+      {
+       "g": "oeil",
+       "c": "rose",
+       "titre": "100 lues",
+       "txt": "Et elles ont l'air réussies",
+       "a": "Albert peut en lire"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Le remboursement n'arrive pas",
+     "c": "rose",
+     "a": "",
+     "fin": "ouvre cinq conversations"
+    },
+    {
+     "t": "gros",
+     "txt": "Aucune conversation ne le montre",
+     "c": "jaune",
+     "a": "Alors comment trouver"
+    }
+   ]
+  },
+  {
+   "titre": "Le médecin et l'épidémie",
+   "mot": "Problème systémique",
+   "dit": [
+    "Imagine un médecin. Un patient entre, il a mal au ventre. Rien d'inquiétant.",
+    "Le médecin d'à côté en voit un aussi. Celui d'en face, deux.",
+    "Il faut que quelqu'un reporte tous les cas sur une même carte pour voir qu'ils ont tous dîné au même endroit.",
+    "Un problème qui a une seule cause, et qui touche tout un groupe, on l'appelle un problème systémique. Il ne se voit jamais dans un cas. Il se voit dans un compte."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "",
+     "fin": "Il faut que quelqu'un",
+     "items": [
+      {
+       "g": "batiment",
+       "c": "turq",
+       "titre": "Cabinet 1",
+       "txt": "Un mal de ventre",
+       "a": ""
+      },
+      {
+       "g": "batiment",
+       "c": "violet",
+       "titre": "Cabinet 2",
+       "txt": "Un cas aussi",
+       "a": "Le médecin d'à côté"
+      },
+      {
+       "g": "batiment",
+       "c": "orange",
+       "titre": "Cabinet 3",
+       "txt": "Deux cas",
+       "a": "Celui d'en face"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Tous ont dîné au même endroit",
+     "c": "rose",
+     "a": "Il faut que quelqu'un",
+     "fin": "on l'appelle un problème"
+    },
+    {
+     "t": "terme",
+     "txt": "Problème systémique",
+     "sous": "une seule cause, tout un groupe touché",
+     "c": "jaune",
+     "a": "on l'appelle un problème"
+    }
+   ]
+  },
+  {
+   "titre": "Lesquelles lire ?",
+   "mot": "Échantillonnage",
+   "couvre": [
+    "choisir-l-echantillon-selon-la-question"
+   ],
+   "dit": [
+    "Mais compter quoi ? Albert ne peut pas tout lire. Il choisit, et ce choix s'appelle l'échantillonnage. Le bon dépend de sa question.",
+    "Première question : combien de demandes échouent ? Là, il tire au hasard deux cents demandes d'hier. Vingt-quatre ont mal fini. Douze pour cent, et ce chiffre est juste.",
+    "Deuxième question : pourquoi ? Là, il lui faut beaucoup d'échecs à lire, donc il prend toutes les demandes qui ont mal fini.",
+    "Mais dans ce panier-là, tout a échoué. S'il y calcule un taux, il trouve cent pour cent. C'est comme compter les malades dans une salle d'attente : tout le monde tousse. Pas toute la ville.",
+    "Troisième question : et les clients qui écrivent en japonais ? Ils sont trois par jour : au hasard, il n'en verra presque aucun. Alors il leur réserve des places. Un quota pour chaque langue."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Première question combien",
+     "items": [
+      {
+       "g": "de",
+       "c": "turq",
+       "titre": "Au hasard",
+       "txt": "Pour mesurer : 12 %",
+       "a": "Première question combien"
+      },
+      {
+       "g": "attention",
+       "c": "rose",
+       "titre": "Tous les échecs",
+       "txt": "Pour comprendre. Jamais un taux",
+       "a": "Deuxième question pourquoi"
+      },
+      {
+       "g": "balance",
+       "c": "violet",
+       "titre": "Un quota par groupe",
+       "txt": "Pour voir les petits",
+       "a": "Troisième question et"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Sampling",
+     "sous": "l'échantillonnage : choisir quoi lire",
+     "c": "jaune",
+     "a": "s'appelle l'échantillonnage",
+     "fin": "Première question combien"
+    },
+    {
+     "t": "gros",
+     "txt": "Albert ne peut pas tout lire",
+     "c": "jaune",
+     "a": "",
+     "fin": "s'appelle l'échantillonnage"
+    }
+   ]
+  },
+  {
+   "titre": "Tout le dossier, ou rien",
+   "mot": "Traces entières",
+   "couvre": [
+    "une-seule-decision-par-tache"
+   ],
+   "dit": [
+    "Pour un remboursement, l'assistant passe la main à un second agent, à la comptabilité.",
+    "Chaque étape laisse une page dans un dossier. Ce dossier complet, c'est la trace de la demande.",
+    "Si chacun des deux garde un dossier sur dix, mais pas les mêmes, il reste un dossier entier sur cent. Les autres ont des trous.",
+    "Donc on décide une seule fois, au départ de la demande : ce dossier, on le garde, ou non. Et tout le monde suit."
+   ],
+   "blocs": [
+    {
+     "t": "parts",
+     "a": "Si chacun des deux",
+     "fin": "Donc on décide",
+     "titre": "Chacun garde 1 dossier sur 10, de son côté",
+     "items": [
+      {
+       "txt": "1",
+       "v": 4,
+       "c": "turq",
+       "a": "il reste un dossier"
+      },
+      {
+       "txt": "18 à trous",
+       "v": 26,
+       "c": "rose",
+       "a": "Les autres ont"
+      },
+      {
+       "txt": "81 jetés",
+       "v": 70,
+       "c": "violet",
+       "a": "Si chacun des deux"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Trace",
+     "sous": "le dossier complet d'une demande",
+     "c": "jaune",
+     "a": "c'est la trace",
+     "fin": "Si chacun des deux"
+    },
+    {
+     "t": "gros",
+     "txt": "Deux agents, un dossier",
+     "c": "jaune",
+     "a": "",
+     "fin": "c'est la trace"
+    },
+    {
+     "t": "pastilles",
+     "a": "Donc on décide",
+     "items": [
+      {
+       "txt": "Une seule décision, au départ",
+       "c": "jaune",
+       "a": "Donc on décide"
+      },
+      {
+       "txt": "Tout le monde la suit",
+       "c": "turq",
+       "a": "Et tout le monde"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Des notes, pas des cases",
+   "mot": "Types d'échec",
+   "couvre": [
+    "le-cas-lire-noter-regrouper"
+   ],
+   "dit": [
+    "Albert lit ses vingt-quatre échecs. Il ne coche aucune case : il n'en a pas encore. Il écrit une phrase par échec, avec ses mots.",
+    "« Promet un remboursement, ne l'a jamais créé. » « L'outil de commande plante, il abandonne. » « Réponse coupée au milieu. »",
+    "Au bout de vingt-quatre notes, des familles apparaissent. Treize fois, la même : l'assistant annonce une action, et ne la fait pas.",
+    "Alors seulement, il nomme chaque famille et la définit. Sa liste vient de ce qu'il a lu, pas de ce qu'il imaginait.",
+    "Et regarde ces treize traces. Aucune erreur, une fin normale. Un malade sait qu'il est malade. Une conversation ratée, non. La seule preuve, c'est que le remboursement n'existe pas."
+   ],
+   "blocs": [
+    {
+     "t": "lignes",
+     "a": "Promet un remboursement",
+     "fin": "Au bout de vingt",
+     "items": [
+      {
+       "txt": "« Promet un remboursement »",
+       "sous": "Ne l'a jamais créé",
+       "c": "rose",
+       "a": "Promet un remboursement"
+      },
+      {
+       "txt": "« L'outil de commande plante »",
+       "sous": "Il abandonne",
+       "c": "orange",
+       "a": "L'outil de commande"
+      },
+      {
+       "txt": "« Réponse coupée »",
+       "sous": "Au milieu",
+       "c": "violet",
+       "a": "Réponse coupée au"
+      }
+     ]
+    },
+    {
+     "t": "barres",
+     "a": "Au bout de vingt",
+     "fin": "Et regarde ces treize",
+     "large": true,
+     "titre": "24 échecs, rangés par famille",
+     "items": [
+      {
+       "nom": "Promis",
+       "c": "rose",
+       "v": 100,
+       "txt": "13",
+       "a": "Treize fois la"
+      },
+      {
+       "nom": "Outil",
+       "c": "orange",
+       "v": 38,
+       "txt": "5",
+       "a": "Au bout de vingt"
+      },
+      {
+       "nom": "Coupée",
+       "c": "violet",
+       "v": 23,
+       "txt": "3",
+       "a": "Au bout de vingt"
+      },
+      {
+       "nom": "Autres",
+       "c": "turq",
+       "v": 23,
+       "txt": "3",
+       "a": "Au bout de vingt"
+      }
+     ]
+    },
+    {
+     "t": "cartes",
+     "a": "Et regarde ces treize",
+     "items": [
+      {
+       "g": "ok",
+       "c": "turq",
+       "titre": "Dans la trace",
+       "txt": "Aucune erreur, fin normale",
+       "a": "Et regarde ces treize"
+      },
+      {
+       "g": "croix",
+       "c": "rose",
+       "titre": "Dans la caisse",
+       "txt": "Aucun remboursement",
+       "a": "La seule preuve"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Une phrase par échec",
+     "c": "jaune",
+     "a": "",
+     "fin": "Promet un remboursement"
+    }
+   ]
+  },
+  {
+   "titre": "Un modèle pour étiqueter",
+   "mot": "Étiquetage",
+   "couvre": [
+    "etiqueter-des-milliers-de-traces"
+   ],
+   "dit": [
+    "Vingt-quatre échecs, c'est une piste. Mais sur le mois, il y en a sept mille.",
+    "Albert confie donc sa liste à un modèle : voici les familles, range chaque échec dans une seule. Rien ne presse, alors il envoie tout en un lot, traité en différé, à moitié prix. C'est la Message Batches API.",
+    "Mais ce modèle range-t-il comme Albert ? Albert étiquette quatre-vingts échecs de son côté, sans regarder. Puis il compare, famille par famille.",
+    "Au total, ils sont d'accord presque neuf fois sur dix. Sauf que sur une famille, c'est une fois sur deux. Ce compte-là ne vaut rien : Albert précise la définition, et recommence.",
+    "Et avant tout envoi, Léon, qui répond de la sécurité, fait retirer les noms et les cartes bancaires."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Puis il compare",
+     "fin": "Et avant tout envoi",
+     "large": true,
+     "titre": "D'accord avec Albert, sur 20",
+     "items": [
+      {
+       "nom": "Promis",
+       "c": "turq",
+       "v": 95,
+       "txt": "19",
+       "a": "Puis il compare"
+      },
+      {
+       "nom": "Outil",
+       "c": "turq",
+       "v": 100,
+       "txt": "20",
+       "a": "Puis il compare"
+      },
+      {
+       "nom": "Coupée",
+       "c": "turq",
+       "v": 100,
+       "txt": "20",
+       "a": "Puis il compare"
+      },
+      {
+       "nom": "Confus",
+       "c": "rose",
+       "v": 55,
+       "txt": "11",
+       "a": "Sauf que sur"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Message Batches API",
+     "sous": "un lot, en différé, à moitié prix",
+     "c": "jaune",
+     "a": "C'est la Message Batches",
+     "fin": "Puis il compare"
+    },
+    {
+     "t": "gros",
+     "txt": "7 000 échecs par mois",
+     "c": "rose",
+     "a": "",
+     "fin": "C'est la Message Batches"
+    },
+    {
+     "t": "pastilles",
+     "a": "Et avant tout envoi",
+     "items": [
+      {
+       "txt": "Sans noms ni cartes bancaires",
+       "c": "jaune",
+       "a": "Et avant tout envoi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le faux coupable",
+   "mot": "Cohortes",
+   "couvre": [
+    "compter-par-cohorte"
+   ],
+   "dit": [
+    "Maintenant, on peut compter. Les demandes simples passent par un chemin rapide, avec des consignes raccourcies. Et les trois quarts des échecs en viennent. Coupable ?",
+    "Pas si vite. Plus de la moitié de toutes les demandes y passent aussi. Son taux d'échec : quinze pour cent, contre douze en moyenne.",
+    "Il faut comparer le taux d'un groupe au taux de tout le monde. Ce rapport s'appelle le lift. Et un groupe de demandes qui partagent un trait, c'est une cohorte.",
+    "Les remboursements ? Vingt-neuf pour cent. On brûle.",
+    "Alors Albert croise les deux : les remboursements du chemin rapide. Soixante-deux pour cent d'échecs, cinq fois la moyenne. La voilà, l'adresse où tout le monde a dîné."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Pas si vite",
+     "large": true,
+     "titre": "Échecs, sur 100 demandes",
+     "items": [
+      {
+       "nom": "Toutes",
+       "c": "violet",
+       "v": 19,
+       "txt": "12",
+       "a": "Pas si vite"
+      },
+      {
+       "nom": "Rapide",
+       "c": "turq",
+       "v": 25,
+       "txt": "15",
+       "a": "Son taux d'échec"
+      },
+      {
+       "nom": "Remb.",
+       "c": "orange",
+       "v": 47,
+       "txt": "29",
+       "a": "Les remboursements Vingt"
+      },
+      {
+       "nom": "Croisé",
+       "c": "rose",
+       "v": 100,
+       "txt": "62",
+       "a": "Soixante deux pour"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Le chemin rapide, coupable ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Pas si vite"
+    },
+    {
+     "t": "terme",
+     "txt": "Lift",
+     "sous": "combien de fois plus que la moyenne",
+     "c": "jaune",
+     "a": "s'appelle le lift",
+     "fin": "c'est une cohorte"
+    },
+    {
+     "t": "terme",
+     "txt": "Cohorte",
+     "sous": "un groupe qui partage un trait",
+     "c": "jaune",
+     "a": "c'est une cohorte",
+     "fin": "Les remboursements Vingt"
+    }
+   ]
+  },
+  {
+   "titre": "Que réparer en premier ?",
+   "mot": "Échecs évitables",
+   "dit": [
+    "Virginie demande : et c'est grave ? Albert répond par un nombre.",
+    "Deux cents remboursements par jour prennent ce chemin, et échouent à soixante-deux pour cent, au lieu de six ailleurs. Donc cent dix échecs de trop, chaque jour : les échecs évitables.",
+    "Et chacun coûte un quart d'heure à la réception.",
+    "Ce nombre, multiplié par le coût d'un cas, dit quoi réparer d'abord. Une seule exception : ce qui ne se rattrape pas, comme un virement parti chez le mauvais client, passe toujours devant."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Donc cent dix",
+     "items": [
+      {
+       "g": "compteur",
+       "c": "rose",
+       "titre": "110 par jour",
+       "txt": "Les échecs évitables",
+       "a": "Donc cent dix"
+      },
+      {
+       "g": "horloge",
+       "c": "jaune",
+       "titre": "Un quart d'heure",
+       "txt": "Ce que coûte chaque cas",
+       "a": "Et chacun coûte"
+      },
+      {
+       "g": "piece",
+       "c": "violet",
+       "titre": "L'irréparable",
+       "txt": "Passe toujours devant",
+       "a": "Une seule exception"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Et c'est grave ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Donc cent dix"
+    }
+   ]
+  },
+  {
+   "titre": "Entre les dossiers",
+   "mot": "Agrégation",
+   "couvre": [
+    "agreger-au-dela-d-une-trace"
+   ],
+   "dit": [
+    "D'autres problèmes n'existent qu'entre les dossiers.",
+    "Pour la raclette party, trois agents cherchent des fournisseurs en même temps. Chacun rend un bon rapport. Mais posés côte à côte, ils montrent les mêmes recherches : plus de la moitié du travail est en double.",
+    "Autre cas. Le paiement ralentit. L'assistant réessaie trois fois, le programme qui le lance aussi, et le client renvoie trois fois sa demande. Vingt-sept appels pour un seul paiement, et aucun dossier n'en contient plus de trois.",
+    "Et le plus lent. En mars, une réservation prenait quatre échanges. En juin, sept. Aucune conversation ne choque : seule la courbe, semaine après semaine, montre la pente.",
+    "Un calcul sur beaucoup de traces à la fois s'appelle une agrégation. Pour regrouper, chaque trace porte le numéro de sa demande."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "a": "Pour la raclette party",
+     "fin": "Autre cas",
+     "items": [
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Agent 1",
+       "sous": "mêmes recherches",
+       "a": "Pour la raclette party",
+       "sousA": "Mais posés côte"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Agent 2",
+       "sous": "mêmes recherches",
+       "a": "Pour la raclette party",
+       "sousA": "Mais posés côte"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Agent 3",
+       "sous": "mêmes recherches",
+       "a": "Pour la raclette party",
+       "sousA": "Mais posés côte"
+      }
+     ]
+    },
+    {
+     "t": "cartes",
+     "a": "Autre cas",
+     "fin": "Et le plus lent",
+     "items": [
+      {
+       "g": "sablier",
+       "c": "jaune",
+       "titre": "Paiement lent",
+       "txt": "Le service ralentit",
+       "a": "Autre cas"
+      },
+      {
+       "g": "reprise",
+       "c": "turq",
+       "titre": "3 essais",
+       "txt": "L'assistant",
+       "a": "L'assistant réessaie trois"
+      },
+      {
+       "g": "reprise",
+       "c": "violet",
+       "titre": "× 3",
+       "txt": "Le programme qui le lance",
+       "a": "le programme qui"
+      },
+      {
+       "g": "reprise",
+       "c": "rose",
+       "titre": "× 3 = 27",
+       "txt": "Le client",
+       "a": "et le client renvoie"
+      }
+     ]
+    },
+    {
+     "t": "barres",
+     "a": "Et le plus lent",
+     "fin": "Un calcul sur",
+     "large": true,
+     "titre": "Échanges par réservation",
+     "items": [
+      {
+       "nom": "Mars",
+       "c": "turq",
+       "v": 57,
+       "txt": "4",
+       "a": "En mars une"
+      },
+      {
+       "nom": "Juin",
+       "c": "rose",
+       "v": 100,
+       "txt": "7",
+       "a": "En juin sept"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Agrégation",
+     "sous": "un calcul sur beaucoup de traces",
+     "c": "jaune",
+     "a": "s'appelle une agrégation"
+    },
+    {
+     "t": "gros",
+     "txt": "Chaque dossier, seul, est normal",
+     "c": "jaune",
+     "a": "",
+     "fin": "Chacun rend un bon"
+    }
+   ]
+  },
+  {
+   "titre": "Chiffrer, puis agir",
+   "mot": "Quantifier",
+   "couvre": [
+    "quantifier-puis-agir"
+   ],
+   "dit": [
+    "Albert sait où regarder. En comparant les deux chemins, il trouve : en raccourcissant les consignes, quelqu'un a coupé une phrase. « Crée le remboursement avant de le confirmer. »",
+    "Il remet la phrase, sans jeter le chemin rapide : ses autres demandes vont bien.",
+    "Puis il vérifie : deux cents remboursements tirés au hasard, après la correction. Zéro défaut. Gagné ? Presque. Zéro sur deux cents, ça veut dire moins d'un et demi pour cent. Pas zéro.",
+    "Et pour que ça ne revienne pas, ces conversations deviennent des tests, rejoués à chaque changement. Et une alarme surveille les remboursements annoncés sans être créés."
+   ],
+   "blocs": [
+    {
+     "t": "code",
+     "a": "Crée le remboursement",
+     "fin": "Puis il vérifie",
+     "items": [
+      {
+       "txt": "Crée le remboursement avant de le confirmer.",
+       "c": "rose",
+       "a": "Crée le remboursement"
+      }
+     ]
+    },
+    {
+     "t": "parts",
+     "a": "Puis il vérifie",
+     "fin": "Et pour que",
+     "titre": "200 remboursements, après la correction",
+     "items": [
+      {
+       "txt": "200 sans défaut",
+       "v": 200,
+       "c": "turq",
+       "a": "Zéro défaut"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "Zéro sur deux cents",
+     "fin": "Et pour que",
+     "items": [
+      {
+       "txt": "0 sur 200 : jusqu'à 1,5 % possible",
+       "c": "jaune",
+       "a": "Zéro sur deux cents"
+      }
+     ]
+    },
+    {
+     "t": "cartes",
+     "a": "Et pour que",
+     "items": [
+      {
+       "g": "ok",
+       "c": "turq",
+       "titre": "Des tests",
+       "txt": "Rejoués à chaque changement",
+       "a": "ces conversations deviennent"
+      },
+      {
+       "g": "alarme",
+       "c": "rose",
+       "titre": "Une alarme",
+       "txt": "Annoncé, mais pas créé",
+       "a": "Et une alarme"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Une phrase coupée",
+     "c": "jaune",
+     "a": "",
+     "fin": "Crée le remboursement"
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "silences": {
+    "Trois : chaque réussite gardée en représente cent, il faut donc la compter cent fois.": 5
+   },
+   "nomme": {
+    "analyste": [
+     "employe",
+     "L'analyste"
+    ]
+   },
+   "dit": [
+    "À toi, maintenant.",
+    "Un système garde toutes les demandes ratées, et une réussie sur cent. Dans ce qu'il a gardé, un analyste compte un échec sur deux, et annonce : la moitié de nos demandes échouent.",
+    "Un : il a raison, les traces le prouvent.",
+    "Deux : il faut lire davantage de ces traces pour en être sûr.",
+    "Trois : chaque réussite gardée en représente cent, il faut donc la compter cent fois.",
+    "C'est la trois.",
+    "Son panier, c'est la salle d'attente. En lire davantage donnerait le même chiffre faux.",
+    "En comptant chaque réussite pour cent, on retrouve le vrai taux : environ un pour cent."
+   ],
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "Toutes les ratées gardées, 1 réussie sur 100. Un échec sur deux ?",
+     "options": [
+      {
+       "txt": "1. Il a raison",
+       "a": "Un il a raison",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "2. Lire davantage de traces",
+       "a": "Deux il faut",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "3. Compter chaque réussite pour 100",
+       "a": "Trois chaque réussite",
+       "on": "C'est la trois"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Un mois plus tard, plus personne ne rappelle la réception. Les conversations qu'Albert avait lues n'étaient pas fausses. Elles étaient trop peu nombreuses pour dire la vérité.",
+    "Retiens la règle : lis pour savoir quoi compter, compte pour savoir où chercher, et chiffre avant de décider."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Plus personne ne rappelle",
+     "c": "turq",
+     "a": "",
+     "fin": "Retiens la"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "Lire, compter, chiffrer. Dans cet ordre",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "Le dossier de chaque demande, et comment il se remplit.",
+    "Les conversations devenues des tests, rejoués à chaque changement.",
+    "Et l'alarme qui surveille les remboursements."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "dossier",
+       "c": "jaune",
+       "vers": "telemetrie",
+       "titre": "Télémétrie et instrumentation",
+       "quoi": "Le dossier de chaque demande",
+       "a": "Le dossier de chaque"
+      },
+      {
+       "g": "ok",
+       "c": "turq",
+       "vers": "evals",
+       "titre": "Concevoir un système d'évaluation",
+       "quoi": "Des conversations devenues des tests",
+       "a": "Les conversations devenues"
+      },
+      {
+       "g": "alarme",
+       "c": "rose",
+       "vers": "monitoring",
+       "titre": "Supervision et SLO",
+       "quoi": "L'alarme qui surveille",
+       "a": "Et l'alarme qui"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Apprends et fonds"
+    }
+   ]
+  }
+ ]
+}

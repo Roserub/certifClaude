@@ -1,6 +1,6 @@
 {
   "question": "Comment voir une panne avant les clients, quand tout est vert ?",
-  "retenir": "Mesure si le client a eu ce qu'il voulait, alerte sur la vitesse à laquelle tu perds, et compte avant de conclure.",
+  "retenir": "Mesure si le client a eu ce qu'il voulait, alerte sur la vitesse à laquelle tu perds, et regarde groupe par groupe avant de tout annuler.",
   "metaphore": "Un tableau de bord de voiture qui montre la vitesse, mais pas la direction.",
   "termes": [
     "SLI",
@@ -11,9 +11,7 @@
     "mélange de trafic",
     "dérive",
     "baseline",
-    "sondes",
-    "cohorte",
-    "lift"
+    "sondes"
   ],
   "notions": {
     "expliquees": [
@@ -31,12 +29,7 @@
       "signaux de comportement et baseline",
       "sondes à réponse connue, canary",
       "trafic faible",
-      "usage anormal et clé volée",
-      "échantillon au hasard contre orienté échec",
-      "cohortes et lift",
-      "échecs évitables et gravité",
-      "ce qu'une trace seule cache",
-      "règle de trois"
+      "usage anormal et clé volée"
     ],
     "renvoyees": {
       "telemetrie": "d'où viennent les chiffres",
@@ -46,12 +39,7 @@
     "fiche": [
       "tableau des SLI et pièges",
       "trois seuils du SRE Workbook",
-      "burn rate maximal",
-      "head, tail, stratifié",
-      "traceparent et ParentBased",
-      "decision_wait",
-      "taxonomie et étiquetage par un modèle",
-      "repondération"
+      "burn rate maximal"
     ]
   },
   "plans": [
@@ -742,237 +730,6 @@
       ]
     },
     {
-      "titre": "Lesquels garder ?",
-      "mot": "Échantillonnage",
-      "couvre": [
-        "analyser-des-traces-a-grande-echelle",
-        "choisir-une-strategie-d-echantillonnage"
-      ],
-      "dit": [
-        "Cent mille demandes par jour. Personne ne peut tout lire. Lesquelles garder ?",
-        "Fais deux paniers. Un panier au hasard. Lui, il te dit la vérité : un pour cent d'échecs.",
-        "Et un panier avec tous les ratés. Lui, il t'aide à comprendre. Mais si tu comptes dedans, tu verras un échec sur deux. C'est absurde.",
-        "C'est comme compter les malades dans une salle d'attente. Oui, tout le monde tousse. Pas toute la ville.",
-        "Et pour chaque demande, garde tout le dossier, ou rien. Un dossier à trous, il manque toujours la bonne page."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Un panier au",
-          "items": [
-            {
-              "g": "pile",
-              "c": "turq",
-              "titre": "Au hasard",
-              "txt": "1 % d'échecs. Pour mesurer",
-              "a": "Un panier au"
-            },
-            {
-              "g": "attention",
-              "c": "rose",
-              "titre": "Tous les ratés",
-              "txt": "50 % ! Pour comprendre",
-              "a": "Et un panier"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "100 000 demandes par jour",
-          "c": "jaune",
-          "a": "",
-          "fin": "Un panier au"
-        }
-      ]
-    },
-    {
-      "titre": "Le faux coupable",
-      "mot": "Cohortes",
-      "couvre": [
-        "etiqueter-puis-compter-par-cohorte"
-      ],
-      "dit": [
-        "La moitié des échecs passent par la recherche. C'est elle, la coupable ?",
-        "Non. La moitié de toutes les demandes passent par la recherche. C'est normal qu'on l'y voie souvent.",
-        "Regarde plutôt les documents scannés. Une demande sur quatre échoue. Six fois plus que la moyenne. Ce « six fois » s'appelle le lift.",
-        "Et un groupe comme celui-là, qui partage un trait, c'est une cohorte."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Non La moitié",
-          "large": true,
-          "titre": "Échecs, sur 100 demandes",
-          "items": [
-            {
-              "nom": "Tous",
-              "c": "violet",
-              "v": 14,
-              "txt": "4",
-              "a": "Non La moitié"
-            },
-            {
-              "nom": "Cherche",
-              "c": "turq",
-              "v": 15,
-              "txt": "4,2",
-              "a": "Non La moitié"
-            },
-            {
-              "nom": "Scannés",
-              "c": "rose",
-              "v": 88,
-              "txt": "25",
-              "a": "Regarde plutôt les"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "La recherche, coupable ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Non La moitié"
-        },
-        {
-          "t": "terme",
-          "txt": "Lift",
-          "sous": "combien de fois plus que la moyenne",
-          "c": "jaune",
-          "a": "s'appelle le lift",
-          "fin": "c'est une cohorte"
-        },
-        {
-          "t": "terme",
-          "txt": "Cohorte",
-          "sous": "un groupe qui partage un trait",
-          "c": "jaune",
-          "a": "c'est une cohorte"
-        }
-      ]
-    },
-    {
-      "titre": "Que réparer en premier ?",
-      "mot": "Priorité",
-      "dit": [
-        "Et on répare quoi d'abord ? Pas forcément ce qui arrive le plus souvent.",
-        "Un tableau mal présenté, mille huit cents fois par jour. Vingt centimes de gêne à chaque fois.",
-        "Un montant mal lu, cinq cents fois. Quatre dollars à chaque fois.",
-        "Et un virement vers le mauvais compte. Une fois par jour. Mais l'argent ne revient pas. Celui-là, d'abord.",
-        "Regarde donc combien, combien ça coûte, et si on peut revenir en arrière."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Un tableau mal",
-          "items": [
-            {
-              "g": "graphe",
-              "c": "violet",
-              "titre": "3. Tableau moche",
-              "txt": "1 800 × 0,20 $",
-              "a": "Un tableau mal"
-            },
-            {
-              "g": "loupe",
-              "c": "jaune",
-              "titre": "2. Montant mal lu",
-              "txt": "555 × 4 $",
-              "a": "Un montant mal"
-            },
-            {
-              "g": "piece",
-              "c": "rose",
-              "titre": "1. Mauvais compte",
-              "txt": "1 × 900 $, perdus",
-              "a": "Et un virement"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Le plus fréquent ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Un tableau mal"
-        }
-      ]
-    },
-    {
-      "titre": "Compter avant de crier",
-      "mot": "Quantifier",
-      "couvre": [
-        "ce-qu-une-trace-lue-seule-laisse-passer",
-        "quantifier-avant-de-conclure"
-      ],
-      "dit": [
-        "Parfois, chaque dossier, pris seul, a l'air normal. Trois petits agents ont tous bien travaillé. Sauf qu'ils ont fait tous les trois le même travail. Ça ne se voit qu'en les mettant côte à côte.",
-        "Et à l'inverse, trois cas spectaculaires ne prouvent rien. Tires-en deux cents au hasard, et compte.",
-        "Trente ont le défaut ? Quinze pour cent. Là, tu sais.",
-        "Et si tu n'en trouves aucun sur deux cents ? Il peut encore en rester un ou deux pour cent."
-      ],
-      "blocs": [
-        {
-          "t": "parts",
-          "a": "Tires en deux",
-          "titre": "200 cas au hasard",
-          "items": [
-            {
-              "txt": "30",
-              "v": 30,
-              "c": "rose",
-              "a": "Trente ont le"
-            },
-            {
-              "txt": "170 sans défaut",
-              "v": 170,
-              "c": "turq",
-              "a": "Tires en deux"
-            }
-          ]
-        },
-        {
-          "t": "rang",
-          "a": "",
-          "fin": "Tires en deux",
-          "items": [
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Agent 1",
-              "sous": "même travail",
-              "a": ""
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Agent 2",
-              "sous": "même travail",
-              "a": ""
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Agent 3",
-              "sous": "même travail",
-              "a": ""
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "Et si tu",
-          "items": [
-            {
-              "txt": "0 sur 200 : jusqu'à 1,5 % possible",
-              "c": "jaune",
-              "a": "Et si tu"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "titre": "À toi",
       "mot": "Défi",
       "couvre": [
@@ -1027,7 +784,7 @@
       "mot": "Retenir",
       "dit": [
         "Un lundi, les tarifs se bloquent de nouveau. À neuf heures, le client mystère demande un prix. Mauvaise réponse. L'alarme sonne chez Albert. À dix heures, c'est réparé. Onze jours sont devenus une heure.",
-        "Retiens la règle : mesure si le client a eu ce qu'il voulait, alerte sur la vitesse à laquelle tu perds, et compte avant de conclure."
+        "Retiens la règle : mesure si le client a eu ce qu'il voulait, alerte sur la vitesse à laquelle tu perds, et regarde groupe par groupe avant de tout annuler."
       ],
       "blocs": [
         {
@@ -1063,7 +820,7 @@
         {
           "t": "gros",
           "cls": "titre",
-          "txt": "Le bon résultat, la vitesse de la fuite, et compter d'abord",
+          "txt": "Le bon résultat, la vitesse de la fuite, et groupe par groupe",
           "c": "jaune",
           "a": "Retiens la"
         }

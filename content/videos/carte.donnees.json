@@ -478,6 +478,21 @@
    "dérive et régression"
   ]
  },
+ "traces": {
+  "quand": "trouver, dans des milliers de traces, le groupe qui échoue et ce qu'il pèse",
+  "image": "un médecin voit un malade, jamais l'épidémie : elle se voit sur la carte où l'on reporte tous les cas",
+  "suites": [
+   "telemetrie",
+   "evals",
+   "monitoring"
+  ],
+  "notions": [
+   "échantillonnage selon la question",
+   "types d'échec et étiquetage",
+   "cohortes et échecs évitables",
+   "agrégation entre traces"
+  ]
+ },
  "diagnostic": {
   "quand": "remonter à la première étape fautive",
   "image": "une fuite d'eau : la tache au plafond n'est pas l'endroit du trou",

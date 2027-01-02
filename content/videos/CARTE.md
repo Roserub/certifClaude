@@ -201,7 +201,7 @@
 - **La citer pour** : réagir quand un appel échoue
 - **Son image** : un standard téléphonique occupé, qu'on rappelle en attendant un peu plus à chaque fois
 - **Ses notions** : retry, erreurs 429 et 529, dégradation, Backoff, Circuit breaker, Fallback, Idempotency key, Refusal, Saga
-- **À proposer à la fin** : Débit, quotas et planification de capacité (`debit-capacite`) ; Exécution durable d'un agent (`execution-durable`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
+- **À proposer à la fin** : Débit, quotas et planification de capacité (`debit-capacite`) ; Exécution durable d'un agent (`execution-durable`) ; Supervision et SLO (`monitoring`)
 - **Citée par** : `messages-api`, `surfaces-runtimes`, `execution-durable`, `debit-capacite`, `incidents`
 
 ### 24. Exécution durable d'un agent (`execution-durable`)
@@ -252,7 +252,7 @@
 - **Son image** : l'examen du permis : des situations choisies d'avance, et une note qui autorise à rouler
 - **Ses notions** : eval de capacité, eval de régression, couverture, Contamination, Eval, Eval saturation, Golden set, Grader, Holdout set, Outcome, pass@k, pass^k, Proxy metric, Slice, Trajectory, Transcript
 - **À proposer à la fin** : Construire et calibrer un LLM-as-judge (`juge-llm`) ; Comparer deux configurations sans se tromper (`experiences`) ; Ancrage, citations et diagnostic du retrieval (`ancrage`)
-- **Citée par** : `prompts`, `choix-modele-effort`, `ancrage`, `juge-llm`, `experiences`, `changements`, `biais`
+- **Citée par** : `prompts`, `choix-modele-effort`, `ancrage`, `juge-llm`, `experiences`, `changements`, `traces`, `biais`
 
 ### 30. Construire et calibrer un LLM-as-judge (`juge-llm`)
 
@@ -293,18 +293,26 @@
 - **La citer pour** : reconstituer ce qu'un agent a fait
 - **Son image** : le suivi d'un colis, étape par étape
 - **Ses notions** : coût et cache dans les traces, capture du contenu, Context propagation, Flush, Head sampling, Observability, OpenTelemetry, Span, Trace
-- **À proposer à la fin** : Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Diagnostiquer une panne complexe (`diagnostic`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
-- **Citée par** : `multi-agents`, `mcp-production`, `experiences`, `changements`, `monitoring`, `diagnostic`, `conformite`
+- **À proposer à la fin** : Supervision et SLO (`monitoring`) ; Diagnostiquer une panne complexe (`diagnostic`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
+- **Citée par** : `multi-agents`, `mcp-production`, `experiences`, `changements`, `monitoring`, `traces`, `diagnostic`, `conformite`
 
-### 35. Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
+### 35. Supervision et SLO (`monitoring`)
 
 - **La citer pour** : voir une panne de qualité avant les utilisateurs
 - **Son image** : le tableau de bord d'une voiture qui ne mesure que la vitesse, pas la direction
-- **Ses notions** : seuils d'alerte, dérive et régression, Alert fatigue, Burn rate, Distribution drift, Error budget, Exemplar, Failure cohort, Lift, SLI, SLO, SLA, Tail sampling
+- **Ses notions** : seuils d'alerte, dérive et régression, Alert fatigue, Burn rate, Distribution drift, Error budget, Exemplar, SLI, SLO, SLA
 - **À proposer à la fin** : Télémétrie et instrumentation (`telemetrie`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Construire et calibrer un LLM-as-judge (`juge-llm`)
-- **Citée par** : `fiabilite`, `telemetrie`, `incidents`, `risques`, `exigences-sla`, `handoff`
+- **Citée par** : `fiabilite`, `telemetrie`, `traces`, `incidents`, `risques`, `exigences-sla`, `handoff`
 
-### 36. Diagnostiquer une panne complexe (`diagnostic`)
+### 36. Analyser des traces à grande échelle (`traces`)
+
+- **La citer pour** : trouver, dans des milliers de traces, le groupe qui échoue et ce qu'il pèse
+- **Son image** : un médecin voit un malade, jamais l'épidémie : elle se voit sur la carte où l'on reporte tous les cas
+- **Ses notions** : échantillonnage selon la question, types d'échec et étiquetage, cohortes et échecs évitables, agrégation entre traces, Failure cohort, Lift, Tail sampling
+- **À proposer à la fin** : Télémétrie et instrumentation (`telemetrie`) ; Concevoir un système d'évaluation (`evals`) ; Supervision et SLO (`monitoring`)
+- **Citée par** : aucune pour l'instant
+
+### 37. Diagnostiquer une panne complexe (`diagnostic`)
 
 - **La citer pour** : remonter à la première étape fautive
 - **Son image** : une fuite d'eau : la tache au plafond n'est pas l'endroit du trou
@@ -312,17 +320,17 @@
 - **À proposer à la fin** : Télémétrie et instrumentation (`telemetrie`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Ancrage, citations et diagnostic du retrieval (`ancrage`)
 - **Citée par** : `prompts`, `ancrage`, `telemetrie`, `incidents`
 
-### 37. Réponse à incident et boucle d'apprentissage (`incidents`)
+### 38. Réponse à incident et boucle d'apprentissage (`incidents`)
 
 - **La citer pour** : arrêter les dégâts, puis apprendre
 - **Son image** : une fuite : on ferme l'arrivée d'eau avant de chercher le joint
 - **Ses notions** : tri, mitigation, communication, Kill switch, Load shedding, Postmortem, Rollback, SEV1, SEV2, SEV3
-- **À proposer à la fin** : Diagnostiquer une panne complexe (`diagnostic`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Fiabilité d'un service Claude (`fiabilite`)
+- **À proposer à la fin** : Diagnostiquer une panne complexe (`diagnostic`) ; Supervision et SLO (`monitoring`) ; Fiabilité d'un service Claude (`fiabilite`)
 - **Citée par** : `monitoring`, `diagnostic`, `handoff`
 
 ## Sécurité et gouvernance
 
-### 38. Injection, exfiltration et tests adverses (`injection-menaces`)
+### 39. Injection, exfiltration et tests adverses (`injection-menaces`)
 
 - **La citer pour** : empêcher un texte piégé de donner des ordres
 - **Son image** : un inconnu glisse un faux ordre du patron dans une pile de courrier
@@ -330,7 +338,7 @@
 - **À proposer à la fin** : Outils et moindre privilège (`outils-moindre-privilege`) ; Guardrails à l'exécution (`garde-fous`) ; Évaluer et classer les risques d'un déploiement (`risques`)
 - **Citée par** : `tool-use`, `outils-moindre-privilege`, `garde-fous`, `risques`, `sans-surveillance`
 
-### 39. Guardrails à l'exécution (`garde-fous`)
+### 40. Guardrails à l'exécution (`garde-fous`)
 
 - **La citer pour** : bloquer un abus avec un contrôle solide
 - **Son image** : une piscine : le panneau, la barrière, le maître nageur
@@ -338,7 +346,7 @@
 - **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; L'humain dans la boucle (`hitl`) ; Construire et calibrer un LLM-as-judge (`juge-llm`)
 - **Citée par** : `claude-code-bases`, `prompts`, `injection-menaces`
 
-### 40. L'humain dans la boucle (`hitl`)
+### 41. L'humain dans la boucle (`hitl`)
 
 - **La citer pour** : placer une validation humaine au bon endroit
 - **Son image** : le bouton d'arrêt d'une ligne : un seul, au bon poste, qu'on regarde vraiment
@@ -346,15 +354,15 @@
 - **À proposer à la fin** : Déléguer : Claude, l'humain ou les deux (`delegation`) ; Exécution durable d'un agent (`execution-durable`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`)
 - **Citée par** : `delegation`, `garde-fous`, `biais`, `revue-responsabilite`
 
-### 41. Évaluer et classer les risques d'un déploiement (`risques`)
+### 42. Évaluer et classer les risques d'un déploiement (`risques`)
 
 - **La citer pour** : classer ce qui peut mal tourner
 - **Son image** : la carte des risques d'une maison : ce qui arrive souvent, ce qui coûte cher
 - **Ses notions** : probabilité et impact, supply chain, Denial of wallet, Residual risk, Risk register
-- **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; Déployer Claude Code dans une organisation (`config-entreprise`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
+- **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; Déployer Claude Code dans une organisation (`config-entreprise`) ; Supervision et SLO (`monitoring`)
 - **Citée par** : `injection-menaces`, `adr`
 
-### 42. Conformité : de l'obligation au contrôle d'architecture (`conformite`)
+### 43. Conformité : de l'obligation au contrôle d'architecture (`conformite`)
 
 - **La citer pour** : traduire une obligation en réglage
 - **Son image** : un coffre de banque : où il est, combien de temps on garde, qui a signé le registre
@@ -362,7 +370,7 @@
 - **À proposer à la fin** : Choisir la surface et le runtime (`surfaces-runtimes`) ; Télémétrie et instrumentation (`telemetrie`) ; Identité, autorisation et secrets (`identite-secrets`)
 - **Citée par** : `modeles`, `surfaces-runtimes`, `identite-secrets`, `telemetrie`, `config-entreprise`
 
-### 43. Biais : mesurer un écart, trouver sa source, corriger au bon endroit (`biais`)
+### 44. Biais : mesurer un écart, trouver sa source, corriger au bon endroit (`biais`)
 
 - **La citer pour** : mesurer un écart entre groupes et trouver sa source
 - **Son image** : une balance mal réglée : deux colis identiques, deux poids différents
@@ -372,15 +380,15 @@
 
 ## Communiquer et passer la main
 
-### 44. Exigences et SLA tenables (`exigences-sla`)
+### 45. Exigences et SLA tenables (`exigences-sla`)
 
 - **La citer pour** : repérer une promesse impossible à tenir
 - **Son image** : un horaire de bus : on promet une fréquence, pas l'absence d'embouteillages
 - **Ses notions** : promesses intenables, questions de discovery, Composite availability
-- **À proposer à la fin** : Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Écrire une décision : l'ADR (`adr`)
+- **À proposer à la fin** : Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`) ; Supervision et SLO (`monitoring`) ; Écrire une décision : l'ADR (`adr`)
 - **Citée par** : `adr`
 
-### 45. Écrire une décision : l'ADR (`adr`)
+### 46. Écrire une décision : l'ADR (`adr`)
 
 - **La citer pour** : écrire une décision et sa raison
 - **Son image** : une page du carnet de bord : le cap, et la tempête qui l'explique
@@ -388,17 +396,17 @@
 - **À proposer à la fin** : Exigences et SLA tenables (`exigences-sla`) ; Évaluer et classer les risques d'un déploiement (`risques`) ; Passer la main sans perdre le service (`handoff`)
 - **Citée par** : `architecture-valeur`, `biais`, `exigences-sla`, `handoff`
 
-### 46. Passer la main sans perdre le service (`handoff`)
+### 47. Passer la main sans perdre le service (`handoff`)
 
 - **La citer pour** : passer la main
 - **Son image** : l'équipage qui change au port
 - **Ses notions** : passage de relais, Handoff, Runbook
-- **À proposer à la fin** : Écrire une décision : l'ADR (`adr`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
+- **À proposer à la fin** : Écrire une décision : l'ADR (`adr`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Supervision et SLO (`monitoring`)
 - **Citée par** : `adr`
 
 ## Claude Code à l'échelle
 
-### 47. Déployer Claude Code dans une organisation (`config-entreprise`)
+### 48. Déployer Claude Code dans une organisation (`config-entreprise`)
 
 - **La citer pour** : imposer une règle à toute une organisation
 - **Son image** : le règlement d'un immeuble : le syndic fixe les communs, chacun décore chez soi
@@ -406,7 +414,7 @@
 - **À proposer à la fin** : Claude Code, les règles testables (`claude-code-bases`) ; Emballer et distribuer des workflows Claude Code (`plugins-distribution`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
 - **Citée par** : `claude-code-bases`, `risques`, `plugins-distribution`
 
-### 48. Emballer et distribuer des workflows Claude Code (`plugins-distribution`)
+### 49. Emballer et distribuer des workflows Claude Code (`plugins-distribution`)
 
 - **La citer pour** : partager un workflow Claude Code entre équipes
 - **Son image** : une recette de chef devenue un kit : mêmes ingrédients, même étiquette, dans toutes les cuisines
@@ -414,7 +422,7 @@
 - **À proposer à la fin** : Claude Code, les règles testables (`claude-code-bases`) ; Déployer Claude Code dans une organisation (`config-entreprise`) ; Comparer deux configurations sans se tromper (`experiences`)
 - **Citée par** : `claude-code-bases`, `config-entreprise`
 
-### 49. Lancer une flotte d'agents sur du code (`flotte-parallele`)
+### 50. Lancer une flotte d'agents sur du code (`flotte-parallele`)
 
 - **La citer pour** : faire coder plusieurs agents en même temps
 - **Son image** : plusieurs peintres dans une maison : une pièce chacun, et on s'accorde sur les portes
@@ -422,7 +430,7 @@
 - **À proposer à la fin** : Orchestrateur et subagents (`multi-agents`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`) ; Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`)
 - **Citée par** : `multi-agents`, `revue-responsabilite`
 
-### 50. Vérifier le code généré et garder un humain responsable (`revue-responsabilite`)
+### 51. Vérifier le code généré et garder un humain responsable (`revue-responsabilite`)
 
 - **La citer pour** : vérifier du code écrit par une IA
 - **Son image** : une signature au bas d'un plan : quelqu'un en répond
@@ -430,7 +438,7 @@
 - **À proposer à la fin** : Construire et calibrer un LLM-as-judge (`juge-llm`) ; L'humain dans la boucle (`hitl`) ; Lancer une flotte d'agents sur du code (`flotte-parallele`)
 - **Citée par** : `juge-llm`, `hitl`, `flotte-parallele`
 
-### 51. Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`)
+### 52. Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`)
 
 - **La citer pour** : laisser tourner un agent la nuit
 - **Son image** : un gardien de nuit : une ronde précise, peu de clés, et un numéro à appeler
@@ -454,6 +462,7 @@
 | Agent team | `flotte-parallele` |
 | Agentic search | `rag` |
 | AGENTS.md | `claude-code-bases` |
+| agrégation entre traces | `traces` |
 | Alert fatigue | `monitoring` |
 | Alert storm | `sans-surveillance` |
 | Allowlist | `garde-fous` |
@@ -521,6 +530,7 @@
 | CMEK | `conformite` |
 | Code owner | `revue-responsabilite` |
 | Cohen's kappa | `juge-llm` |
+| cohortes et échecs évitables | `traces` |
 | communication | `incidents` |
 | Compaction | `contexte-memoire` |
 | comparaisons multiples | `experiences` |
@@ -579,6 +589,7 @@
 | Durable workflow engine | `execution-durable` |
 | durée de vie du cache | `prompt-caching` |
 | Dynamic workflow | `flotte-parallele` |
+| échantillonnage selon la question | `traces` |
 | écriture et lecture du cache | `prompt-caching` |
 | Effort | `choix-modele-effort` |
 | Elicitation | `mcp-bases` |
@@ -606,7 +617,7 @@
 | Expand and contract | `changements` |
 | Fable) | `modeles` |
 | Fail open, fail closed | `garde-fous` |
-| Failure cohort | `monitoring` |
+| Failure cohort | `traces` |
 | Fairness metrics | `biais` |
 | Fallback | `fiabilite` |
 | Fan-out | `flotte-parallele` |
@@ -664,7 +675,7 @@
 | Lease | `execution-durable` |
 | Least privilege | `outils-moindre-privilege` |
 | Lethal trifecta | `injection-menaces` |
-| Lift | `monitoring` |
+| Lift | `traces` |
 | LLM | `intro` |
 | LLM-as-judge | `juge-llm` |
 | Load shedding | `incidents` |
@@ -824,7 +835,7 @@
 | synthèse | `multi-agents` |
 | System prompt | `prompts` |
 | Tail latency | `latence` |
-| Tail sampling | `monitoring` |
+| Tail sampling | `traces` |
 | Taint tracking | `injection-menaces` |
 | Task budget | `cout` |
 | Tenant | `debit-capacite` |
@@ -849,6 +860,7 @@
 | tri | `incidents` |
 | TTL (time to live) | `prompt-caching` |
 | tunnel vers un serveur privé | `mcp-production` |
+| types d'échec et étiquetage | `traces` |
 | Underspecified prompt | `prompts` |
 | usage | `messages-api` |
 | Usage tier | `debit-capacite` |
