@@ -5,6 +5,8 @@
 .v-film text{font-variant-numeric:tabular-nums}
 .v-film svg svg{overflow:visible}
 .v-film a{cursor:pointer}
+/* Les calques de l'ancienne image, vides avec un film, ne doivent pas prendre le clic des cartes. */
+.vp[data-film] .v-plan:empty{pointer-events:none}
 .vp:not(.joue) .v-film *{animation-play-state:paused!important}
 .vp[data-film] .v-pluie{display:none}
 @media(prefers-reduced-motion:reduce){.v-film *{animation:none!important}}

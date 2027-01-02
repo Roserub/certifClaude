@@ -2,57 +2,54 @@
   const { ciel, sol, gauche, droite, haut, des, rond, lueur, R, F, L, G, T, fois, ENCRE } = DKIT;
   const lg = (id, c, x = 0, y = 1) => `<linearGradient id="di-${id}" x1="0" y1="0" x2="${x}" y2="${y}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
   const U = (id) => `url(#di-${id})`;
-  const DEFS = () => `<defs>${lg('met', ['#d6d0f8', '#786fae', '#3a3266'], 1, 1)}${lg('flanc', ['#463d74', '#17122e'], 1, 0)}${lg('fond', ['#080614', '#1a1434'], 1, 0)}${lg('srv', ['#5a5290', '#2c2552'])}${lg('ecr', ['#15283f', '#070e1c'])}${lg('dessus', ['#b8b0e4', '#6a62a0'])}${lg('pelage', ['#ffb45a', '#ec8430', '#c45e22'])}<radialGradient id="di-oeil"><stop offset="0" stop-color="#f4ff9a"/><stop offset=".55" stop-color="#7ee04a"/><stop offset="1" stop-color="#1c8a4a"/></radialGradient></defs>`;
+  const DEFS = () => `<defs>${lg('met', ['#d6d0f8', '#786fae', '#3a3266'], 1, 1)}${lg('flanc', ['#463d74', '#17122e'], 1, 0)}${lg('fond', ['#080614', '#1a1434'], 1, 0)}${lg('srv', ['#5a5290', '#2c2552'])}${lg('ecr', ['#15283f', '#070e1c'])}${lg('dessus', ['#b8b0e4', '#6a62a0'])}${lg('pelage', ['#ffc87c', '#ffa24c', '#f28a3a'])}<radialGradient id="di-oeil" cx=".5" cy=".92" r=".75"><stop offset="0" stop-color="#a5ee7c"/><stop offset=".45" stop-color="#2f7a55"/><stop offset=".8" stop-color="#1d1030"/></radialGradient></defs>`;
   const ct = (e = 3) => `stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"`;
   const OK = '#4fe39a', KO = '#ff4f6d', AMB = '#ffb547', CY = '#55e0e0';
   const ombre = (x, y, rx, ry = 14, o = .55) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#03020a" opacity="${o}"/>`;
   const corde = (d, c, e = 9) => L(d, ENCRE, e + 6) + L(d, c, e) + L(d, '#fff', 2, 'opacity=".3"');
-  /* Un chat roux tigré allongé sur la baie, qui mord un câble dénudé. */
+  /* Un chaton roux tigré couché sur la baie, tout content, qui tient entre ses pattes le câble qu'il vient de dénuder.
+     Pour rester mignon : grands yeux ronds, joues roses, petite bouche avec un bout de langue, aucune pointe (ni croc, ni poil hérissé). */
   function chat() {
-    const k = (e = 3) => ct(e), roux = U('pelage'), raie = '#a8441c', creme = '#ffe6c2';
-    const poils = (pts, c, e = 1.8, o = .8) => L(pts.map(([x, y, dx, dy]) => `M${x} ${y}q${dx * .6} ${dy * .3} ${dx} ${dy}`).join(''), c, e, `opacity="${o}"`);
-    /* la queue pend sur le côté de la baie */
-    const Q = 'M318 252C362 244 372 292 362 338C354 380 340 406 356 436C364 450 378 446 381 434';
-    const queue = L(Q, ENCRE, 34) + L(Q, '#e0782c', 28) + L(Q, '#ffa850', 8, 'transform="translate(-5 -3)" opacity=".8"') + L(Q, raie, 28, 'stroke-dasharray="11 25" stroke-linecap="butt"') + L('M362 447C372 450 380 444 381 434', creme, 22);
-    const corps = F('M112 292C104 236 134 180 196 168C262 150 330 170 350 220C364 256 350 292 316 298Z', roux, k(3.5))
-      + F('M196 176q14 22 8 50q-13-20-23-43zM232 166q17 28 9 62q-14-26-27-56zM270 167q17 26 10 56q-13-22-27-50zM306 180q16 20 10 46q-12-16-26-38z', raie, 'opacity=".9"')
+    const k = (e = 3.5) => ct(e), roux = U('pelage'), raie = '#d2662a', creme = '#fff0d6', rose = '#ff8fab';
+    /* la queue remonte en point d'interrogation */
+    const Q = 'M330 272C372 270 386 236 378 204C372 178 368 160 350 158C336 157 332 172 343 178';
+    const queue = L(Q, ENCRE, 33) + L(Q, '#f7923f', 26) + L(Q, raie, 26, 'stroke-dasharray="9 27" stroke-dashoffset="-34" stroke-linecap="butt"') + L('M352 158C336 157 332 172 343 178', creme, 24);
+    const corps = F('M128 298C120 226 176 180 250 184C322 188 368 226 364 266C362 290 346 300 320 300Z', roux, k())
+      + L('M268 192q8 16 4 30M298 198q5 15-2 28M325 212q0 13-9 22', raie, 11, 'opacity=".9"')
       /* la cuisse et la patte arrière */
-      + F('M258 292C244 244 270 212 306 216C344 222 356 260 340 290Z', roux, k(3)) + L('M272 240q26-18 52 2M282 262q24-14 48 0', raie, 7, 'opacity=".85"')
-      + F('M236 299C234 280 252 276 274 280C292 283 296 299 286 301H244Q236 301 236 299Z', creme, k(3)) + L('M250 300v-9M264 301v-10', '#c08a66', 2)
-      + poils([[200, 172, -10, -7], [240, 163, -10, -8], [280, 166, -8, -9], [318, 184, 4, -10], [346, 214, 10, -6], [354, 250, 10, 2]], '#ffc070', 3, 1)
-      + poils([[160, 196, 16, -6], [180, 214, 18, -4], [224, 232, 16, 4], [250, 198, 18, 2], [326, 236, 10, 10], [200, 252, 16, 4]], '#ffd090', 1.8, .75);
-    /* le poitrail */
-    const jabot = F('M124 250C130 300 178 316 214 288C212 262 196 240 170 236Z', creme, k(2.5)) + poils([[150, 278, 6, 16], [166, 284, 4, 18], [184, 280, -2, 16], [198, 274, -4, 13]], '#e0a878', 2, .9);
+      + L('M272 296C264 256 296 236 324 246C340 252 350 266 350 280', ENCRE, 3.5)
+      + F('M262 300C260 282 278 278 296 280C314 282 320 298 310 301H270Q262 301 262 300Z', creme, k(3)) + L('M282 300v-8M296 301v-8', '#d39b74', 2.5);
     const tete = G(0, 0,
-      /* oreilles */
-      F('M74 152C66 120 66 92 74 76C96 86 116 104 128 124Z', roux, k(3.5)) + F('M82 142C78 120 78 104 81 94C95 104 106 114 113 126Z', '#f59ab0') + poils([[86, 140, 8, -18], [94, 138, 10, -14], [84, 136, 1, -20]], creme, 2, 1)
-      + F('M180 124C194 102 216 86 238 78C244 100 240 130 228 154Z', roux, k(3.5)) + F('M193 126C204 112 217 101 228 95C231 110 229 128 222 142Z', '#f59ab0') + poils([[218, 142, -10, -16], [210, 134, -10, -14], [224, 140, -2, -20]], creme, 2, 1)
-      /* la tête et ses joues ébouriffées */
-      + F('M152 106C196 106 230 132 236 170L240 194L252 204L236 210L246 226L226 228C212 256 184 268 152 268C120 268 92 256 78 228L58 226L68 210L52 204L64 194L68 170C74 132 108 106 152 106Z', roux, k(3.5))
-      + F('M152 108l6 38-6 12-6-12zM126 114l16 30-2 12q-14-16-22-36zM178 114l-16 30 2 12q14-16 22-36z', raie)
-      + L('M70 180q16 2 28 12M68 196q14 0 24 8M234 180q-16 2-28 12M236 196q-14 0-24 8', raie, 6)
-      /* museau et menton */
-      + F('M152 204C170 192 204 204 202 228C200 248 176 262 152 262C128 262 104 248 102 228C100 204 134 192 152 204Z', creme)
-      /* les yeux */
-      + [[116, -1], [188, 1]].map(([x, s]) => F(`M${x - 25} ${178 + (s < 0 ? -2 : 4)}C${x - 12} 158 ${x + 12} 158 ${x + 25} ${178 + (s < 0 ? 4 : -2)}C${x + 12} 196 ${x - 12} 196 ${x - 25} ${178 + (s < 0 ? -2 : 4)}Z`, U('oeil'), k(3.5))
-        + `<ellipse cx="${x}" cy="178" rx="5.5" ry="13" fill="#0c1a10"/>` + rond(x - 7, 171, 4.5, '#fff') + rond(x + 6, 185, 2, '#fff', 'opacity=".8"')
-        + L(`M${x - 24} 161Q${x + s * 2} 146 ${x + 24} 161`, raie, 4.5)).join('')
-      /* truffe, gueule ouverte sur le câble */
-      + F('M141 204Q152 199 163 204Q160 213 152 217Q144 213 141 204Z', '#f0708c', k(2)) + L('M152 217v8', ENCRE, 2.5)
-      + F('M122 231Q152 219 182 231Q176 258 152 259Q128 258 122 231Z', '#5a1428', k(2.5))
-      + [[112, 220], [118, 229], [116, 211], [192, 220], [186, 229], [188, 211]].map(([x, y]) => rond(x, y, 1.6, '#b87a58')).join('')
-      + poils([[152, 112, 0, -9], [134, 112, -5, -8], [170, 112, 5, -8]], '#ffc070', 3, 1));
-    const moustaches = L('M112 218Q66 206 30 212M112 226Q70 226 38 244M114 233Q82 244 62 266M192 218Q238 204 276 208M192 226Q236 224 268 240M190 233Q222 242 244 262', '#fff6e8', 1.8, 'opacity=".95"');
-    /* le câble réseau : il passe dans la gueule, la gaine arrachée laisse voir les paires de cuivre */
+      /* les oreilles, au bout arrondi */
+      F('M72 166C66 136 68 108 76 94Q82 84 93 91C110 101 126 113 138 124Z', roux, k()) + F('M82 146C79 128 80 114 84 105Q86 101 91 104C101 110 110 117 118 124Z', rose)
+      + F('M244 166C250 136 248 108 240 94Q234 84 223 91C206 101 190 113 178 124Z', roux, k()) + F('M234 146C237 128 236 114 232 105Q230 101 225 104C215 110 206 117 198 124Z', rose)
+      /* la tête, toute ronde, aux joues rebondies */
+      + F('M158 108C208 108 244 136 250 178Q253 196 262 210Q252 213 250 218C240 252 204 268 158 268C112 268 76 252 66 218Q64 213 54 210Q63 196 66 178C72 136 108 108 158 108Z', roux, k())
+      + F('M151 111C152 128 154 142 158 142C162 142 164 128 165 111Q158 109 151 111ZM127 116C131 128 137 138 141 137C145 136 143 125 141 112Q133 113 127 116ZM189 116C185 128 179 138 175 137C171 136 173 125 175 112Q183 113 189 116Z', raie)
+      + L('M72 190q11 1 19 7M244 190q-11 1-19 7', raie, 7)
+      /* le museau */
+      + `<ellipse cx="158" cy="234" rx="38" ry="25" fill="${creme}"/>`
+      /* les grands yeux ronds */
+      + [117, 199].map((x) => rond(x, 192, 25, U('oeil'), k()) + rond(x - 8, 183, 9.5, '#fff') + rond(x + 9, 202, 4.5, '#fff') + rond(x + 10, 184, 2.2, '#fff', 'opacity=".85"')).join('')
+      /* les joues roses */
+      + [85, 231].map((x) => `<ellipse cx="${x}" cy="226" rx="17" ry="10" fill="#ff5f86" opacity=".48"/>` + L(`M${x - 8} 229l4-6M${x} 230l4-6M${x + 8} 229l4-6`, '#fff', 2, 'opacity=".55"')).join('')
+      /* la petite truffe, la bouche et le bout de langue */
+      + F('M150 219Q158 215 166 219Q164 225 158 228Q152 225 150 219Z', '#f26d8f', k(2))
+      + F('M151 238Q158 243 165 238Q166 251 158 251Q150 251 151 238Z', rose, k(2.5))
+      + L('M158 228v4M144 232q3 9 14 0q11 9 14 0', ENCRE, 3));
+    const moustaches = L('M100 233Q76 231 52 236M103 243Q84 249 66 261M216 233Q240 231 264 236M213 243Q232 249 250 261', '#fff6e8', 2.2, 'opacity=".95"');
+    /* le câble réseau : le chaton le tient sous son menton, le bout dénudé montre les paires de cuivre */
     const gaine = (d) => L(d, ENCRE, 18) + L(d, '#2fb8d8', 12.5) + L(d, '#d8fbff', 3, 'opacity=".7" transform="translate(0 -3)"');
-    const brins = [['#ff9440', 'M92 244C76 232 62 258 44 246S30 238 28 244'], ['#4fe39a', 'M92 246C78 260 60 232 46 252S32 260 28 250'], ['#fff3dc', 'M92 242C74 244 66 240 52 236S36 228 28 240']].map(([c, d]) => L(d, ENCRE, 6.5) + L(d, c, 3.5)).join('');
-    const cable = gaine('M28 247C10 256 14 290 30 308S60 340 56 372') + brins + gaine('M92 244C116 240 132 242 152 242C180 242 204 240 222 252C250 272 226 308 234 340S250 368 246 392');
-    const crocs = F('M130 228l6 17 6-16zM162 229l6 16 6-17z', '#fff', k(1.8)) + F('M139 259l4-11 5 11zM156 259l5-11 4 11z', '#fff', k(1.5));
-    const pattes = [[86, 0], [188, 0]].map(([x]) => F(`M${x - 24} 268C${x - 30} 292 ${x - 30} 322 ${x - 8} 326C${x + 18} 330 ${x + 30} 312 ${x + 24} 292C${x + 22} 280 ${x + 20} 270 ${x + 16} 262Z`, roux, k(3.5))
-      + F(`M${x - 27} 304C${x - 28} 322 ${x - 16} 327 ${x} 327C${x + 18} 327 ${x + 27} 318 ${x + 25} 302Q${x} 312 ${x - 27} 304Z`, creme, k(3)) + L(`M${x - 11} 326v-13M${x + 8} 327v-13`, '#b87a58', 2.5) + L(`M${x - 18} 278q16 8 34 0M${x - 22} 292q20 8 42 0`, raie, 5)).join('');
-    const etincelle = lueur('di-et', 38, 246, 60, 60, '#aef4ff', .9) + F('M38 214L43 236L62 224L50 243L72 248L49 252L60 272L42 258L36 280L32 257L12 268L26 250L10 240L30 239L22 220L36 234Z', '#fff6b0', `stroke="#ffb547" stroke-width="2" stroke-linejoin="round" opacity=".95"`) + rond(38, 247, 8, '#fff')
-      + L('M62 206l10-14M14 212l-4-12M70 276l10 10', '#fff6b0', 3.5);
-    return queue + corps + jabot + tete + etincelle + cable + crocs + moustaches + pattes;
+    const brins = [['#ff9440', 'M66 270C54 262 46 252 36 252'], ['#4fe39a', 'M66 272C52 274 46 268 34 272'], ['#fff3dc', 'M66 268C58 256 54 244 46 236']].map(([c, d]) => L(d, ENCRE, 7) + L(d, c, 4) + rond(+d.split(' ').at(-2), +d.split(' ').at(-1), 3.5, c, ct(1.5))).join('');
+    const cable = gaine('M30 262C12 272 14 298 30 314S60 342 56 372') + rond(30, 262, 6, '#2fb8d8', ct(2)) + brins
+      + gaine('M68 270C90 282 124 277 158 278C196 279 232 268 242 292C252 318 228 326 234 350S250 372 246 392');
+    /* les pattes avant, deux moufles posées par-dessus le câble */
+    const patte = (x) => F(`M${x - 22} 282C${x - 22} 266 ${x - 12} 260 ${x} 260C${x + 12} 260 ${x + 22} 266 ${x + 22} 282C${x + 28} 292 ${x + 31} 300 ${x + 29} 308C${x + 27} 321 ${x + 14} 326 ${x} 326C${x - 14} 326 ${x - 27} 321 ${x - 29} 308C${x - 31} 300 ${x - 28} 292 ${x - 22} 282Z`, roux, k())
+      + F(`M${x - 28} 299Q${x - 12} 291 ${x} 296Q${x + 12} 291 ${x + 28} 299Q${x + 31} 304 ${x + 29} 308C${x + 27} 321 ${x + 14} 326 ${x} 326C${x - 14} 326 ${x - 27} 321 ${x - 29} 308Q${x - 31} 304 ${x - 28} 299Z`, creme, k(3)) + L(`M${x - 10} 323q-2-6 0-11M${x + 10} 323q2-6 0-11`, '#d39b74', 2.8);
+    /* des étincelles de dessin animé, petites et rondes */
+    const etoile = (x, y, r, c) => F(`M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}Z`, c);
+    const etincelle = lueur('di-et', 38, 254, 46, 46, '#aef4ff', .75) + etoile(30, 230, 13, '#fff6b0') + etoile(16, 260, 8, '#ffd25e') + etoile(52, 214, 7, '#aef4ff');
+    return queue + corps + tete + moustaches + etincelle + cable + patte(106) + patte(210);
   }
   /* La vraie baie : châssis d'acier, lames, diodes, câblage. */
   function baie() {

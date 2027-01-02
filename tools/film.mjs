@@ -39,7 +39,9 @@ if (quoi === 'page') {
   await p.waitForTimeout(2500); await p.screenshot({ path: reste[0] || `/tmp/${id}-page.png` }); await b.close(); console.log(reste[0] || `/tmp/${id}-page.png`); process.exit(0);
 }
 
-const code = ['neon', 'scene', 'batiments', 'tableau', 'films'].map((f) => fs.readFileSync(`src/${f}.js`, 'utf8')).concat(typoJS(fs.readFileSync(`src/films/${id}.js`, 'utf8')), fs.readFileSync('src/video.js', 'utf8')), style = css();
+/* Les vignettes des cartes de fin, mises dans la page : elle n'a pas de dossier où les chercher. */
+const vignettes = Object.fromEntries((fs.existsSync('apercus') ? fs.readdirSync('apercus') : []).map((f) => [f.slice(0, -5), `data:image/webp;base64,${fs.readFileSync('apercus/' + f).toString('base64')}`]));
+const code = ['neon', 'scene', 'batiments', 'tableau', 'affiches', 'films'].map((f) => fs.readFileSync(`src/${f}.js`, 'utf8')).concat(typoJS(fs.readFileSync(`src/films/${id}.js`, 'utf8')), fs.readFileSync('src/video.js', 'utf8')), style = css();
 const erreurs = [];
 async function ouvre(forme) {
   const [W, H] = forme === 'portrait' ? [480, 720] : [960, 540];
@@ -47,6 +49,7 @@ async function ouvre(forme) {
   p.on('pageerror', (e) => erreurs.push(`${forme} : ${e.message}`)); p.on('console', (m) => m.type() === 'error' && erreurs.push(`${forme} : ${m.text()}`));
   await p.setContent(`<style>${style}\nbody{margin:0}#c{width:${W}px}.v-go,.v-barre,.v-credit,.v-msg{display:none!important}</style><div id="c"><div></div></div>`);
   for (const c of code) await p.addScriptTag({ content: c });
+  await p.evaluate((d) => { if (globalThis.AFFICHE) AFFICHE.url = (id) => d[id] || ''; }, vignettes);
   await p.evaluate(async (V) => { await document.fonts.ready; globalThis.v = VIDEO.monte(document.querySelector('#c>div'), V, { mur: SCENE.mur }); }, V);
   await p.waitForTimeout(300);
   return p;

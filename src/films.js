@@ -82,7 +82,14 @@ globalThis.FILM = (() => {
   /* Son nom sur une plaque. */
   const plaque = (nom, role, s = 19) => { const txt = role ? `${nom}, ${role}` : nom, l = txt.length * s * 0.52 + 24; return R(-l / 2, -s * 0.95, l, s * 1.5, '#1b0d38', `rx="9" stroke="#ffc83d" stroke-width="2"`) + T(0, s * 0.18, txt, { s, w: 700, f: '#ecdcf5', max: l - 14 }); };
   /* Un texte en néon. */
-  const neon = (x, y, txt, s, c, o = {}) => T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.3)}" stroke-linejoin="round" opacity=".28"` }) + T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.12)}" stroke-linejoin="round"` }) + T(x, y, txt, { ...o, s, f: '#fffdf6' });
+  /* Un grand titre lumineux. La lueur reste dehors : la lettre a sa couleur pleine et un contour sombre, pour se lire sur tout fond. */
+  const clair = (c) => {
+    const m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(c); if (!m) return '#fffdf6';
+    const h = m[1].length === 3 ? [...m[1]].map((x) => x + x).join('') : m[1], v = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16));
+    const l = (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255, q = l < 0.66 ? (0.66 - l) / (1 - l) : 0;
+    return '#' + v.map((x) => Math.round(x + (255 - x) * q).toString(16).padStart(2, '0')).join('');
+  };
+  const neon = (x, y, txt, s, c, o = {}) => T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.34)}" stroke-linejoin="round" opacity=".2"` }) + T(x, y, txt, { ...o, s, f: '#150a2c', p: `stroke="#150a2c" stroke-width="${n(s * 0.19)}" stroke-linejoin="round"` }) + T(x, y, txt, { ...o, s, f: clair(c) });
   /* Une étiquette arrondie, centrée. */
   const chip = (txt, c, s = 20, o = {}) => { const lignes = String(txt).split('|'), l = o.l || Math.max(...lignes.map((x) => x.length)) * s * 0.54 + 30, h = lignes.length * s * 1.18 + s * 0.7; return R(-l / 2, -h / 2, l, h, o.fond || '#160a30', `rx="${o.rx ?? Math.min(h / 2, 20)}" stroke="${c}" stroke-width="3"`) + T(0, -h / 2 + s * 1.28, txt, { s, f: o.f || '#fff', w: o.w || 750, max: l - 18 }); };
   /* Une bulle de dialogue : le bec en (0,0), le corps au-dessus. « cote » : g ou d. */
@@ -151,6 +158,52 @@ globalThis.FILM = (() => {
       }
       return scenes.get(i);
     }
+    /* Les cartes « Pour aller plus loin » portent la direction artistique de la leçon visée : sa vignette, prise dans son film (src/affiches.js),
+       et les couleurs de sa salle. Chaque film garde son décor, son titre et ses entrées : seules les cartes sont redessinées. */
+    function cartes(sc) {
+      const bloc = sc.c.blocs.find((b) => b.t === 'plusloin'), liens = [...sc.g.querySelectorAll('a[href^="#/m/"]')];
+      if (!bloc || !liens.length || !globalThis.AFFICHE) return;
+      const deplace = (e) => /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(e.getAttribute('transform') || '');
+      /* La boîte d'un élément dans le plan, entrées non comprises. */
+      const boite = (el) => { const b = el.getBBox(); let x = 0, y = 0; for (let e = el; e && e !== sc.g; e = e.parentNode) { const m = !e.dataset?.fx && deplace(e); if (m) { x += +m[1]; y += +m[2]; } } return { x: x + b.x, y: y + b.y, w: b.width, h: b.height }; };
+      const avant = liens.map(boite), haut = Math.min(...avant.map((b) => b.y)), bas = Math.max(...avant.map((b) => b.y + b.h)), nb = liens.length;
+      /* Ce que le film posait à côté de chacune de ses cartes, sur sa rangée (cadre de mise en valeur, voyant, place vide), ne tombe plus juste : il part. */
+      for (const g of sc.g.querySelectorAll('[data-fx]')) { if (!g.isConnected || g.closest('a') || g.querySelector('a')) continue; const b = boite(g), m = b.y + b.h / 2; if (b.h && m > haut - 10 && avant.some((c) => Math.abs(m - c.y - c.h / 2) < 26)) g.remove(); }
+      /* Une carte seule, et celles du téléphone, sont en rangée (image à gauche) ; sur grand écran, trois colonnes. */
+      const rangee = tel || nb === 1, ecart = tel ? 14 : 20, cw = tel ? 448 : nb === 1 ? 640 : Math.min(272, (W - 60 - (nb - 1) * ecart) / nb);
+      const ch = tel ? Math.max(112, Math.min(128, (bas - haut - (nb - 1) * ecart) / nb)) : nb === 1 ? 164 : Math.round((cw - 14) / 1.6) + 110;
+      const total = rangee ? nb * ch + (nb - 1) * ecart : ch, milieu = (haut + bas) / 2;
+      const y0 = tel ? Math.max(164, Math.min(milieu - total / 2, H - 150 - total)) : nb === 1 ? milieu - ch / 2 : Math.max(140, Math.min(milieu - ch / 2, 148));
+      const mesure = document.createElementNS(SVG, 'text'); mesure.setAttribute('font-weight', '800'); sc.g.append(mesure);
+      const coupe = (txt, s, large) => { mesure.setAttribute('font-size', s); const l = ['']; for (const mot of txt.split(' ')) { const essai = l.at(-1) ? `${l.at(-1)} ${mot}` : mot; mesure.textContent = essai; if (l.at(-1) && mesure.getComputedTextLength() > large) l.push(mot); else l[l.length - 1] = essai; } return l; };
+      liens.forEach((a, i) => {
+        const x = bloc.items.find((q) => `#/m/${q.vers}` === a.getAttribute('href')); if (!x) return;
+        const c = AFFICHE.couleurs(x.vers), id = `f-carte-${sc.c.i}-${i}`, o = clair(c.o);
+        const iw = rangee ? Math.round((ch - 14) * 1.6) : cw - 14, ih = rangee ? ch - 14 : Math.round(iw / 1.6);
+        const tx = rangee ? iw + 22 : cw / 2, large = rangee ? cw - iw - 34 : cw - 22;
+        let s = nb === 1 && !tel ? 27 : tel ? 22 : 21, titre = coupe(x.titre, s, large); while (titre.length > 3 && s > 15) titre = coupe(x.titre, --s, large);
+        const quoi = coupe(x.quoi || '', 14, large).slice(0, rangee ? 2 : 1), pas = s * 1.16, bloch = quoi.length * 17 + 6 + titre.length * pas;
+        const ty = rangee ? (ch - bloch) / 2 : ih + 7 + (ch - ih - 7 - bloch) / 2, ancre = rangee ? 'start' : 'middle';
+        const lignes = (l, y, h, taille, f, g) => l.map((t, j) => `<text x="${n(tx)}" y="${n(y + j * h + taille * 0.86)}" text-anchor="${ancre}" font-size="${taille}" font-weight="${g}" fill="${f}">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`).join('');
+        const dedans = `<defs><linearGradient id="${id}-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.m}"/><stop offset="1" stop-color="${c.h}"/></linearGradient><clipPath id="${id}-c"><rect x="7" y="7" width="${iw}" height="${ih}" rx="11"/></clipPath></defs>`
+          + R(4, 8, cw, ch, '#07030f', 'rx="17" opacity=".5"') + R(0, 0, cw, ch, `url(#${id}-f)`, 'rx="17"')
+          + `<image href="${AFFICHE.url(x.vers)}" x="7" y="7" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-c)"/>`
+          + R(7, 7, iw, ih, 'none', `rx="11" stroke="${c.o}" stroke-width="1.5" opacity=".7"`) + R(0, 0, cw, ch, 'none', `rx="17" stroke="${o}" stroke-width="3.5"`)
+          + lignes(quoi, ty, 17, 14, o, 700) + lignes(titre, ty + quoi.length * 17 + 6, pas, s, '#fffaf0', 800);
+        /* La carte se centre là où le film entre la sienne : son entrée se fait sur place. */
+        const cx = rangee ? W / 2 : W / 2 + (i - (nb - 1) / 2) * (cw + ecart), cy = rangee ? y0 + i * (ch + ecart) + ch / 2 : y0 + ch / 2;
+        let porte = a.parentNode; while (porte !== sc.g && (porte.dataset?.fx || !deplace(porte))) porte = porte.parentNode;
+        const seule = porte !== sc.g && porte.querySelectorAll('a').length === 1, b = boite(a);
+        let ox = cx, oy = cy;
+        if (seule) { const m = deplace(porte); porte.setAttribute('transform', `translate(${n(+m[1] + cx - (b.x + b.w / 2))} ${n(+m[2] + cy - (b.y + b.h / 2))})`); const k = a.getBBox(); ox = k.x + k.width / 2; oy = k.y + k.height / 2; }
+        else { const k = a.getBBox(); ox = k.x + k.width / 2 + cx - b.x - b.w / 2; oy = k.y + k.height / 2 + cy - b.y - b.h / 2; }
+        a.innerHTML = `<g transform="translate(${n(ox - cw / 2)} ${n(oy - ch / 2)})">${dedans}</g>`;
+        /* La carte passe devant les accessoires du film, qui gardent leur place. */
+        let tete = a; while (tete.parentNode !== sc.g) tete = tete.parentNode;
+        if (tete.querySelectorAll('a').length <= 1) sc.g.append(tete);
+      });
+      mesure.remove();
+    }
     /* Un plan ne s'ouvre pas sur un écran vide : si tout y attend son mot, la première image entre dès l'ouverture. */
     function ouvreSur(sc) {
       const debut = sc.c.t0 + 0.25, R = svg.getBoundingClientRect(), e = R.width / W || 1, L = [];
@@ -171,7 +224,7 @@ globalThis.FILM = (() => {
     }
     function joue(sc, t) {
       if (sc.neuve) {
-        Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g);
+        cartes(sc); Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g);
         /* Les pièces que le plan déplace lui-même sont d'abord mises à leur place de l'ouverture. */
         try { sc.s.tick?.(sc.c.t0 + 0.25, sc.$, sc.c); } catch { /* signalé plus bas */ }
         ouvreSur(sc);
