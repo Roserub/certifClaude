@@ -1,45 +1,52 @@
 (() => {
   const { ciel, sol, gauche, droite, haut, des, rond, lueur, R, F, L, G, T, fois, etoiles, ENCRE } = DKIT;
   const deg = (id, st, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${st.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a ?? 1}"/>`).join('')}</linearGradient>`;
-  const DEFS = '<defs>' + deg('ho-or', [[0, '#fff6c4'], [0.3, '#ffcb45'], [0.72, '#c07f17'], [1, '#7a4a0c']]) + deg('ho-bl', [[0, '#5f92f0'], [1, '#1c2c74']]) + deg('ho-rg', [[0, '#f0657a'], [1, '#761636']]) + deg('ho-p1', [[0, '#e9b08a'], [1, '#a0603f']]) + deg('ho-p2', [[0, '#b57c5c'], [1, '#6a3c28']]) + deg('ho-bois', [[0, '#c98b52'], [1, '#6d3c20']]) + deg('ho-pg', [[0, '#fffaf0'], [1, '#d6c3bd']]) + deg('ho-cuir', [[0, '#35b3a2'], [1, '#0f4a48']], 1, 1) + deg('ho-cone', [[0, '#fff0cc', 0.22], [1, '#fff0cc', 0]]) + deg('ho-metal', [[0, '#d9d6f2'], [1, '#55508c']], 1, 0) + '</defs>';
-  /* Le signe du bâtiment : la poignée de main entre une manchette crème et une manchette cyan, sous trois étoiles. */
-  const etoile = (x, y, r) => F('M' + fois(10, (i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.44 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)} `; }) + 'Z', '#ffef5a', `stroke="${ENCRE}" stroke-width="3"`);
-  const panneau = (x, f, t) => R(x, 305, 170, 148, f, `rx="8" stroke="${ENCRE}" stroke-width="8"`) + R(x + 14, 319, 142, 120, 'none', `stroke="${t}" stroke-width="9"`);
-  function poignee() {
-    const oct = 'M272 322L360 298L448 286L555 322V428L498 462L366 485L272 428Z';
-    return lueur('ho-le', 413, 375, 320, 190, '#ffc98a', 0.4) + panneau(108, '#fff0b8', '#c98a3a') + panneau(548, '#7ef2f6', '#1c7f99')
-      + F(oct, '#7a3a58', 'transform="translate(32 20)"') + F(oct, '#f7b08a', `stroke="${ENCRE}" stroke-width="22" stroke-linejoin="round"`) + L(oct, '#fff4c8', 11)
-      + L('M357 306L412 372L470 350', ENCRE, 13) + L('M434 406L400 468M472 406L438 468M510 406L476 468', ENCRE, 13)
-      + etoile(315, 232, 30) + etoile(413, 190, 31) + etoile(511, 232, 30);
+  const bord = (w = 3) => `stroke="${ENCRE}" stroke-width="${w}" stroke-linejoin="round"`;
+  const DEFS = '<defs>' + deg('ho-or', [[0, '#fff6c4'], [0.3, '#ffcb45'], [0.72, '#c07f17'], [1, '#7a4a0c']]) + deg('ho-bl', [[0, '#5f92f0'], [1, '#1c2c74']]) + deg('ho-rg', [[0, '#f0657a'], [1, '#761636']]) + deg('ho-p1', [[0, '#f2bd96'], [0.6, '#dc9a72'], [1, '#a8633f']]) + deg('ho-p2', [[0, '#b87e58'], [0.6, '#93593a'], [1, '#5c3220']]) + deg('ho-bois', [[0, '#c98b52'], [1, '#6d3c20']]) + deg('ho-pg', [[0, '#fffaf0'], [1, '#d6c3bd']]) + deg('ho-cuir', [[0, '#35b3a2'], [1, '#0f4a48']], 1, 1) + deg('ho-cone', [[0, '#fff0cc', 0.22], [1, '#fff0cc', 0]]) + deg('ho-metal', [[0, '#d9d6f2'], [1, '#55508c']], 1, 0) + deg('ho-alu', [[0, '#5b6782'], [0.22, '#f4f9ff'], [0.45, '#b7c3d8'], [0.75, '#6f7c99'], [1, '#a9b6cf']], 1, 0) + deg('ho-rouge', [[0, '#7a1430'], [0.25, '#ff6a6a'], [0.6, '#d22f48'], [1, '#701028']], 1, 0) + deg('ho-creme', [[0, '#fffbe2'], [1, '#c9a878']]) + deg('ho-cyan', [[0, '#8ff2fa'], [1, '#1f8ea8']]) + '<linearGradient id="ho-fg" gradientUnits="userSpaceOnUse" x1="-282" y1="0" x2="-206" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="ho-fondu" maskUnits="userSpaceOnUse" x="-340" y="-220" width="480" height="440"><rect x="-340" y="-220" width="480" height="440" fill="url(#ho-fg)"/></mask>' + '</defs>';
+  /* Le passage du témoin, en gros plan : la main qui donne (en bas) et celle qui reçoit (en haut), la même main en miroir.
+     Repère d'une main : le témoin est l'axe x = 0, le bras arrive de la gauche ; le tout est ensuite penché de 35°. */
+  const BRAS = 'M-118 -38C-160 -46 -200 -66 -246 -66C-260 -66 -272 -62 -282 -58L-282 58C-260 66 -232 68 -196 60C-162 52 -140 44 -112 46Z';
+  const PAUME = 'M-124 -36C-100 -48 -74 -66 -40 -72Q-16 -72 -14 -54L-16 52Q-18 72 -40 70C-66 68 -92 50 -116 46Z';
+  /* un doigt : de la jointure (x -34) au bout replié derrière le témoin */
+  const doigt = (y, h, x1) => `M-36 ${y}C-12 ${y - 4} 12 ${y - 1} ${x1 - 16} ${y + 1}C${x1 + 3} ${y + 3} ${x1 + 5} ${y + h - 5} ${x1 - 13} ${y + h - 1}C8 ${y + h + 2} -14 ${y + h} -36 ${y + h}Z`;
+  const DOIGTS = [[-68, 35, 43], [-33, 36, 49], [3, 34, 45], [37, 31, 34]];
+  const POUCE = 'M-108 -30C-92 -62 -66 -84 -34 -94C-14 -101 8 -101 20 -90C31 -78 22 -64 8 -66C-10 -69 -22 -66 -36 -56C-52 -46 -62 -30 -78 -20Z';
+  function main(p, manche) {
+    const peau = `url(#ho-${p})`, ombre = p === 'p1' ? '#8a4a30' : '#3f2014', clair = p === 'p1' ? '#ffd9bd' : '#d39a74';
+    const tout = [BRAS, PAUME, POUCE, ...DOIGTS.map((d) => doigt(...d))];
+    let s = tout.map((d) => L(d, ENCRE, 7)).join('') + F(BRAS, peau) + F(PAUME, peau);
+    /* le muscle de l'avant-bras et le tendon du poignet */
+    s += L('M-262 -44C-224 -46 -180 -30 -128 -24', clair, 7, 'opacity=".45"') + L('M-268 40C-224 50 -180 36 -120 32', ombre, 10, 'opacity=".35"') + L('M-118 -6Q-80 -14 -42 -34M-116 8Q-82 6 -40 2M-116 20Q-84 24 -44 36', clair, 3, 'opacity=".35"');
+    DOIGTS.forEach(([y, h, x1]) => {
+      s += F(doigt(y, h, x1), peau) + L(`M-34 ${y + h - 1}C-12 ${y + h + 1} 8 ${y + h + 1} ${x1 - 14} ${y + h - 2}`, ombre, 3) + L(`M-24 ${y + 8}C-6 ${y + 5} 10 ${y + 7} ${x1 - 16} ${y + 9}`, clair, 5, 'opacity=".5"')
+        + L(`M6 ${y + 5}q6 ${h / 2 - 5} 1 ${h - 11}M11 ${y + 9}q4 ${h / 2 - 9} 1 ${h - 18}`, ombre, 1.6, 'opacity=".75"') + L(`M-38 ${y + 7}q7 ${h / 2 - 7} 0 ${h - 14}`, clair, 3, 'opacity=".4"') + L(`M-47 ${y + 7}q-6 ${h / 2 - 7} 0 ${h - 14}`, ombre, 1.8, 'opacity=".55"');
+    });
+    /* le pouce passe par-dessus, son ongle */
+    s += L('M-76 -18C-62 -30 -52 -46 -34 -55', ombre, 9, 'opacity=".4"') + F(POUCE, peau) + L(POUCE.slice(0, POUCE.indexOf('C8 -66') > 0 ? POUCE.indexOf('C8 -66') : POUCE.length), ENCRE, 3) + L('M8 -66C-10 -69 -22 -66 -36 -56C-52 -46 -62 -30 -78 -20', ombre, 3)
+      + L('M-94 -46C-76 -70 -50 -86 -24 -91', clair, 6, 'opacity=".5"') + L('M-40 -88q10 12 8 24', ombre, 1.8, 'opacity=".7"') + F('M-6 -93C6 -96 18 -91 20 -84C21 -78 12 -77 2 -79C-8 -81 -14 -90 -6 -93Z', p === 'p1' ? '#f3bfae' : '#b9796a', `stroke="${ombre}" stroke-width="1.8"`) + L('M-2 -90q8-2 14 3', '#fff', 2.4, 'opacity=".7"');
+    return s + manche;
   }
-  const embleme = (x, y, k) => G(x - 413 * k, y - 375 * k, poignee(), k);
-  /* Le relais : le coureur crème donne, le coureur cyan reçoit ; les deux tiennent le témoin ; on court vers la droite. */
-  const membre = (d, c, w) => L(d, ENCRE, w + 8) + L(d, c, w);
-  function coureurs() {
-    const peau1 = '#e9ac84', peau2 = '#9a6244';
-    const tete = (x, y, p, cheveux, bandeau) => rond(x, y, 31, p, `stroke="${ENCRE}" stroke-width="4"`) + F(`M${x - 31} ${y - 2}Q${x - 34} ${y - 40} ${x + 4} ${y - 34}Q${x + 30} ${y - 30} ${x + 29} ${y - 10}Q${x} ${y - 22} ${x - 18} ${y - 8}L${x - 22} ${y + 12}Z`, cheveux, `stroke="${ENCRE}" stroke-width="3"`) + L(`M${x - 27} ${y - 15}Q${x} ${y - 28} ${x + 28} ${y - 13}`, bandeau, 7) + rond(x + 15, y - 2, 4, ENCRE) + L(`M${x + 11} ${y + 14}q8 5 15-1`, ENCRE, 3);
-    const chaussure = (x, y, a, c) => G(x, y, F('M-14-12H8Q30-8 32 8H-14Z', c, `stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round"`) + L('M-12 9H30', '#fff', 4), 1, a);
-    /* la piste sous leurs pieds, ses chevrons vers l'avant */
-    let s = R(-2, 652, 402, 38, '#b9503d', `rx="8" stroke="${ENCRE}" stroke-width="4"`) + L('M6 661H392', '#fff3dc', 3) + fois(4, (i) => L(`M${84 + i * 66} 669l14 8l-14 8`, '#ffc23d', 6));
-    /* les traînées de vitesse */
-    s += L('M2 420H48M0 462H30M4 505H42', '#fff3dc', 5, 'opacity=".65"');
-    /* le donneur */
-    s += membre('M108 432L70 447L48 486', peau1, 18) + membre('M86 526L55 578L14 556', peau1, 24) + chaussure(12, 552, 55, '#fff0b8');
-    s += membre('M90 524L134 564L120 634', peau1, 24) + chaussure(120, 640, 0, '#fff0b8');
-    s += membre('M114 428L88 514', '#fff0b8', 48) + membre('M92 500L84 530', '#d8683f', 44) + tete(132, 380, peau1, '#7a3418', '#ff8a4c');
-    /* le receveur, devant, le bras tendu en arrière */
-    s += membre('M312 432L348 456L378 420', peau2, 18) + membre('M286 526L258 590L214 620', peau2, 24) + chaussure(210, 624, 28, '#7ef2f6');
-    s += membre('M290 524L338 566L330 634', peau2, 24) + chaussure(330, 640, 0, '#7ef2f6');
-    s += membre('M312 428L288 514', '#5fe3ee', 48) + membre('M292 500L284 530', '#1c5f8f', 44) + tete(332, 380, peau2, '#1d1020', '#7ef2f6');
-    /* les deux bras qui se rejoignent, le témoin, puis les deux poings par-dessus */
-    s += membre('M118 432L142 472L178 448', peau1, 19) + membre('M306 432L274 472L240 448', peau2, 19) + membre('M116 430L130 448', '#fff0b8', 26) + membre('M308 430L294 448', '#5fe3ee', 26);
-    s += lueur('ho-tm', 209, 440, 95, 70, '#ffe27a', 0.75) + R(150, 427, 122, 27, 'url(#ho-or)', `rx="13" stroke="${ENCRE}" stroke-width="4"`) + R(162, 432, 98, 5, '#fff', 'rx="2" opacity=".7"');
-    for (const [x, p] of [[180, peau1], [238, peau2]]) s += R(x - 17, 420, 34, 40, p, `rx="13" stroke="${ENCRE}" stroke-width="4"`) + L(`M${x - 13} 431h24M${x - 13} 441h24M${x - 13} 451h22`, ENCRE, 2.5);
+  const manche = (c, f, lis) => { const d = 'M-206 -68C-236 -74 -276 -72 -306 -66L-306 66C-270 74 -238 74 -204 66Q-190 0 -206 -68Z'; return F(d, `url(#${c})`, bord(3.5)) + F('M-206 -68Q-190 0 -204 66L-224 69Q-210 0 -226 -70Z', f, bord(2.5)) + L('M-272 -40Q-262 -30 -234 -40M-268 30Q-262 18 -232 26', lis, 3, 'opacity=".55"'); };
+  function temoin() {
+    let s = R(-27, -232, 54, 464, 'url(#ho-alu)', `rx="12" ${bord(3.5)}`);
+    for (const [y, h, f] of [[-214, 30, 'url(#ho-rouge)'], [-22, 44, 'url(#ho-rouge)'], [184, 30, 'url(#ho-rouge)']]) s += R(-27, y, 54, h, f, `stroke="${ENCRE}" stroke-width="2"`);
+    return s + `<ellipse cy="-232" rx="27" ry="9" fill="#e8f0f8" stroke="${ENCRE}" stroke-width="3"/><ellipse cy="-232" rx="19" ry="5" fill="#2a3346"/>` + R(-15, -222, 7, 440, '#fff', 'rx="3" opacity=".75"') + R(12, -222, 3, 440, '#fff', 'opacity=".35"');
+  }
+  function relais() {
+    const bas = G(0, 98, main('p1', manche('ho-creme', '#e8753f', '#8a5a30')));
+    const hautM = `<g transform="translate(0 -104) scale(-1 1)">${main('p2', manche('ho-cyan', '#1d5f8f', '#0c3a5a'))}</g>`;
+    return `<g transform="translate(188 342) rotate(-35) scale(.91)">${temoin()}<g mask="url(#ho-fondu)">${bas}</g><g transform="scale(-1 1)"><g mask="url(#ho-fondu)"><g transform="scale(-1 1)">${hautM}</g></g></g></g>`;
+  }
+  /* Le mât de projecteurs, loin derrière. */
+  function mat(x, k, t = 86) {
+    let s = F(`M${x - 190 * k} 640L${x - 14} ${t + 20}H${x + 14}L${x - 40 * k} 640Z`, 'url(#ho-cone)') + R(x - 5, t + 24, 10, 616 - t, '#121a48') + L(`M${x - 5} ${t + 60}` + 'l10 40l-10 40'.repeat(t > 200 ? 3 : 5), '#2c3878', 2);
+    s += lueur(`ho-m${x}`, x, t, 130, 80, '#fff2cc', 0.5) + R(x - 56, t - 28, 112, 58, '#151d4e', 'rx="6" stroke="#3a4690" stroke-width="2"');
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) s += rond(x - 39 + i * 26, t - 12 + j * 27, 9, '#fff6da') + rond(x - 39 + i * 26, t - 12 + j * 27, 14, '#fff2cc', 'opacity=".22"');
     return s;
   }
   function runbook() {
     const h = des(12);
-    let s = `<ellipse cx="190" cy="652" rx="200" ry="20" fill="#16050c" opacity=".55"/>`;
+    let s = `<ellipse cx="190" cy="652" rx="180" ry="20" fill="#16050c" opacity=".55"/>`;
     /* le banc de touche */
     s += R(26, 560, 20, 92, 'url(#ho-metal)') + R(320, 560, 20, 92, 'url(#ho-metal)') + F('M6 540H356L372 566H20z', 'url(#ho-bois)', `stroke="${ENCRE}" stroke-width="3"`) + R(20, 566, 352, 18, '#5c3018', `stroke="${ENCRE}" stroke-width="3"`);
     /* le classeur ouvert, appuyé */
@@ -52,22 +59,28 @@
     s += R(228, 484, 130, 66, 'url(#ho-bl)', `rx="12" stroke="${ENCRE}" stroke-width="4"`) + R(240, 494, 106, 40, '#090717', 'rx="6"') + T(293, 525, '03:00', 30, '#ffb547', 'font-family="monospace"') + R(250, 476, 26, 8, '#8b82d0', 'rx="3"');
     return s;
   }
+  /* Les gradins pleins, puis la piste rouge à couloirs. */
   function piste() {
-    let s = '';
-    const y0 = 60;
-    s += F(`M0 ${y0}H1600V260H0z`, 'url(#ho-sol)') + L(`M0 ${y0}H1600`, '#ffe6c8', 4);
-    [98, 148, 214].forEach((y, i) => { s += L(`M0 ${y}H1600`, '#fff3dc', 3 + i, 'opacity=".7"'); });
+    const h = des(41), COUL = ['#ffd98a', '#9fdcff', '#ff9fc0', '#fff1dc', '#8d86d0'];
+    let s = R(0, 6, 1600, 104, '#221c52') + R(0, 2, 1600, 6, '#6a63a8');
+    /* un chemin par couleur et par rang : la foule reste du fond */
+    for (let r = 0; r < 5; r++) {
+      const y = 18 + r * 18, tetes = COUL.map(() => '');
+      s += R(0, y + 8, 1600, 5, '#3c347a');
+      for (let x = (r % 2) * 9 + 6; x < 1600; x += 18) if (h() > 0.22) tetes[Math.floor(h() * 5)] += `M${x - 3.4} ${y - 1}a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0zM${x - 6} ${y + 8}q6-11 12 0z`;
+      s += tetes.map((d, i) => F(d, COUL[i], 'opacity=".45"')).join('');
+    }
+    for (let x = 100; x < 1600; x += 200) s += L(`M${x} 8v102`, '#15103a', 12);
+    s += R(0, 104, 1600, 12, '#141038') + F('M0 116H1600V260H0z', 'url(#ho-sol)') + L('M0 116H1600', '#ffe6c8', 4);
+    [140, 172, 214].forEach((y, i) => { s += L(`M0 ${y}H1600`, '#fff3dc', 3 + i, 'opacity=".7"'); });
     return `<defs>${deg('ho-sol', [[0, '#b9503d'], [1, '#6a2232']])}</defs>` + s;
   }
   function art() {
-    const h = des(63);
-    return ciel(DEFS + etoiles(des(5), 70, 330) + lueur('ho-lune', 800, 640, 800, 260, '#ff9a7a', 0.28))
+        return ciel(DEFS + etoiles(des(5), 70, 330) + mat(270, -0.5, 340) + mat(1425, 0.8))
       + sol(DEFS + piste())
       + gauche(DEFS + runbook())
-      + droite(DEFS + `<g class="k">${embleme(200, 262, 0.57) + coureurs()}</g>`)
-      + haut(DEFS + embleme(195, 72, 0.32) + G(91, -67, coureurs(), 0.52));
+      + droite(DEFS + lueur('ho-halo', 200, 340, 190, 250, '#ffe2b0', 0.22) + `<g class="k">${relais()}</g>`)
+      + haut(DEFS + G(88, -28, relais(), 0.54));
   }
-  /* Les gradins sont peints dans le fond : ils touchent la piste quelle que soit la hauteur de page. */
-  const foule = (c, x, y, p, q) => `radial-gradient(circle at ${x}px ${y}px,${c} 0 2px,transparent 2.6px) left bottom 200px/${p}px ${q}px repeat-x`;
-  DECORS.handoff = { ...DECORS.handoff, art, fond: `${foule('#ffd98a', 11, 20, 67, 96)},${foule('#9fdcff', 31, 47, 89, 96)},${foule('#ff9fc0', 53, 74, 113, 96)},linear-gradient(transparent calc(100% - 320px),#7a73b8 0 calc(100% - 313px),transparent 0),repeating-linear-gradient(#3a2f6c 0 22px,#2a2258 22px 28px) left bottom 200px/100% 112px no-repeat,linear-gradient(#0d1540,#272766 45%,#6c3f70 calc(100% - 340px),#c47e62 calc(100% - 312px),#3a1a2c)` };
+  DECORS.handoff = { ...DECORS.handoff, art, fond: 'linear-gradient(#0a1238,#232566 45%,#5a3a70 calc(100% - 300px),#b87262 calc(100% - 250px),#3a1a2c)' };
 })();

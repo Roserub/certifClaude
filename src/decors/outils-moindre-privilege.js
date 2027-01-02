@@ -25,18 +25,47 @@
       + [80, 360].map((y) => R(22, y, 16, 46, 'url(#om-laiton)', `rx="4" ${K}`)).join('') + R(130, 442, 120, 16, 'url(#om-laiton)', `rx="4" ${K}`);
     return s;
   }
-  /* Le signe du bâtiment : la grande clé d'or à l'étoile, posée sur son socle. La seule clé remise (le crochet vide en face). */
-  const grandeCle = (p = 'om-') => {
-    const or = `url(#${p}or)`, E = `stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round"`, N = 'stroke="#fff3b0" stroke-width="3"';
-    const etoile = 'M200 238L215 274 254 277 224 303 233 341 200 320 167 341 176 303 146 277 185 274Z';
-    return `<defs>${lg('or', ['#ffc94a', '#ffe84a', '#ffc04a']).replace('om-or', p + 'or')}</defs>` + lueur(p + 'gk', 200, 300, 200, 190, '#ffd75e', 0.5)
-      + rond(228, 302, 132, '#7a3a55', E) + rond(200, 284, 132, or, E) + rond(200, 284, 124, 'none', N)
-      + rond(200, 292, 84, '#8f6fd0', E) + rond(200, 292, 73, 'none', 'stroke="#ff9cf8" stroke-width="7"') + F(etoile, '#fffbe6', E)
-      + R(168, 412, 64, 240, or, E) + R(174, 416, 6, 232, '#fff3b0', 'opacity=".7"')
-      + fois(6, (i) => R(186, 428 + i * 36, 28, 27, '#fff6c0', `rx="3" stroke="#3a1d14" stroke-width="5"`))
-      + [[516, 98], [566, 68], [616, 98]].map(([y, l]) => R(232, y, l, 36, or, `rx="5" ${E}`) + R(238, y + 5, l - 12, 4, '#fff3b0', 'opacity=".7"')).join('')
-      + L('M170 434Q112 452 106 500', '#e9dcc0', 3) + G(100, 502, F('M-22 0L0-14 22 0V56H-22Z', '#f3e8c8', K) + rond(0, 0, 4, ENCRE) + T(0, 40, '1', 32, '#3a1d14'), 1, 12)
-      + '<ellipse cx="200" cy="688" rx="170" ry="10" fill="#04100c" opacity=".6"/>' + R(108, 646, 184, 22, 'url(#om-drap)', `rx="8" ${E}`) + R(80, 664, 240, 24, 'url(#om-boisv)', `rx="6" ${E}`);
+  /* La grande clé de laiton ancien, ciselée, pendue à son crochet : la seule remise (le crochet vide en face). */
+  const grandeCle = (p) => {
+    const E = 'stroke="#2c1a08" stroke-width="3" stroke-linejoin="round"';
+    /* En coordonnées du calque : les traits droits de l'anneau gardent leur laiton. */
+    const g = (id, c, x1, x2) => `<linearGradient id="${p}gk${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="0" x2="${x2}" y2="0">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+    const vol = `url(#${p}gkv)`, fut = `url(#${p}gkf)`;
+    /* Un fil de laiton : contour sombre, corps, arête éclairée. */
+    const fil = (d, e) => L(d, '#2c1a08', e + 6) + L(d, vol, e) + `<g transform="translate(-1.5 -1.5)">${L(d, '#ffedb4', Math.max(1.5, e * 0.18), 'opacity=".75"')}</g>`;
+    const cercle = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
+    const moulure = (y, w, h) => R(200 - w / 2, y, w, h, fut, `rx="${h / 2}" ${E}`) + R(200 - w / 2 + 6, y + 2.5, w * 0.36, 2.5, '#fff0bd', 'opacity=".7"');
+    const panneton = 'M214 452H300Q308 452 308 460V476H276V492H308V506H292V520H308V540Q308 548 300 548H214Z';
+    /* L'anneau : trois lobes, volutes et fleuron. Les barres passent sous la plume des lobes. */
+    const anneau = (f) => [[200, 142, 40], [146, 214, 40], [254, 214, 40]].map(([x, y, r]) => f(cercle(x, y, r), 17)).join('') + f('M200 278C150 268 134 232 166 200C176 184 182 174 176 166', 15) + f('M200 278C250 268 266 232 234 200C224 184 218 174 224 166', 15);
+    const volutes = ['M200 258C180 246 172 222 188 214C200 208 208 222 198 228', 'M200 258C220 246 228 222 212 214C200 208 192 222 202 228', 'M200 184V262', 'M200 158C186 146 188 130 200 118C212 130 214 146 200 158Z', 'M146 196C132 208 134 228 150 230C162 231 164 214 152 214', 'M254 196C268 208 266 228 250 230C238 231 236 214 248 214'];
+    const forme = anneau(fil) + volutes.map((d) => fil(d, 7)).join('');
+    const ombreF = (d, e) => L(d, '#020a07', e + 6);
+    return `<defs>${g('v', ['#c99c48', '#f8dc90', '#c1903a', '#e3bb62', '#9a6c24'], 96, 312)}${g('f', ['#6a4614', '#c99a42', '#ffe7a4', '#b5832e', '#6e4814'], 172, 228)}${g('b', ['#b9742f', '#7a4418', '#3f200c'], 170, 230)}</defs>`
+      + lueur(p + 'gk', 210, 270, 190, 260, '#ffd98a', 0.34)
+      /* l'ombre sur le mur */
+      + `<g transform="translate(20 16)" opacity=".45">` + anneau(ombreF) + R(182, 276, 36, 290, '#020a07', 'rx="10"') + F(panneton, '#020a07') + '</g>'
+      /* la patère et son crochet de fer */
+      + rond(200, 44, 30, `url(#${p}gkb)`, E) + rond(200, 44, 20, 'none', 'stroke="#d8a064" stroke-width="2" opacity=".6"')
+      + L('M200 42V74Q200 92 216 88Q228 84 226 72', '#0c0f10', 13) + L('M200 42V74Q200 92 216 88Q228 84 226 72', '#6a767a', 6) + rond(200, 42, 8, '#8c989c', E)
+      + L('M200 82C178 92 184 112 200 112C216 112 222 94 204 84', '#4a1018', 9) + L('M200 82C178 92 184 112 200 112C216 112 222 94 204 84', '#b8333f', 4.5)
+      + forme + [[200, 142], [146, 214], [254, 214]].map(([x, y]) => rond(x, y, 11, vol, E) + rond(x - 3, y - 3, 3.5, '#fff0bd')).join('')
+      + [[200, 102], [106, 214], [294, 214]].map(([x, y]) => rond(x, y, 9, vol, E) + rond(x - 2.5, y - 2.5, 2.5, '#fff0bd')).join('')
+      /* la tige, ses bagues, son embout */
+      + R(183, 300, 34, 262, fut, E) + L('M192 324V430', '#fff0bd', 3, 'opacity=".7"')
+      + fois(6, (i) => L(`M185 ${344 + i * 13}Q200 ${356 + i * 13} 215 ${344 + i * 13}`, '#6e4814', 2.5))
+      + moulure(272, 62, 18) + moulure(290, 46, 12) + moulure(302, 54, 10) + moulure(426, 48, 10) + moulure(436, 58, 14)
+      + F(panneton, vol, E) + F('M224 462H296V466H224ZM224 534H296V538H224Z', '#5a3a10', 'opacity=".55"') + L('M220 456H298', '#fff0bd', 2.5, 'opacity=".8"')
+      + L('M232 500C232 478 262 478 262 494C262 508 244 508 244 496M262 500Q270 516 288 512', '#5a3a10', 2.5) + rond(232, 516, 4, '#5a3a10')
+      + moulure(556, 46, 14) + F('M188 570H212L206 582Q200 592 194 582Z', fut, E)
+      /* l'étiquette : un seul */
+      + L('M184 308Q128 330 112 368', '#e9dcc0', 3) + G(110, 372, F('M-27 4L0-14 27 4V72H-27Z', '#f3e8c8', E) + rond(0, 2, 4.500, '#2c1a08') + R(-19, 16, 38, 48, 'none', 'stroke="#b99a66" stroke-width="1.5"') + T(0, 54, '1', 40, '#3a1d14'), 1, 10);
+  };
+  /* La console sous la clé : plateau de bois, drap vert, une bougie. */
+  const console_ = (p) => { const E = 'stroke="#1c0c06" stroke-width="3"';
+    return '<ellipse cx="200" cy="688" rx="172" ry="10" fill="#04100c" opacity=".6"/>' + [82, 298].map((x) => F(`M${x} 636h20l-4 52h-12Z`, 'url(#om-boisv)', E)).join('')
+      + R(70, 632, 260, 24, 'url(#om-boisv)', `rx="4" ${E}`) + R(180, 639, 40, 9, 'url(#om-laiton)', 'rx="4"') + R(54, 618, 292, 18, 'url(#om-bois)', `rx="5" ${E}`) + R(60, 620, 280, 3, '#e8a86c', 'opacity=".6"')
+      + lueur(p + 'bg', 296, 558, 60, 66, '#ffd075', 0.65) + R(272, 608, 48, 11, 'url(#om-laiton)', `rx="5" ${E}`) + R(287, 570, 18, 40, '#f3e8c8', `rx="4" ${E}`) + F('M296 538Q308 556 296 568Q284 556 296 538Z', '#ffb43c') + F('M296 550Q301 559 296 566Q291 559 296 550Z', '#fff3c4');
   };
   /* À gauche : le panneau d'atelier, tous les contours, un seul outil laissé. */
   function panneau() {
@@ -53,9 +82,9 @@
     const css = '<style>.d-d{overflow:visible}</style>';
     return ciel(defs + css + pierres)
       + sol(lueur('om-l', 800, 170, 560, 130, '#ffd08a', 0.35) + R(0, 198, 1600, 62, '#12140e') + L('M0 199H1600', '#4a5a38', 2) )
-      + gauche(css + defs + `<g class="om-g">${G(89, 160, tableau(), 0.56)}${G(99, 326, panneau(), 0.55)}</g>`)
-      + droite(css + defs + `<g class="om-d">${grandeCle()}</g>`)
-      + haut(defs + G(83, -38, grandeCle('om-t-'), 0.48));
+      + gauche(css + defs + `<g class="om-g">${G(164, 160, tableau(), 0.56)}${G(174, 326, panneau(), 0.55)}</g>`)
+      + droite(css + defs + `<g class="om-d">${console_('om-')}${grandeCle('om-')}</g>`)
+      + haut(defs + G(111, 6, grandeCle('om-t-'), 0.46));
   }
   DECORS['outils-moindre-privilege'] = { ...DECORS['outils-moindre-privilege'], art, fond: 'linear-gradient(#091914,#16322a 46%,#2e4026 78%,#0f1810)' };
 })();

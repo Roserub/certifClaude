@@ -11,21 +11,78 @@
   const CSS = '<style>svg:has(>.ad-d){overflow:visible}.ad-po,.ad-tb{display:none}@media(max-width:700px){.ad-pc,.ad-nt{display:none}.ad-tb{display:inline}}</style>';
   const K_ = (c, s) => `<g class="ad-${c}">${s}</g>`;
 
-  const DEFS = () => `<defs>${lg('chene', ['#c88a4e', '#85502a', '#43220f'], 1, 1)}${lg('fil', ['#5c3016', '#a86c3a', '#6a3a1c'], 1, 0)}${lg('laiton', ['#ffeaa8', '#cf962f', '#6e4212'], 1, 1)}${lg('page', ['#fffaea', '#efdfb8'], 1, 0)}${lg('pageb', ['#e2cd9e', '#fffaea'], 1, 0)}${lg('cuir', ['#b0386a', '#6e1a48', '#3a0a28'], 1, 1)}${lg('cuirv', ['#6a54b8', '#2e2068'], 1, 1)}${lg('vert', ['#b8ffd9', '#2f9b6f', '#0d4a38'])}${lg('mur', ['#1f4a3c', '#0b2019'])}${rg('l', '#ffe2a0', .38)}</defs>`;
+  const DEFS = () => `<defs>${lg('cire', ['#ee5a58', '#b01c34', '#650a1c'], 1, 1)}${lg('soie', ['#7a5ac8', '#4a2e8c', '#281660'], 1, 0)}${lg('penne', ['#fffaf0', '#d8c8e8', '#9a84b8'], 1, 1)}${lg('verre', ['#8fb8d8', '#31507a', '#14203e'])}${lg('chene', ['#c88a4e', '#85502a', '#43220f'], 1, 1)}${lg('fil', ['#5c3016', '#a86c3a', '#6a3a1c'], 1, 0)}${lg('laiton', ['#ffeaa8', '#cf962f', '#6e4212'], 1, 1)}${lg('page', ['#fffaea', '#efdfb8'], 1, 0)}${lg('pageb', ['#e2cd9e', '#fffaea'], 1, 0)}${lg('cuir', ['#b0386a', '#6e1a48', '#3a0a28'], 1, 1)}${lg('cuirv', ['#6a54b8', '#2e2068'], 1, 1)}${lg('vert', ['#b8ffd9', '#2f9b6f', '#0d4a38'])}${lg('mur', ['#1f4a3c', '#0b2019'])}${rg('l', '#ffe2a0', .38)}</defs>`;
   const txt = (x, y, l, c = '#6f5c46', h = 6) => R(x, y, l, h, c, `rx="${h / 2}" opacity=".75"`);
   const coche = (x, y) => L(`M${x} ${y}l6 7 13-17`, '#1f8a5c', 5);
-  /* Le signe du bâtiment : le grand livre ouvert, pages jaune crème aux lignes courbes, marque-page rose, couverture rose corail. */
-  function registre() {
-    const g = 'M24 62Q112 34 200 88V358Q112 310 24 332z', d = 'M376 62Q288 34 200 88V358Q288 310 376 332z';
-    const lignes_ = [0, 1, 2, 3].map((i) => { const y = 106 + i * 44; return L(`M50 ${y}Q108 ${y - 12} 174 ${y + 24}M350 ${y}Q292 ${y - 12} 226 ${y + 24}`, '#3a2018', 8); }).join('') + L('M92 286q10-14 82 22M308 286q-10-14-82 22', '#3a2018', 8);
-    return F('M374 318l22 12v34l-22-10z', '#8a2c4c', K) + F('M8 316L200 356L392 316V358L200 400L8 358z', '#ff7096', K) + L('M12 352L200 392L388 352', '#ffa8c0', 5)
-      + F(g, '#fff6b8', K) + F(d, '#fff9c4', K) + lignes_ + L('M200 88V358', '#3a2018', 9)
-      + F('M262 56l44-7v150l-22-30-22 38z', '#ffa8e0', K) + L('M270 62v116', '#ffd4f0', 6);
+  /* Le cabinet de l'archiviste : le grand registre relié de cuir, ouvert à la page « ADR 019 », sur un lutrin de bois sculpté ; sceau de cire, marque-page, plume et encrier. */
+  const V = (d, f, p = '') => F(d, f, `stroke="${ENCRE}" stroke-width="2.5" stroke-linejoin="round" ${p}`);
+  /* Une ligne manuscrite : de petites boucles irrégulières, réparties en mots, qui suivent la courbure de la page. */
+  function plume(h, x0, x1, y, arc, c = '#4a2c1c') {
+    let d = '', x = x0;
+    const yy = (u) => y - arc * Math.sin(Math.PI * Math.min(1, Math.max(0, (u - x0) / (x1 - x0))));
+    while (x < x1 - 8) {
+      const l = Math.min(x1 - x, 9 + h() * 24); d += `M${x.toFixed(1)} ${yy(x).toFixed(1)}`;
+      for (let u = x; u < x + l - 3; u += 3.6) { const t = h(), m = t > 0.86 ? 7 : 2.4 + h() * 2; d += `Q${(u + 1.4).toFixed(1)} ${(yy(u) - m).toFixed(1)} ${(u + 2.2).toFixed(1)} ${(yy(u) - 0.6).toFixed(1)}T${(u + 3.6).toFixed(1)} ${yy(u + 3.6).toFixed(1)}`; }
+      x += l + 5;
+    }
+    return L(d, c, 1.15, 'opacity=".85"');
   }
-  /* Le lutrin de chêne et sa lampe de laiton. */
-  const lutrin = () => E(200, 636, 190, 17, '#04100b', 'opacity=".65"') + F('M166 400H234L246 590H154z', U('fil'), K) + R(188, 420, 8, 150, '#000', 'opacity=".25"') + F('M76 632q10-44 78-46h92q68 2 78 46z', U('chene'), K) + R(146, 576, 108, 18, U('laiton'), `rx="6" ${K}`) + R(150, 396, 100, 22, U('laiton'), `rx="6" ${K}`)
-    + F('M-6 388H406L396 422H4z', U('chene'), K) + L('M-2 391H402', '#f0bd80', 4) + registre()
-    + R(140, 446, 120, 40, U('laiton'), `rx="7" ${K}`) + T(200, 475, 'ADR 019', 25, '#2c1c10');
+  function registre() {
+    const h = des(77);
+    /* le cuir qui déborde, les tranches, les deux pages bombées */
+    let s = V('M12 130Q106 104 200 136Q294 104 388 130L397 386Q298 366 200 404Q102 366 3 386Z', U('cuir'))
+      + L('M19 138Q108 114 192 142M208 142Q292 114 381 138L389 378Q296 362 208 392M192 392Q104 362 11 378L19 138', '#e0a24c', 1.6, 'opacity=".8"')
+      + V('M22 358Q112 340 199 374V392Q112 358 14 376Z', '#d8c08c') + V('M378 358Q288 340 201 374V392Q288 358 386 376Z', '#c4a974')
+      + L('M19 363Q112 346 196 379M17 368Q112 351 195 385M16 372Q110 355 195 389M381 363Q288 346 204 379M383 368Q288 351 205 385M384 372Q290 355 205 389', '#8a6a3c', 1, 'opacity=".7"')
+      + V('M30 132Q120 104 200 142V374Q118 340 22 358Z', U('page')) + V('M370 132Q280 104 200 142V374Q282 340 378 358Z', U('pageb'))
+      + F('M186 134Q194 137 200 142V374Q192 370 186 368Z', '#5a3a14', 'opacity=".2"') + F('M214 134Q206 137 200 142V374Q208 370 214 368Z', '#5a3a14', 'opacity=".28"') + L('M200 142V374', '#7a5a30', 2.5);
+    /* page de gauche : le titre, le filet, la lettrine et le texte */
+    s += `<text x="110" y="163" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="27" font-weight="700" letter-spacing="1" fill="#3a1c10">ADR 019</text>`
+      + L('M54 173Q80 167 106 171M114 171Q140 167 166 172', '#8a5a2a', 1.4) + F('M110 167l5 5-5 5-5-5z', '#a8243c')
+      + R(42, 188, 25, 28, '#8a1c34', 'rx="2"') + R(45, 191, 19, 22, 'none', 'stroke="#e9c06a" stroke-width="1.2"') + `<text x="54.5" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="700" fill="#f6dc9a">C</text>`
+      + plume(h, 72, 180, 198, 5) + plume(h, 72, 180, 212, 5);
+    for (let i = 0; i < 9; i++) s += plume(h, 41 - i * 0.6, i % 4 === 3 ? 128 : 181, 229 + i * 13.6, 9 - i * 0.4);
+    /* page de droite : suite, puis signature et sceau */
+    for (let i = 0; i < 11; i++) s += plume(h, 219, i === 4 || i === 10 ? 300 : 359 + i * 0.6, 164 + i * 13.6 + (i > 4 ? 6 : 0), 9 - i * 0.3);
+    s += L('M224 336q14-16 20-5t-8 8q22 2 30-12q4-6 6 0t-3 9q12 0 20-9', '#2c1c5a', 1.8) + L('M222 347q40-6 76-3', '#8a5a2a', 1);
+    s += V('M322 322L308 366L319 361L325 372L336 332Z', '#8a1c34') + V('M336 322L352 362L341 359L336 370L322 332Z', '#a8243c')
+      + V('M331 296q9-2 14 6q10 1 9 12q6 8-2 14q-1 11-13 9q-7 8-16 1q-12 2-13-10q-9-6-2-15q-2-11 10-11q4-8 13-6z', U('cire'))
+      + C(331, 319, 14, 'none', 'stroke="#6a0c1c" stroke-width="2.5"') + L('M324 319l5 6 10-12', '#ffb4a8', 2.6) + L('M316 308q6-8 16-8', '#ffb4a8', 2, 'opacity=".8"');
+    /* marque-page de soie, coins et fermoirs de laiton */
+    s += V('M204 141Q214 130 226 128Q214 148 213 172L216 398L230 390L230 452L222 441L213 454L206 398Q204 260 204 141Z', U('soie')) + L('M209 396L218 440', '#d8c8ff', 1.4, 'opacity=".6"')
+      + V('M3 386L6 352Q22 356 22 364L36 380Q18 380 3 386Z', U('laiton')) + V('M397 386L394 352Q378 356 378 364L364 380Q382 380 397 386Z', U('laiton'))
+      + V('M12 130L11 154L24 140L40 123Q26 126 12 130Z', U('laiton')) + V('M388 130L389 154L376 140L360 123Q374 126 388 130Z', U('laiton'));
+    return s;
+  }
+  /* Le lutrin : tablette inclinée moulurée, balustre tourné et cannelé, consoles à volutes, patins sculptés. */
+  function lutrin() {
+    const console_ = V('M178 418C168 452 130 458 104 444C86 434 86 412 102 408C116 406 120 422 110 425C122 432 148 428 158 400H178Z', U('chene')) + L('M170 420C158 448 128 452 108 441', '#f0bd80', 2, 'opacity=".7"');
+    const pied = V('M182 604C150 606 112 626 76 652C54 662 44 676 58 686C70 694 90 690 92 678C100 664 140 646 184 648Z', U('chene'))
+      + L('M178 610C146 614 112 634 82 656', '#f0bd80', 2.5, 'opacity=".75"') + L('M72 668c-8 2-10 12-2 14s12-6 7-9', '#3a1c0c', 2.2);
+    return E(200, 686, 176, 13, '#030c08', 'opacity=".6"') + pied + `<g transform="matrix(-1 0 0 1 400 0)">${pied}</g>`
+      + V('M168 656Q200 672 232 656L236 682Q200 700 164 682Z', U('chene')) + R(160, 596, 80, 62, U('fil'), `rx="6" ${K}`)
+      + V('M174 418H226L222 444Q248 482 226 520Q212 542 214 566L232 596H168L186 566Q188 542 174 520Q152 482 178 444Z', U('fil'))
+      + L('M186 452Q170 486 188 516M200 450V522M214 452Q230 486 212 516', '#3a1c0c', 3, 'opacity=".75"') + L('M183 452Q167 486 185 514', '#f0bd80', 1.6, 'opacity=".7"')
+      + E(200, 444, 32, 7, U('chene'), K) + E(200, 522, 30, 7, U('chene'), K) + E(200, 566, 20, 6, U('chene'), K) + E(200, 596, 38, 8, U('chene'), K)
+      + console_ + `<g transform="matrix(-1 0 0 1 400 0)">${console_}</g>`
+      + R(150, 398, 100, 24, U('chene'), `rx="5" ${K}`) + L('M154 402H246', '#f0bd80', 2)
+      + registre()
+      /* la tablette qui porte le registre, sa moulure et sa rosace */
+      + V('M0 378Q100 360 200 394Q300 360 400 378L398 390Q300 374 200 408Q100 374 2 390Z', U('chene')) + L('M3 380Q100 363 200 397Q300 363 397 380', '#f6cd92', 2.5)
+      + V('M8 390Q102 376 200 408Q298 376 392 390L386 402Q298 392 200 422Q102 392 14 402Z', U('fil')) + L('M28 397Q100 389 172 408M372 397Q300 389 228 408', '#e0a868', 1.5, 'opacity=".7"')
+      + C(200, 414, 11, U('laiton'), K) + fois(6, (i) => C(200 + 5.5 * Math.cos(i * 1.047), 414 + 5.5 * Math.sin(i * 1.047), 2, '#6e4212'));
+  }
+  /* L'encrier de cristal et la plume, sur une tablette de console accrochée au balustre. */
+  function encrier() {
+    return L('M204 550Q280 576 322 524', ENCRE, 11) + L('M204 550Q280 576 322 524', U('laiton'), 6)
+      + V('M270 508H384L376 522H278Z', U('chene')) + L('M273 511H381', '#f6cd92', 2)
+      /* la plume d'oie */
+      + V('M322 486C320 452 332 408 358 374C372 356 386 350 391 352C392 368 388 392 374 416L382 418C370 438 356 452 340 462C334 470 329 478 326 487Z', U('penne'))
+      + L('M323 488Q336 420 389 354', '#a58d60', 2) + L('M334 452l18-10M340 430l24-10M348 410l24-12M357 392l20-12M330 444l-4-18M338 420l-1-20M348 398l3-18', '#b8a888', 1, 'opacity=".8"')
+      + V('M300 480H346L356 496Q358 508 346 508H300Q288 508 290 496Z', U('verre')) + R(312, 472, 22, 10, U('laiton'), `rx="2" ${K}`) + E(323, 472, 12, 3.5, '#14081c', K)
+      + L('M299 486Q295 494 298 501', '#fff', 2.5, 'opacity=".6"') + F('M296 498H350Q350 505 343 505H303Q296 505 296 498Z', '#180c30', 'opacity=".85"');
+  }
+  /* La lampe suspendue à sa chaîne de laiton. */
   const lampe = (x, y, k) => G(x, y, F('M-64 8L-130 170H130L64 8z', '#fff0b0', 'opacity=".09"') + L('M0-42V-460', '#6e4212', 6) + F('M-74 8Q-72-42 0-44T74 8z', U('vert'), K) + L('M-54-12Q-40-32-8-34', '#eafff3', 5, 'opacity=".7"') + R(-78, 5, 156, 9, U('laiton'), `rx="4" ${K}`) + E(0, 18, 62, 6, '#fff3bd') + C(0, -48, 8, U('laiton'), K), k);
   /* Le meuble des fiches : six tiroirs numérotés, un ouvert. */
   function meuble() {
@@ -40,12 +97,13 @@
     /* Le mur lambrissé de la salle d'archives. */
     const h = des(12), COUL = ['#7a3048', '#3c4c84', '#8c6a34', '#2f5c48'];
     const rayon = (x0, y, n) => { let s = '', x = x0; for (let i = 0; i < n; i++) { const l = 16 + h() * 14, t = 56 + h() * 30; s += R(x, y - t, l, t, COUL[Math.floor(h() * 4)], 'rx="2"') + R(x + 2, y - t + 12, l - 4, 4, '#e9cf8a'); x += l + 3; } return s + R(x0 - 10, y, x - x0 + 16, 11, '#6a4020'); };
-    const rayons = K_('nt', `<g opacity=".3">${rayon(20, 450, 10) + rayon(20, 570, 10) + rayon(1340, 330, 15) + rayon(1340, 450, 15) + rayon(1340, 570, 15)}</g>`);
+    const travee = (x, l, t) => R(x - 14, t + 14, l + 28, 646 - t, '#0a150f') + [t + 104, t + 204, t + 304].filter((y) => y < 660).map((y) => rayon(x, y, Math.floor(l / 27))).join('') + R(x - 24, t, l + 48, 20, '#6a4020', 'rx="3"') + R(x - 20, t + 14, 12, 646 - t, '#5a3418') + R(x + l + 8, t + 14, 12, 646 - t, '#5a3418');
+    const rayons = K_('nt', `<g opacity=".3">${travee(20, 300, 326) + travee(1270, 320, 326)}</g>`);
     const fond = rayons + E(1420, 340, 320, 330, U('l'));
     const parquet = R(-40, 180, 1680, 90, U('chene')) + R(-40, 178, 1680, 6, '#e0a868') + fois(18, (i) => L(`M${i * 96 - 20} 184L${800 + (i * 96 - 820) * 1.4} 262`, '#3a1c0c', 2.5, 'opacity=".28"'));
     return ciel(DEFS() + CSS + fond)
-      + sol(parquet) + gauche(K_('g', E(190, 450, 200, 240, U('l')) + G(44, 155, meuble(), .82))) + droite(K_('d', E(200, 300, 220, 320, U('l')) + lampe(200, -40, 1.25) + G(0, 38, lutrin())))
-      + haut(E(195, 140, 220, 170, U('l')) + G(91, -10, lutrin(), .52));
+      + sol(parquet) + gauche(K_('g', E(208, 450, 184, 240, U('l')) + G(74, 155, meuble(), .82))) + droite(K_('d', E(200, 270, 200, 250, U('l')) + lampe(200, 40, .9) + lutrin() + encrier()))
+      + haut(E(195, 140, 220, 170, U('l')) + G(91, 2, lampe(200, 40, .9) + lutrin() + encrier(), .43));
   }
 
   DECORS['adr'] = { ...DECORS['adr'], art, fond: 'linear-gradient(#081712,#10302a 46%,#2a3f2b 76%,#170f08)' };

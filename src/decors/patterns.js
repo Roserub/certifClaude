@@ -1,65 +1,79 @@
-/* Workflow, agent ou Skill : le poste d'aiguillage au crépuscule. Le plan de lignes du bâtiment, le panneau à voie tracée d'avance, le panneau où l'on choisit à chaque arrêt, la mallette Skill. */
+/* Workflow, agent ou Skill : le quai de métro, la nuit. La rame sort du tunnel ; au mur, le grand plan de lignes et son aiguillage (tout droit ou en boucle) ; sur le banc, la mallette Skill. */
 (() => {
-  const { ciel, sol, gauche, droite, haut, des, rond, lueur, R, F, L, G, T, fois } = DKIT;
+  const { ciel, sol, gauche, droite, haut, rond, lueur, R, F, L, G, T, fois } = DKIT;
   const lg = (id, s, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${s.map((c, i) => `<stop offset="${(i / (s.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-  const defs = `<defs>${lg('pa-email', ['#1d4a54', '#0b1f2c'])}${lg('pa-cadre', ['#ffe4a8', '#c48a3a', '#6a4418'], 1, 1)}${lg('pa-mat', ['#2a1830', '#9a6a72', '#2a1830'], 1, 0)}${lg('pa-loco', ['#e8644c', '#a8303c', '#5c1830'])}${lg('pa-vitre', ['#fff4c0', '#eaa040'])}${lg('pa-cuir', ['#c8743c', '#8a421e', '#4e2010'])}${lg('pa-acier', ['#e9dcd6', '#7a6a80', '#3a2c48'])}${lg('pa-boitier', ['#8a5cb4', '#9a74e0', '#c292ff'])}</defs>`;
-  const E = 'stroke="#140a1c" stroke-width="3" stroke-linejoin="round"';
-  const ombre = (x, y, rx, ry = 10) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#08030c" opacity=".55"/>`;
-  const AQ = '#5fe0d2', RO = '#ff7fae', JA = '#ffd166';
-  const voie = (d, c, e = 12) => L(d, '#140a1c', e + 7) + L(d, c, e) + L(d, '#fff', e / 5, 'opacity=".45"');
-  const gare = (x, y, n, r = 24) => rond(x, y, r, '#fff3dc', E) + T(x, y + r * 0.36, n, r, '#1a1030');
-  const tete = (x, y, a, c) => G(x, y, F('M-8-10L11 0-8 10Z', c, E), 1, a);
-  /* Un grand panneau émaillé sur son mât : 260 x 470, posé à (x,y). */
-  const panneau = (titre, c, corps) => ombre(206, 662, 120) + R(188, 500, 24, 158, 'url(#pa-mat)', E) + R(150, 644, 100, 20, 'url(#pa-cadre)', `rx="4" ${E}`)
-    + R(54, 124, 308, 440, '#0a0410', 'rx="26" opacity=".35"') + R(46, 112, 308, 440, 'url(#pa-cadre)', `rx="26" ${E}`) + R(58, 124, 284, 416, 'url(#pa-email)', `rx="16" ${E}`)
-    + R(74, 140, 252, 58, c, `rx="12" ${E}`) + T(200, 180, titre, 33, '#140a1c') + corps
-    + [[70, 133], [330, 133], [70, 531], [330, 531]].map(([x, y]) => rond(x, y, 4.5, '#4a2c0c')).join('') + F('M66 132h90L70 360Z', '#fff', 'opacity=".05"');
-  /* Workflow : la suite est écrite dans le code. */
-  const workflow = panneau('WORKFLOW', AQ, voie('M200 246V492', AQ, 16) + [0, 1, 2].map((i) => tete(200, 288 + i * 82, 90, '#fff3dc')).join('') + [1, 2, 3, 4].map((n) => gare(200, 246 + (n - 1) * 82, n, 25)).join('')
-    + T(112, 262, '{ }', 40, AQ) + T(290, 502, '✓', 40, AQ));
-  /* Agent : à chaque tour, Claude choisit la suite. */
-  const agent = panneau('AGENT', RO, voie('M200 364C200 270 110 220 90 262S130 356 200 364', RO) + voie('M200 364C296 360 344 280 308 252S214 280 200 364', JA) + voie('M200 364C296 378 340 470 298 494S204 450 200 364', AQ) + voie('M200 364C190 460 120 520 90 486S110 380 200 364', '#b79bff')
-    + tete(113, 235, -40, RO) + tete(318, 266, 128, JA) + tete(277, 500, 172, AQ) + tete(91, 473, -82, '#b79bff')
-    + rond(200, 364, 50, '#fff3dc', E) + fois(8, (i) => L('M200 344V322', '#e8643a', 10, `transform="rotate(${i * 45 + 10} 200 364)"`)) + rond(200, 364, 11, '#e8643a') + rond(272, 398, 17, '#fff3dc', E) + T(272, 406, '?', 26, '#1a1030'));
-  /* La mallette Skill : un savoir-faire rangé, que chaque patron peut prendre. */
-  const skill = (x, y, s = 1) => G(x, y, ombre(8, 78, 110) + L('M-38-54q0-34 38-34t38 34', '#140a1c', 18) + L('M-38-54q0-34 38-34t38 34', 'url(#pa-cuir)', 11)
-    + F('M-100-52l16-14h200L100-52Z', '#e59a5c', E) + F('M100-52l16-14V58L100 72Z', '#4e2010', E) + R(-100, -52, 200, 124, 'url(#pa-cuir)', `rx="10" ${E}`) + L('M-92-42H92M-92 62H92', '#f0bc84', 2, 'stroke-dasharray="7 6"')
-    + R(-70, -52, 16, 124, '#4e2010') + R(54, -52, 16, 124, '#4e2010') + R(-71, -8, 18, 22, 'url(#pa-cadre)', E) + R(53, -8, 18, 22, 'url(#pa-cadre)', E) + R(-43, -14, 86, 42, 'url(#pa-cadre)', `rx="7" ${E}`) + T(0, 17, 'SKILL', 25, '#2a1404'), s);
-  /* L'autorail, entier, sur sa voie. */
-  function loco() {
-    const bogie = (x) => R(x - 46, 184, 92, 16, '#241428', `rx="6" ${E}`) + [x - 26, x + 26].map((c) => rond(c, 200, 15, '#140a1c') + rond(c, 200, 10, 'url(#pa-acier)') + rond(c, 200, 3.5, '#140a1c')).join('');
-    return ombre(800, 217, 250, 8) + bogie(660) + bogie(930)
-      + F('M572 180V104q0-34 40-36H940q66 2 96 62l14 34q6 22-18 24H590q-18 0-18-8Z', 'url(#pa-loco)', E) + F('M590 68q14-16 40-16H920q30 0 46 20Z', 'url(#pa-acier)', E) + R(660, 40, 90, 14, '#3a2c48', `rx="5" ${E}`) + R(800, 40, 90, 14, '#3a2c48', `rx="5" ${E}`)
-      + fois(5, (i) => R(596 + i * 66, 88, 52, 42, 'url(#pa-vitre)', `rx="8" ${E}`) + L(`M${604 + i * 66} 124l20-28`, '#fff', 4, 'opacity=".55"')) + F('M934 88h20q36 6 52 42h-72Z', 'url(#pa-vitre)', E)
-      + R(572, 142, 466, 10, 'url(#pa-cadre)') + R(574, 158, 470, 4, '#ffe4a8', 'opacity=".7"') + L('M590 78H940', '#ffd0bc', 4, 'opacity=".6"') + rond(1030, 166, 9, '#fff2b8', E);
-  }
-  /* Le signe du bâtiment : le plan de lignes lumineux. */
+  const defs = `<defs>${lg('pa-cadre', ['#ffe4a8', '#c48a3a', '#6a4418'], 1, 1)}${lg('pa-email', ['#fbf6e8', '#e6ddc8'])}${lg('pa-caisse', ['#f0705a', '#b83440', '#621a32'])}${lg('pa-flanc', ['#4a1428', '#8a2838'], 1, 0)}${lg('pa-vitre', ['#0c1c2c', '#1e4050', '#d8a458'])}${lg('pa-cuir', ['#c8743c', '#8a421e', '#4e2010'])}${lg('pa-acier', ['#eef2f4', '#8a98a8', '#3a4458'])}${lg('pa-bois', ['#c08450', '#7a4626', '#44240f'])}${lg('pa-pierre', ['#8a9a9e', '#4c5c66', '#2a3640'])}${lg('pa-brique', ['#cfe0da', '#7f9a9a', '#3e5660'])}</defs>`;
+  const E = 'stroke="#10121c" stroke-width="3" stroke-linejoin="round"';
+  const fin = 'stroke="#10121c" stroke-width="2.5" stroke-linejoin="round"';
+  const ombre = (x, y, rx, ry = 10) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#03070c" opacity=".55"/>`;
+  const AQ = '#14958c', RO = '#d8466e';
+  /* Le grand plan encadré : une voie entre, l'aiguillage l'envoie tout droit jusqu'au terminus (workflow) ou dans la boucle (agent). */
   function plan() {
-    const ligne = (d, c) => L(d, '#2a1418', 34) + L(d, c, 21) + L(d, '#fff', 5, 'opacity=".4"');
-    return F('M590 138l68 38q14 8 14 26V850l-56 30-26-2Z', '#8a3462', E) + R(119, 133, 497, 747, 'url(#pa-boitier)', `rx="30" ${E}`)
-      + R(141, 158, 453, 664, '#08040e', 'rx="20" stroke="#5a2c70" stroke-width="10"') + R(150, 167, 435, 646, 'none', 'rx="13" stroke="#f4d8ff" stroke-width="8"')
-      + ligne('M245 231V770', '#8ffcff') + ligne('M364 231V532L245 644', '#ff9ef8') + ligne('M364 532L490 651V763', '#fff6cf') + ligne('M483 231V343L364 461', '#fff35c')
-      + [[245, 231], [364, 231], [483, 231], [245, 427], [364, 350], [483, 343], [364, 532], [245, 644], [490, 651], [245, 770], [490, 763]].map(([x, y]) => rond(x, y, 30, '#ffe9a0', 'opacity=".28"') + rond(x, y, 20, '#fff8d0', 'stroke="#2a1418" stroke-width="7"')).join('')
-      + F('M284 836H450L478 880H256Z', '#6a2c7a', E) + fois(7, (i) => rond(269 + i * 32.7, 884, 9, '#ffeeb0', 'stroke="#3a1840" stroke-width="5"'));
+    const voie = (d, c) => L(d, '#10121c', 17) + L(d, c, 12) + L(d, '#fff', 2.5, 'opacity=".45"');
+    const gare = (x, y, c, r = 11) => rond(x, y, r, '#fff', `stroke="${c}" stroke-width="5"`);
+    const fleche = (x, y, a) => G(x, y, F('M-9-10L10 0-9 10Z', '#fff', fin), 1, a);
+    return R(22, 178, 358, 322, '#02060a', 'rx="14" opacity=".45"') + R(14, 168, 364, 322, 'url(#pa-cadre)', `rx="12" ${E}`) + R(30, 184, 332, 290, 'url(#pa-email)', `rx="4" ${E}`) + L('M22 175H370', '#fff6d8', 2.5, 'opacity=".7"')
+      + voie('M58 330H146', '#3a4a66')
+      + voie('M146 330C190 330 184 244 232 244H330', AQ) + gare(232, 244, AQ) + gare(281, 244, AQ) + gare(330, 244, AQ, 14) + rond(330, 244, 5, AQ)
+      + voie('M146 330C190 330 186 374 232 374C262 374 268 352 296 352C346 352 348 444 290 444H232C182 444 190 374 232 374', RO) + gare(340, 398, RO) + gare(262, 444, RO) + fleche(302, 353, 12) + fleche(205, 418, -108)
+      + gare(58, 330, '#3a4a66', 14)
+      /* L'aiguillage. */
+      + rond(146, 330, 24, 'url(#pa-cadre)', E) + L('M134 330h10q8 0 12-10M144 330q8 0 12 10', '#2a1a08', 4.5)
+      + T(262, 220, 'WORKFLOW', 23, '#0d5a56') + T(270, 408, 'AGENT', 23, '#9a2448')
+      + F('M36 190h120L36 350Z', '#fff', 'opacity=".22"') + [[22, 176], [370, 176], [22, 482], [370, 482]].map(([x, y]) => rond(x, y, 3.5, '#4a2c0c')).join('');
+  }
+  /* Le banc du quai et la mallette Skill posée dessus. */
+  function banc() {
+    const skill = G(236, 574, L('M-34-44q0-32 34-32t34 32', '#10121c', 16) + L('M-34-44q0-32 34-32t34 32', 'url(#pa-cuir)', 10)
+      + F('M-86-44l14-12h172L86-44Z', '#e59a5c', E) + F('M86-44l14-12V40L86 52Z', '#4e2010', E) + R(-86, -44, 172, 96, 'url(#pa-cuir)', `rx="9" ${E}`) + L('M-78-35H78M-78 43H78', '#f0bc84', 2, 'stroke-dasharray="7 6"')
+      + R(-62, -44, 14, 96, '#4e2010') + R(48, -44, 14, 96, '#4e2010') + R(-63, -12, 16, 20, 'url(#pa-cadre)', fin) + R(47, -12, 16, 20, 'url(#pa-cadre)', fin) + R(-38, -18, 76, 38, 'url(#pa-cadre)', `rx="6" ${fin}`) + T(0, 10, 'SKILL', 23, '#2a1404'), 0.88);
+    const pied = (x) => L(`M${x} 634q-4 30-20 52M${x} 634q4 30 20 52`, '#10121c', 15) + L(`M${x} 634q-4 30-20 52M${x} 634q4 30 20 52`, '#5a6a7c', 9);
+    return ombre(202, 686, 184, 9) + pied(68) + pied(334)
+      + F('M26 620l14-14h334l-12 14Z', '#d89a60', E) + R(26, 620, 336, 20, 'url(#pa-bois)', `rx="5" ${E}`) + F('M362 620l12-14v18l-12 16Z', '#44240f', E)
+      + L('M50 611H360', '#7a4626', 2) + skill;
+  }
+  /* La bouche du tunnel et la rame qui arrive, phares allumés. */
+  function rame() {
+    /* Les claveaux de la voûte. */
+    let arche = F('M10 690V280C10 160 96 78 202 78S392 160 392 280V690Z', 'url(#pa-brique)', E) + F('M48 690V288C48 184 116 118 202 118S356 184 356 288V690Z', '#04080e', E);
+    for (let i = 0; i <= 12; i++) { const a = Math.PI + i * Math.PI / 12, c = Math.cos(a), s = Math.sin(a); arche += L(`M${(202 + 156 * c).toFixed(1)} ${(285 + 168 * s).toFixed(1)}L${(202 + 188 * c).toFixed(1)} ${(282 + 202 * s).toFixed(1)}`, '#1c2c36', 3.5); }
+    for (let y = 340; y < 690; y += 58) arche += L(`M12 ${y}H47M357 ${y}H390`, '#1c2c36', 3.5);
+    arche += F('M184 76h36l-6 46h-24Z', 'url(#pa-cadre)', E)
+      + [[150, 134, 0.5], [118, 170, 0.34]].map(([r, y, o]) => L(`M${202 - r} 660V${y + r}A${r} ${r} 0 0 1 ${202 + r} ${y + r}V660`, '#3a5866', 3, `opacity="${o}"`)).join('')
+      + rond(334, 250, 7, '#6affb0') + rond(334, 250, 18, '#6affb0', 'opacity=".18"');
+    /* La rame, de trois quarts : le flanc fuit vers le fond, puis la face. */
+    const flanc = F('M104 232L56 268V590L104 664Z', 'url(#pa-flanc)', E) + F('M96 274L66 294V420L96 428Z', 'url(#pa-vitre)', fin) + L('M80 284V424', '#10121c', 4) + L('M100 496L60 472', '#e8c070', 9);
+    const face = F('M104 664V262Q106 204 172 196Q222 188 272 196Q340 204 342 262V664Q342 676 326 676H120Q104 676 104 664Z', 'url(#pa-caisse)', E)
+      + L('M122 240Q132 210 178 207Q222 201 268 207Q314 210 324 240', '#ffc8b4', 4, 'opacity=".7"')
+      + R(168, 214, 110, 32, '#0a0e18', `rx="7" ${fin}`) + fois(7, (i) => rond(184 + i * 13, 230, 3.8, '#ffc24a'))
+      + R(120, 258, 206, 186, '#10121c', 'rx="26"') + R(128, 266, 91, 170, 'url(#pa-vitre)', 'rx="18"') + R(227, 266, 91, 170, 'url(#pa-vitre)', 'rx="18"')
+      + F('M136 282l50-10-46 108Z', '#cfeaff', 'opacity=".16"') + F('M236 282l40-8-36 88Z', '#cfeaff', 'opacity=".16"') + L('M150 430l46-62M250 430l46-62', '#10121c', 4)
+      + R(104, 462, 238, 20, 'url(#pa-acier)', fin) + R(104, 486, 238, 5, '#ffd98a', 'opacity=".7"')
+      + [148, 298].map((x) => rond(x, 536, 30, 'url(#pa-acier)', E) + rond(x, 536, 20, '#fff6cc') + rond(x - 6, 530, 6, '#fff') + rond(x, 536, 46, '#ffe9a0', 'opacity=".22"')).join('')
+      + fois(5, (i) => L(`M190 ${520 + i * 11}H256`, '#4a1020', 4.5)) + L('M106 590H340', '#4a1020', 3)
+      + R(118, 612, 210, 44, '#1a1e2c', `rx="10" ${E}`) + R(198, 622, 50, 24, 'url(#pa-acier)', `rx="5" ${fin}`) + [142, 304].map((x) => rond(x, 634, 13, 'url(#pa-acier)', fin) + rond(x, 634, 5, '#10121c')).join('');
+    /* La fosse : les traverses, les deux rails qui viennent du fond, le bogie dans l'ombre. */
+    const voie = fois(3, (i) => R(104 - i * 12, 664 + i * 9, 208 + i * 24, 4, '#3a2c26', 'rx="2"')) + [[146, 130], [262, 278]].map(([x, z]) => L(`M${x} 656L${z} 690`, '#10121c', 9) + L(`M${x} 656L${z} 690`, 'url(#pa-acier)', 4)).join('')
+      + [130, 260].map((x) => R(x, 652, 18, 30, '#222a36', `rx="7" ${fin}`) + L(`M${x + 4} 658v18`, '#8a98a8', 2.5)).join('');
+    const faisceaux = F('M134 548L22 690H150L170 556Z', 'url(#pa-jet)') + F('M284 552L262 690H390L314 548Z', 'url(#pa-jet)');
+    return `<defs>${lg('pa-jet', ['#fff0b8', '#fff0b8'])}</defs>` + lueur('pa-n', 204, 500, 184, 188, '#ffd98a', 0.16) + arche + voie + G(-4, -14, flanc + face)
+      + `<g opacity=".2">${faisceaux}</g>` + lueur('pa-p1', 144, 522, 74, 66, '#fff2b8', 0.75) + lueur('pa-p2', 294, 522, 74, 66, '#fff2b8', 0.75);
   }
   function art() {
-    const h = des(4);
-    let loin = '';
-    for (let x = 0; x < 1600; x += 60) { const t = 30 + h() * 70; loin += R(x, 620 - t, 52, t + 20, '#3a1e46', 'opacity=".55" rx="3"'); }
-    /* Les portiques et leurs signaux, au loin. */
-    [330, 1180].forEach((x) => { loin += L(`M${x} 640V330M${x + 90} 640V330M${x - 30} 336H${x + 120}M${x} 336l90 56M${x + 90} 336l-90 56`, '#2c1638', 7, 'opacity=".6"') + rond(x + 20, 352, 7, '#ff6a6a', 'opacity=".8"') + rond(x + 70, 352, 7, '#6affb0', 'opacity=".8"'); });
-    const fils = fois(4, (i) => L(`M0 ${70 + i * 44}Q800 ${120 + i * 44} 1600 ${60 + i * 44}`, '#d8a0b8', 1.5, 'opacity=".16"'));
-    const console_ = R(70, 312, 260, 16, 'url(#pa-acier)', `rx="4" ${E}`) + F('M98 328v26l26-26ZM302 328v26l-26-26Z', '#3a2c48');
-    let voies = R(0, 196, 1600, 64, '#1c0f24');
-    for (let x = 6; x < 1600; x += 44) voies += F(`M${x} 210h22l-8 44h-22Z`, '#6a4050');
-    voies += L('M0 214H1600', '#140a1c', 10) + L('M0 212H1600', 'url(#pa-acier)', 6) + R(0, 212, 1600, 3, '#f0d8d0', 'opacity=".7"') + L('M0 244H1600', '#8a7090', 7);
-    const mat = R(110, 520, 22, 130, 'url(#pa-mat)', E) + R(268, 520, 22, 130, 'url(#pa-mat)', E);
-    const rail = R(20, 686, 362, 10, 'url(#pa-cadre)', 'rx="4"');
-    return ciel(defs + lueur('pa-soleil', 800, 600, 760, 320, '#ff9a5a', 0.6) + `<g opacity=".28">${loin}</g>` + fils)
-      + sol(voies)
-      + gauche(`<g class="pa-g">${lueur('pa-l', 200, 290, 190, 100, '#ffd08a', 0.35)}${console_}${skill(200, 252, 0.8)}${G(-28, 278, workflow, 0.62)}${G(176, 278, agent, 0.62)}</g>`)
-      + droite(`<g class="pa-d">${lueur('pa-n', 200, 310, 200, 280, '#d9a0ff', 0.28)}${mat}${G(-38, -2, plan(), 0.62)}${rail}${G(-283, 560, loco(), 0.6)}</g>`)
-      + haut(G(-13, 86, workflow, 0.3) + G(280, 86, agent, 0.3) + G(63, -36, plan(), 0.36));
+    /* Le carrelage blanc du métro, biseauté, éteint par la nuit, et son bandeau de faïence. */
+    const carreaux = `<defs><pattern id="pa-carr" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 0h64v32H0zM32 32h64v32H32zM-32 32h64v32H-32z" fill="none" stroke="#06121a" stroke-width="3"/><path d="M4 5h56M36 37h24M0 37h28" stroke="#d8f4ec" stroke-width="2" opacity=".4"/></pattern>${lg('pa-nuit', ['#081420', '#081420'])}<linearGradient id="pa-fondu" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#0a1824" stop-opacity=".9"/><stop offset=".75" stop-color="#0a1824" stop-opacity="0"/></linearGradient></defs>`;
+    const mur = R(0, 0, 1600, 640, '#5f8a88', 'opacity=".2"') + R(0, 0, 1600, 640, 'url(#pa-carr)', 'opacity=".75"') + R(0, 0, 1600, 640, 'url(#pa-fondu)')
+      + R(0, 238, 1600, 16, '#14756e', 'opacity=".5"') + R(0, 238, 1600, 3, '#9ff0e0', 'opacity=".3"') + R(0, 258, 1600, 4, '#14756e', 'opacity=".5"');
+    /* Le bord du quai : le nez de pierre, la bande podotactile, le sol. */
+    let quai = R(0, 196, 1600, 16, '#03070c', 'opacity=".5"') + R(0, 212, 1600, 12, 'url(#pa-pierre)') + R(0, 212, 1600, 2.5, '#e4f4f0', 'opacity=".8"') + R(0, 224, 1600, 13, '#d8a42c');
+    for (let x = 8; x < 1600; x += 18) quai += rond(x, 230.5, 3.6, '#ffe08a');
+    quai += R(0, 237, 1600, 23, '#1c2a34');
+    for (let x = 30; x < 1600; x += 120) quai += L(`M${x} 238l-14 22`, '#0a141c', 3);
+    return ciel(defs + carreaux + mur + lueur('pa-c', 800, 520, 620, 280, '#ffd08a', 0.16))
+      + sol(quai)
+      + gauche(`<g class="pa-g">${lueur('pa-l', 206, 310, 176, 120, '#fff0c8', 0.22)}${G(44, 54, L('M160 160v10M232 160v10', '#c48a3a', 6) + R(126, 150, 140, 12, 'url(#pa-cadre)', `rx="6" ${E}`) + plan(), 0.9)}${banc()}</g>`)
+      + droite(`<g class="pa-d">${rame()}</g>`)
+      + haut(G(2, -40, plan() + banc(), 0.47) + G(200, -15, rame(), 0.45));
   }
-  DECORS['patterns'] = { ...DECORS['patterns'], art, fond: 'linear-gradient(#150f2e,#3a1c48 40%,#7a3450 68%,#b85a48 80%,#1c0f24)' };
+  DECORS['patterns'] = { ...DECORS['patterns'], art, fond: 'linear-gradient(#0a1420,#122836 45%,#1a3a42 75%,#0a141c)' };
 })();

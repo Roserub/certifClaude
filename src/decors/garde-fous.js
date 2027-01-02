@@ -3,7 +3,7 @@
   const gr = (id, c, x = 0, y = 1) => `<linearGradient id="gf-${id}" x1="0" y1="0" x2="${x}" y2="${y}">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
   const bo = (id, c) => `<radialGradient id="gf-${id}" cx=".34" cy=".3" r=".8">${c.map((k, i) => `<stop offset="${[0, .35, 1][i]}" stop-color="${k}"/>`).join('')}</radialGradient>`;
   const U = (id) => `url(#gf-${id})`;
-  const DEFS = () => `<defs>${gr('piste', ['#6e3c22', '#e9b975'])}${gr('acier', ['#5a6290', '#f1f4ff', '#69719c'], 1, 0)}${gr('quille', ['#c9bba6', '#fffaf0', '#a8988a'], 1, 0)}${gr('ecran', ['#1a2e60', '#080e28'])}${gr('caisse', ['#5a2a8a', '#1e0c3c'])}${bo('boule', ['#d8feff', '#2fc9d0', '#0b3a55'])}${bo('rouge', ['#ffd0d6', '#e83e5c', '#4e0a24'])}${bo('rose', ['#ffe8f4', '#ff8fd0', '#8a2460'])}</defs>`;
+  const DEFS = () => `<defs>${gr('piste', ['#6e3c22', '#e9b975'])}${gr('acier', ['#5a6290', '#f1f4ff', '#69719c'], 1, 0)}${gr('quille', ['#c9bba6', '#fffaf0', '#a8988a'], 1, 0)}${gr('ecran', ['#1a2e60', '#080e28'])}${gr('caisse', ['#5a2a8a', '#1e0c3c'])}${bo('boule', ['#d8feff', '#2fc9d0', '#0b3a55'])}${bo('rouge', ['#ffd0d6', '#e83e5c', '#4e0a24'])}${bo('rose', ['#ffe8f4', '#ff8fd0', '#8a2460'])}${bo('violet', ['#eee0ff', '#9a70f0', '#2c1668'])}${gr('rg', ['#b8fbff', '#2fc9d0', '#0c5c76'], 1, 0)}${gr('rd', ['#b8fbff', '#2fc9d0', '#0c5c76'], 1, 0)}<linearGradient id="gf-vernis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a24" stop-opacity=".62"/><stop offset=".35" stop-color="#5a2030" stop-opacity=".18"/><stop offset="1" stop-color="#ffd8a0" stop-opacity=".08"/></linearGradient><linearGradient id="gf-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".05"/><stop offset="1" stop-color="#ffd890" stop-opacity=".55"/></linearGradient></defs>`;
   const ct = (e = 3) => `stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round"`;
   const CY = '#4be3df', RO = '#ff4f9a', RG = '#ff3f62', JA = '#ffe45c';
   const ombre = (x, y, rx, ry = 14, o = .55) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#06020f" opacity="${o}"/>`;
@@ -11,40 +11,53 @@
   const quille = (x, y, s, a = 0) => G(x, y, F('M-11-92C-11-108 11-108 11-92C11-80 6-74 6-66C6-52 22-40 22-20C22-8 16-2 12 0H-12C-16-2-22-8-22-20C-22-40-6-52-6-66C-6-74-11-80-11-92Z', U('quille'), ct(3)) + L('M-7-70h14M-8-62h16', '#e83e5c', 4), s, a);
   const boule = (x, y, r, f) => ombre(x + r * .15, y + r * .92, r * 1.1, r * .26) + rond(x, y, r, U(f), ct(3)) + [[-.06, -.42], [.3, -.3], [.08, -.1]].map(([a, b]) => rond(x + a * r, y + b * r, r * .1, '#06141f')).join('');
 
-  /* La piste aux bumpers : la boule dévie, le garde-fou gonflé la renvoie vers les quilles. */
+  /* La piste : parquet verni en perspective, rails de protection relevés, quilles éclairées au fond. Repère 400 x 700. */
   function piste() {
-    const Y1 = -130, Y0 = 668;
-    const demi = (y) => 74 + (y - Y1) / (Y0 - Y1) * 100;
-    const x = (s, y, d = 0) => (200 + s * (demi(y) + d)).toFixed(1);
-    let planches = ''; for (let i = -4; i <= 4; i++) planches += L(`M${200 + i * 16} ${Y1}L${200 + i * 38} ${Y0}`, '#5c2e18', 2, 'opacity=".6"');
-    /* le bumper : un gros boudin de néon sur ses poteaux */
-    const bumper = (s) => {
-      const d = `M${x(s, 640, 17)} 606L${x(s, Y1 + 20, 13)} ${Y1 - 12}`;
-      return fois(5, (i) => { const y = 612 - i * 180, k = .55 + (y - Y1) / 1800; return R(+x(s, y, 16) - 10 * k, y - 10, 20 * k, 62 * k, U('acier'), `rx="4" ${ct(3)}`); })
-        + L(d, CY, 72, 'opacity=".12"') + L(d, ENCRE, 40) + L(d, '#17a9b4', 32) + L(d, CY, 20) + L(`M${x(s, 636, 12)} 590L${x(s, Y1 + 20, 9)} ${Y1 - 8}`, '#e8ffff', 6)
-        + fois(5, (i) => { const y = 520 - i * 140, px = +x(s, y, 16); return L(`M${px - 16} ${y}l32 -5`, '#0c5a70', 5); });
+    const Y1 = 178, Y0 = 690, t = (y) => (y - Y1) / (Y0 - Y1);
+    const cx = (y) => 200 - 52 * t(y), dl = (y) => 70 + 36 * t(y);
+    /* point de la piste : u de -1 (bord gauche) à 1 (bord droit), d décalage en plus */
+    const X = (u, y, d = 0) => +(cx(y) + u * (dl(y) + d)).toFixed(1);
+    const quad = (u1, u2, y1, y2, c, e = '', d1 = 0, d2 = d1) => F(`M${X(u1, y1, d1)} ${y1}L${X(u2, y1, d2)} ${y1}L${X(u2, y2, d2)} ${y2}L${X(u1, y2, d1)} ${y2}Z`, c, e);
+    const bois = ['#d99c5c', '#e8b474', '#cc8c50', '#e0a868', '#f0c084', '#d49456'];
+    const planches = fois(14, (i) => { const a = -1 + i / 7, b = a + 1 / 7; return quad(a, b, Y1, Y0, bois[(i * 5) % 6]) + L(`M${X(a, Y1)} ${Y1}L${X(a, Y0)} ${Y0}`, '#7a4222', 1.4, 'opacity=".7"') + L(`M${X(a + .07, 300 + (i * 83) % 330)} ${300 + (i * 83) % 330}l${-2} ${34}`, '#8a4e28', 1.5, 'opacity=".5"'); });
+    const reperes = [-.6, -.4, -.2, 0, .2, .4, .6].map((u) => { const y = 418 + Math.abs(u) * 90; return F(`M${X(u, y - 26)} ${y - 26}L${X(u + .055, y)} ${y}H${X(u - .055, y)}Z`, '#6a2444', 'opacity=".9"'); }).join('');
+    /* rail : tube conique chromé gainé de turquoise, porté par des étriers */
+    const rail = (s) => {
+      const r = (y) => 5 + 9 * t(y), P = (y, d) => `${(X(s, y, 20) + d).toFixed(1)} ${(y - 36 - 46 * t(y)).toFixed(1)}`;
+      const tube = `M${P(Y1, -r(Y1))}L${P(664, -r(664))}Q${P(664 + 20, 0)} ${P(664, r(664))}L${P(Y1, r(Y1))}Z`;
+      const etriers = [204, 282, 400, 524, 656].map((y) => { const k = .35 + .65 * t(y), x = X(s, y, 20), h = y - 36 - 46 * t(y); return L(`M${x} ${h}L${x} ${y}`, ENCRE, 13 * k + 3) + L(`M${x} ${h}L${x} ${y}`, '#b8c0e4', 10 * k) + L(`M${x - 2 * k} ${h}V${y}`, '#fff', 2.5 * k, 'opacity=".8"') + `<ellipse cx="${x}" cy="${y}" rx="${12 * k}" ry="${5 * k}" fill="#6a72a4" ${ct(2)}/>`; }).join('');
+      return etriers + L(`M${P(Y1, 0)}L${P(664, 0)}`, CY, 44, 'opacity=".12"') + F(tube, U(s < 0 ? 'rg' : 'rd'), ct(3))
+        + L(`M${P(Y1 + 6, -r(Y1) * .3)}L${P(652, -r(652) * .35)}`, '#f0ffff', 4, 'opacity=".9"') + L(`M${P(Y1 + 6, r(Y1) * .55)}L${P(652, r(652) * .55)}`, '#0a4a62', 3, 'opacity=".6"');
     };
-    const xr = +x(1, 250, -14);
-    return ombre(200, 668, 220, 22, .4)
-      /* l'arche des quilles, au fond */
-      + R(100, -306, 200, 182, '#10051e', `rx="14" ${ct(5)}`) + neon('M114 -124V-284Q114 -292 124 -292H276Q286 -292 286 -284V-124', RO, 6)
-      + [[170, -170], [230, -170], [200, -164], [148, -152], [252, -152], [180, -146], [220, -146], [200, -132]].map(([a, b]) => quille(a, b, .78)).join('')
-      + F(`M${x(-1, Y0, 46)} ${Y0}L${x(-1, Y1, 30)} ${Y1}H${x(1, Y1, 30)}L${x(1, Y0, 46)} ${Y0}Z`, '#170929', ct(4.5))
-      + F(`M${x(-1, Y0)} ${Y0}L${x(-1, Y1)} ${Y1}H${x(1, Y1)}L${x(1, Y0)} ${Y0}Z`, U('piste'), ct(3.5)) + planches
-      + [486, 398, 310].map((y) => L(`M166 ${y + 30}L200 ${y - 12}L234 ${y + 30}`, ENCRE, 13)).join('') + F('M182 -10L200 -40L150 660H96Z', '#fff', 'opacity=".07"')
-      + R(124, -132, 152, 14, U('acier'), `rx="4" ${ct(3)}`)
-      + bumper(-1) + bumper(1)
-      /* la trajectoire : l'écart (rouge), le choc, le retour dans l'axe (cyan) */
-      + L(`M196 560C214 450 270 320 ${xr} 250`, ENCRE, 17, 'stroke-dasharray="6 24"') + L(`M196 560C214 450 270 320 ${xr} 250`, RG, 10, 'stroke-dasharray="6 24"')
-      + L(`M${xr - 26} 206C236 130 206 40 200 -96`, ENCRE, 16, 'stroke-dasharray="6 22"') + L(`M${xr - 26} 206C236 130 206 40 200 -96`, '#8dfffb', 9, 'stroke-dasharray="6 22"') + F('M188 -86L200 -116L214 -88Z', '#8dfffb', ct(2.5))
-      + lueur('gf-choc', xr + 24, 244, 90, 90, JA, .9)
-      + [-100, -60, -20, 25, 70, 110].map((a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return L(`M${(xr + 26 + c * 38).toFixed(0)} ${(244 + s * 38).toFixed(0)}l${(c * 30).toFixed(0)} ${(s * 30).toFixed(0)}`, ENCRE, 13) + L(`M${(xr + 26 + c * 38).toFixed(0)} ${(244 + s * 38).toFixed(0)}l${(c * 30).toFixed(0)} ${(s * 30).toFixed(0)}`, JA, 7); }).join('')
-      + boule(xr - 10, 252, 40, 'rouge') + boule(194, 590, 56, 'rose');
+    const q = (x, y, s) => ombre(x, y, 13 * s * 1.6, 4, .45) + quille(x, y, s);
+    const quilles = [...[-46, -15, 15, 46].map((d) => q(200 + d, 150, .6)), ...[-31, 0, 31].map((d) => q(200 + d, 161, .66)), ...[-17, 17].map((d) => q(200 + d, 174, .72)), q(200, 188, .78)].join('');
+    const fond = R(104, 40, 192, 140, '#120624', `rx="10" ${ct(4)}`) + F('M150 52H250L284 178H116Z', U('cone')) + quilles
+      + F('M98 22H302Q310 22 310 30V74Q200 58 90 74V30Q90 22 98 22Z', U('caisse'), ct(4)) + neon('M96 70Q200 55 304 70', RO, 5) + [128, 164, 200, 236, 272].map((x, i) => rond(x, 42 - (2 - Math.abs(i - 2)) * 3, 4.5, i % 2 ? CY : JA)).join('')
+      + R(90, 70, 16, 112, U('acier'), `rx="4" ${ct(3)}`) + R(294, 70, 16, 112, U('acier'), `rx="4" ${ct(3)}`);
+    /* la trajectoire : la boule part de travers, le rail la renvoie dans l'axe */
+    const B = [128, 604], I = [X(1, 392, -4), 392];
+    const trace = `M${B[0] + 20} ${B[1] - 50}Q${I[0] - 40} 470 ${I[0]} ${I[1]}Q${I[0] - 46} 300 200 206`;
+    const boule1 = (x, y, r) => `<ellipse cx="${x}" cy="${y + r * .94}" rx="${r * 1.02}" ry="${r * .24}" fill="#3a1408" opacity=".6"/>` + rond(x, y, r, U('boule'), ct(3))
+      + L(`M${x - r * .62} ${y + r * .42}C${x - r * .2} ${y - r * .1} ${x + r * .1} ${y + r * .55} ${x + r * .7} ${y + r * .2}`, '#b8fbff', r * .11, 'opacity=".3"')
+      + [[.02, -.5, .12], [.34, -.38, .12], [.14, -.16, .13]].map(([a, b, c]) => rond(x + a * r, y + b * r, r * c, '#04202c') + L(`M${x + (a - c * .7) * r} ${y + (b + c * .55) * r}q${c * r * .7} ${c * r * .6} ${c * r * 1.4} 0`, '#8ff4ff', 1.5, 'opacity=".7"')).join('')
+      + `<ellipse cx="${x - r * .4}" cy="${y - r * .46}" rx="${r * .24}" ry="${r * .14}" transform="rotate(-36 ${x - r * .4} ${y - r * .46})" fill="#fff" opacity=".9"/>` + rond(x - r * .62, y - r * .14, r * .05, '#fff') + L(`M${x + r * .82} ${y + r * .18}A${r * .84} ${r * .84} 0 0 1 ${x + r * .15} ${y + r * .82}`, '#ffd8a0', 3.5, 'opacity=".65"');
+    return fond
+      + quad(-1, 1, Y1, Y0, '#1a0a30', ct(3.5), 30) + quad(-1, 1, Y1, Y0, '#321850', '', 18)
+      + planches + quad(-1, 1, Y1, Y0, U('vernis')) + L(`M${X(-1, Y1)} ${Y1}L${X(-1, Y0)} ${Y0}M${X(1, Y1)} ${Y1}L${X(1, Y0)} ${Y0}`, ENCRE, 3)
+      + fois(4, (i) => L(`M${166 + i * 23} 192l${-9 - (1.5 - i) * -3} ${52 + (i % 2) * 24}`, '#fff6dc', 7, 'opacity=".28"')) + R(X(-1, Y1), Y1 - 3, 140, 7, '#f4d8a8', ct(2))
+      + reperes + F(`M${X(-.5, 300)} 300L${X(-.25, 300)} 300L${X(-.45, 690)} 690L${X(-.8, 690)} 690Z`, '#fff', 'opacity=".1"')
+      + L(trace, CY, 18, 'opacity=".22"') + L(trace, '#e8ffff', 5, 'stroke-dasharray="2 15"')
+      + lueur('gf-choc', I[0] + 12, 350, 46, 46, JA, .95)
+      + `<ellipse cx="${B[0] + 4}" cy="662" rx="46" ry="20" fill="#1c7c90" opacity=".3"/>`
+      + rail(-1) + rail(1) + [[-24, -22], [-32, 2], [-22, 24]].map(([a, b]) => L(`M${I[0] + 12 + a * .6} ${350 + b * .6}l${a * .45} ${b * .45}`, JA, 5)).join('')
+      + boule1(B[0], B[1], 60);
   }
-  /* L'enseigne « STRIKE » du bâtiment : cadre rose, lettres jaunes. */
-  function enseigne() {
-    return R(46, -300, 308, 92, '#0d0418', `rx="8" ${ct(5)}`) + lueur('gf-st', 200, -254, 220, 90, RO, .45) + R(58, -289, 284, 70, 'none', 'rx="6" stroke="#ff8fe8" stroke-width="8"')
-      + T(200, -231, 'STRIKE', 66, '#fff6b8', `letter-spacing="3" stroke="${ENCRE}" stroke-width="6" paint-order="stroke"`);
+  /* Le rack de boules, au premier plan à droite. */
+  function rack() {
+    const b = (x, y, f) => rond(x, y, 23, U(f), ct(2.5)) + [[0, -10], [8, -6], [3, 0]].map(([a, c]) => rond(x + a, y + c, 2.6, '#14061f')).join('') + `<ellipse cx="${x - 9}" cy="${y - 11}" rx="6" ry="3.5" transform="rotate(-36 ${x - 9} ${y - 11})" fill="#fff" opacity=".85"/>`;
+    const barre = (y) => R(288, y, 104, 11, U('acier'), `rx="5" ${ct(3)}`);
+    return ombre(340, 686, 54, 8) + [292, 378].map((x) => R(x, 560, 10, 126, U('acier'), `rx="4" ${ct(3)}`)).join('')
+      + b(316, 582, 'rose') + b(364, 582, 'boule') + barre(601) + b(316, 641, 'rouge') + b(364, 641, 'violet') + barre(660);
   }
   /* Le tableau de contrôle : le coup droit passe, le rebond passe, l'abus est arrêté. */
   function tableau() {
@@ -58,7 +71,7 @@
   }
   function art() {
     const h = des(631);
-    const css = '<style>.d-garde-fous .d-d{overflow:visible}</style>';
+    const css = '<style></style>';
     /* La salle : lambris néon, panneaux et rampes de lumière au plafond. */
     const salle = fois(9, (i) => R(i * 200 - 40, 250, 180, 390, '#1e0b3e', `rx="90" opacity=".35"`) + L(`M${i * 200 + 50} 280V640`, '#8a4bd8', 2, 'opacity=".18"'))
       + fois(34, () => rond(h() * 1600, 30 + h() * 300, 1 + h() * 2.5, [RO, CY, JA][Math.floor(h() * 3)], 'opacity=".4"'));
@@ -66,8 +79,8 @@
     return ciel(css + DEFS() + lueur('gf-l1', 1440, 260, 340, 320, RO, .3) + lueur('gf-l2', 150, 520, 360, 300, CY, .18) + salle)
       + sol(DEFS() + parquet)
       + gauche(DEFS() + `<g class="gf-g">${tableau()}</g>`)
-      + droite(DEFS() + lueur('gf-d', 200, 220, 260, 460, CY, .14) + `<g class="gf-r">${G(-4, 74, piste(), .89)}${G(-26, 0, enseigne())}</g>`)
-      + haut(DEFS() + lueur('gf-h', 195, 150, 190, 150, RO, .22) + G(210, 101, piste(), .27) + G(210, 101, enseigne(), .27) + G(-4, -31, tableau(), .47));
+      + droite(DEFS() + lueur('gf-d', 200, 220, 200, 220, CY, .14) + `<g class="gf-r">${piste()}${rack()}</g>`)
+      + haut(DEFS() + lueur('gf-h', 290, 150, 100, 150, RO, .22) + G(208, 2, piste() + rack(), .43) + G(-4, -31, tableau(), .47));
   }
   DECORS['garde-fous'] = { ...DECORS['garde-fous'], art, fond: 'linear-gradient(#0d0724,#24104a 44%,#451652 74%,#0d0518)' };
 })();

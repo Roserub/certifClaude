@@ -35,16 +35,22 @@
 /* V3 (aperçu) : la bande sous la vidéo est plus haute, le bâtiment n'est plus dessiné en haut (sa place reste), et au téléphone les côtés ne passent plus sous la vidéo.
    « .ancien » (le bouton de comparaison) rend la mise en page d'avant. */
 .decor:not(.ancien):not(.sans-film){padding-bottom:max(0px,calc(90px - var(--st,0px)))}
-.decor:not(.ancien) .d-bat{visibility:hidden}
-@media(max-width:700px){.decor:not(.ancien):not(.sans-film){padding-bottom:max(0px,calc(200px - var(--st,0px)))}.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}}
-/* La vidéo est une zone interdite, et rien d'important ne va dessous : les côtés du décor se posent à côté d'elle, dans le premier écran (--pli).
-   La vidéo se resserre un peu sur les petits écrans pour leur laisser la place. */
-.decor:not(.ancien){--film:clamp(820px,calc(100vw - 600px),960px);--pli:clamp(660px,calc(100svh - 70px),900px);--marge:max(0px,min(440px,calc((100% - var(--film))/2 - 22px)))}
+.decor:not(.ancien) .d-bat{visibility:hidden}@media(min-width:701px){.decor:not(.ancien) .d-bat{display:none}}
+/* Cachés sans « display:none » : leurs dégradés servent aussi au dessin du téléphone. */
+@media(max-width:700px){.decor:not(.ancien):not(.sans-film){padding-bottom:max(0px,calc(200px - var(--st,0px)))}.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{visibility:hidden;width:0;height:0}}
+/* La vidéo est une zone interdite, et rien d'important ne va dessous. Le décor remplit tout l'écran à l'arrivée, quel que soit son format, et la vidéo s'y centre.
+   Les côtés se collent à la vidéo (jamais au bord de l'écran) et s'arrêtent au bas du premier écran (--pli) ; la vidéo grandit sur les grands écrans. */
+.decor:not(.ancien){--plein:calc(100svh - var(--haut));--film:max(clamp(820px,calc(100vw - 600px),960px),min(calc((var(--plein) - 500px)*16/9),calc(100vw - 900px),1500px));--pli:max(620px,calc(var(--plein) - 44px));--ecart:34px;--marge:max(0px,calc(50vw - var(--film)/2 - var(--ecart)));--cote:min(var(--marge),calc((var(--pli) - 190px)*.5715));
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;min-height:var(--plein);box-sizing:border-box}
+.mod>.decor:not(.ancien)>.tete{margin-bottom:1.8rem}
 .decor:not(.ancien)>.video{max-width:var(--film)}
-@media(min-width:701px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{top:200px;bottom:auto;height:calc(var(--pli) - 200px);width:var(--marge)}}
-@media(min-width:1101px){.decor:not(.ancien) .d-gens{position:absolute;left:0;right:auto;width:var(--marge);top:calc(var(--pli) - 240px);bottom:auto;margin:0;gap:.6rem}.decor:not(.ancien) .d-gens figure{width:min(128px,46%)}}
+.decor:not(.ancien) .d-art .d-sol{height:max(260px,16.25vw)}
+@media(min-width:701px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{top:190px;bottom:auto;height:calc(var(--pli) - 190px);width:var(--cote)}.decor:not(.ancien) .d-art .d-g{left:auto;right:calc(50% + var(--film)/2 + var(--ecart))}.decor:not(.ancien) .d-art .d-d{right:auto;left:calc(50% + var(--film)/2 + var(--ecart))}}
+@media(min-width:1101px){.decor:not(.ancien) .d-gens{position:absolute;left:auto;right:calc(50% + var(--film)/2 + var(--ecart));width:var(--cote);top:calc(var(--pli) - (var(--pli) - 190px)*.05);bottom:auto;transform:translateY(-100%);margin:0;gap:4%}.decor:not(.ancien) .d-gens figure{width:min(46%,clamp(100px,calc((var(--pli) - 190px)*.2),220px))}}
+@media(min-width:1101px) and (max-width:1500px){.decor:not(.ancien) .d-gens figcaption{font-size:var(--t1);padding:2px 6px 3px;margin-inline:-6px}}
+@media(min-width:1101px){.decor.d-multi-agents:not(.ancien) .d-gens{top:calc(var(--pli) - (var(--pli) - 190px)*.17)}}
 @media(min-width:701px) and (max-width:1100px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}.decor:not(.ancien):not(.sans-film){padding-bottom:max(0px,calc(270px - var(--st,0px)))}}
-.choix{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:10px;width:min(920px,calc(100vw - 20px));box-sizing:border-box;padding:8px;border-radius:14px;background:#160c2ef2;border:2px solid #ffc83d;box-shadow:0 10px 30px #05020ecc;color:#ffe9a8;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.choix{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:10px;width:min(1120px,calc(100vw - 20px));box-sizing:border-box;padding:8px;border-radius:14px;background:#160c2ef2;border:2px solid #ffc83d;box-shadow:0 10px 30px #05020ecc;color:#ffe9a8;font-size:.92rem;display:flex;align-items:center;gap:8px}
 .choix button{font:inherit;font-weight:700;white-space:nowrap;color:#ffe9a8;background:#251350;border:2px solid #6a4fb0;border-radius:10px;min-height:40px;padding:4px 10px;cursor:pointer}
 .choix button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#1b0d38}
 .choix .cx-corps{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}

@@ -9,17 +9,33 @@
   /* Une flèche plantée en (0,0), le fût vers « a » degrés : ombre, fût de bois, empennage à deux pennes, encoche. */
   const fleche = (x, y, a, s, c = '#4be3df', f = '#1c7f8c') => G(x, y, L('M8 10L108 30', '#14041e', 7, 'opacity=".28"') + rond(1, 1, 6, ENCRE) + L('M0 0H128', ENCRE, 9) + L('M0 0H128', '#e9c789', 5) + L('M4-1H120', '#fff4d4', 1.5)
     + F('M82 0l20-22h34l-16 22z', c, K) + F('M82 0l20 20h34l-16-20z', f, K) + L('M100-16l16 13M112-17l14 13M100 15l14-12', '#fff', 1.5, 'opacity=".6"') + R(126, -4, 11, 8, '#fff4d4', `rx="2" ${K}`), s, a);
-  /* Le signe du bâtiment : la cible rose et crème cerclée de néon, la flèche jaune à empennage cyan au centre, sur ses deux pieds orange. */
+  /* La cible de tir à l'arc : botte de paille tressée, toile peinte, chevalet de bois, une flèche au centre. Centre (x,y), rayon r, pieds à « pied ». */
   function cible(x, y, r, pied) {
-    const u = r / 150;
-    return [-1, 1].map((s) => L(`M${x + s * r * 0.36} ${y + r * 0.8}L${x + s * r * 0.82} ${pied}`, '#7a3410', 22 * u) + L(`M${x + s * r * 0.36} ${y + r * 0.8}L${x + s * r * 0.82} ${pied}`, '#ff8a2a', 16 * u)).join('')
-      + G(x, y, rond(9, 7, 153, '#5a1648') + rond(0, 0, 166, 'none', 'stroke="#ff9cf4" stroke-width="22" opacity=".2"') + rond(0, 0, 152, '#ff86ac', 'stroke="#ffa8f8" stroke-width="9"')
-        + [[126, '#fff6da'], [96, '#ff759c'], [66, '#fff6da'], [40, '#ff759c'], [20, '#5a1638']].map(([k, c]) => rond(0, 0, k, c, 'stroke="#6a2448" stroke-width="6"')).join('') + rond(0, 0, 150, U('vol'))
-        + L('M10 2L124-110', '#14041e', 20, 'opacity=".25"') + L('M0-4L126-140', '#4a1e38', 22) + L('M0-4L126-140', '#ffee4a', 13) + rond(0, -4, 11, '#ffee4a', 'stroke="#4a1e38" stroke-width="5"')
-        + F('M122-136L112-166 152-214 181-202V-172L136-128Z', '#9ffcff', 'stroke="#2a6a8a" stroke-width="6" stroke-linejoin="round"') + L('M126-140L170-188', '#3fb8cc', 4), u);
+    const u = r / 170, h = des(97), n = (v) => v.toFixed(1), P = (a, k) => `${n(k * Math.cos(a))} ${n(k * Math.sin(a))}`;
+    const sol0 = (pied - y) / u;
+    const jambe = (a, b, c, d, e) => F(`M${a - e} ${b}L${a + e} ${b}L${c + e * 1.15} ${d}L${c - e * 1.15} ${d}Z`, U('bois'), K) + L(`M${a - e * 0.4} ${b + 10}L${c - e * 0.5} ${d - 8}`, '#ffd9a0', 2.5, 'opacity=".7"');
+    let brins = '';
+    for (let i = 0; i < 260; i++) { const a = h() * 6.283, k = 138 + h() * 30, b = a + 0.07 + h() * 0.08; brins += L(`M${P(a, k)}L${P(b, k + h() * 7 - 3)}`, ['#fff0b4', '#a8772c', '#7a5020', '#f3cf74'][i % 4], 1.8); }
+    let franges = ''; for (let i = 0; i < 70; i++) { const a = i * 0.0898 + h() * 0.05; franges += L(`M${P(a, 166)}L${P(a + h() * 0.09 - 0.045, 173 + h() * 9)}`, '#d9ac52', 2.2); }
+    let liens = ''; for (let i = 0; i < 12; i++) { const a = i * 0.5236 + 0.26; liens += L(`M${P(a, 136)}Q${P(a + 0.06, 154)} ${P(a + 0.02, 171)}`, '#5a3614', 6) + L(`M${P(a, 136)}Q${P(a + 0.06, 154)} ${P(a + 0.02, 171)}`, '#b98a4a', 2.5, 'stroke-dasharray="4 4"'); }
+    const face = [[136, '#f6efdc'], [109, '#2b2a3e'], [82, '#2f93bf'], [55, '#d6414c'], [28, '#ffc93c']].map(([k, c]) => rond(0, 0, k, c, `stroke="${ENCRE}" stroke-width="2"`) + rond(0, 0, k - 13.5, 'none', 'stroke="#fff" stroke-opacity=".35" stroke-width="1.5"')).join('');
+    let usure = ''; for (let i = 0; i < 22; i++) { const a = h() * 6.283, k = 14 + h() * 112; usure += rond(k * Math.cos(a), k * Math.sin(a), 1.6 + h(), '#1a0b2e', 'opacity=".55"'); }
+    const penne = (d, c) => F(d, c, K);
+    const trait = L('M0 0L112-88', ENCRE, 13) + L('M0 0L112-88', '#e9c789', 8) + L('M4-6L108-87', '#fff4d4', 2);
+    const fleche0 = L('M-3 5L-92 46', '#14041e', 10, 'opacity=".28"') + `<ellipse rx="8" ry="7" fill="${ENCRE}"/>` + trait
+      + penne('M78-61L84-112 134-142 122-96Z', '#4be3df') + penne('M80-63L132-64 170-92 122-96Z', '#1c7f8c') + L('M88-108l30 18M100-120l26 20M98-66l24-24M118-68l22-20', '#fff', 1.5, 'opacity=".6"')
+      + L('M80-63L124-97', ENCRE, 11) + L('M80-63L124-97', '#fff4d4', 6) + rond(126, -99, 7, '#ffd257', K);
+    return jambe(x + 10 * u, y - 150 * u, x + 36 * u, pied - 22 * u, 10 * u) + G(x, y, '', u)
+      + [-1, 1].map((k) => jambe(x + k * 60 * u, y - 40 * u, x + k * 112 * u, pied, 14 * u)).join('')
+      + G(x, y, rond(17, 8, 168, '#6e4a1c', K) + L(`M${P(-1, 174)}A174 174 0 0 1 ${P(1.6, 174)}`, '#a8772c', 5)
+        + rond(0, 0, 168, U('paille'), K) + [160, 152, 144].map((k) => rond(0, 0, k, 'none', 'stroke="#8a5c24" stroke-width="2" opacity=".7"')).join('') + brins + franges + liens
+        + rond(0, 0, 139, '#3a2008', 'opacity=".45"') + face + usure + rond(0, 0, 136, U('vol'))
+        + [[-96, -96], [96, -96], [-96, 96], [96, 96]].map(([a, b]) => rond(a, b, 6, '#d7dbf4', K)).join('') + L(`M${P(3.5, 131)}A131 131 0 0 1 ${P(4.9, 131)}`, '#fff', 4, 'opacity=".45"') + fleche0, u)
+      + R(x - 118 * u, y + 158 * u, 236 * u, 20 * u, U('bois'), `rx="4" ${K}`) + L(`M${x - 112 * u} ${y + 163 * u}H${x + 112 * u}`, '#ffd9a0', 2.5)
+      + [-1, 1].map((k) => rond(x + k * 104 * u, y + 168 * u, 4, '#3a2412')).join('');
   }
-    /* Le tir qui échappe : planté dans le pré, cerclé, interrogé. */
-  const egare = (x, y, s) => G(x, y, `<ellipse cx="4" cy="2" rx="46" ry="7" fill="#08160c" opacity=".55"/>` + fleche(0, 0, -104, 0.9, '#ff5a64', '#9a1f38') + rond(-16, -62, 60, 'none', 'stroke="#ffd257" stroke-width="4" stroke-dasharray="12 9"') + T(14, -140, '?', 50, '#ffd257', `stroke="${ENCRE}" stroke-width="6" paint-order="stroke"`) + fois(9, (i) => L(`M${-20 + i * 5} 3l${i - 4} ${-10 - (i * 7) % 9}`, '#9ec45e', 2.5)), s);
+    /* Le tir raté : la flèche piquée de biais dans l'herbe. */
+  const egare = (x, y, s) => G(x, y, `<ellipse cx="6" cy="2" rx="40" ry="7" fill="#08160c" opacity=".55"/>` + fleche(0, 0, -97, 1.05, '#ff5a64', '#9a1f38') + fois(11, (i) => F(`M${-24 + i * 4.6} 5q${i - 6} -14 ${(i - 5) * 2.4} ${-18 - (i * 7) % 13}q${4 - (i % 3) * 2} 12 ${6} ${18 + (i * 7) % 13}Z`, i % 2 ? '#9ec45e' : '#5f8438')), s);
   /* Le tableau des cas : chaque ligne passe ou casse, le total se lit contre le seuil. */
   function tableau() {
     const coche = (y, ok) => rond(246, y, 14, ok ? '#2faa6a' : '#de3f4c', K) + L(ok ? `M239 ${y + 1}l5 5 9-10` : `M241 ${y - 5}l10 10m0-10l-10 10`, '#fff8e8', 4);
@@ -40,9 +56,9 @@
       + F('M0 486Q260 420 520 476T1040 462T1600 436V640H0z', '#7a9a80', 'opacity=".38"') + sapins(540, 44, 66, '#31574a', 0.7) + F('M0 540Q300 506 640 532T1240 520T1600 526V640H0z', '#31574a', 'opacity=".75"') + sapins(600, 26, 104, '#1c3a2c', 1) + F('M0 590Q400 560 800 588T1600 576V640H0z', '#1c3a2c');
     const pre = F('M0 120Q380 92 760 116T1600 108V260H0z', U('pre')) + L('M0 204Q420 188 900 202T1600 196', '#f4ecd6', 4, 'opacity=".5"') + fois(90, () => { const x = (h() * 1600).toFixed(0), y = (130 + h() * 120).toFixed(0); return L(`M${x} ${y}l-3-8m3 8l1-12m-1 12l5-7`, '#a8c868', 1.8, 'opacity=".8"'); })
       ;
-    const d = '<circle cx="195" cy="390" r="230" fill="url(#ev-or)"/><ellipse cx="205" cy="686" rx="175" ry="13" fill="#08160c" opacity=".55"/>' + cible(190, 394, 166, 686) + egare(58, 686, 0.85);
+    const d = '<circle cx="200" cy="360" r="196" fill="url(#ev-or)"/><ellipse cx="205" cy="680" rx="170" ry="11" fill="#08160c" opacity=".55"/>' + cible(204, 358, 168, 682) + egare(48, 680, 1.15);
     const g = G(86, 110, tableau(), 0.76) + barriere(300, 688);
-    const tel = `<circle cx="180" cy="140" r="170" fill="url(#ev-or)"/><ellipse cx="180" cy="284" rx="120" ry="9" fill="#08160c" opacity=".55"/>` + cible(174, 166, 98, 284) + egare(334, 282, 0.8);
+    const tel = `<circle cx="180" cy="140" r="170" fill="url(#ev-or)"/><ellipse cx="180" cy="284" rx="120" ry="9" fill="#08160c" opacity=".55"/>` + cible(174, 160, 98, 282) + egare(338, 280, 0.85);
     return ciel(fond) + sol(pre) + gauche(g) + droite(d) + haut(tel);
   }
   DECORS.evals = { ...DECORS.evals, art, fond: 'linear-gradient(#0d2236,#1c4652 38%,#6a8760 60%,#d6a95a 74%,#1c3220 88%,#122414)' };

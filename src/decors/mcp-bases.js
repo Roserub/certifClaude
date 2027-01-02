@@ -19,7 +19,7 @@
 
   /* Les trois serveurs, dans un bâti à trois étages ; chaque cordon descend jusqu'au sol et file vers le standard. */
   const serveurs = () => {
-    let s = ombre(140, 660, 150, 14) + R(22, 190, 14, 470, U('tube'), tr(3)) + R(232, 190, 14, 470, U('tube'), tr(3))
+    let s = ombre(142, 660, 134, 13) + R(22, 190, 14, 470, U('tube'), tr(3)) + R(232, 190, 14, 470, U('tube'), tr(3))
       + F('M10 190L134 158l124 32z', U('bois'), tr(4)) + rond(134, 158, 10, U('laiton'), tr(2.5));
     for (let i = 0; i < 3; i++) {
       const y = 210 + i * 130;
@@ -32,32 +32,52 @@
   };
   const cablesG = () => fois(3, (i) => { const y = 272 + i * 130, x = 342 - i * 30, b = 600 + i * 18; return cordon(`M208 ${y}C250 ${y} ${x} ${y - 4} ${x} ${y + 55}V${b - 30}Q${x} ${b} ${x + 30} ${b}H402`, C[i], 9) + G(208, y, rond(0, 0, 11, C[i], tr(2.5)) + rond(-3, -3, 3, '#fff', 'opacity=".7"')) + R(x - 7, y + 70, 14, 12, U('laiton'), `rx="2" ${tr(1.5)}`); });
 
-  /* Le signe du bâtiment : « ALLO MCP », le standard et son opératrice au casque. Dessiné dans 24..376 x 150..660. */
+  /* Le standard téléphonique d'autrefois : panneau de prises en laiton, cordons de couleur, tablette à fiches et à clés,
+     combiné et casque posés, écriteau émaillé. Dessiné dans 20..380 x 142..690, posé sur y 690. */
   const pupitre = () => {
-    const jx = (i) => 100 + i * 50, jy = (j) => 268 + j * 48;
-    const jacks = fois(15, (k) => { const x = jx(k % 5), y = jy(Math.floor(k / 5)); return rond(x, y, 14, '#e4633a', tr(2.5)) + rond(x, y, 7, '#0a0303'); });
-    const bouchon = (x, y, c) => rond(x, y, 22, c, 'opacity=".25"') + rond(x, y, 15, c, tr(3)) + rond(x - 5, y - 5, 4, '#fff', 'opacity=".8"');
-    const liens = [[0, 2, 136, 500, '#ff8fe0'], [2, 1, 192, 420, '#7ff4ff'], [3, 0, 240, 440, '#ffe95a'], [4, 2, 268, 500, '#fff0cf']];
-    return ombre(200, 662, 190, 12)
-      /* l'enseigne */
-      + L('M140 206v22M260 206v22', ENCRE, 9) + lueur('mcb-en', 200, 178, 180, 62, '#7ff4ff', 0.35)
-      + R(62, 148, 276, 62, '#0d0610', `rx="8" ${tr(5)}`) + R(70, 156, 260, 46, 'none', 'rx="5" stroke="#7ff4ff" stroke-width="4"') + T(200, 192, 'ALLO MCP', 38, '#fff0cf', 'letter-spacing="2"')
-      /* le tableau des prises */
-      + R(46, 224, 308, 300, '#f07a3c', `rx="18" ${tr(5)}`) + R(54, 232, 292, 284, 'none', 'rx="13" stroke="#ffc56e" stroke-width="4"') + F('M354 240l18 14v262l-18 8z', '#9c3f52', tr(3.5))
-      + R(70, 242, 260, 260, U('ebonite'), `rx="8" ${tr(3)}`) + jacks
-      + liens.map(([i, j, x, y, c]) => cordon(`M${jx(i)} ${jy(j)}Q${jx(i)} ${(jy(j) + y) / 2 + 20} ${x} ${y}`, c, 7) + bouchon(jx(i), jy(j), c)).join('')
-      /* la tablette et ses voyants */
-      + R(26, 500, 348, 52, '#c9a6ff', `rx="10" ${tr(5)}`) + R(34, 506, 332, 6, '#fff', 'rx="3" opacity=".5"')
-      + [[54, '#ff8fb0'], [90, '#ffe95a'], [126, '#7ff4ff'], [274, '#ffe95a'], [310, '#7ff4ff'], [346, '#ff8fb0']].map(([x, c]) => rond(x, 530, 11, c, tr(3))).join('')
-      /* l'opératrice */
-      + F('M134 550Q134 466 200 466T266 550Z', '#7ff4ff', tr(5)) + L('M150 530q4-34 32-48', '#fff', 5, 'opacity=".6"')
-      + rond(200, 432, 40, '#ffe9c4', tr(4)) + F('M162 424Q162 386 200 386T238 424Q200 406 162 424Z', '#ff9a3c', tr(3))
-      + L('M154 430Q154 374 200 374T246 430', ENCRE, 14) + L('M154 430Q154 374 200 374T246 430', '#fff0cf', 8)
-      + [154, 246].map((x) => rond(x, 434, 15, '#fff0cf', tr(3.5))).join('') + rond(186, 430, 4.5, ENCRE) + rond(214, 430, 4.5, ENCRE)
-      + L('M156 446Q164 468 192 458', ENCRE, 9) + L('M156 446Q164 468 192 458', '#fff0cf', 4) + rond(194, 457, 6, '#ff9a3c', tr(2))
-      /* le meuble, la même prise répétée trois fois */
-      + R(44, 552, 312, 106, U('bois'), `rx="6" ${tr(5)}`) + R(44, 552, 312, 10, U('laiton'), tr(2))
-      + fois(3, (i) => { const x = 92 + i * 108; return R(x - 40, 576, 80, 66, U('chant'), `rx="7" ${tr(2.5)}`) + prise(x, 606, 14) + rond(x, 606, 6, C[i]); });
+    const jx = (i) => 92 + i * 36, jy = (j) => 272 + j * 31;
+    const pris = { '0,1': C[0], '2,3': C[1], '5,0': C[2], '6,2': '#e8dcc0' };
+    const jacks = fois(28, (k) => { const i = k % 7, j = Math.floor(k / 7), x = jx(i), y = jy(j); return rond(x, y, 10, U('laiton'), tr(1.8)) + rond(x, y, 5.5, '#140806') + L(`M${x - 8} ${y - 3}A9 9 0 0 1 ${x - 2} ${y - 8}`, '#fff6d2', 1.4) + ((i * 3 + j * 5) % 7 === 1 ? rond(x + 17, y - 13, 7, '#ffd98a', 'opacity=".3"') + rond(x + 17, y - 13, 3.5, '#ffe9a6') : rond(x + 17, y - 13, 3, '#4a2410', tr(1))); });
+    /* Une fiche dans une prise : le col de laiton puis le manchon de couleur, le cordon retombe jusqu'à la tablette. */
+    const branche = (i, j, x2, c, ventre) => { const x = jx(i), y = jy(j); return cordon(`M${x} ${y + 30}C${x} ${y + 100} ${x2 + ventre} ${450} ${x2} 482`, c, 7) + R(x - 5, y - 4, 10, 10, U('tube'), tr(1.5)) + R(x - 8, y + 4, 16, 28, c, `rx="5" ${tr(2.2)}`) + R(x - 5, y + 8, 3.5, 19, '#fff', 'rx="1.5" opacity=".5"') + fois(3, (k) => L(`M${x - 7} ${y + 17 + k * 5}h14`, ENCRE, 1, 'opacity=".45"')); };
+    /* Les fiches au repos, debout dans leur rangée de trous. */
+    const repos = (x, c) => `<ellipse cx="${x}" cy="484" rx="11" ry="4.5" fill="#140806" stroke="${U('laiton')}" stroke-width="2.5"/>` + R(x - 7, 462, 14, 22, c, `rx="4" ${tr(2)}`) + R(x - 4, 465, 3, 15, '#fff', 'rx="1" opacity=".5"') + R(x - 3.5, 450, 7, 13, U('tube'), tr(1.3)) + rond(x, 449, 3.5, U('laiton'), tr(1));
+    const cle = (x, a) => `<ellipse cx="${x}" cy="511" rx="12" ry="5" fill="${U('laiton')}" ${tr(1.8)}/>` + G(x, 510, R(-3, -22, 6, 22, U('tube'), tr(1.2)) + rond(0, -23, 6, U('ebonite'), tr(1.5)) + rond(-2, -25, 1.8, '#fff', 'opacity=".7"'), 1, a);
+    const panneau = (x) => R(x, 570, 138, 88, U('chant'), `rx="5" ${tr(2.5)}`) + R(x + 9, 579, 120, 70, U('bois'), `rx="4" ${tr(2)}`) + L(`M${x + 14} 583h108`, '#ffc488', 2, 'opacity=".5"') + L(`M${x + 20} 598q40 8 98-4M${x + 22} 618q50-9 94 2M${x + 18} 636q36 7 102-3`, '#3f1b0e', 1.6, 'opacity=".55"');
+    /* Le casque à bandeau, deux écouteurs et le micro sur sa tige, posés sur la tablette. */
+    const casque = () => L('M262 500C258 420 344 418 350 494', ENCRE, 13) + L('M262 500C258 420 344 418 350 494', U('acier'), 8) + L('M268 470C272 440 294 433 306 433', '#fff', 2.5, 'opacity=".7"')
+      + [[263, 503], [348, 498]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 5}" rx="25" ry="13" fill="${U('ebonite')}" ${tr(2.5)}/><ellipse cx="${x}" cy="${y - 2}" rx="23" ry="12" fill="#3a2a2e" ${tr(2.5)}/><ellipse cx="${x}" cy="${y - 3}" rx="13" ry="6.5" fill="#140b0d" stroke="${U('laiton')}" stroke-width="2.5"/>` + L(`M${x - 17} ${y - 5}q4-7 15-7`, '#a8909a', 2)).join('')
+      + L('M338 508Q322 530 298 520', ENCRE, 8) + L('M338 508Q322 530 298 520', U('acier'), 4) + F('M301 512L280 508Q272 520 280 530L301 524Z', U('ebonite'), tr(2.2)) + `<ellipse cx="280" cy="519" rx="6" ry="11" fill="#0d0607" stroke="${U('laiton')}" stroke-width="2.5"/>`;
+    /* Le combiné de bakélite, couché, et son cordon torsadé. */
+    const combine = () => {
+      /* Deux pavillons tournés vers nous, reliés par la poignée : l'écouteur (petits trous) et le parleur (évasé). */
+      const pavillon = (x, y, r, trous) => `<ellipse cx="${x}" cy="${y + 7}" rx="${r}" ry="${r * 0.72}" fill="#0d0607" ${tr(2.5)}/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.72}" fill="${U('ebonite')}" ${tr(2.5)}/><ellipse cx="${x}" cy="${y}" rx="${r * 0.68}" ry="${r * 0.48}" fill="#1c1014" stroke="${U('laiton')}" stroke-width="3"/>` + trous.map(([a, b]) => rond(x + a, y + b, 2.1, '#c9a25c')).join('') + L(`M${x - r * 0.82} ${y - r * 0.22}Q${x - r * 0.6} ${y - r * 0.6} ${x - r * 0.1} ${y - r * 0.66}`, '#c7a4b0', 2.5, 'opacity=".75"');
+      const poignee = 'M74 486C84 462 122 456 138 476';
+      return cordon('M54 506C24 514 34 548 50 568S42 622 52 642', '#241418', 5) + ombre(106, 522, 64, 7, 0.45)
+        + L(poignee, ENCRE, 21) + L(poignee, '#33222a', 15) + L('M86 471Q104 461 124 466', '#c7a4b0', 3.5, 'opacity=".85"')
+        + pavillon(74, 501, 24, [[-6, 0], [0, -4], [0, 4], [6, 0], [0, 0]]) + pavillon(139, 492, 27, [[-7, 3], [0, 6], [7, 3], [-7, -3], [0, -6], [7, -3], [0, 0]]);
+    };
+    return ombre(200, 690, 196, 11)
+      /* pieds tournés */
+      + [52, 326].map((x) => F(`M${x} 664h22l-4 10 5 8v8h-24v-8l5-8z`, U('bois'), tr(2.5))).join('')
+      /* le meuble du bas */
+      + R(40, 552, 320, 116, U('bois'), `rx="5" ${tr(3.5)}`) + panneau(52) + panneau(210) + rond(178, 614, 7, U('laiton'), tr(1.8)) + rond(222, 614, 7, U('laiton'), tr(1.8))
+      /* le dosseret à prises, son fronton */
+      + R(50, 220, 300, 240, U('bois'), tr(3.5)) + F('M40 224V214Q40 200 70 196Q200 150 330 196Q360 200 360 214V224Z', U('bois'), tr(3.5)) + L('M72 200Q200 158 328 200', '#ffc488', 2.5, 'opacity=".7"')
+      + R(36, 218, 328, 16, U('chant'), `rx="5" ${tr(3)}`) + L('M42 222H358', '#ffc488', 2, 'opacity=".5"')
+      + [38, 344].map((x) => R(x, 234, 18, 220, U('bois'), tr(3)) + L(`M${x + 6} 246V440M${x + 12} 246V440`, '#3f1b0e', 2) + R(x - 2, 234, 22, 10, U('laiton'), tr(1.8))).join('')
+      + R(66, 244, 268, 154, U('ebonite'), `rx="6" stroke="${U('laiton')}" stroke-width="5"`) + jacks
+      + R(66, 404, 268, 22, '#1c0d0a', `rx="3" ${tr(2)}`) + fois(7, (i) => R(77 + i * 36, 409, 30, 12, '#efe0bd', 'rx="2"') + L(`M${82 + i * 36} 415h${12 + (i * 7) % 11}`, '#5a3a20', 1.8))
+      + [[72, 250], [328, 250], [72, 392], [328, 392]].map(([x, y]) => vis(x, y)).join('')
+      /* la tablette, vue de dessus, et son chant */
+      + F('M44 444H356L378 528H22Z', U('chant'), tr(3.5)) + F('M54 450H346L362 518H38Z', U('bois'), tr(1.5)) + L('M60 455H340', '#ffc488', 2, 'opacity=".5"')
+      + branche(0, 1, 128, C[0], -50) + branche(2, 3, 158, C[1], -30) + branche(6, 2, 246, '#d9c9a4', 30) + branche(5, 0, 214, C[2], 40)
+      + [128, 158, 186, 214, 246].map((x, k) => [128, 158, 214, 246].includes(x) ? `<ellipse cx="${x}" cy="483" rx="10" ry="4.5" fill="#140806" stroke="${U('laiton')}" stroke-width="2.5"/>` + R(x - 4, 476, 8, 8, U('tube'), tr(1.2)) : repos(x, '#d9c9a4')).join('')
+      + cle(172, -18) + cle(202, 16) + cle(232, -18)
+      + combine() + casque()
+      + R(22, 528, 356, 24, U('bois'), `rx="5" ${tr(3.5)}`) + R(28, 533, 344, 4, U('laiton')) + [40, 360].map((x) => vis(x, 543)).join('')
+      /* l'écriteau émaillé */
+      + R(106, 150, 188, 60, '#f6efdc', `rx="16" ${tr(3.5)}`) + R(113, 157, 174, 46, 'none', 'rx="11" stroke="#1f4d7a" stroke-width="4"') + T(200, 192, 'Allô MCP', 32, '#1f4d7a') + L('M122 163Q170 155 230 159', '#fff', 4, 'opacity=".85"') + vis(120, 180) + vis(280, 180);
   };
 
 /* En haut à droite : la lampe du central et l'horloge. */
@@ -72,7 +92,7 @@
       + sol(lueur('mcb-f', 800, 166, 700, 90, '#ffb867', 0.22) + plancher)
       + gauche(`<g class="mcb-r">${serveurs() + cablesG()}</g><style></style>`)
       + droite(fois(3, (i) => cordon(`M-2 ${600 + i * 18}H60`, C[i], 9)) + `<g class="mcb-p">${pupitre()}</g><style></style>`)
-      + haut(lueur('mcb-t', 195, 130, 190, 150, '#ffc56e', 0.3) + G(85, -68, pupitre(), 0.55) + [18, 312].map((x, k) => G(x, 120, ombre(30, 150, 36, 5) + R(0, 0, 60, 146, U('bois'), `rx="8" ${tr(2.5)}`) + (k ? [2] : [0, 1]).map((i, j) => G(30, k ? 72 : 40 + j * 68, R(-23, -27, 46, 54, U('ebonite'), `rx="6" stroke="${U('laiton')}" stroke-width="2.5"`) + icone(i))).join(''))).join('')
+      + haut(lueur('mcb-t', 195, 130, 190, 150, '#ffc56e', 0.3) + G(85, -86, pupitre(), 0.55) + [18, 312].map((x, k) => G(x, 120, ombre(30, 150, 36, 5) + R(0, 0, 60, 146, U('bois'), `rx="8" ${tr(2.5)}`) + (k ? [2] : [0, 1]).map((i, j) => G(30, k ? 72 : 40 + j * 68, R(-23, -27, 46, 54, U('ebonite'), `rx="6" stroke="${U('laiton')}" stroke-width="2.5"`) + icone(i))).join(''))).join('')
         + cordon('M78 160C104 160 90 250 114 250', C[0], 5) + cordon('M78 228C96 230 92 270 114 272', C[1], 5) + cordon('M312 192C284 192 300 262 278 262', C[2], 5));
   }
   DECORS['mcp-bases'] = { ...DECORS['mcp-bases'], art, fond: 'linear-gradient(#1f0d09,#4a2014 40%,#74382a 74%,#260e12)' };

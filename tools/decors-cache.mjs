@@ -11,7 +11,7 @@ const tous = JSON.parse(fs.readFileSync('content/parts.json')).flatMap((p) => p.
 const url = 'file://' + path.resolve('index.html'), b = await pw.chromium.launch();
 if (vues) fs.mkdirSync(vues, { recursive: true });
 const bilan = {};
-for (const [w, h] of [[1280, 650], [1536, 730], [1920, 950], [390, 844]]) {
+for (const [w, h] of [[1366, 680], [1920, 950], [2543, 1259], [390, 844]]) {
   const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
   await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}'));
   for (const id of ids.length ? ids : tous) {
@@ -19,7 +19,7 @@ for (const [w, h] of [[1280, 650], [1536, 730], [1920, 950], [390, 844]]) {
     const f = `src/decors/${id}.js`; if (fs.existsSync(f)) await p.addScriptTag({ content: fs.readFileSync(f, 'utf8') });
     await p.evaluate((x) => { location.hash = '#/m/' + x; }, id); await p.waitForSelector('.decor .vp', { timeout: 8000 }); await p.waitForTimeout(250);
     const caches = await p.evaluate(() => {
-      const v = document.querySelector('.decor .vp').getBoundingClientRect(), V = { l: v.left - 14, t: v.top - 14, r: v.right + 14, b: v.bottom + 14 }, W = innerWidth, out = [];
+      const v = document.querySelector('.decor .vp').getBoundingClientRect(), V = { l: v.left - 14, t: v.top - 14, r: v.right + 14, b: v.bottom + 14 }, W = innerWidth, H = document.querySelector('.decor').getBoundingClientRect().top, out = [];
       /* Le titre, le texte d'introduction, les étiquettes et les personnages : interdits aussi. */
       const texte = [...document.querySelectorAll('.decor .tete h1, .decor .tete .lead, .decor .tete .chip, .decor .d-gens figure')].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return e.matches('figure') ? [e.getBoundingClientRect()] : [...g.getClientRects()]; });
       for (const s of document.querySelectorAll('.d-art>svg')) {
@@ -28,7 +28,8 @@ for (const [w, h] of [[1280, 650], [1536, 730], [1920, 950], [390, 844]]) {
         for (const el of s.querySelectorAll('path,rect,circle,ellipse,text,polygon,line,polyline')) {
           if (el.closest('defs')) continue; const c = getComputedStyle(el); if (c.display === 'none' || c.visibility === 'hidden') continue;
           let op = 1; for (let n = el; n && n !== s; n = n.parentElement) op *= +getComputedStyle(n).opacity;
-          const r = el.getBoundingClientRect(); if (op < 0.3 || r.width * r.height < 100 || r.width > W * 0.6 || r.height > (V.b - V.t) * 1.1) continue;
+          const r = el.getBoundingClientRect(); if (s.matches('.d-g,.d-d') && op >= 0.3 && r.width * r.height >= 100 && (r.top < H - 2 || r.left < -2 || r.right > W + 2)) { const a = new DOMPoint(r.left, r.top).matrixTransform(inv), z = new DOMPoint(r.right, r.bottom).matrixTransform(inv); out.push({ zone: 'COUPÉ PAR LE BORD', calque: s.getAttribute('class').slice(2), boite: [a.x, a.y, z.x, z.y].map(Math.round), part: 100, aire: 1e6 }); continue; }
+          if (op < 0.3 || r.width * r.height < 100 || r.width > W * 0.6 || r.height > (V.b - V.t) * 1.1) continue;
           if (c.fill.startsWith('url') && r.width > 250) continue;
           const x = Math.max(0, Math.min(r.right, V.r) - Math.max(r.left, V.l)), y = Math.max(0, Math.min(r.bottom, V.b) - Math.max(r.top, V.t)), part = (x * y) / (r.width * r.height);
           const zone = part >= 0.12 && x >= 6 && y >= 6 ? 'SOUS LA VIDÉO' : texte.some((t) => Math.min(r.right, t.right) - Math.max(r.left, t.left) > 6 && Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 6) ? 'SUR LE TITRE OU LES PERSONNAGES' : W > 700 && (r.top + r.bottom) / 2 > V.b && r.width * r.height > 300 ? 'EN DESSOUS DE LA VIDÉO' : '';

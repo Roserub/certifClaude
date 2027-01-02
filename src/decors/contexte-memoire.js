@@ -1,10 +1,10 @@
 (() => {
-  const { ciel, sol, gauche, droite, haut, des, rond, halo, lueur, R, F, L, G, T, fois, etoiles, ENCRE } = DKIT;
+  const { ciel, sol, gauche, droite, haut, rond, halo, lueur, R, F, L, G, T, fois, etoiles, ENCRE } = DKIT;
   const lg = (id, s, x2 = 0, y2 = 1) => `<linearGradient id="ctx-${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${s.map((c, i) => `<stop offset="${(i / (s.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   const U = (n) => `url(#ctx-${n})`;
   const tr = (e) => `stroke="${ENCRE}" stroke-width="${e}"`;
   const lampe = (x, y) => G(x, y, lueur('ctx-lp', 0, -18, 80, 60, '#ffca7a', 0.5) + R(-22, -8, 44, 8, U('laiton'), tr(2)) + L('M0-8V-36', '#d89c36', 7) + F('M-36-30Q-32-58 0-58T36-30Z', '#2f8a7a', tr(3)) + `<ellipse cy="-30" rx="32" ry="5" fill="#fff0bc" ${tr(2)}/>`);
-  const defs = () => `<defs>${lg('bois', ['#bd7a45', '#7c4424', '#45200f'], 1, 1)}${lg('tiroir', ['#cd8b52', '#8d522b'])}${lg('laiton', ['#ffeeb4', '#d89c36', '#764a14'], 1, 1)}${lg('cuivre', ['#5a2410', '#ffb27a', '#b9592c', '#481a08'], 1, 0)}${lg('papier', ['#fffaf0', '#f0dfbd'])}${lg('acier', ['#e4eaf6', '#8b95b4', '#3c4366'], 1, 0)}${lg('nuit', ['#1d2156', '#6a4a86', '#d98a78'])}${lg('sol', ['#6d4a55', '#36202c'])}</defs>`;
+  const defs = () => `<defs>${lg('bois', ['#bd7a45', '#7c4424', '#45200f'], 1, 1)}${lg('tiroir', ['#cd8b52', '#8d522b'])}${lg('laiton', ['#ffeeb4', '#d89c36', '#764a14'], 1, 1)}${lg('cuivre', ['#5a2410', '#ffb27a', '#b9592c', '#481a08'], 1, 0)}${lg('papier', ['#fffaf0', '#f0dfbd'])}${lg('acier', ['#e4eaf6', '#8b95b4', '#3c4366'], 1, 0)}${lg('nuit', ['#1d2156', '#6a4a86', '#d98a78'])}${lg('sol', ['#6d4a55', '#36202c'])}${lg('email', ['#5a0d18', '#d9404a', '#a81c2c', '#46080f'], 1, 0)}${lg('fromage', ['#fff1b0', '#ffd257', '#e29a22'])}${lg('coulee', ['#c98016', '#ffe07a', '#f2b733', '#b8700f'], 1, 0)}${lg('pain', ['#f6d197', '#b4722f'], 1, 1)}</defs>`;
   const ombre = (x, y, rx, ry = 11) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#0e0714" opacity=".5"/>`;
   const vis = (x, y) => rond(x, y, 4.5, U('laiton'), tr(1.5)) + L(`M${x - 3} ${y + 2}l6-4`, ENCRE, 1.4);
   const lignes = (x, y, w, n, pas = 10, c = '#8a6a55') => fois(n, (i) => R(x, y + i * pas, w * [1, 0.8, 0.92, 0.68][i % 4], 4, c, 'rx="2" opacity=".8"'));
@@ -14,7 +14,7 @@
   /* La fenêtre de contexte : un silo de verre qui se remplit couche après couche, sa limite en haut. Base en 0,0 ; 200 de large. */
   const silo = () => {
     const couche = (y, h, c) => R(-82, y, 164, h, c) + R(-82, y, 164, 4, '#fff', 'opacity=".45"');
-    return ombre(0, 2, 128, 14)
+    return ombre(0, 2, 112, 13)
       + [-80, 58].map((x) => R(x, -46, 22, 44, U('laiton'), `rx="4" ${tr(3)}`)).join('') + R(-108, -66, 216, 30, U('cuivre'), `rx="9" ${tr(4)}`)
       + R(-84, -452, 168, 388, '#191238', tr(3))
       + couche(-112, 48, '#6c56c9') + lignes(-66, -102, 120, 3, 12, '#e4dcff')
@@ -49,35 +49,48 @@
     + F('M-54-92H54L40 0H-40Z', '#241a3a', 'opacity=".7"') + fois(7, (i) => L(`M${-54 + i * 18} -92L${-40 + i * 13.3} 0`, U('acier'), 3.5)) + [-62, -30].map((a) => L(`M${a * -0.08 - 48} ${a}H${48 + a * 0.08}`, U('acier'), 3)).join('')
     + R(-60, -100, 120, 13, U('acier'), `rx="6" ${tr(2.5)}`) + R(-44, -8, 88, 10, U('acier'), `rx="4" ${tr(2.5)}`));
   const fleche = (x, y, k = 1) => G(x, y, F('M-26-9H4V-22L32 0 4 22V9H-26Z', '#ffd066', tr(3)) + L('M-20-4H6', '#fff', 3, 'opacity=".7"'), k);
-/* Le signe du bâtiment : le caquelon qui déborde, ses deux piques, sa flamme. Base en 0,0. */
-  const fondue = () => lueur('ctx-fo', 0, -220, 200, 200, '#ff9ac0', 0.25)
-    + F('M-52 0Q-36-44 0-78Q36-44 52 0Z', '#ffb347', tr(3.5)) + F('M-26 0Q-16-26 0-52Q16-26 26 0Z', '#ffe95a') + R(-68, -6, 136, 12, U('cuivre'), `rx="5" ${tr(3)}`)
-    + R(-172, -228, 52, 22, '#ff8fb8', `rx="11" ${tr(3.5)}`) + F('M-134-240H134Q126-92 52-68H-52Q-126-92-134-240Z', '#e4557e', tr(5)) + L('M-118-200Q-106-100-48-80H48Q106-100 118-200', '#ffb0cc', 7)
-    + L('M-48-272L-96-392', ENCRE, 13) + L('M-48-272L-96-392', '#fff4c4', 7) + L('M52-272L98-396', ENCRE, 13) + L('M52-272L98-396', '#fff4c4', 7)
-    + R(-124, -420, 46, 36, '#7ff4ff', `rx="7" ${tr(3.5)}`) + R(78, -424, 46, 36, '#ffb347', `rx="7" ${tr(3.5)}`)
-    + F('M-152-258Q-130-292-62-288Q-20-312 28-286Q92-308 146-284Q162-262 142-232H136Q130-166 110-164Q90-166 88-232H52Q46-102 24-100Q2-102-2-232H-68Q-74-148-94-146Q-114-148-118-232H-142Z', '#ffe95a', tr(4))
-    + [[-78, -254, 17], [-6, -266, 24], [82, -258, 18], [22, -138, 13]].map(([x, y, r]) => rond(x, y, r, '#ffc98a', 'stroke="#a8542a" stroke-width="4"')).join('')
-    + [[-26, -340, 10, 15], [4, -312, 12, 19], [34, -356, 9, 13]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#ffe95a" stroke="${ENCRE}" stroke-width="3"/>`).join('')
-    + [-90, -20, 66].map((x) => L(`M${x}-268q14-8 28-4`, '#fff', 4, 'opacity=".8"')).join('');
-  /* La fenêtre de la salle, et la lampe. */
-  const fenetre = () => {
-    const h = des(9);
-    return lueur('ctx-fe', 1310, 170, 250, 220, '#c9a8ff', 0.22)
-      + F('M1170 268V130Q1170 22 1310 22T1450 130V268Z', U('nuit'), `stroke="${U('bois')}" stroke-width="18"`)
-      + fois(34, () => rond(1186 + h() * 248, 70 + h() * 100, 0.8 + h() * 1.3, '#fff', 'opacity=".7"')) + rond(1376, 100, 23, '#fff0cf') + rond(1386, 92, 20, '#2a2a60')
-      + F('M1179 259V214L1228 178L1268 216L1330 160L1388 214L1418 196L1441 220V259Z', '#2c2152')
-      + L('M1310 30V262M1176 150H1444', U('bois'), 9) + F('M1170 268V130Q1170 22 1310 22T1450 130V268Z', 'none', tr(3)) + R(1148, 268, 324, 18, U('bois'), `rx="5" ${tr(3)}`);
+  /* La fondue qui déborde (la fenêtre de contexte pleine) : caquelon de fonte émaillée rouge, réchaud de laiton. Posé sur y 0. */
+  const fondue = () => {
+    const coulee = (d, reflet) => F(d, U('coulee'), tr(2.8)) + L(reflet, '#fff6cc', 3.5, 'opacity=".8"');
+    /* Une longue pique : la tige d'acier plonge dans le fromage, manche de bois, bague de couleur au bout. */
+    const pique = (x1, y1, x2, y2, c) => { const a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, l = Math.hypot(x2 - x1, y2 - y1); return G(x1, y1, R(0, -3.5, l - 74, 7, U('acier'), tr(1.8)) + R(l - 80, -6, 12, 12, U('laiton'), `rx="2" ${tr(1.8)}`) + R(l - 70, -9, 62, 18, U('bois'), `rx="8" ${tr(2.5)}`) + L(`M${l - 62} -4h44`, '#ffd2a0', 2.5, 'opacity=".7"') + R(l - 14, -9.5, 12, 19, c, `rx="4" ${tr(2.2)}`), 1, a); };
+    const pain = (x, y, a) => G(x, y, R(-17, -15, 34, 30, U('pain'), `rx="7" ${tr(2.5)}`) + F('M-17 2Q-8 10 0 4Q8 12 17 2V9Q17 15 10 15H-10Q-17 15-17 9Z', U('fromage'), tr(1.8)) + rond(-5, -5, 2.5, '#9c5c22', 'opacity=".6"') + rond(7, -2, 1.8, '#9c5c22', 'opacity=".6"'), 1, a);
+    return lueur('ctx-fo', 0, -60, 190, 130, '#ffb25c', 0.45) + ombre(0, 0, 120, 7)
+      /* le réchaud : trois pieds galbés, le brûleur, la couronne */
+      + [-1, 1].map((k) => L(`M${k * 78} -86C${k * 108} -58 ${k * 56} -34 ${k * 92} -6`, ENCRE, 15) + L(`M${k * 78} -86C${k * 108} -58 ${k * 56} -34 ${k * 92} -6`, U('laiton'), 9) + `<ellipse cx="${k * 93}" cy="-4" rx="14" ry="5" fill="${U('laiton')}" ${tr(2)}/>`).join('')
+      + F('M-44-26Q-44-4 0-4T44-26Z', U('laiton'), tr(3)) + `<ellipse cy="-26" rx="44" ry="9" fill="#a8721f" ${tr(2.5)}/>` + R(-14, -38, 28, 12, U('laiton'), tr(2))
+      + F('M-22-40C-34-58-8-68-4-88C8-70 32-60 22-40Q0-32-22-40Z', '#ff9a34', 'opacity=".95"') + F('M-12-40C-18-52-2-60 0-72C6-58 18-52 12-40Q0-35-12-40Z', '#ffe36a') + F('M-9-39Q0-54 9-39Z', '#7fc8ff')
+      + `<ellipse cy="-86" rx="90" ry="12" fill="none" stroke="${ENCRE}" stroke-width="13"/><ellipse cy="-86" rx="90" ry="12" fill="none" stroke="${U('laiton')}" stroke-width="8"/>`
+      /* le manche du caquelon */
+      + F('M-118-166L-170-180Q-184-176-180-164Q-178-154-166-154L-116-136Z', U('email'), tr(3)) + L('M-166-172L-122-158', '#ff9a9a', 3, 'opacity=".7"')
+      /* la cuve */
+      + F('M-128-190Q-126-98-66-86Q0-76 66-86Q126-98 128-190Z', U('email'), tr(3.5)) + L('M-108-166Q-100-112-62-100', '#ff9d9d', 7, 'opacity=".65"') + L('M92-108Q108-126 112-160', '#ff9d9d', 3, 'opacity=".45"')
+      + `<ellipse cy="-190" rx="134" ry="27" fill="${U('email')}" ${tr(3.5)}/>` + L('M-128-196Q-70-222 30-216', '#ffb0b0', 3, 'opacity=".8"')
+      /* le fromage, bombé jusqu'au-dessus du bord */
+      + F('M-122-192Q-112-222-60-214Q-30-232 18-218Q70-230 98-210Q128-206 122-190Q110-170 0-168T-122-192Z', U('fromage'), tr(2.8))
+      + L('M-88-200Q-46-188 6-196T82-200', '#c77f14', 2.5, 'opacity=".55"') + L('M-76-210q24-10 46-4M22-210q26-6 46 2', '#fffbe0', 4, 'opacity=".85"')
+      + [[-40, -190, 9], [48, -188, 7], [14, -206, 6]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.4}" ry="${r * 0.7}" fill="#f7bd3a" stroke="#c77f14" stroke-width="2"/>` + rond(x - 4, y - 2, 2, '#fffbe0')).join('')
+      /* il déborde */
+      + coulee('M-118-184Q-92-170-70-172Q-70-150-74-128Q-72-108-86-108Q-100-110-96-130Q-96-154-104-160Q-118-164-118-184Z', 'M-86-162Q-84-140-87-120')
+      + coulee('M12-168Q40-166 66-172Q52-160 52-128Q54-96 50-64Q52-44 38-44Q24-46 28-66Q32-100 24-130Q24-160 12-168Z', 'M40-154Q44-120 40-60')
+      + coulee('M88-174Q108-178 122-190Q124-170 112-156Q108-142 110-134Q108-122 100-124Q92-128 95-142Q96-164 88-174Z', 'M106-166Q101-152 102-134')
+      + `<ellipse cx="40" cy="-31" rx="6" ry="9" fill="${U('fromage')}" ${tr(2)}/>` + F('M12-2Q16-14 34-12Q44-20 58-11Q78-12 76-2Q46 5 12-2Z', U('fromage'), tr(2.5)) + L('M30-8q10-4 22-2', '#fffbe0', 2.5)
+      /* les deux piques et le fil de fromage */
+      + pique(-34, -200, -132, -338, '#3fc3cf') + pique(52, -204, 150, -326, '#ff9a3c')
+      + pain(-42, -212, -34) + pain(60, -215, 40)
+      + L('M-56-230Q-36-226-26-200M-64-242Q-70-214-56-198', '#ffd257', 3.5) + L('M74-232Q66-214 78-202', '#ffd257', 3)
+      + L('M-20-244c-14-16 12-24-2-44s6-22 0-34M20-250c14-18-10-28 4-48M2-236c-8-12 8-18 0-30', '#fff', 4, 'opacity=".28"');
   };
   function art() {
     const parquet = R(0, 158, 1600, 102, U('sol')) + R(0, 150, 1600, 12, U('bois')) + R(0, 150, 1600, 3, '#e8a870') + fois(4, (i) => R(0, 180 + i * 22, 1600, 2.5, '#1d0d18', 'opacity=".6"')) + L(fois(24, (i) => `M${(i * 271) % 1600} ${180 + (i % 4) * 22}v22`), '#1d0d18', 2.5, 'opacity=".6"');
-    return ciel(defs() + G(852, 112, fenetre(), 0.4))
+    return ciel(defs())
       + sol(lueur('ctx-s', 800, 190, 660, 90, '#ffbf80', 0.22) + parquet)
-      + gauche(lueur('ctx-g', 130, 380, 190, 300, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(120, 672, silo(), 1)}</g><style></style>`
+      + gauche(lueur('ctx-g', 130, 430, 122, 250, '#b9a0ff', 0.2) + `<g class="ctx-si">${G(120, 672, silo(), 1)}</g><style></style>`
         /* effacer, puis résumer : les deux gestes qui vident le silo */
         + R(236, 392, 162, 14, U('bois'), `rx="4" ${tr(3)}`) + F('M374 406h16v8l-34 30v-14z', U('laiton'), tr(2)) + G(318, 392, corbeille(0, 0), 0.92)
         + R(236, 664, 162, 14, U('bois'), `rx="4" ${tr(3)}`) + F('M374 678h16v8l-34 22v-14z', U('laiton'), tr(2)) + G(316, 664, presse(0, 0), 0.8))
-      + droite(`<g class="ctx-m">${G(200, 674, classeur(), 0.74)}</g><style></style>` + G(200, 424, fondue(), 0.76))
-      + haut(lueur('ctx-t', 195, 160, 190, 140, '#c9a8ff', 0.25) + R(0, 274, 390, 11, U('bois'), `rx="4" ${tr(2.5)}`) + G(60, 274, silo(), 0.51) + G(200, 272, fondue(), 0.54) + G(330, 274, classeur(true), 0.4));
+      + droite(`<g class="ctx-m">${G(200, 688, classeur(), 0.86)}</g><style></style>` + G(200, 398, fondue(), 0.95))
+      + haut(lueur('ctx-t', 195, 160, 190, 140, '#c9a8ff', 0.25) + R(0, 274, 390, 11, U('bois'), `rx="4" ${tr(2.5)}`) + G(60, 274, silo(), 0.51) + G(200, 274, fondue(), 0.56) + G(330, 274, classeur(true), 0.4));
   }
   DECORS['contexte-memoire'] = { ...DECORS['contexte-memoire'], art, fond: 'linear-gradient(#171233,#33214f 40%,#5a3560 74%,#1d1020)' };
 })();

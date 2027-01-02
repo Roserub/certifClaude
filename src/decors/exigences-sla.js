@@ -12,7 +12,7 @@
   const K_ = (c, s) => `<g class="sl-${c}">${s}</g>`;
 
   const VERT = '#55e69a', OR = '#ffd36b', ROU = '#ff5f7e';
-  const DEFS = () => `<defs>${lg('acier', ['#ffffff', '#9aa6d4', '#4a5488'], .4)}${lg('or', ['#fff0b0', '#d89c34', '#7a4a0e'], 1, 1)}${lg('poutre', ['#7b8cd0', '#3a4684', '#161c44'], 1, 0)}${lg('violet', ['#9a82ee', '#5a42b0', '#2e2066'], 1, 1)}${lg('ecran', ['#14254a', '#050a1c'])}${lg('quai', ['#34457c', '#0a1030'])}${rg('lb', '#7f9cff', .3)}${rg('lo', '#ffd36b', .24)}${rg('lv', '#55e69a', .3)}</defs>`;
+  const DEFS = () => `<defs>${lg('acier', ['#ffffff', '#9aa6d4', '#4a5488'], .4)}${lg('or', ['#fff0b0', '#d89c34', '#7a4a0e'], 1, 1)}${lg('poutre', ['#7b8cd0', '#3a4684', '#161c44'], 1, 0)}${lg('violet', ['#9a82ee', '#5a42b0', '#2e2066'], 1, 1)}${lg('ecran', ['#14254a', '#050a1c'])}${lg('quai', ['#34457c', '#0a1030'])}${lg('flap', ['#2a3052', '#141830', '#0c0f22'])}${lg('fonte', ['#5a67a8', '#323c70', '#161b3c'], 1, 1)}${lg('laiton', ['#fff0b4', '#d29a38', '#7a4c10', '#e0b255'], .6, 1)}${lg('cadran', ['#fffaf0', '#d8d0e8'])}${lg('email', ['#2f5fa8', '#16346e'])}${rg('lb', '#7f9cff', .3)}${rg('lo', '#ffd36b', .24)}${rg('lv', '#55e69a', .3)}</defs>`;
   const plaque = (x, y, k = 1) => G(x, y, R(-52, -24, 104, 48, U('ecran'), `rx="11" ${K}`) + T(-8, 11, '99,9', 30, VERT) + C(38, 0, 6, VERT), k);
   /* Un maillon d'acier vu de face, portant sa disponibilité. */
   const maillon = (x, y, l, h) => { const r = Math.min(l, h) / 2, a = (p, c, w) => R(x - l / 2, y - h / 2, l, h, 'none', `rx="${r}" stroke="${c}" stroke-width="${w}" ${p}`); return a('', ENCRE, 31) + a('', U('acier'), 24) + L(`M${x - l / 2 + r * .6} ${y - h / 2 - 5}H${x + l / 2 - r}`, '#fff', 4, 'opacity=".85"'); };
@@ -27,19 +27,32 @@
     for (let i = 0; i < 4; i++) { const y = 34 + i * 116; s += maillon(190, y, 162, 88) + plaque(190, y) + (i < 3 ? lien(190, y + 58, 0, 22) : ''); }
     return s + lien(190, 440, 0, 24) + poids(190, 466, .96);
   }
-  /* Le signe du bâtiment : le grand afficheur « 99,99 » souligné de rose, l'étage bleu à fenêtres et le toit triangle rouge. */
-  const signe = () => C(200, 30, 17, '#ffe95a', K) + F('M106 122L200 46L294 122z', '#ff6a92', K) + L('M106 122L200 46L294 122z', '#ffa8c4', 7)
-    + R(40, 136, 320, 272, '#a888fa', `rx="30" ${K}`) + R(40, 136, 320, 272, 'none', 'rx="30" stroke="#f6eaff" stroke-width="7"') + R(64, 228, 272, 156, '#0b0714', `rx="14" ${K}`)
-    + T(138, 336, '99,', 92, '#fff24a') + T(261, 336, '99', 92, '#fff8d0') + L('M78 362H322', '#ff9fe8', 8)
-    + F('M340 130l22 12v88l-22-10z', '#2a6c88', K) + R(74, 118, 266, 106, '#52c4dc', K) + R(66, 114, 282, 12, '#a85ab8', K) + fois(4, (i) => R(92 + i * 60, 146, 46, 56, '#fff2a8', `rx="5" ${K}`))
-    + R(96, 408, 22, 24, '#a888fa', K) + R(282, 408, 22, 24, '#a888fa', K);
-  /* La promesse tenable : 97 %, mesurée. */
-  const promesse = () => R(72, 432, 256, 106, U('violet'), `rx="18" ${K}`) + R(86, 444, 228, 82, U('ecran'), `rx="10" ${K}`) + T(200, 509, '97 %', 66, VERT) + C(326, 440, 24, '#1f9d6b', K) + L('M315 440l8 9 15-18', '#fff', 6);
-  /* Les trois appuis d'une promesse : le code, la mesure, le contrat. */
-  const socle = (x, ic) => G(x, 0, E(0, 228, 92, 10, '#02051a', 'opacity=".6"') + F('M-72 226L-58 160H58L72 226z', U('poutre'), K) + R(-68, 148, 136, 18, U('acier'), `rx="5" ${K}`) + R(-30, 186, 60, 9, OR, 'rx="4"') + ic);
-  const verrou = L('M-26 104V86a26 26 0 0 1 52 0v18', ENCRE, 19) + L('M-26 104V86a26 26 0 0 1 52 0v18', U('acier'), 11) + R(-42, 100, 84, 50, U('or'), `rx="10" ${K}`) + C(0, 120, 9, ENCRE) + R(-4, 122, 8, 18, ENCRE);
-  const cadran = F('M-58 148A58 58 0 0 1 58 148z', '#eef2ff', K) + L('M-44 147A44 44 0 0 1-22 110', ROU, 11) + L('M-22 110A44 44 0 0 1 22 110', OR, 11) + L('M22 110A44 44 0 0 1 44 147', VERT, 11) + L('M0 144L28 112', ENCRE, 7) + C(0, 144, 9, ENCRE);
-  const contrat = R(-38, 70, 76, 80, '#f8f2e0', `rx="6" ${K}`) + fois(3, (i) => R(-26, 84 + i * 15, i === 2 ? 24 : 52, 6, '#8a86a8', 'rx="3"')) + F('M14 134l-7 24 13-7 13 7-7-24z', ROU, K) + C(20, 130, 16, ROU, K) + L('M13 130l5 5 9-10', '#fff', 4);
+  /* Le tableau de gare à palettes : la promesse « 99,99 » bascule, les 97 % tiennent. */
+  const palette = (x, y, c, couleur, bascule) => {
+    let s = R(x, y, 42, 64, U('flap'), `rx="5" ${K}`) + (c.trim() ? T(x + 21, y + 50, c, 50, couleur) : '');
+    s += R(x + 1.5, y + 2, 39, 29, '#fff', 'opacity=".06"') + L(`M${x + 1} ${y + 32}H${x + 41}`, '#03040a', 3) + L(`M${x + 2} ${y + 34}H${x + 40}`, '#8f9ac4', 1, 'opacity=".5"') + R(x - 2, y + 27, 5, 10, U('acier')) + R(x + 39, y + 27, 5, 10, U('acier'));
+    if (bascule) s += F(`M${x} ${y + 32}H${x + 42}L${x + 47} ${y + 53}H${x - 5}Z`, '#2c3358', K) + L(`M${x - 2} ${y + 51}H${x + 44}`, '#aab4e0', 2);
+    return s;
+  };
+  const rangee = (y, txt, couleur, b = -1) => [...txt].map((c, i) => palette(46 + i * 45, y, c, couleur, i === b)).join('');
+  function gare() {
+    let s = E(200, 686, 190, 12, '#02051a', 'opacity=".65"');
+    /* les deux poteaux de fonte */
+    for (const x of [62, 338]) s += R(x - 13, 430, 26, 240, U('fonte'), K) + L(`M${x - 5} 440V660`, '#b8c4f0', 3, 'opacity=".45"') + R(x - 20, 430, 40, 18, U('laiton'), `rx="3" ${K}`) + F(`M${x - 36} 688L${x - 22} 656H${x + 22}L${x + 36} 688Z`, U('fonte'), K) + R(x - 19, 644, 38, 14, U('laiton'), `rx="4" ${K}`);
+    s += L('M75 470Q130 476 132 436M325 470Q270 476 268 436', U('fonte'), 9);
+    /* l'horloge de quai */
+    s += R(188, 104, 24, 36, U('fonte'), K) + C(200, 70, 56, U('laiton'), K) + C(200, 70, 46, U('cadran'), K) + fois(12, (i) => { const a = i * Math.PI / 6; return L(`M${(200 + Math.cos(a) * 36).toFixed(1)} ${(70 + Math.sin(a) * 36).toFixed(1)}L${(200 + Math.cos(a) * 41).toFixed(1)} ${(70 + Math.sin(a) * 41).toFixed(1)}`, ENCRE, i % 3 ? 2 : 4); }) + L('M200 70L182 52M200 70L224 44', ENCRE, 5) + C(200, 70, 5, '#c22f48') + L('M166 54Q178 32 204 29', '#fff', 4, 'opacity=".7"');
+    /* le caisson */
+    s += R(12, 136, 376, 300, U('fonte'), `rx="16" ${K}`) + R(12, 136, 376, 9, '#c8d2ff', 'rx="4" opacity=".4"') + R(28, 154, 344, 266, '#080b1c', `rx="8" ${K}`) + R(28, 154, 344, 266, 'none', `rx="8" stroke="url(#sl-laiton)" stroke-width="5"`);
+    s += [[20, 145], [380, 145], [20, 427], [380, 427]].map(([x, y]) => C(x, y, 5, U('laiton'), 'stroke="#1a0b2e" stroke-width="2"')).join('');
+    s += T(104, 184, 'PROMIS', 22, '#e8d9a8', 'letter-spacing="4"') + rangee(194, '99,99 %', '#ff8a7a') + T(110, 297, 'TENABLE', 22, '#e8d9a8', 'letter-spacing="4"') + rangee(307, '  97 % ', VERT);
+    s += C(340, 290, 9, VERT, K) + C(340, 290, 17, VERT, 'opacity=".22"') + C(340, 177, 9, ROU, K) + C(340, 177, 17, ROU, 'opacity=".22"');
+    s += F('M36 160H170L70 414H36Z', '#fff', 'opacity=".045"') + F('M196 160H226L126 414H96Z', '#fff', 'opacity=".035"') + T(200, 405, 'SLA', 19, '#8f9ac4', 'letter-spacing="8"');
+    /* la plaque émaillée des trois appuis */
+    s += L('M120 436V500M280 436V500', '#8f9ac4', 3) + R(86, 492, 228, 118, U('email'), `rx="10" ${K}`) + R(93, 499, 214, 104, 'none', 'rx="6" stroke="#f4ecd8" stroke-width="2.5"');
+    s += ['CODE', 'MESURE', 'CONTRAT'].map((t, i) => T(200, 528 + i * 31, t, 23, '#fdf6e4', 'letter-spacing="3"')).join('') + [[96, 502], [304, 502], [96, 600], [304, 600]].map(([x, y]) => C(x, y, 3, U('laiton'))).join('');
+    return s;
+  }
   function art() {
     const h = des(97);
     let ville = '', fen = '';
@@ -47,11 +60,10 @@
     const fond = E(1400, 320, 340, 320, U('lb')) + fois(50, () => C(h() * 1600, h() * 330, .8 + h(), '#fff', 'opacity=".5"')) + K_('nt', F(ville, '#17245a', 'opacity=".7"') + F(fen, '#ffd98a', 'opacity=".4"'))
 ;
     const quai = R(-40, 178, 1680, 90, U('quai')) + R(-40, 176, 1680, 7, '#8ea0dc') + fois(21, (i) => L(`M${i * 80} 183L${800 + (i * 80 - 800) * 1.4} 262`, '#8ea0dc', 2, 'opacity=".22"'));
-    const appui = (x, ic, k, y) => G(x, y, socle(0, ic), k);
-    const dr = E(200, 300, 220, 340, U('lb')) + signe() + promesse() + R(2, 682, 396, 10, U('acier'), `rx="4" ${K}`) + appui(68, verrou, .66, 532) + appui(200, cadran, .66, 532) + appui(332, contrat, .66, 532);
-    const tel = E(195, 130, 220, 160, U('lb')) + G(63, -2, signe(), .66) + appui(42, verrou, .44, 180) + appui(348, contrat, .44, 180);
+    const dr = E(200, 290, 200, 290, U('lb')) + gare();
+    const tel = E(195, 130, 220, 160, U('lb')) + G(111, 6, gare(), .42);
     return ciel(DEFS() + CSS + fond)
-      + sol(quai) + gauche(K_('g', E(200, 450, 210, 250, U('lv')) + G(66, 289, portique(), .63))) + droite(K_('d', dr))
+      + sol(quai) + gauche(K_('g', E(200, 450, 192, 240, U('lv')) + G(66, 289, portique(), .63))) + droite(K_('d', dr))
       + haut(tel);
   }
 

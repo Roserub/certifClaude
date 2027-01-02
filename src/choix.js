@@ -1,9 +1,9 @@
 /* Aperçu V3 : la barre du bas des leçons, pour comparer l'ancien décor et le nouveau, choisir, commenter, puis tout copier d'un coup.
    Les réponses restent dans ce navigateur, à part de la progression. À retirer avant de mettre les décors en ligne. */
 globalThis.CHOIX = (() => {
-  const CLE = 'certifclaude.choix';
+  const CLE = 'certifclaude.choix.2'; /* deuxième tour : les choix du premier restent, ses commentaires (déjà traités) repartent à zéro */
   let R = {}, replie = false;
-  try { R = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch { /* sans stockage, la barre marche le temps de la visite */ }
+  try { const v2 = localStorage.getItem(CLE); R = JSON.parse(v2 || localStorage.getItem('certifclaude.choix') || '{}'); if (!v2) for (const id in R) delete R[id].com; } catch { /* sans stockage, la barre marche le temps de la visite */ }
   const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* idem */ } };
   const NOM = { ancien: 'Ancien', nouveau: 'Nouveau' };
   const rempli = (id) => R[id] && (R[id].choix || R[id].com?.trim());

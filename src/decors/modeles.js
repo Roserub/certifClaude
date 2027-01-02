@@ -66,12 +66,12 @@
       + R(0, 142, 1600, 118, 'url(#mo-sol)') + R(0, 142, 1600, 4, '#a89fd8') + fois(21, (i) => L(`M${800 + (i - 10) * 80} 146L${800 + (i - 10) * 118} 196`, '#181334', 2, 'opacity=".55"'));
     const G0 = '<style>.d-modeles .d-art .d-g,.d-modeles .d-art .d-d{overflow:visible}</style>';
     const pied = (x, l) => R(x - l / 2, 592, l, 14, '#6b64a0', K) + R(x - l / 2 + 8, 606, l - 16, 10, '#2a2450') + fois(2, (i) => R(x - l * .4 + i * l * .68, 578, l * .12, 16, '#4d4880', K));
-    const g = G0 + defs('mo-g') + `<g class="mo-g">${socle + lueur('mo-c', 200, 600, 230, 60, '#ffd9a0', 0.45) + tour(372, 592, 352, 30, 306, [.86, .52]) + pied(104, 130) + pied(274, 160)
-      + fusee('mo-g', 'H', 104, 592, 300, 50) + fusee('mo-g', 'S', 274, 592, 440, 66)
-      + proj('mo-g', 34, 612, 55, 250) + proj('mo-g', 190, 612, 60, 300) + plaque(104, 624, 'HAIKU', 'H') + plaque(274, 624, 'SONNET', 'S', 122)}</g>`;
-    const d = defs('mo-d') + `<g class="mo-d" transform="translate(14 48.3) scale(0.93)">${socle + lueur('mo-e', 200, 600, 250, 70, '#ffd9a0', 0.45) + tour(356, 592, 730, 36, 322, [.8, .55, .3]) + pied(96, 150) + pied(270, 210)
-      + fusee('mo-d', 'O', 96, 592, 620, 76, true) + fusee('mo-d', 'F', 270, 592, 780, 92, true)
-      + proj('mo-d', 22, 612, 65, 360) + proj('mo-d', 180, 612, 60, 420) + plaque(96, 624, 'OPUS', 'O') + plaque(270, 624, 'FABLE', 'F')}</g>`;
+    const g = G0 + defs('mo-g') + `<g class="mo-g">${socle + lueur('mo-c', 200, 600, 192, 60, '#ffd9a0', 0.45) + tour(372, 592, 262, 30, 306, [.86, .52]) + pied(104, 130) + pied(274, 160)
+      + fusee('mo-g', 'H', 104, 592, 222, 43) + fusee('mo-g', 'S', 274, 592, 326, 57)
+      + proj('mo-g', 34, 612, 55, 190) + proj('mo-g', 190, 612, 60, 230) + plaque(104, 624, 'HAIKU', 'H') + plaque(274, 624, 'SONNET', 'S', 122)}</g>`;
+    const d = defs('mo-d') + `<g class="mo-d" transform="translate(14 48.3) scale(0.93)">${socle + lueur('mo-e', 200, 600, 192, 70, '#ffd9a0', 0.45) + tour(356, 592, 540, 36, 322, [.8, .55, .3]) + pied(96, 150) + pied(270, 210)
+      + fusee('mo-d', 'O', 96, 592, 458, 66, true) + fusee('mo-d', 'F', 270, 592, 570, 80, true)
+      + proj('mo-d', 22, 612, 65, 270) + proj('mo-d', 180, 612, 60, 310) + plaque(96, 624, 'OPUS', 'O') + plaque(270, 624, 'FABLE', 'F')}</g>`;
     const tel = defs('mo-t') + '<g transform="translate(0 -7)">' + lueur('mo-f', 195, 258, 200, 40, '#ffd9a0', 0.4) + tour(356, 252, 196, 15, 336, [.8, .45])
       + R(8, 258, 374, 9, '#6b64a0', K) + R(22, 267, 346, 5, '#2a2450')
       + fusee('mo-t', 'H', 48, 258, 96, 20) + fusee('mo-t', 'S', 112, 258, 136, 27) + fusee('mo-t', 'O', 200, 258, 182, 31, true) + fusee('mo-t', 'F', 300, 258, 212, 37, true)

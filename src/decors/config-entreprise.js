@@ -20,28 +20,35 @@
     const h = des(graine);
     return xs.map((x) => R(x, 420, 70, 230, '#1b3358', 'rx="4" opacity=".8"') + F(`M${x + 70} 426l10 6v212l-10 6z`, '#0e1f3a') + fois(8, (j) => R(x + 8, 434 + j * 26, 54, 17, '#0f2140', 'rx="2"') + rond(x + 16 + h() * 40, 442 + j * 26, 2.2, h() > 0.25 ? '#5fe0b0' : '#ffc23d', 'opacity=".8"'))).join('');
   }
-  /* Le signe du bâtiment : la tour cyan au fanion rose, sa molette d'or à huit plots, les deux câbles d'or vers les équipes. La tour est l'armoire des managed settings. */
-  function tour() {
-    const bd = `stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round"`;
-    let s = '<ellipse cx="200" cy="662" rx="205" ry="16" fill="#02060f" opacity=".7"/>';
-    /* le fanion */
-    s += R(193, 152, 12, 84, '#8a4a90', bd) + F('M205 154L292 184L205 214Z', '#ffa8f4', bd);
-    /* les câbles et les deux postes d'équipe */
-    for (const k of [-1, 1]) {
-      const d = `M${200 + k * 92} 452C${200 + k * 142} 454 ${200 + k * 152} 484 ${200 + k * 152} 540`;
-      s += L(d, ENCRE, 19) + L(d, '#ffd93d', 10) + rond(200 + k * 94, 452, 11, '#ffd93d', bd);
-      const x = 200 + k * 152 - 42;
-      s += R(x, 548, 84, 110, '#a77fe6', bd) + R(x - 5, 536, 94, 15, '#8a4a90', bd) + fois(4, (i) => R(x + 13 + (i % 2) * 34, 564 + Math.floor(i / 2) * 40, 24, 28, '#ffe9a8', `rx="3" stroke="${ENCRE}" stroke-width="3"`));
-    }
-    s += F('M292 242l24 12v396l-24 10z', '#a8507c', bd) + R(108, 238, 184, 422, '#6fdcf2', bd) + R(116, 244, 8, 410, '#fff', 'opacity=".35"') + R(94, 222, 212, 22, '#9447a0', `rx="3" ${bd}`);
-    /* la molette */
-    s += lueur('ce-mo', 200, 326, 105, 105, '#ffe36b', 0.55) + rond(200, 326, 74, '#241318', bd) + rond(200, 326, 66, 'none', 'stroke="#ffd93d" stroke-width="10"');
-    s += fois(8, (i) => rond(200 + Math.cos((i * Math.PI) / 4) * 40, 326 + Math.sin((i * Math.PI) / 4) * 40, 13.5, '#ffe54a')) + rond(200, 326, 19, '#08040c', 'stroke="#c98a26" stroke-width="5"');
-    s += R(122, 412, 156, 40, 'url(#ce-or)', `rx="7" ${bd}`) + T(200, 440, 'managed', 25, '#3c2503', 'font-family="monospace"');
-    /* trois rangées de réglages verrouillés */
-    s += R(122, 466, 156, 180, 'url(#ce-fond)', `rx="8" ${bd}`);
-    ['>_', '{ }', '⛨'].forEach((t, r) => { const y = 476 + r * 56; s += R(132, y, 136, 48, 'url(#ce-face)', 'rx="6" stroke="#7d99c8" stroke-width="1.5"') + T(157, y + 32, t, 20, '#cfe4ff', 'font-family="monospace"') + [194, 222, 250].map((x) => rond(x, y + 17, 9, 'url(#ce-or)', `stroke="${ENCRE}" stroke-width="2"`) + rond(x, y + 37, 3.5, '#6dffb4')).join(''); });
-    return s + R(122, 466, 156, 180, 'url(#ce-verre)', 'rx="8"') + cadenas(292, 560, 0.72);
+  /* L'armoire centrale ouverte : le coffre de configuration, sa roue et son cadenas ; les câbles partent vers les postes. */
+  function armoire() {
+    const bd = `stroke="${ENCRE}" stroke-width="3.5" stroke-linejoin="round"`;
+    const cable = (d, c) => L(d, ENCRE, 11) + L(d, c, 6) + L(d, '#fff', 1.5, 'opacity=".45"');
+    let s = '<ellipse cx="205" cy="686" rx="196" ry="12" fill="#02060f" opacity=".7"/>';
+    /* la porte ouverte */
+    s += F('M304 92L388 60V690L304 660Z', 'url(#ce-acier)', bd) + F('M316 112L376 90V654L316 636Z', 'url(#ce-flanc)', bd) + fois(9, (i) => L(`M326 ${468 + i * 17}L366 ${472 + i * 18}`, '#6d88b8', 3, 'opacity=".55"')) + R(320, 300, 12, 62, 'url(#ce-chrome)', `rx="6" ${bd}`) + L('M308 96L384 66', '#e8f2ff', 2, 'opacity=".7"');
+    /* le corps et son intérieur */
+    s += R(78, 92, 226, 568, 'url(#ce-acier)', `rx="8" ${bd}`) + R(92, 108, 198, 536, 'url(#ce-fond)', `rx="4" ${bd}`) + F('M92 108H290L276 124H106Z', '#050b18') + L('M82 98V654', '#e8f2ff', 3, 'opacity=".55"') + R(94, 658, 30, 28, 'url(#ce-flanc)', bd) + R(260, 658, 30, 28, 'url(#ce-flanc)', bd);
+    /* la porte du coffre */
+    s += R(100, 130, 182, 236, 'url(#ce-face)', `rx="12" ${bd}`) + R(108, 138, 166, 220, 'none', 'rx="8" stroke="#8aa6d4" stroke-width="1.5" opacity=".6"') + [146, 350].map((y) => [116, 266].map((x) => rond(x, y, 5, 'url(#ce-chrome)', `stroke="${ENCRE}" stroke-width="2"`)).join('')).join('') + R(92, 166, 14, 44, 'url(#ce-chrome)', `rx="4" ${bd}`) + R(92, 286, 14, 44, 'url(#ce-chrome)', `rx="4" ${bd}`);
+    s += lueur('ce-mo', 191, 248, 100, 100, '#ffd98a', .3) + rond(191, 248, 76, 'url(#ce-chrome)', bd) + rond(191, 248, 64, 'url(#ce-fond)', bd);
+    /* la roue */
+    s += rond(196, 255, 54, 'none', 'stroke="#02060f" stroke-width="15" opacity=".45"') + fois(6, (i) => { const a = i * Math.PI / 3 + .25, x = 191 + Math.cos(a) * 56, y = 248 + Math.sin(a) * 56; return L(`M191 248L${x.toFixed(1)} ${y.toFixed(1)}`, ENCRE, 16) + L(`M191 248L${x.toFixed(1)} ${y.toFixed(1)}`, 'url(#ce-or)', 10); });
+    s += rond(191, 248, 52, 'none', `stroke="${ENCRE}" stroke-width="17"`) + rond(191, 248, 52, 'none', 'stroke="url(#ce-or)" stroke-width="11"') + L('M150 218A52 52 0 0 1 206 198', '#fff8dc', 3, 'opacity=".85"') + rond(191, 248, 19, 'url(#ce-or)', bd) + rond(191, 248, 7, '#5a3a0a') + rond(186, 242, 4, '#fff8dc');
+    /* le moraillon et le cadenas */
+    s += R(250, 318, 40, 16, 'url(#ce-chrome)', `rx="4" ${bd}`) + cadenas(270, 348, .68);
+    s += R(108, 378, 168, 30, 'url(#ce-or)', `rx="5" ${bd}`) + T(192, 398, 'managed-settings', 16, '#3c2503', 'font-family="monospace"') + [114, 270].map((x) => rond(x, 393, 2.5, '#5a3a0a')).join('');
+    /* les tiroirs de serveurs */
+    const h = des(77);
+    for (let i = 0; i < 3; i++) { const y = 422 + i * 40; s += R(100, y, 182, 33, 'url(#ce-face)', `rx="4" stroke="${ENCRE}" stroke-width="2.5"`) + L(`M104 ${y + 3}H278`, '#a8c0e8', 1.5, 'opacity=".5"') + fois(9, (j) => L(`M${112 + j * 8} ${y + 9}v16`, '#0a1426', 4)) + fois(4, (j) => rond(208 + j * 16, y + 17, 3.5, h() > .25 ? '#6dffb4' : '#ffc23d')) + R(272, y + 10, 5, 14, 'url(#ce-chrome)'); }
+    /* le bandeau de brassage et ses câbles */
+    s += R(100, 548, 182, 38, '#0c1730', `rx="4" ${bd}`) + fois(8, (i) => R(110 + i * 21, 558, 13, 13, '#02060f', 'rx="2" stroke="#8aa6d4" stroke-width="1.5"'));
+    s += cable('M116 570C112 620 130 640 124 688', '#f0b84a') + cable('M158 570C150 630 178 636 168 688', '#49c8e8') + cable('M200 570C196 616 228 640 222 688', '#6dffb4') + cable('M242 570C250 622 270 636 262 688', '#f0b84a');
+    s += cable('M137 570C136 618 100 598 84 612C60 634 52 590 50 556', '#49c8e8');
+    /* un poste relié, sur son petit bureau */
+    s += R(12, 556, 88, 12, 'url(#ce-acier)', `rx="3" ${bd}`) + R(18, 568, 9, 118, 'url(#ce-acier)', bd) + R(84, 568, 9, 118, 'url(#ce-acier)', bd);
+    s += R(45, 532, 12, 24, 'url(#ce-chrome)', bd) + R(12, 462, 80, 74, 'url(#ce-acier)', `rx="7" ${bd}`) + R(19, 469, 66, 60, 'url(#ce-fond)', 'rx="3"') + T(36, 492, '>_', 17, '#8fd8ff', 'font-family="monospace"') + L('M26 505H66M26 516H52', '#6d88b8', 3) + cadenas(70, 507, .24) + F('M19 469H52L19 512Z', '#fff', 'opacity=".09"');
+    return s;
   }
   function art() {
     return ciel(DEFS + F('M390 0L230 700H610zM1210 0L990 700H1370z', 'url(#ce-rayon)') + R(0, 10, 1600, 10, '#20375e') + fois(40, (i) => L(`M${i * 42} 20l20-10`, '#3c5c8e', 2.5)))
@@ -49,8 +56,8 @@
         /* la goulotte qui relie chaque poste à la politique centrale */
         + F('M0 150H1600V178H0z', '#0b1427', 'opacity=".9"') + L('M0 149H1600', '#87a6d8', 3) + L('M0 179H1600', '#33507e', 4) + L('M0 160H1600', '#f0b84a', 5) + L('M0 170H1600', '#49c8e8', 4))
       + gauche('<style></style>' + DEFS + baies(41, [12, 100, 188, 276]) + `<g class="k">${pupitre()}</g>`)
-      + droite(DEFS + lueur('ce-la', 200, 420, 210, 300, '#7fd0ff', 0.25) + `<g class="k">${tour()}</g>`)
-      + haut(DEFS + lueur('ce-lt', 195, 150, 190, 150, '#7fd0ff', 0.28) + '<path d="M60 293H330" stroke="#87a6d8" stroke-width="3"/>' + G(85, -70, tour(), 0.55));
+      + droite(DEFS + lueur('ce-la', 200, 360, 200, 300, '#7fd0ff', 0.22) + `<g class="k">${armoire()}</g>`)
+      + haut(DEFS + lueur('ce-lt', 195, 150, 190, 150, '#7fd0ff', 0.28) + '<path d="M60 296H330" stroke="#87a6d8" stroke-width="3"/>' + G(111, 6, armoire(), 0.42));
   }
   DECORS['config-entreprise'] = { ...DECORS['config-entreprise'], art, fond: 'linear-gradient(transparent calc(100% - 300px),#6f97d0 0 calc(100% - 297px),transparent 0),linear-gradient(#071326,#102b4c 45%,#1b4763 calc(100% - 300px),#122036 calc(100% - 297px),#070d1a)' };
 })();

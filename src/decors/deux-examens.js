@@ -58,7 +58,7 @@
       + R(140, 552, 100, 14, 'url(#dx-dor)', 'rx="7"') + L('M72 606H308', '#5a2f1c', 3) + R(20, 452, 340, 24, 'url(#dx-dbois)', `rx="5" ${K}`)
       + fois(6, (i) => R(74 + (i % 2) * 5, 441 - i * 9, 122, 11, 'url(#dx-dpapier)', `rx="2" ${K}`)) + L('M92 392h70', '#6a54a0', 4)
       + F('M244 452v-44q0-8 8-8h34q8 0 8 8v44z', 'url(#dx-da)', K) + L('M256 400l-6-38M270 400v-46M282 400l10-36', '#f4b93c', 6) + rond(252, 360, 4, '#e98aa8');
-    const d = defs('dx-d') + '<g transform="translate(20 69) scale(0.9)"><g class="dx-fr">' + lueur('dx-h', 190, -130, 220, 200, '#ffd98a', .3) + G(190, -110, fronton('dx-d')) + G(190, -246, toque('dx-d'), 1.02) + '</g>'
+    const d = defs('dx-d') + '<g transform="translate(40 220) scale(0.682)"><g class="dx-fr">' + lueur('dx-h', 190, -130, 220, 200, '#ffd98a', .3) + G(190, -110, fronton('dx-d')) + G(190, -246, toque('dx-d'), 1.02) + '</g>'
       + '<g class="dx-tab">' + lueur('dx-t', 190, 160, 320, 260, '#ffd9a8', .18) + G(-20, -30, tableau('dx-d'), 1) + '</g><g class="dx-bu">' + pupitre + '</g></g>';
     const tel = defs('dx-t') + lueur('dx-tl', 214, 140, 220, 180, '#ffd98a', .3)
       + G(112, 26, tableau('dx-t'), .62) + G(56, 72, toque('dx-t'), .4) + G(56, 172, horloge('dx-t', 80), .46)
