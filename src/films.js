@@ -136,8 +136,31 @@ globalThis.FILM = (() => {
       }
       return scenes.get(i);
     }
+    /* Un plan ne s'ouvre pas sur un écran vide : si tout y attend son mot, la première image entre dès l'ouverture. */
+    function ouvreSur(sc) {
+      const debut = sc.c.t0 + 0.25, R = svg.getBoundingClientRect(), e = R.width / W || 1, L = [];
+      for (const x of sc.g.querySelectorAll('rect,circle,ellipse,path,text,line,polygon')) {
+        if (x.closest('defs,clipPath')) continue;
+        let a = 0, vu = true; const portes = [];
+        for (let y = x; y && y !== sc.g; y = y.parentNode) {
+          if (y.getAttribute('opacity') === '0' || y.style?.opacity === '0' || (y.dataset?.z != null && +y.dataset.z < debut + 0.1)) vu = false;
+          if (y.dataset?.fx) { a = Math.max(a, +y.dataset.a); portes.push(y); }
+        }
+        if (!vu) continue;
+        /* Un fond de plan ou une poussière ne compte pas comme une image. */
+        const r = x.getBoundingClientRect(), w = r.width / e, h = r.height / e, x0 = (r.left - R.left) / e, y0 = (r.top - R.top) / e;
+        if (w > 20 && h > 10 && w < 0.9 * W && w * h < 0.5 * W * H && x0 < W - 10 && x0 + w > 10 && y0 < H - 10 && y0 + h > 60) L.push({ a, portes });
+      }
+      const premiere = Math.min(...L.map((x) => x.a));
+      if (L.length && premiere > debut + 0.3) for (const x of L) if (x.a < premiere + 0.1) for (const y of x.portes) if (+y.dataset.a > debut) y.dataset.a = debut.toFixed(2);
+    }
     function joue(sc, t) {
-      if (sc.neuve) { Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g); }
+      if (sc.neuve) {
+        Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g);
+        /* Les pièces que le plan déplace lui-même sont d'abord mises à leur place de l'ouverture. */
+        try { sc.s.tick?.(sc.c.t0 + 0.25, sc.$, sc.c); } catch { /* signalé plus bas */ }
+        ouvreSur(sc);
+      }
       for (const x of sc.fx) applique(x, t);
       for (const x of sc.amb) continu(x, t);
       try { sc.s.tick?.(t, sc.$, sc.c); } catch (e) { console.error(id, sc.c.titre, e); sc.s.tick = null; }

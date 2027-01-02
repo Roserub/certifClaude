@@ -394,12 +394,12 @@ CC.donne("m-fiabilite",{"html":"<section class=\"s-minute\"><h2 id=\"fiabilite--
   };
 
   /* 10. Le remplaçant : le parachute de secours, à faire sauter tous les jours. */
-  plans['Le remplaçant'] = ({ k, W, H, tel }) => {
+  plans['Le remplaçant'] = ({ k, W, H, tel, t0 }) => {
     const sol = tel ? 560 : 440;
     const defaut = (i, titre, txt, c, a) => IN(tel ? 320 : 660, (tel ? 250 : 170) + i * (tel ? 130 : 112), a, fiche(tel ? 300 : 440, tel ? 104 : 90) + R(tel ? -150 : -220, tel ? -52 : -45, 14, tel ? 104 : 90, c, 'rx="6"') + T(8, -8, titre, { s: tel ? 22 : 28, f: '#3a2044', w: 900, max: tel ? 264 : 400 }) + T(8, 28, txt, { s: 19, f: '#6a2c5a', max: tel ? 264 : 400 }), 'droite', { z: k.jours - 0.4 });
     return {
       html: terre(W, H, sol, { g: 47 })
-        + ph(0, k.jours - 0.4, IN(tel ? 82 : 190, sol + (tel ? 80 : 60), k.fallback - 0.2, R(-70, -18, 140, 18, U('bois'), ct(3)) + L('M-56 0v26M56 0v26', '#6e4023', 10) + G(0, -14, K(0, 0, tel ? 0.85 : 1.1, caisse())), 'rise')
+        + ph(0, k.jours - 0.4, IN(tel ? 82 : 190, sol + (tel ? 80 : 60), t0 + 0.3, R(-70, -18, 140, 18, U('bois'), ct(3)) + L('M-56 0v26M56 0v26', '#6e4023', 10) + G(0, -14, K(0, 0, tel ? 0.85 : 1.1, caisse())), 'rise')
           + mob('voileR', voile(tel ? 60 : 88, '#b8a8c8', '#ded5e6'))
           + IN(tel ? 240 : 240, tel ? 130 : 116, k.fallback, terme('Fallback', 'le remplaçant', JA, tel ? 330 : 340), 'stamp')
           + IN(tel ? 100 : 200, tel ? 262 : 234, k.joue, chip(tel ? 'Jamais|joué…' : 'Jamais joué…', CR, 22), 'pop', { z: k.prompt })

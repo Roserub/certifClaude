@@ -12,6 +12,7 @@ Les deux premiers, validés par Corentin (« c'est excellent ») : `src/films/ga
 - Pas de `npm run build`, pas de `npm test`, pas de `git` : d'autres travaillent dans le même dossier.
 
 ## Tes deux fichiers par leçon
+(Un plan dont tout attendrait son mot s’ouvre quand même sur sa première image : le moteur la fait entrer au début.)
 - `content/films/<id>.json` : `{ "Titre exact du plan": { "nomDuRepere": "bout de phrase" , …}, … }`.
   Un repère est un court bout de phrase **du texte dit de ce plan** (mots entiers, accents et majuscules ignorés).
   Avec `{dit|affiché}` dans le scénario, c’est la forme **dite** qui compte (les nombres sont écrits en lettres).

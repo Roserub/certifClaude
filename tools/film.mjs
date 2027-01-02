@@ -2,6 +2,7 @@
 //   node tools/film.mjs reperes <id>                    les plans, leurs phrases à la seconde près, qui parle, les repères résolus
 //   node tools/film.mjs page <id> <sortie.png>          la page de la leçon (son décor : la direction artistique à suivre)
 //   node tools/film.mjs voir <id> <sortie> [--tel] [t…] des planches d'images du film (sans « t » : deux moments par plan), <sortie>-1.png, -2.png…
+//   node tools/film.mjs vides <id>                      les moments où le plan en cours ne montre rien (1,6 s et plus)
 //   node tools/film.mjs controle <id>                   textes hors cadre, trop petits, qui se chevauchent, écrans vides, PC et téléphone
 // NODE_PATH : le dossier où Playwright est installé.
 import { createRequire } from 'node:module';
@@ -12,7 +13,7 @@ import { caler } from './videos.mjs';
 import { typoTout, typoJS } from './typo.mjs';
 
 const [quoi, id, ...reste] = process.argv.slice(2);
-if (!['reperes', 'page', 'voir', 'controle'].includes(quoi) || !id) { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(0, 6).join('\n')); process.exit(1); }
+if (!['reperes', 'page', 'voir', 'controle', 'vides'].includes(quoi) || !id) { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(0, 6).join('\n')); process.exit(1); }
 const V = typoTout(caler(id)), fin = (k) => V.plans[k + 1]?.t ?? V.duree, rideau = (p) => p.blocs[0].t === 'rideau';
 
 if (quoi === 'reperes') {
@@ -59,6 +60,27 @@ if (quoi === 'voir') {
     for (const t of moments.slice(n * par, (n + 1) * par)) { await p.evaluate((t) => globalThis.v.va(t), t); await p.waitForTimeout(120); images.push([t, (await p.locator('.v-toile').screenshot()).toString('base64')]); }
     await q.setContent(`<body style="margin:0;background:#777;display:grid;grid-template-columns:repeat(${tel ? 6 : 3},1fr);gap:6px;font:16px sans-serif">${images.map(([t, s]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/png;base64,${s}"><b style="position:absolute;left:0;bottom:0;background:#fff;padding:0 4px">${t}</b></div>`).join('')}</body>`);
     await q.screenshot({ path: `${sortie}-${n + 1}.png`, fullPage: true }); console.log(`${sortie}-${n + 1}.png`);
+  }
+}
+
+if (quoi === 'vides') {
+  /* Rien d'autre que le décor : ni objet, ni personnage, ni texte (un fond peint dans la scène ne compte pas). */
+  for (const forme of ['paysage', 'portrait']) {
+    const p = await ouvre(forme), L = [];
+    let de = null, plan = '';
+    for (let t = 0.6; t < V.duree; t += 0.4) {
+      const k = V.plans.findLastIndex((q) => q.t <= t);
+      const vu = rideau(V.plans[k]) || (await p.evaluate((t) => {
+        globalThis.v.va(t);
+        const svg = document.querySelector('.v-film svg'), R = svg.getBoundingClientRect(), W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height, e = R.width / W;
+        const [, scenes, , voix] = svg.querySelectorAll(':scope>g');
+        const opacite = (el) => { let o = 1; for (let x = el; x && x !== svg; x = x.parentNode) { if (x.style?.opacity) o *= +x.style.opacity; const a = x.getAttribute?.('opacity'); if (a) o *= +a; } return o; };
+        if (+voix.style.opacity > 0.5) return true;
+        return [...scenes.lastElementChild.querySelectorAll('rect,circle,ellipse,path,text,line,polygon')].some((x) => { if (x.closest('defs,clipPath') || opacite(x) < 0.5) return false; const r = x.getBoundingClientRect(), x0 = (r.left - R.left) / e, x1 = (r.right - R.left) / e, y0 = (r.top - R.top) / e, y1 = (r.bottom - R.top) / e; return x1 > 10 && x0 < W - 10 && y1 > 60 && y0 < H - 10 && x1 - x0 > 20 && y1 - y0 > 10 && (x1 - x0) * (y1 - y0) < 0.6 * W * H && x1 - x0 < 0.9 * W; });
+      }, t));
+      if (!vu) { if (de == null) { de = t; plan = V.plans[k].titre; } } else { if (de != null && t - de >= 1.6) L.push(`${de.toFixed(1)}-${t.toFixed(1)} (${plan})`); de = null; }
+    }
+    console.log(`${forme} : ${L.length ? L.join(' · ') : 'rien à signaler'}`);
   }
 }
 
