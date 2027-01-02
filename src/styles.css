@@ -47,7 +47,7 @@ th,td{text-align:left;vertical-align:top;padding:.65rem .9rem .65rem 0;border-bo
 .top{position:sticky;top:0;z-index:20;height:calc(var(--haut) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--g) 0;display:flex;align-items:center;gap:.35rem;background:var(--bg);transition:background-color .3s}
 .top::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--rose) 18%,var(--orange) 50%,var(--violet) 82%,transparent);opacity:calc(.25 + var(--lum)*.6)}
 .accueil .top{position:fixed;inset:0 0 auto}.accueil .top:not(.pose){background:none}.accueil .top:not(.pose)::after{display:none}
-.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-stretch:112%;font-size:var(--t4);text-decoration:none;margin-right:1rem;white-space:nowrap}.brand svg{width:28px;height:28px}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-stretch:112%;font-size:var(--t4);text-decoration:none;margin-right:1rem;white-space:nowrap}.brand .marque{width:40px;height:40px;flex:none}.brand span{line-height:1;font-size:var(--t3);color:var(--ink);text-shadow:0 0 12px rgb(255 95 162/.65)}.brand small{display:block;margin-top:3px;font-size:var(--t1);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--jaune);text-shadow:0 0 10px rgb(255 176 46/.6)}
 .liens{display:flex;gap:.2rem}.liens a,.top .btn{white-space:nowrap}.liens a{text-decoration:none;font-weight:600;padding:.55rem .75rem;border-radius:10px}.liens a:hover{background:rgb(180 146 255/.14)}.liens a[aria-current=page]{color:var(--lampe)}.accueil .top:not(.pose) .liens a{text-shadow:0 1px 6px #1a0b2e,0 0 2px #1a0b2e}.grow{flex:1}
 /* .btn impose un display : sans cette règle, « hidden » ne cache pas un bouton. */
 .btn[hidden],.b[hidden]{display:none}
@@ -238,6 +238,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 #sound-slot{position:relative;display:inline-flex}.son-dit{position:absolute;top:calc(100% + .4rem);left:50%;translate:-50% -.4rem;white-space:nowrap;background:#fff0e2;color:#2b1040;font-size:var(--t2);font-weight:600;line-height:1;padding:.55rem .8rem;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s}.son-dit.la{opacity:1;translate:-50% 0}
 
 @media(max-width:1340px){.liens a{padding:.55rem .5rem}}
+@media(max-width:1440px){.brand{gap:.4rem;margin-right:.4rem}.brand .marque{width:36px;height:36px}}
 /* Barre du haut : aucun bouton ne sort de l'écran ni ne s'écrase, quels que soient le compteur et la série. Les liens sans place passent à la ligne, hors de vue : « Menu » les garde tous. */
 .top>.brand,.top>.score,.top>.btn,.top>#sound-slot,.top .ic{flex:none}
 @media(min-width:1001px){.top>.grow{display:none}.top>.liens{flex:1;min-width:0;flex-wrap:wrap;align-content:flex-start;row-gap:16px;height:44px;overflow:clip;overflow-clip-margin:6px}}
@@ -257,11 +258,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .cours>.between{margin-bottom:1.1rem}.cours>.between h2{margin-bottom:.4rem}
   .s-fiche,.box.case{padding-left:1.05rem;padding-right:1.05rem}.sit-n .btn{flex:1}.jeu-d{width:100vw;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
 }
-/* Sous 1536, le nom passe sur deux lignes : les liens de l'en-tête gardent leur place. */
-@media(max-width:1535px){.brand span{width:min-content;white-space:normal;line-height:1;font-size:var(--t2)}}
-@media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand svg{width:24px;height:24px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
+@media(max-width:1535px){.brand span{font-size:var(--t2)}}
+@media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand .marque{width:36px;height:36px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
 /* Les quatre boutons et le score doivent tenir à côté du nom sur 360 de large. */
-@media(max-width:380px){.brand span{font-size:var(--t1)}.top .ic{width:38px}}
+@media(max-width:380px){.brand{gap:.3rem}.brand .marque{width:32px;height:32px}.brand span{font-size:var(--t1)}.brand small{letter-spacing:0;font-stretch:100%}.top .ic{width:38px}}
 @media(max-width:345px){.brand span{display:none}}
 /* Flashcards sur un téléphone tenu debout : la carte et ses deux boutons se posent en bas, sous le pouce. */
 @media(max-width:700px) and (min-height:500px){
