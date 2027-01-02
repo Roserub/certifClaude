@@ -645,7 +645,7 @@
   "term": "Failure cohort",
   "fr": "cohorte d'échecs",
   "def": "Groupe d'échecs qui partagent un trait, comme un tenant, un outil ou une version. Il révèle une cause systémique.",
-  "m": "monitoring"
+  "m": "traces"
  },
  {
   "term": "Fairness metrics",
@@ -897,7 +897,7 @@
   "term": "Lift",
   "fr": "facteur de sur-représentation",
   "def": "Taux d'échec d'une cohorte divisé par le taux d'échec global. À 3, la cohorte échoue trois fois plus que la moyenne.",
-  "m": "monitoring"
+  "m": "traces"
  },
  {
   "term": "LLM-as-judge",
@@ -1296,6 +1296,12 @@
   "m": "risques"
  },
  {
+  "term": "ROI",
+  "fr": "retour sur investissement",
+  "def": "(Gain − coût) ÷ coût. Un ROI défendable compte l'adoption progressive, le temps libéré vraiment réutilisé et la maintenance.",
+  "m": "valeur"
+ },
+ {
   "term": "Rollback",
   "fr": "rollback",
   "def": "Revenir vite à la dernière version saine, tout entière : prompt, modèle, outils, réglages et index ensemble.",
@@ -1389,7 +1395,7 @@
   "term": "Sensitivity analysis",
   "fr": "analyse de sensibilité",
   "def": "Refaire le calcul en changeant une hypothèse à la fois, pour voir laquelle change la décision.",
-  "m": "architecture-valeur"
+  "m": "valeur"
  },
  {
   "term": "Separation of duties",
@@ -1485,7 +1491,7 @@
   "term": "Stopping criterion",
   "fr": "critère d'arrêt",
   "def": "Condition écrite d'avance qui met fin à un pilote ou à une boucle, par exemple un taux d'erreur ou un budget.",
-  "m": "architecture-valeur"
+  "m": "valeur"
  },
  {
   "term": "Straggler",
@@ -1527,7 +1533,7 @@
   "term": "Tail sampling",
   "fr": "échantillonnage après coup",
   "def": "Décider de garder une trace une fois terminée, pour conserver les erreurs et les cas lents.",
-  "m": "monitoring"
+  "m": "traces"
  },
  {
   "term": "Taint tracking",
@@ -1642,6 +1648,12 @@
   "fr": "palier d'usage",
   "def": "Niveau de ton organisation sur l'API Claude, qui fixe ses rate limits et son plafond de dépense.",
   "m": "debit-capacite"
+ },
+ {
+  "term": "Value pillars",
+  "fr": "piliers de valeur",
+  "def": "Les cinq résultats qu'une entreprise peut acheter, nommés par l'examen : efficiency, transformation, productivity, solution cost et performance SLAs.",
+  "m": "valeur"
  },
  {
   "term": "Vault",

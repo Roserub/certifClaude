@@ -1,0 +1,498 @@
+{
+ "embleme": "balance",
+ "minute": [
+  {
+   "dessin": "cible",
+   "devant": "Pour quoi une architecture se choisit-elle ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Quels sont les cinq piliers de valeur de l'examen ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "Plafond et pilier : lequel élimine, lequel classe ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Quatre étapes pour départager des propositions ?"
+  },
+  {
+   "dessin": "etoile",
+   "devant": "Pourquoi la plus impressionnante peut-elle perdre ?"
+  },
+  {
+   "dessin": "reprise",
+   "devant": "La petite option gagne. Que faut-il écrire avec ?"
+  }
+ ],
+ "portes": {
+  "les-cinq-piliers-de-valeur": {
+   "dessin": "balance",
+   "accroche": "Cinq façons de rapporter. Le décideur en achète une",
+   "lien": "Avant de comparer des options, nomme ce que l'entreprise achète.",
+   "voir": {
+    "q": "Le décideur parle. Qu'est-ce qu'il achète ?",
+    "signes": [
+     [
+      "Dépense",
+      "piece"
+     ],
+     [
+      "Volume",
+      "courbe"
+     ],
+     [
+      "Nouveau",
+      "etoile"
+     ],
+     [
+      "Plafond",
+      "barriere"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Réduire le coût par dossier »",
+      "s": "C'est l'efficiency, l'efficacité : le même volume, pour une dépense plus basse. La preuve est le coût par dossier avant et après, et une dépense qui baisse vraiment.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "« Traiter plus sans recruter »",
+      "s": "C'est la productivity, la productivité : la même équipe traite plus de volume. La preuve est le nombre de dossiers par personne et par jour, avant et après.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« Ce que personne ne fait »",
+      "s": "C'est la transformation : un résultat qui n'existait pas, comme relire tous les contrats au lieu de 2 %. Il se mesure sur un pilote avant d'être promis.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "« Le budget est gelé »",
+      "s": "C'est le solution cost, le coût de la solution. Il arrive le plus souvent comme un plafond : une option qui le dépasse est éliminée, quelle que soit sa valeur.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "« Pénalités en cas de retard »",
+      "s": "Ce sont les performance SLAs : le délai et la disponibilité promis au client. C'est aussi, le plus souvent, un plafond. La preuve est le délai mesuré à la charge de pointe.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "L'examen nomme cinq piliers de valeur : efficiency, transformation, productivity, solution cost et performance SLAs.",
+     "L'efficacité baisse la dépense à volume égal. La productivité augmente le volume à équipe égale.",
+     "Le pilier du décideur choisit la métrique. Les autres piliers deviennent des contraintes, ou des bénéfices en plus."
+    ]
+   }
+  },
+  "d-un-benefice-vague-a-un-resultat-mesurable": {
+   "dessin": "regle",
+   "accroche": "« Gagner du temps » : combien, et qui le prouve ?",
+   "lien": "Le pilier est nommé. Il faut maintenant un chiffre que chacun peut vérifier.",
+   "voir": {
+    "q": "Cet objectif est-il un résultat mesurable ?",
+    "signes": [
+     [
+      "Mesurable",
+      "ok"
+     ],
+     [
+      "Vague",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Gagner du temps »",
+      "s": "Vague : il n'y a ni chiffre d'avant, ni cible, ni date. Personne ne pourra dire si c'est vrai.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« 4 000 conversations par mois »",
+      "s": "Ce chiffre compte l'usage de l'outil, pas un résultat. Le résultat est ce que compte le pilier du décideur : un coût, un volume traité, un délai tenu.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« De 12 à 8 minutes en 3 mois »",
+      "s": "Mesurable, si quelqu'un d'autre que l'équipe du projet lit le chiffre. Ici, le contrôle de gestion le relève dans l'outil de suivi des dossiers.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "« 8 minutes », sans l'avant",
+      "s": "Sans baseline, c'est-à-dire la valeur d'avant, 8 minutes ne prouvent aucun gain. La première étape du projet est alors de mesurer l'avant.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un résultat mesurable a quatre éléments : une baseline (la valeur d'avant), un indicateur avec sa cible, quelqu'un qui mesure, et une date.",
+     "Ajoute un indicateur de contrôle, le chiffre qui ne doit pas bouger. Par exemple le taux d'erreur, quand le temps par dossier baisse."
+    ]
+   }
+  },
+  "filtrer-puis-maximiser": {
+   "dessin": "filtre",
+   "accroche": "Le meilleur score a perdu. Le moins cher aussi",
+   "lien": "Le résultat se mesure. Reste à choisir l'option qui en rapporte le plus, sans dépasser les limites.",
+   "voir": {
+    "q": "Plafond 0,50 €, réponse en moins de 10 s : laquelle choisir ?",
+    "jauges": [
+     "Valeur nette",
+     "Délai (p95)"
+    ],
+    "cas": [
+     {
+      "b": "Appel simple",
+      "s": "Il respecte les deux limites : 0,02 € et 2 secondes. Mais il échoue dans 38 % des cas, qu'une personne doit reprendre.",
+      "v": [
+       [
+        77,
+        "2,15 €"
+       ],
+       [
+        10,
+        "2 s"
+       ]
+      ]
+     },
+     {
+      "b": "Workflow avec recherche",
+      "s": "Retenu. Il respecte les deux limites (0,09 € et 6 secondes). Parmi les options qui restent, il rapporte le plus, une fois son coût déduit : c'est la valeur nette.",
+      "v": [
+       [
+        98,
+        "2,75 €"
+       ],
+       [
+        30,
+        "6 s"
+       ]
+      ]
+     },
+     {
+      "b": "Agent",
+      "s": "Il rapporte un peu plus, mais répond en 19 secondes. Le délai promis au client (SLA) est de 10 secondes. Il est donc éliminé avant la comparaison.",
+      "v": [
+       [
+        100,
+        "2,78 €"
+       ],
+       [
+        95,
+        "19 s"
+       ]
+      ]
+     },
+     {
+      "b": "Multi-agent",
+      "s": "Éliminé deux fois : 1,10 € dépasse le plafond, et 45 secondes dépassent le délai promis.",
+      "v": [
+       [
+        73,
+        "2,05 €"
+       ],
+       [
+        100,
+        "45 s"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Élimine d'abord les options qui violent une contrainte. Classe ensuite les autres par valeur nette : taux de réussite × valeur d'une réussite − coût.",
+     "Sur un système qui existe déjà, dépense sur l'exigence qui n'est pas tenue, et paie avec la marge de celles qui le sont.",
+     "S'il y a une date limite, ne compte que la valeur produite à temps : part des demandes couvertes × part du volume qui reste après la mise en service."
+    ],
+    "schema": true
+   }
+  },
+  "departager-des-propositions-concurrentes": {
+   "dessin": "balance",
+   "accroche": "La plus belle démonstration n'a pas gagné",
+   "lien": "Les options étaient des architectures. Voici quatre fonctions qui veulent le même budget.",
+   "voir": {
+    "q": "Coût par dossier sous 3,20 €, et 15 000 € par mois au plus",
+    "jauges": [
+     "Coût par dossier",
+     "Coût mensuel"
+    ],
+    "note": "La barre du coût par dossier est pleine à 4,35 €, celle du coût mensuel à 38 000 €. Aujourd'hui, un dossier coûte 4,00 €.",
+    "cas": [
+     {
+      "b": "A. Préremplir le dossier",
+      "s": "Retenue. Elle tient sous le plafond, et c'est la seule qui passe sous 3,20 € par dossier, le chiffre demandé par la directrice.",
+      "v": [
+       [
+        66,
+        "2,89 €"
+       ],
+       [
+        24,
+        "9 000 €"
+       ]
+      ]
+     },
+     {
+      "b": "B. Rédiger les réponses",
+      "s": "Elle améliore le coût par dossier, mais pas assez : 3,38 € pour 3,20 € demandés. Ajoutée à A, elle dépasserait le plafond.",
+      "v": [
+       [
+        78,
+        "3,38 €"
+       ],
+       [
+        18,
+        "7 000 €"
+       ]
+      ]
+     },
+     {
+      "b": "C. Conseiller santé",
+      "s": "La plus impressionnante, et elle tient sous le plafond. Mais elle sert un autre pilier, la transformation : elle ne traite aucun dossier, et le coût par dossier monte.",
+      "v": [
+       [
+        100,
+        "4,35 €"
+       ],
+       [
+        37,
+        "14 000 €"
+       ]
+      ]
+     },
+     {
+      "b": "D. Régler pendant l'appel",
+      "s": "Éliminée avant toute comparaison : 38 000 € par mois, pour 15 000 € permis. Son délai de 2 minutes ne rachète pas un plafond dépassé.",
+      "v": [
+       [
+        0,
+        "hors plafond"
+       ],
+       [
+        100,
+        "38 000 €"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Suis quatre étapes : retire ce qui dépasse le plafond, garde le pilier annoncé par le sponsor, compare le résultat mesuré, puis nomme le compromis accepté.",
+     "La proposition la plus impressionnante perd si elle sert un autre pilier, ou si son bénéfice est espéré et non mesuré.",
+     "Entre deux améliorations du même pilier, compare volume × points gagnés × valeur d'une réussite."
+    ],
+    "schema": true
+   }
+  },
+  "un-roi-qui-resiste-aux-questions": {
+   "dessin": "graphe",
+   "accroche": "380 % sur le papier, 13 % pour de vrai",
+   "lien": "La proposition est choisie. Sa valeur annoncée va devoir survivre aux questions.",
+   "voir": {
+    "q": "Ce retour sur investissement (ROI) tient-il la première année ?",
+    "jauges": [
+     "Gain",
+     "Coût"
+    ],
+    "note": "Les montants sont en milliers d'euros (k€), et toutes les barres ont la même échelle.",
+    "cas": [
+     {
+      "b": "Dossier optimiste",
+      "s": "Il suppose que tous s'en servent et que chaque minute gagnée rapporte. Il oublie la maintenance. Le ROI annoncé est de 380 %.",
+      "v": [
+       [
+        100,
+        "1 021 k€"
+       ],
+       [
+        21,
+        "212 k€"
+       ]
+      ]
+     },
+     {
+      "b": "Dossier défendable",
+      "s": "Il compte 60 % d'adoption, la moitié du temps gagné vraiment réutilisée, et 72 000 € de maintenance. Le ROI tombe à 13 %.",
+      "v": [
+       [
+        30,
+        "306 k€"
+       ],
+       [
+        27,
+        "271 k€"
+       ]
+      ]
+     },
+     {
+      "b": "Analyse de sensibilité",
+      "s": "Cherche l'hypothèse qui renverse la décision. Ici, le projet perd de l'argent sous 53 % d'adoption, ou sous 44 % de temps réutilisé. Un pilote mesure les deux.",
+      "v": [
+       [
+        27,
+        ""
+       ],
+       [
+        27,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "ROI = (gain − coût) ÷ coût. Vérifie trois lignes : l'adoption, le temps gagné vraiment réutilisé, et la maintenance.",
+     "Finis par une analyse de sensibilité : cherche l'hypothèse qui, si elle est fausse, renverse la décision. C'est elle qu'un pilote doit mesurer."
+    ],
+    "schema": true
+   }
+  },
+  "quand-la-meilleure-option-est-la-plus-petite": {
+   "dessin": "reprise",
+   "accroche": "Commencer petit, et dire ce qui fera grandir",
+   "lien": "Le ROI a un point fragile. Mieux vaut commencer petit, et écrire ce qui fera changer d'avis.",
+   "voir": {
+    "q": "Cette phrase permet-elle de reprendre la décision ?",
+    "signes": [
+     [
+      "Condition",
+      "ok"
+     ],
+     [
+      "Vœu",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Quand on sera prêts »",
+      "s": "Ce n'est pas une condition : personne ne peut dire si elle est remplie. La grande option reviendra à chaque comité.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« Si le SLA passe à 20 s »",
+      "s": "Vraie condition. Elle porte sur le fait qui a éliminé l'agent : il répond en 19 secondes, pour 10 promises. Elle a un seuil, que quelqu'un surveille.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "« Si 55 % s'en servent »",
+      "s": "Vraie condition : c'est le seuil de succès du pilote, écrit avant de commencer. S'il est atteint à la semaine 8, on étend.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Un pilote sans critère d'arrêt",
+      "s": "Sans seuil d'arrêt écrit, un pilote moyen continue par habitude. Écris par exemple : moins de 30 % d'usage à la semaine 5, on arrête.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "À valeur comparable, prends l'option que tu peux retirer. Avant un pilote, écris la population, la durée, le budget, la mesure, le seuil de succès et le critère d'arrêt.",
+     "Annonce un petit choix en trois phrases : ce que tu retiens avec son chiffre, ce que tu abandonnes avec son prix, et la condition qui rouvre la décision."
+    ]
+   }
+  },
+  "cas-complet-concevoir-de-bout-en-bout": {
+   "dessin": "batiment",
+   "accroche": "Un hôtel, 300 e-mails, et tu décides de tout",
+   "lien": "Tu as tous les outils de cette partie. Un hôtel t'écrit : à toi de concevoir.",
+   "voir": {
+    "q": "Virginie veut des devis en 2 minutes. Quel montage ?",
+    "signes": [
+     [
+      "Garde",
+      "ok"
+     ],
+     [
+      "Élimine",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Trois agents, 92 % de réussite",
+      "s": "Ils répondent en quatre minutes. La limite de deux minutes les élimine, avant même de regarder le coût.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un workflow, 88 %",
+      "s": "Il répond en 25 secondes, et ses étapes sont connues d'avance. C'est le bon montage : il rapporte 5,19 € par demande, son coût déduit.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Un appel simple, 55 %",
+      "s": "Il respecte le délai, mais laisse presque une demande sur deux à une personne. Il ne rapporte que 3,28 € par demande.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un modèle plus rapide",
+      "s": "Le lundi à 9 h, ce sont les devis à relire qui attendent, pas Claude. Il faut une deuxième personne.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Conçois dans cet ordre : ce que tu confies à Claude, ce qui est interdit, ce que ça rapporte, ce qui casse en premier, ce qui vieillit.",
+     "Si les étapes sont connues d'avance, et toujours dans le même ordre, prends un workflow plutôt qu'un agent."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les choix qui brillent sans servir celui qui paie."
+  }
+ },
+ "indices": {
+  "archi-05": "filtrer-puis-maximiser",
+  "archi-13": "filtrer-puis-maximiser",
+  "archi-07": "un-roi-qui-resiste-aux-questions",
+  "valeur-01": "departager-des-propositions-concurrentes",
+  "valeur-02": "d-un-benefice-vague-a-un-resultat-mesurable",
+  "valeur-03": "quand-la-meilleure-option-est-la-plus-petite",
+  "valeur-04": "filtrer-puis-maximiser",
+  "valeur-05": "quand-la-meilleure-option-est-la-plus-petite"
+ },
+ "moqueries": [
+  "ROI de ce clic : négatif, même dans le dossier optimiste.",
+  "Valeur nette calculée. Il vaut mieux ne pas l'afficher.",
+  "Très belle démonstration. Ce n'est pas ce que le sponsor achetait.",
+  "Au-dessus du plafond. Sa valeur, personne ne la regardera.",
+  "Gain annoncé : « du temps ». Baseline : aucune.",
+  "Tu viens de financer le pilier d'un autre."
+ ],
+ "bravos": [
+  "Sous le plafond, dans les délais, et juste.",
+  "Rentable dès le premier clic.",
+  "Le bon pilier, et un chiffre pour le prouver."
+ ]
+}

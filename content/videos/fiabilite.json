@@ -953,7 +953,7 @@
        "g": "alarme",
        "c": "rose",
        "vers": "monitoring",
-       "titre": "Supervision, SLO et analyse de traces à grande échelle",
+       "titre": "Supervision et SLO",
        "quoi": "La panne",
        "a": "Et la panne"
       }

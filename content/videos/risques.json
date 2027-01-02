@@ -1033,7 +1033,7 @@
               "g": "jauge",
               "c": "jaune",
               "vers": "monitoring",
-              "titre": "Supervision, SLO et analyse de traces à grande échelle",
+              "titre": "Supervision et SLO",
               "quoi": "Le signe que ça commence",
               "a": "Et le signe"
             }

@@ -24,9 +24,15 @@ const FRAMED = window.top !== window; // dans un artefact, ni téléchargement n
 const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0, lang: 'fr', langSe: null, chill: false });
 let S = blank(), canSave = true;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { canSave = false; }
-/* Deux leçons ont été coupées en deux : l'ancienne adresse mène à la moitié la plus proche, et ce qui était lu le reste. */
+/* Deux anciennes leçons ont été coupées en deux : l'ancienne adresse mène à la moitié la plus proche, et ce qui était lu le reste. */
 const ANCIENS = { 'mcp-prod-changements': ['changements', 'mcp-production'], 'adr-handoff': ['adr', 'handoff'] };
-for (const [a, L] of Object.entries(ANCIENS)) { if (S.read[a]) for (const m of L) S.read[m] ??= S.read[a]; delete S.read[a]; if (S.seen[a]) for (const m of L) S.seen[m] ??= { ...S.seen[a] }; delete S.seen[a]; if (S.last === a) S.last = L[0]; }
+/* Deux leçons ont donné une partie de leur contenu à une nouvelle (« traces » et « valeur »). Une carte est repérée par sa place : ce tableau dit où sont passées celles qui ont bougé, pour garder ce qui était su. Il ne sert qu'une fois par progression (S.places). */
+const DEPLACEES = { monitoring: { 5: 'traces#0', 6: 'traces#1', 7: 'traces#2', 8: 'traces#3', 10: 'monitoring#5', 11: 'traces#4', 12: 'monitoring#6', 13: 'monitoring#7', 14: 'monitoring#8', 15: 'traces#5', 16: 'traces#6' }, 'architecture-valeur': { 8: 'valeur#0', 9: 'valeur#1', 10: 'valeur#2', 11: 'architecture-valeur#8', 12: 'valeur#3', 13: 'valeur#4', 14: 'valeur#5' } };
+const migre = () => {
+  for (const [a, L] of Object.entries(ANCIENS)) { if (S.read[a]) for (const m of L) S.read[m] ??= S.read[a]; delete S.read[a]; if (S.seen[a]) for (const m of L) S.seen[m] ??= { ...S.seen[a] }; delete S.seen[a]; if (S.last === a) S.last = L[0]; }
+  if (!S.places) { S.cards = Object.fromEntries(Object.entries(S.cards).map(([id, x]) => { const [m, i] = id.split('#'); return [DEPLACEES[m]?.[i] || id, x]; })); S.places = 1; }
+};
+migre();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { canSave = false; } };
 
 const QBY = {}; const QOBJ = {};
@@ -202,9 +208,9 @@ const PIECES = {
 };
 /* La pièce de chaque leçon : une de celles que montre sa vidéo, et jamais deux fois la même de suite. */
 const PIECE = Object.fromEntries(Object.entries({
-  resto: 'intro contexte-memoire architecture-valeur latence incidents', reunion: 'modeles decouverte-progressive delegation rag garde-fous conformite exigences-sla config-entreprise',
+  resto: 'intro contexte-memoire architecture-valeur latence incidents', reunion: 'modeles decouverte-progressive delegation valeur rag garde-fous conformite exigences-sla config-entreprise',
   bureau: 'messages-api claude-code-bases prompts patterns surfaces-runtimes ancrage juge-llm migration-modele diagnostic risques adr flotte-parallele', cuisine: 'tool-use choix-modele-effort connexions cout experiences biais plugins-distribution',
-  serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
+  serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie traces sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
 }).flatMap(([p, l]) => l.split(' ').map((m) => [m, p])));
 /* La pièce d'une page, derrière le titre et autour de la vidéo. Une leçon n'y a que ses meubles ; l'hôtel y ajoute ses hôtes et l'assistant (gens). */
 function ambiance(lieu, gens = [], cadre = null) {
@@ -322,7 +328,7 @@ const GARDEE = 'Elle est gardée dans ce navigateur. <span class="insec">Exporte
 function blocProgression(redessine) {
   const el = h(`<div><p class="row"><button class="btn sm" data-a="exp">Exporter</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="copie" hidden><label>Sur l'autre appareil, touche Importer et colle ce texte.<textarea rows="4" readonly spellcheck="false" style="width:100%;margin:.6rem 0"></textarea></label><p class="row"><button class="btn sm pri" data-a="copier">Copier</button><span role="status"></span></p>${FRAMED ? '' : '<div class="plus" hidden><p class="row">Tu peux aussi l’exporter en fichier.<button class="btn sm ghost" data-a="fic">Télécharger le fichier</button></p></div>'}</div><div id="paste" hidden><p class="row"><button class="btn sm pri" data-a="colle">Coller ma progression</button></p><label>Ou colle le texte dans la case (sur téléphone : appui long, puis « Coller »).<textarea rows="4" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><p class="row"><button class="btn sm" data-a="load">Charger</button><button class="btn sm ghost" data-a="file">Choisir un fichier</button></p></div><p role="status" class="crumb" id="msg"></p></div>`).firstElementChild;
   let sur = false; const msg = (t) => { $('#msg', main).textContent = t; };
-  const charge = (text) => { try { const j = JSON.parse(text); if (j.v !== 1 || typeof j.q !== 'object') throw 0; S = Object.assign(blank(), j); save(); redessine(); msg('Progression importée.'); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } catch { msg("Ce texte n'est pas une progression de ce site. Copie-la de nouveau, ou choisis le fichier certif-claude-progression.json."); } };
+  const charge = (text) => { try { const j = JSON.parse(text); if (j.v !== 1 || typeof j.q !== 'object') throw 0; S = Object.assign(blank(), j); migre(); save(); redessine(); msg('Progression importée.'); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } catch { msg("Ce texte n'est pas une progression de ce site. Copie-la de nouveau, ou choisis le fichier certif-claude-progression.json."); } };
   /* La progression en texte, copiée d'office. « Texte copié » ne s'écrit que si le presse-papiers l'a reçue ; sinon rien, et le texte reste sélectionné. */
   const copier = async () => { const t = $('#copie textarea', el), ok = $('#copie [role=status]', el); ok.textContent = ''; t.value = JSON.stringify(S);
     try { await navigator.clipboard.writeText(t.value); } catch { t.select(); if (!document.execCommand('copy')) return; }
@@ -338,7 +344,7 @@ function blocProgression(redessine) {
     if (a === 'colle') colle();
     if (a === 'file') $('input[type=file]', el).click();
     if (a === 'load') charge($('#paste textarea', el).value);
-    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter, lang: S.lang, langSe: S.langSe, chill: S.chill }); save(); sur = false; redessine(); msg('Tout est éteint.'); } } });
+    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { places: 1, filter: S.filter, lang: S.lang, langSe: S.langSe, chill: S.chill }); save(); sur = false; redessine(); msg('Tout est éteint.'); } } });
   const f = $('input[type=file]', el); f.onchange = async () => charge(await f.files[0].text());
   return el;
 }
@@ -723,7 +729,7 @@ function exams() {
   const c = S.cur, cx = c && D.exams.find((x) => x.id === c.id);
   const p = page(`<h1>Examens blancs</h1><p class="lead">70 questions en 120 minutes, avec la répartition officielle des domaines. Énoncés en anglais, comme le jour J, corrections en français.</p>
     ${cx ? `<div class="verdict"><b>${e(cx.title)} en cours.</b> ${Object.keys(c.a).length} réponses sur ${cx.questions.length}, ${Math.max(0, Math.ceil((DUR - c.used) / 60))} minutes restantes.<p class="row" style="margin:.7rem 0 0"><a class="btn pri" href="#/passer">Reprendre</a></p></div>` : ''}
-    ${['A', 'D'].map((k) => `<h2>${D.bp[k].name}</h2><div class="jouets lib exams">${D.exams.filter((x) => x.exam === k).map((x) => { const h1 = S.exams.filter((r) => r.id === x.id); const b = Math.max(0, ...h1.map((r) => r.g / r.n)); return `<button class="jouet ${x.exam}" data-x="${x.id}">${signe(b >= 0.8 ? 'trophee' : x.exam === 'A' ? 'pont' : 'terminal', { c: x.exam === 'A' ? 'violet' : 'orange' })}<span class="chip ${x.exam}">${D.bp[x.exam].code}</span><h3>${e(x.title)}</h3><p>${h1.length ? `Meilleur résultat : ${pct(b)} en ${pl(h1.length, 'passage')}` : 'Pas encore passé'}</p></button>`; }).join('')}</div>`).join('')}
+    ${['A', 'D'].map((k) => `<h2>${D.bp[k].name}</h2><div class="jouets lib exams">${D.exams.filter((x) => x.exam === k).map((x) => { const h1 = S.exams.filter((r) => r.id === x.id); const b = Math.max(0, ...h1.map((r) => r.g / r.n)); return `<button class="jouet ${x.exam}" data-x="${x.id}">${signe(b >= 0.8 ? 'trophee' : x.exam === 'A' ? 'pont' : 'terminal', { c: x.exam === 'A' ? 'violet' : 'orange' })}<span class="marques"><span class="chip ${x.exam}">${D.bp[x.exam].code}</span>${x.niveau ? `<span class="chip niveau">${e(x.niveau)}</span>` : ''}</span><h3>${e(x.title)}</h3><p>${h1.length ? `Meilleur résultat : ${pct(b)} en ${pl(h1.length, 'passage')}` : 'Pas encore passé'}</p></button>`; }).join('')}</div>`).join('')}
     <div class="pn seul"><a href="#/examen">${signe('tampon', { c: 'rose' })}<span>L'examen en clair<small>Format, seuil, prix et comment gérer tes deux heures</small></span></a></div>
     <h2>Lire ton résultat</h2><p>Le seuil officiel est de 720 sur une échelle de 100 à 1 000. Cette échelle est calibrée par Anthropic et Pearson, donc 720 <b>ne veut pas dire</b> 72\u00a0% de bonnes réponses. Garde une marge : vise au moins 80\u00a0% ici, et aucun domaine sous 65\u00a0%.</p>
     <p>À l'examen réel, 10 questions sur 70 ne comptent pas et rien ne les signale. Ici, les 70 comptent.</p>

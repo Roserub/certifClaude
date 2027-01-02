@@ -252,7 +252,7 @@ seg "erreurs" 218 danger "2,18 €"
 seg "économisé" 772 plain "7,72 €"
 ```
 
-La dernière répartition demande 200 heures de relecture par mois : 3 000 dossiers complexes à 4 minutes. Tout relire en demande 667. Ce résultat suppose un tri fiable entre standard et complexe, et un taux de 1 % vraiment mesuré. Sans ces chiffres, commence au palier 1 pour les produire. Le calcul complet de la valeur, avec un plafond de coût et un SLA, est dans [le module sur l'architecture par la valeur](#/m/architecture-valeur).
+La dernière répartition demande 200 heures de relecture par mois : 3 000 dossiers complexes à 4 minutes. Tout relire en demande 667. Ce résultat suppose un tri fiable entre standard et complexe, et un taux de 1 % vraiment mesuré. Sans ces chiffres, commence au palier 1 pour les produire. Le calcul complet de la valeur, avec un plafond de coût et un SLA, est dans [le module Choisir par la valeur](#/m/valeur).
 
 ## Le cadre AI Fluency en bref
 

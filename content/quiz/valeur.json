@@ -1,0 +1,323 @@
+{
+ "cards": [
+  {
+   "q": "Dans quel ordre choisir entre des architectures ?",
+   "a": "Éliminer celles qui violent une contrainte, puis classer les autres par valeur nette."
+  },
+  {
+   "q": "Pourquoi le coût par tâche réussie peut-il tromper ?",
+   "a": "Il ignore ce que coûtent les échecs. Une option très bon marché peut laisser beaucoup de travail à des humains."
+  },
+  {
+   "q": "Quelles trois lignes manquent souvent dans un ROI ?",
+   "a": "L'adoption progressive, la part du temps libéré vraiment réutilisée, et la maintenance."
+  },
+  {
+   "q": "Comment comparer une version étroite prête tôt et une version complète prête tard ?",
+   "a": "Multiplier la **couverture** par la **part du volume qui reste** avant l'échéance. Souvent, l'étroite part d'abord, puis on l'étend."
+  },
+  {
+   "q": "Que faut-il écrire avant de lancer un pilote ?",
+   "a": "La population, la durée, le budget, la mesure, le seuil de succès et le **critère d'arrêt**. Sans lui, un pilote moyen continue par habitude."
+  },
+  {
+   "q": "Efficacité ou productivité : quelle différence ?",
+   "a": "L'efficacité garde le même volume et baisse la dépense. La productivité garde la même équipe et augmente le volume. Le levier du décideur choisit la métrique."
+  },
+  {
+   "q": "Quels sont les cinq piliers de valeur nommés par l'examen ?",
+   "a": "*Efficiency*, *transformation*, *productivity*, *solution cost* et *performance SLAs*."
+  },
+  {
+   "q": "Quels piliers arrivent le plus souvent comme un plafond ?",
+   "a": "Le coût de la solution et le SLA de performance. Un plafond élimine des options, il ne les classe pas."
+  },
+  {
+   "q": "Quels quatre éléments rendent un résultat mesurable ?",
+   "a": "Une **baseline**, un indicateur avec sa cible, quelqu'un qui mesure, et une date."
+  },
+  {
+   "q": "Dans quel ordre départager des propositions concurrentes ?",
+   "a": "Retirer ce qui dépasse le plafond, garder le pilier annoncé par le sponsor, comparer le résultat mesuré, puis nommer le compromis accepté."
+  },
+  {
+   "q": "Pourquoi la proposition la plus impressionnante peut-elle perdre ?",
+   "a": "Elle sert un autre pilier que celui du sponsor, ou son bénéfice n'a pas été mesuré."
+  },
+  {
+   "q": "La petite option est retenue. Quelles trois phrases le disent bien ?",
+   "a": "Ce qu'on retient, avec son chiffre. Ce qu'on abandonne, avec son prix. Et la **condition qui rouvre la décision**."
+  },
+  {
+   "q": "À quoi sert une analyse de sensibilité ?",
+   "a": "À trouver l'hypothèse qui, si elle est fausse, renverse la décision. C'est elle que le pilote doit mesurer."
+  },
+  {
+   "q": "Comment comparer deux améliorations qui servent le même pilier ?",
+   "a": "Volume × points gagnés × valeur d'une réussite."
+  }
+ ],
+ "questions": [
+  {
+   "id": "archi-05",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Plafond : 0,50 € par demande. SLA : p95 sous 20 s. Une demande résolue évite 4 € de traitement humain.\n\nCoût, réussite, p95 :\n\n- Appel simple : 0,03 €, 60 %, 2 s\n- Workflow : 0,10 €, 76 %, 7 s\n- Agent : 0,35 €, 92 %, 15 s\n- Multi-agent : 0,45 €, 95 %, 40 s\n\nLaquelle retiens-tu ?",
+   "options": [
+    {
+     "t": "L'appel simple",
+     "ok": false,
+     "why": "Valeur nette : 60 % × 4 € − 0,03 € = 2,37 €. Il gagnerait si une réussite valait moins de 40 centimes."
+    },
+    {
+     "t": "Le workflow",
+     "ok": false,
+     "why": "Valeur nette : 76 % × 4 € − 0,10 € = 2,94 €. Il gagnerait avec un SLA de 10 secondes, qui écarterait l'agent."
+    },
+    {
+     "t": "Le multi-agent",
+     "ok": false,
+     "why": "Il tient le plafond de coût, mais 40 secondes violent le SLA. Une contrainte l'élimine avant toute comparaison."
+    },
+    {
+     "t": "L'agent",
+     "ok": true,
+     "why": "Il respecte le coût et le délai. Parmi les options qui restent, il a la plus haute valeur nette : 92 % × 4 € − 0,35 € = 3,33 €."
+    }
+   ],
+   "takeaway": "Élimine ce qui viole une contrainte, puis compare la valeur nette de ce qui reste."
+  },
+  {
+   "id": "archi-13",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un assistant de réclamations :\n\n- p95 : 1 s (contrat : 3 s)\n- cas corrects : 86 % (contrat : 92 %)\n- coût : 0,08 € par demande (plafond : 0,20 €)\n\nUn seul chantier est finançable. Résultats attendus d'après l'eval ci-dessous. Lequel choisis-tu ?",
+   "options": [
+    {
+     "t": "Le fast mode : 86 % de cas corrects, 0,6 seconde, 0,14 €",
+     "ok": false,
+     "why": "Le délai est déjà tenu avec 2 secondes de marge, donc ce gain ne vaut rien. Ce serait le bon chantier si le contrat demandait moins d'une seconde."
+    },
+    {
+     "t": "Un modèle plus petit : 84 % de cas corrects, 0,7 seconde, 0,03 €",
+     "ok": false,
+     "why": "Il améliore le délai et le coût, deux exigences déjà tenues, et éloigne de celle qui manque. Bon choix si l'exactitude avait de la marge."
+    },
+    {
+     "t": "Un effort plus élevé : 93 % de cas corrects, 2,2 secondes, 0,13 €",
+     "ok": true,
+     "why": "C'est le seul qui atteint l'exigence manquée. Il paie avec la marge du délai et celle du coût, sans violer aucune des deux."
+    },
+    {
+     "t": "Un système multi-agent : 96 % de cas corrects, 7 secondes, 0,19 €",
+     "ok": false,
+     "why": "Il a la meilleure exactitude, mais il viole le délai du contrat. Bon choix si personne n'attendait la réponse."
+    }
+   ],
+   "takeaway": "Dépense sur l'exigence manquée, et paie avec la marge de celles qui sont déjà tenues."
+  },
+  {
+   "id": "valeur-01",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Une enseigne de bricolage reçoit 25 000 demandes de clients par mois. Le directeur du service client écrit : « Ma priorité cette année est de passer les soldes sans recruter. Le budget de fonctionnement ne dépasse pas 10 000 € par mois. »\n\nCoût mensuel et résultat mesuré en pilote :\n\n- Brouillons de réponse pour les conseillers : 6 000 €, 34 demandes par conseiller et par jour au lieu de 25\n- Traitement par lots des demandes non urgentes : 2 000 €, coût par demande de 0,40 € à 0,22 €, volume par conseiller inchangé\n- Conseils de travaux par photo, un service nouveau : 9 000 €, 2 000 projets accompagnés par mois\n- Réponse vocale immédiate : 16 000 €, attente de 4 minutes à 20 secondes\n\nLaquelle finances-tu ?",
+   "options": [
+    {
+     "t": "Le traitement par lots des demandes non urgentes",
+     "ok": false,
+     "why": "C'est la moins chère, et elle baisse le coût par demande. Mais le directeur veut traiter plus de volume sans recruter, et celui de chaque conseiller ne bouge pas. Bon choix s'il avait demandé de réduire le coût."
+    },
+    {
+     "t": "Les conseils de travaux par photo",
+     "ok": false,
+     "why": "C'est la plus impressionnante, et elle tient sous le plafond. Mais elle crée un service nouveau, sans traiter une demande de plus. Bon choix pour un sponsor qui achèterait de la transformation."
+    },
+    {
+     "t": "Les brouillons de réponse pour les conseillers",
+     "ok": true,
+     "why": "Elle tient sous les 10 000 €, et c'est la seule qui sert le pilier annoncé, la productivité : 34 demandes par conseiller au lieu de 25, mesurées en pilote."
+    },
+    {
+     "t": "La réponse vocale immédiate",
+     "ok": false,
+     "why": "16 000 € dépassent le plafond de 10 000 € : elle est éliminée avant toute comparaison. Elle reviendrait avec un budget plus haut et un sponsor qui paie pour le délai."
+    }
+   ],
+   "takeaway": "Retire ce qui dépasse le plafond, puis garde la proposition qui sert le pilier annoncé par le sponsor, avec un résultat mesuré."
+  },
+  {
+   "id": "valeur-02",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Dossier d'un assistant pour des techniciens de maintenance, lancé dans un mois : « Objectif : ramener le temps moyen de diagnostic à 25 minutes, six mois après le lancement. Le contrôle de gestion relèvera les durées dans l'outil d'intervention. » L'outil n'enregistre les durées que depuis la semaine dernière. Que demandes-tu avant de valider l'objectif ?",
+   "options": [
+    {
+     "t": "Confier le relevé des durées à l'équipe qui construit l'assistant",
+     "ok": false,
+     "why": "Le relevé est déjà fait par le contrôle de gestion, qui ne construit pas l'assistant. L'équipe du projet serait juge et partie."
+    },
+    {
+     "t": "Ajouter le nombre de questions posées à l'assistant chaque semaine",
+     "ok": false,
+     "why": "Ce chiffre compte l'usage de l'outil, pas un résultat. Utile pour suivre l'adoption, une fois le résultat défini."
+    },
+    {
+     "t": "Lire le résultat un mois après le lancement, au lieu de six",
+     "ok": false,
+     "why": "La date existe déjà, et l'adoption monte peu à peu. Un mois donnerait un chiffre trop bas. À discuter si le dossier n'avait aucune date."
+    },
+    {
+     "t": "Mesurer le temps de diagnostic actuel pendant le mois qui reste",
+     "ok": true,
+     "why": "L'indicateur, la cible, la personne qui mesure et la date sont là. Il manque la baseline : sans durée d'avant, personne ne saura si 25 minutes est un gain."
+    }
+   ],
+   "takeaway": "Un résultat mesurable a une baseline, un indicateur avec sa cible, quelqu'un qui mesure et une date. Sans baseline, mesure d'abord l'avant."
+  },
+  {
+   "id": "valeur-03",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Eval sur 400 dossiers de sinistres. Plafond : 0,40 € par dossier. Un dossier réglé sans reprise évite 5 €.\n\n- Workflow : 0,12 €, 84 % réglés\n- Agent : 0,55 €, 93 % réglés\n\nL'architecte retient le workflow. Quelle phrase ajoute-t-il à sa décision ?",
+   "options": [
+    {
+     "t": "« Nous reverrons l'agent quand l'équipe aura gagné en maturité. »",
+     "ok": false,
+     "why": "Personne ne peut dire si cette condition est remplie : elle n'a ni seuil, ni mesure. La grande option reviendra à chaque comité."
+    },
+    {
+     "t": "« Nous reprenons la décision si l'agent passe sous 0,40 € par dossier dans l'eval. »",
+     "ok": true,
+     "why": "C'est le coût qui a éliminé l'agent : 0,55 € pour 0,40 € permis. La condition porte sur ce fait, avec un seuil. À 0,40 €, sa valeur nette serait de 4,25 €, contre 4,08 €."
+    },
+    {
+     "t": "« Nous reprenons la décision si l'agent dépasse 95 % de dossiers réglés dans l'eval. »",
+     "ok": false,
+     "why": "Tentant, car le seuil est mesurable. Mais la réussite n'a pas éliminé l'agent : même à 100 %, il coûte 0,55 €, au-dessus du plafond."
+    },
+    {
+     "t": "« Nous lançons aussi l'agent sur tous les dossiers, pour comparer en production. »",
+     "ok": false,
+     "why": "Chaque dossier coûterait alors 0,67 €, au-dessus du plafond. L'eval a déjà comparé les deux options sur 400 dossiers."
+    }
+   ],
+   "takeaway": "Quand tu retiens la petite option, écris la condition qui rouvre la décision : un seuil mesurable, sur le fait qui a éliminé la grande."
+  },
+  {
+   "id": "archi-07",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Dossier d'un assistant de rédaction, première année :\n\n- gain : 300 000 €, avec 60 % d'adoption et 50 % du temps gagné réutilisé\n- coût : 180 000 € de construction, 30 000 € d'appels à l'API\n- annexe : 48 % d'adoption au pilote. Une juriste et un développeur tiendront les modèles de courriers, à mi-temps chacun (95 000 € par poste)\n\nQuelle correction suffit, seule, à mettre le projet en perte ?",
+   "options": [
+    {
+     "t": "L'adoption : compter les 48 % du pilote, au lieu de 60 %",
+     "ok": false,
+     "why": "Le chiffre mesuré inquiète, et il faut corriger le dossier. Mais le gain tombe à 240 000 €, encore 30 000 € au-dessus du coût. Ce serait décisif sous 42 % d'adoption."
+    },
+    {
+     "t": "Le temps réutilisé : compter 40 %, au lieu de 50 %",
+     "ok": false,
+     "why": "Hypothèse souvent trop optimiste, donc bonne à tester. Mais le gain tombe à 240 000 €, pour 210 000 € de coût. Ce serait décisif sous 35 % de temps réutilisé."
+    },
+    {
+     "t": "Le suivi : compter les deux personnes de l'annexe",
+     "ok": true,
+     "why": "Deux mi-temps font un poste, soit 95 000 € absents du coût. Il passe à 305 000 €, au-dessus du gain de 300 000 €. La ligne oubliée pèse plus que les hypothèses affichées."
+    },
+    {
+     "t": "Les appels : compter une facture d'API deux fois plus haute",
+     "ok": false,
+     "why": "Cela ajoute 30 000 €, soit un tiers de la marge de 90 000 €. À regarder d'abord si les appels dominaient le coût."
+    }
+   ],
+   "takeaway": "Dans un ROI, cherche d'abord la ligne qui manque, souvent la maintenance. Refais ensuite le calcul : c'est la marge qui dit quelle correction renverse la décision."
+  },
+  {
+   "id": "valeur-04",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un service des impôts attend 60 000 demandes entre le 1er avril et le 30 juin, soit 20 000 par mois. Le directeur veut réduire les appels de cette saison. Une seule équipe est disponible :\n\n- version étroite : couvre 50 % des demandes, prête le 1er avril\n- version complète : couvre 85 % des demandes, prête le 1er juin\n\nQue lances-tu ?",
+   "options": [
+    {
+     "t": "La version complète en juin, puisqu'elle couvre 85 % des demandes",
+     "ok": false,
+     "why": "Elle ne couvre que le dernier mois : 85 % × 20 000 = 17 000 demandes, contre 30 000 pour l'étroite. Elle gagnerait si elle était prête le 1er mai, avec 34 000."
+    },
+    {
+     "t": "La version étroite en avril, puis tu l'étends pendant la saison",
+     "ok": true,
+     "why": "Elle sert toute la saison : 50 % × 60 000 = 30 000 demandes traitées avant le 30 juin, contre 17 000 pour la complète."
+    },
+    {
+     "t": "La version étroite en juin, après deux mois de tests de plus",
+     "ok": false,
+     "why": "Elle ne traiterait que 50 % × 20 000 = 10 000 demandes. Des tests plus longs ne rattrapent pas deux mois de volume perdus."
+    },
+    {
+     "t": "La version complète à la saison suivante, une fois terminée",
+     "ok": false,
+     "why": "Elle ne traite aucune demande de cette saison, qui est l'objectif du directeur. À envisager si aucune version n'était prête avant juillet."
+    }
+   ],
+   "takeaway": "La date fait partie de la contrainte : compte la part des demandes couvertes × la part du volume qui arrive après la mise en service."
+  },
+  {
+   "id": "valeur-05",
+   "obj": [
+    "A1.5"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "Note de lancement d'un pilote pour un assistant de devis : 150 vendeurs, 10 semaines, 30 000 €. Mesure : la part des vendeurs qui s'en servent chaque semaine, et les devis signés par vendeur. On étend si 60 % des vendeurs s'en servent à la semaine 10. Que faut-il ajouter à la note avant de commencer ? Choisis deux réponses.",
+   "options": [
+    {
+     "t": "Le seuil sous lequel on arrête, et la semaine où on le lit",
+     "ok": true,
+     "why": "La note dit quand étendre, pas quand arrêter. Sans critère d'arrêt écrit, un pilote moyen continue par habitude."
+    },
+    {
+     "t": "Le nombre de devis signés par vendeur avant le pilote",
+     "ok": true,
+     "why": "C'est la baseline du second indicateur. Sans elle, personne ne saura si les devis signés ont augmenté."
+    },
+    {
+     "t": "Un groupe deux fois plus grand, avec 300 vendeurs",
+     "ok": false,
+     "why": "La population est déjà fixée. Un pilote reste petit pour rester réversible : plus de vendeurs, c'est plus de budget engagé avant la preuve."
+    },
+    {
+     "t": "Le modèle retenu pour le déploiement dans toute l'entreprise",
+     "ok": false,
+     "why": "Ce choix vient après le pilote, avec ses mesures. Le fixer avant n'aide pas à décider d'étendre ou d'arrêter."
+    },
+    {
+     "t": "Un seuil de succès plus haut, à 90 % des vendeurs",
+     "ok": false,
+     "why": "Le seuil de succès existe déjà. Il vient du calcul de rentabilité, pas d'une ambition : le monter ne comble aucun manque de la note."
+    }
+   ],
+   "takeaway": "Avant un pilote, écris la population, la durée, le budget, la mesure et sa baseline, le seuil de succès et le critère d'arrêt."
+  }
+ ]
+}

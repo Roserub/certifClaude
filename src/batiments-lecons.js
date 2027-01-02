@@ -166,15 +166,37 @@ globalThis.KIT = {}; globalThis.LECONS_BAT = { intro: 'tension-centrale', modele
       g(16, 104, 6, 2, 25.4, 30, 13, 20);
       M(q([[2, 178], [168, 178], [85, 232]]), PE, 2.6, 0.5, 0.3); cadran(85, 197, 14, JA);
       m(r(64, 228, 42, 24), VI, 0.6, 0.4); M(q([[85, 286], [136, 264], [85, 244], [34, 264]]), TU, 2.8, 0.5, 0.3); f(c(85, 266, 5), JA, 1); n(li([85, 266], [118, 258], [118, 234]), JA, 2.4); f(q([[112, 236], [124, 236], [121, 220], [115, 220]]), RO, 1); });
+  /* L'observatoire : on regarde des milliers de points, et un motif se dessine. */
+  bat('traces', "L'observatoire", 160, 304, () => {
+    m(r(22, 0, 116, 116), VI, 0.58, 0.36); g(32, 60, 4, 2, 27, 26, 14, 16); d(80, 26, 38); co(18, 116, 124, 8);
+    const dome = q([[24, 124], [136, 124], [136, 208, 80, 208], [24, 208, 24, 124]]); M(dome, TU, 2.4, 0.62, 0.42);
+    k(q([[66, 126], [96, 126], [106, 196, 84, 205], [72, 202, 66, 126]]));
+    const tube = q([[74, 158], [90, 146], [140, 214], [124, 226]]); f(tube, JA, 0.95); n(tube, JA, 2);
+    const oeil = q([[118, 224], [142, 206], [152, 220], [128, 238]]); f(oeil, OR, 1); n(oeil, OR, 2);
+    /* le ciel : des points épars, et quatre rouges reliés, le motif qui revient */
+    const P = [[12, 238], [38, 270], [70, 250], [98, 290]]; n(li(...P), RG, 1.8, 0.9); for (const [u, v] of P) et(u, v, 7, RG);
+    for (const [u, v, y] of [[8, 286, 2.4], [56, 296, 2.8], [30, 216, 2.2], [130, 280, 2.6], [152, 296, 2.2], [150, 256, 2.4], [112, 262, 2], [74, 282, 2]]) a(u, v, y, BL);
+  });
+  /* La balance géante : d'un côté ce que ça coûte, de l'autre ce que ça rapporte. */
+  bat('valeur', "La balance géante", 172, 296, () => {
+    m(r(46, 0, 80, 66), VI, 0.58, 0.36); g(56, 34, 3, 1, 23, 1, 13, 16); d(86, 24, 30); co(42, 66, 88, 8);
+    M(r(80, 74, 12, 176), JA, 2, 0.7, 0.5); M(q([[66, 74], [106, 74], [96, 92], [76, 92]]), JA, 2, 0.7, 0.5);
+    tu(li([20, 262], [152, 226]), 6, JA); f(c(86, 246, 9), OR, 1); n(c(86, 246, 9), JA, 2); a(86, 262, 5, JA);
+    const plateau = (u, v, t) => { n(li([u, v + 62], [u - 18, v]), BL, 1.5, 0.8); n(li([u, v + 62], [u + 18, v]), BL, 1.5, 0.8); const b = q([[u - 20, v], [u + 20, v], [u + 16, v - 18, u, v - 19], [u - 16, v - 18, u - 20, v]]); f(b, t, 0.9); n(b, t, 2); };
+    plateau(20, 200, VI); plateau(152, 164, JA);
+    /* à gauche, le poids : ce que ça coûte. À droite, les pièces : ce que ça rapporte, et c'est ce plateau qui descend. */
+    M(q([[8, 200], [32, 200], [28, 222], [12, 222]]), VI, 2, 0.7, 0.5); k(c(20, 226, 4)); n(c(20, 226, 4), VI, 1.6);
+    rep(3, (i) => { f(c(152, 169 + i * 8, 13, 4.5), JA, 1); n(c(152, 169 + i * 8, 13, 4.5), OR, 1.6); }); et(152, 204, 8, JA);
+  });
   /* La taille de chacun dans la ville, une fois le dessin fait. 0,8 est la taille ordinaire : quelques monuments la dépassent largement, les petites boutiques restent petites. Hauteur du dessin × taille : 505 au plus. */
   for (const [id, e] of Object.entries({
     'deux-examens': 1.05, modeles: 1.16, 'messages-api': 1, 'tool-use': 1.4, 'mcp-bases': 0.95, 'claude-code-bases': 1.8, 'sdk-managed-agents': 1.05,
     prompts: 0.8, 'contexte-memoire': 0.95, 'prompt-caching': 1.05, 'decouverte-progressive': 0.72, 'choix-modele-effort': 0.85,
-    delegation: 1, patterns: 0.85, 'multi-agents': 1.3, 'surfaces-runtimes': 1.25, 'architecture-valeur': 1.4,
+    delegation: 1, patterns: 0.85, 'multi-agents': 1.3, 'surfaces-runtimes': 1.25, 'architecture-valeur': 1.4, valeur: 1.2,
     connexions: 1.8, rag: 1, ancrage: 1.1, 'outils-moindre-privilege': 1.2, 'identite-secrets': 0.8,
     fiabilite: 1.2, 'execution-durable': 1.42, 'debit-capacite': 0.95, latence: 0.8, cout: 0.82, 'mcp-production': 1.5,
     evals: 0.95, 'juge-llm': 0.9, experiences: 0.85, changements: 1.35, 'migration-modele': 1.15,
-    telemetrie: 0.85, monitoring: 1.4, diagnostic: 0.95, incidents: 0.9,
+    telemetrie: 0.85, monitoring: 1.4, traces: 1.25, diagnostic: 0.95, incidents: 0.9,
     'injection-menaces': 1.3, 'garde-fous': 0.95, hitl: 0.75, risques: 1.25, conformite: 0.85, biais: 1.4,
     'exigences-sla': 0.9, adr: 0.78, handoff: 1,
     'config-entreprise': 1.5, 'plugins-distribution': 0.8, 'flotte-parallele': 1, 'revue-responsabilite': 0.95, 'sans-surveillance': 1.15,
@@ -203,6 +225,7 @@ globalThis.KIT = {}; globalThis.LECONS_BAT = { intro: 'tension-centrale', modele
     ['evals', FIXE, () => a(75, 168, 4, JA)],
     ['changements', FIXE, () => a(129, 312, 4, BALISE)],
     ['migration-modele', FIXE, () => f(c(74, 126, 9), OR, 1)],
+    ['traces', FIXE, () => et(98, 290, 7, RG)],
     ['diagnostic', CLIN, () => { for (const u of [51, 69]) { f(c(u, 211, 5), JA, 1); k(li([u, 207], [u, 215]), 2); } }],
     ['incidents', FIXE, () => { a(76, 216, 4, BALISE); a(42, 94, 3, RG); a(118, 94, 3, RG); }],
     ['injection-menaces', CLIN, () => a(134, 228, 4, JA)],

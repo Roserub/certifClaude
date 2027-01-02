@@ -1,0 +1,851 @@
+{
+  "question": "Entre plusieurs bonnes idées, laquelle financer ?",
+  "retenir": "Écarte ce qui dépasse la barre, pèse avec le poids de celle qui paie, et dis ce que tu laisses.",
+  "metaphore": "Une balance : ce que l'idée coûte sur un plateau, ce qu'elle rapporte sur l'autre. Elle s'arrête là : c'est celui qui paie qui choisit l'unité de poids, et une barre écarte certaines idées avant la pesée.",
+  "sans": [
+    "client"
+  ],
+  "termes": [
+    "piliers de valeur",
+    "baseline",
+    "plafond",
+    "SLA",
+    "valeur nette",
+    "ROI",
+    "analyse de sensibilité",
+    "pilote",
+    "critère d'arrêt"
+  ],
+  "notions": {
+    "expliquees": [
+      "le résultat se pèse dans l'unité de celui qui paie",
+      "les cinq piliers de valeur, par une même amélioration vue par trois personnes",
+      "le pilier du décideur",
+      "un bénéfice vague devient un résultat mesurable",
+      "le plafond élimine avant la pesée",
+      "la valeur nette, échecs compris",
+      "départager des propositions qui servent des piliers différents",
+      "la proposition la plus brillante sert un autre pilier",
+      "nommer ce qu'on laisse",
+      "un ROI défendable et son point fragile",
+      "un pilote avec un critère d'arrêt",
+      "la condition qui rouvre la décision",
+      "le cas complet du devis"
+    ],
+    "renvoyees": {
+      "architecture-valeur": "ce qui casse le lundi matin",
+      "cout": "le prix de chaque demande",
+      "adr": "écrire la décision et sa condition"
+    },
+    "fiche": [
+      "tableau des cinq piliers : mesure, mots du décideur, preuve",
+      "architecture favorisée par chaque pilier",
+      "indicateur de contrôle",
+      "exigence déjà tenue et exigence manquée",
+      "coût par tâche réussie",
+      "valeur d'une date",
+      "volume × points gagnés × valeur d'une réussite",
+      "détail du ROI sur un an",
+      "matrice valeur et volume",
+      "étapes 3 à 5 du cas complet"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Trois idées, un seul budget",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, Virginie peut financer une seule amélioration de l'assistant cette année.",
+        "Albert arrive avec trois idées. Un sommelier du fromage, ouvert jour et nuit, qui conseille chaque client. Un outil qui préremplit les dossiers des conseillers. Et une réponse instantanée au téléphone.",
+        "La salle adore le sommelier. Albert aussi.",
+        "Virginie demande seulement : et l'hôtel, qu'est-ce qu'il y gagne ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un sommelier du",
+          "items": [
+            {
+              "g": "fromage",
+              "c": "jaune",
+              "titre": "Le sommelier",
+              "txt": "Un expert du fromage, jour et nuit",
+              "a": "Un sommelier du"
+            },
+            {
+              "g": "dossier",
+              "c": "turq",
+              "titre": "L'outil",
+              "txt": "Il préremplit les dossiers",
+              "a": "Un outil qui"
+            },
+            {
+              "g": "telephone",
+              "c": "violet",
+              "titre": "Le téléphone",
+              "txt": "Réponse instantanée aux appels",
+              "a": "Et une réponse"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une seule sera financée",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un sommelier du"
+        },
+        {
+          "t": "pastilles",
+          "a": "Virginie demande seulement",
+          "items": [
+            {
+              "txt": "Qu'est-ce que l'hôtel y gagne ?",
+              "c": "jaune",
+              "a": "Virginie demande seulement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La balance",
+      "mot": "Valeur",
+      "dit": [
+        "Imagine une grande balance. Sur un plateau, ce que l'idée coûte. Sur l'autre, ce qu'elle rapporte.",
+        "Albert y pose ses trois idées, et il regarde laquelle brille le plus. C'est là qu'il se trompe.",
+        "Une balance compare des poids, pas des éclats. Et ce n'est pas Albert qui choisit l'unité de poids. C'est celle qui paie."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "items": [
+            {
+              "g": "piece",
+              "c": "rose",
+              "nom": "Ce que ça coûte",
+              "a": "Sur un plateau"
+            },
+            {
+              "g": "balance",
+              "c": "jaune",
+              "nom": "La balance",
+              "a": ""
+            },
+            {
+              "g": "trophee",
+              "c": "turq",
+              "nom": "Ce que ça rapporte",
+              "a": "Sur l'autre ce"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Une balance compare",
+          "items": [
+            {
+              "txt": "Des poids, pas des éclats",
+              "c": "jaune",
+              "a": "Une balance compare"
+            },
+            {
+              "txt": "Celle qui paie choisit l'unité",
+              "c": "turq",
+              "a": "C'est celle qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ce que Virginie achète",
+      "mot": "Piliers de valeur",
+      "couvre": [
+        "les-cinq-piliers-de-valeur",
+        "efficacite-productivite-transformation-ne-les-confonds-pas",
+        "trouver-le-pilier-du-decideur"
+      ],
+      "dit": [
+        "Alors, rapporter quoi ? Prends un seul progrès : un dossier qui passe de trente à vingt minutes.",
+        "Pour la comptable, c'est de l'efficacité : le même travail, pour moins d'argent.",
+        "Pour la responsable de l'accueil, c'est de la productivité : la même équipe, et plus de dossiers.",
+        "Le sommelier du fromage, lui, c'est une transformation. On offre ce qui n'existait pas.",
+        "Il reste deux poids, qui servent le plus souvent de limite : ce que la solution coûte, et le délai promis au client.",
+        "À l'examen, ces cinq-là s'appellent les piliers de valeur. Et c'est la phrase de celle qui paie qui dit lequel compte.",
+        "Virginie l'a dit lundi : cette année, chaque dossier doit nous coûter moins cher. Elle achète de l'efficacité."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "30 minutes, puis 20 : qui y gagne ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pour la comptable"
+        },
+        {
+          "t": "cartes",
+          "a": "Pour la comptable",
+          "fin": "À l'examen ces",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Efficiency",
+              "txt": "Le même travail, moins cher",
+              "a": "Pour la comptable"
+            },
+            {
+              "g": "courbe",
+              "c": "turq",
+              "titre": "Productivity",
+              "txt": "La même équipe, plus de dossiers",
+              "a": "Pour la responsable"
+            },
+            {
+              "g": "etoile",
+              "c": "violet",
+              "titre": "Transformation",
+              "txt": "Ce qui n'existait pas",
+              "a": "Le sommelier du"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Il reste deux",
+          "fin": "À l'examen ces",
+          "items": [
+            {
+              "txt": "Solution cost : ce que la solution coûte",
+              "c": "rose",
+              "a": "ce que la solution"
+            },
+            {
+              "txt": "Performance SLAs : le délai promis",
+              "c": "orange",
+              "a": "et le délai"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Piliers de valeur",
+          "sous": "value pillars : la phrase de celle qui paie choisit",
+          "c": "jaune",
+          "a": "À l'examen ces",
+          "fin": "Virginie l'a dit"
+        },
+        {
+          "t": "fil",
+          "a": "Virginie l'a dit",
+          "items": [
+            {
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "jaune",
+              "txt": "« Chaque dossier doit nous coûter moins cher »",
+              "a": "Virginie l'a dit"
+            },
+            {
+              "qui": "Son pilier",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Efficiency",
+              "a": "Elle achète de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Gagner du temps, combien ?",
+      "mot": "Résultat mesurable",
+      "couvre": [
+        "d-un-benefice-vague-a-un-resultat-mesurable"
+      ],
+      "dit": [
+        "Albert défend son outil : il fera gagner du temps aux conseillers.",
+        "Léon, qui se méfie de tout, demande : combien de temps aujourd'hui ? Silence. Personne n'a mesuré.",
+        "Sans le chiffre d'avant, on ne prouvera jamais un gain. Ce chiffre de départ s'appelle la baseline.",
+        "Alors ils mesurent. Douze minutes par dossier. La promesse devient : huit minutes, relevées par la comptable, trois mois après le lancement.",
+        "Un chiffre d'avant, un chiffre visé, quelqu'un qui mesure, une date. Maintenant, l'idée peut monter sur la balance."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Sans le chiffre",
+          "items": [
+            {
+              "qui": "Albert",
+              "cote": "g",
+              "c": "orange",
+              "txt": "« Ça fera gagner du temps »",
+              "a": ""
+            },
+            {
+              "qui": "Léon",
+              "cote": "d",
+              "c": "violet",
+              "txt": "« Combien de temps aujourd'hui ? »",
+              "a": "combien de temps"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Baseline",
+          "sous": "le chiffre d'avant, mesuré avant de construire",
+          "c": "jaune",
+          "a": "Sans le chiffre",
+          "fin": "Alors ils mesurent"
+        },
+        {
+          "t": "rang",
+          "a": "Alors ils mesurent",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "rose",
+              "nom": "Avant : 12 min",
+              "a": "Douze minutes par"
+            },
+            {
+              "g": "cible",
+              "c": "turq",
+              "nom": "Visé : 8 min",
+              "a": "huit minutes relevées"
+            },
+            {
+              "g": "loupe",
+              "c": "violet",
+              "nom": "La comptable",
+              "a": "relevées par la"
+            },
+            {
+              "g": "calendrier",
+              "c": "jaune",
+              "nom": "Dans 3 mois",
+              "a": "trois mois après"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La barre avant la balance",
+      "mot": "Plafond",
+      "couvre": [
+        "filtrer-puis-maximiser"
+      ],
+      "qui": [
+        "virginie"
+      ],
+      "dit": [
+        "Mais avant de peser, Virginie pose une barre : pas plus de quinze mille euros par mois.",
+        "La réponse instantanée en coûte trente-huit mille. Elle ne monte même pas sur la balance. C'est le plafond : il ne classe pas, il élimine.",
+        "Un délai promis au client, un SLA, joue le même rôle. Une option trop lente est barrée, même avec la meilleure note.",
+        "Ensuite seulement, on pèse ce qui reste : ce que chaque réussite évite de travail, moins ce que l'option coûte. C'est la valeur nette.",
+        "Et méfie-toi de la moins chère. Si elle échoue souvent, quelqu'un reprend ses échecs à la main, et ça pèse aussi."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Euros par mois (plafond : 15 000)",
+          "fin": "Un délai promis",
+          "items": [
+            {
+              "nom": "Outil",
+              "c": "turq",
+              "v": 24,
+              "txt": "9 000",
+              "a": ""
+            },
+            {
+              "nom": "Expert",
+              "c": "jaune",
+              "v": 37,
+              "txt": "14 000",
+              "a": ""
+            },
+            {
+              "nom": "Appels",
+              "c": "rose",
+              "v": 100,
+              "txt": "38 000",
+              "a": "La réponse instantanée"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Plafond",
+          "sous": "il ne classe pas, il élimine",
+          "c": "rose",
+          "a": "C'est le plafond",
+          "fin": "Un délai promis"
+        },
+        {
+          "t": "terme",
+          "txt": "SLA",
+          "sous": "le délai promis au client : un autre plafond",
+          "c": "jaune",
+          "a": "Un délai promis",
+          "fin": "Ensuite seulement on"
+        },
+        {
+          "t": "terme",
+          "txt": "Valeur nette",
+          "sous": "ce que ça évite, moins ce que ça coûte",
+          "c": "turq",
+          "a": "Ensuite seulement on",
+          "fin": "Et méfie toi"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et méfie toi",
+          "items": [
+            {
+              "txt": "La moins chère : qui reprend ses échecs ?",
+              "c": "jaune",
+              "a": "Et méfie toi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le poids de Virginie",
+      "mot": "Départager",
+      "couvre": [
+        "departager-des-propositions-concurrentes"
+      ],
+      "dit": [
+        "Il reste deux idées sous la barre : le sommelier, et l'outil des dossiers.",
+        "On les pèse avec le poids de Virginie, le coût d'un dossier. Aujourd'hui, quatre euros.",
+        "Avec l'outil, on descend sous trois euros.",
+        "Avec le sommelier ? Il ne traite aucun dossier. Le coût monte à {quatre euros trente-cinq|4,35 €}.",
+        "L'idée la plus brillante a perdu. Elle n'est pas mauvaise : elle sert un autre pilier, et ses huit mille conversations sont espérées, pas mesurées.",
+        "Virginie finit en disant ce qu'elle laisse : pas de sommelier cette année, et pas de réponse instantanée."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Coût d'un dossier",
+          "fin": "Virginie finit en",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "violet",
+              "v": 92,
+              "txt": "4,00 €",
+              "a": "Aujourd'hui quatre euros"
+            },
+            {
+              "nom": "Outil",
+              "c": "turq",
+              "v": 66,
+              "txt": "2,89 €",
+              "a": "Avec l'outil on"
+            },
+            {
+              "nom": "Expert",
+              "c": "rose",
+              "v": 100,
+              "txt": "4,35 €",
+              "a": "Le coût monte"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "L'idée la plus",
+          "fin": "Virginie finit en",
+          "items": [
+            {
+              "txt": "La plus brillante sert un autre pilier",
+              "c": "jaune",
+              "a": "L'idée la plus"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Virginie finit en",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Retenu",
+              "txt": "L'outil des dossiers",
+              "a": "Virginie finit en"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Laissé",
+              "txt": "Le sommelier, la réponse instantanée",
+              "a": "pas de sommelier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le beau dossier",
+      "mot": "ROI",
+      "couvre": [
+        "un-roi-qui-resiste-aux-questions"
+      ],
+      "dit": [
+        "Albert chiffre alors son outil. Pour un euro investi, presque quatre de bénéfice : {trois cent quatre-vingts|380} pour cent de retour sur investissement, le ROI.",
+        "Léon pose trois questions. Tout le monde s'en servira dès le premier jour ? Le temps gagné servira vraiment à autre chose ? Et l'entretien, il est compté ?",
+        "Albert refait le calcul. Treize pour cent. C'est moins beau, mais ça tient debout.",
+        "Et il sait maintenant où ça casse : si un conseiller sur deux seulement s'en sert, le projet perd de l'argent. Chercher ce chiffre fragile, c'est l'analyse de sensibilité."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "ROI, première année (exemple)",
+          "fin": "Et il sait",
+          "items": [
+            {
+              "nom": "Rêvé",
+              "c": "rose",
+              "v": 100,
+              "txt": "380 %",
+              "a": ""
+            },
+            {
+              "nom": "Solide",
+              "c": "turq",
+              "v": 4,
+              "txt": "13 %",
+              "a": "Treize pour cent"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Tout le monde",
+          "fin": "Et il sait",
+          "items": [
+            {
+              "txt": "Qui s'en sert ?",
+              "c": "jaune",
+              "a": "Tout le monde"
+            },
+            {
+              "txt": "Le temps gagné sert à quoi ?",
+              "c": "violet",
+              "a": "Le temps gagné"
+            },
+            {
+              "txt": "Et l'entretien ?",
+              "c": "rose",
+              "a": "Et l'entretien il"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Analyse de sensibilité",
+          "sous": "le chiffre qui, s'il est faux, renverse la décision",
+          "c": "jaune",
+          "a": "Et il sait"
+        }
+      ]
+    },
+    {
+      "titre": "Petit d'abord",
+      "mot": "Pilote",
+      "couvre": [
+        "quand-la-meilleure-option-est-la-plus-petite",
+        "pilote-ou-grand-projet",
+        "la-condition-qui-rouvre-la-decision"
+      ],
+      "dit": [
+        "Ce chiffre fragile, autant le mesurer avant de tout engager. On commence par un pilote : deux cents personnes, huit semaines.",
+        "Avant de démarrer, on écrit deux seuils. Plus de la moitié s'en sert à la fin ? On étend. Moins de trois sur dix à la cinquième semaine ? On arrête.",
+        "Le deuxième seuil, c'est le critère d'arrêt. Sans lui, un pilote moyen dure des années, parce que personne n'ose l'éteindre.",
+        "Et le sommelier d'Albert ? Virginie ne dit ni jamais, ni plus tard. Elle écrit : on rouvre le dossier si le budget monte, ou si la priorité devient un service nouveau.",
+        "Choisir petit, c'est très bien. À condition d'écrire ce qui ferait changer d'avis."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "Pilote",
+          "sous": "200 personnes, 8 semaines",
+          "c": "jaune",
+          "a": "",
+          "fin": "Et le sommelier"
+        },
+        {
+          "t": "cartes",
+          "a": "Avant de démarrer",
+          "fin": "Et le sommelier",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "On étend",
+              "txt": "55 % s'en servent, semaine 8",
+              "a": "Plus de la"
+            },
+            {
+              "g": "pause",
+              "c": "rose",
+              "titre": "On arrête",
+              "txt": "Moins de 30 %, semaine 5",
+              "a": "Moins de trois"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Le deuxième seuil",
+          "fin": "Et le sommelier",
+          "items": [
+            {
+              "txt": "Critère d'arrêt : écrit avant de commencer",
+              "c": "rose",
+              "a": "Le deuxième seuil"
+            }
+          ]
+        },
+        {
+          "t": "mail",
+          "a": "Et le sommelier",
+          "de": "Décision : le sommelier attend",
+          "lignes": [
+            {
+              "txt": "On rouvre le dossier si le budget monte",
+              "a": "on rouvre le"
+            },
+            {
+              "txt": "Ou si la priorité devient un service nouveau",
+              "a": "ou si la"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Choisir petit c'est",
+          "items": [
+            {
+              "txt": "La condition qui rouvre la décision",
+              "c": "jaune",
+              "a": "Choisir petit c'est"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le devis du séminaire",
+      "mot": "Cas complet",
+      "couvre": [
+        "cas-complet-concevoir-de-bout-en-bout"
+      ],
+      "dit": [
+        "Même méthode sur un vrai chantier. Des entreprises écrivent à l'hôtel pour un séminaire, et Virginie veut un devis en deux minutes.",
+        "D'abord, qui fait quoi : Claude lit le mail, le code calcule le prix, et une personne relit les gros devis.",
+        "Ensuite, la barre. Un agent réussit un peu mieux, mais il met trois minutes. Barré.",
+        "Puis la balance. Des étapes fixes, un workflow, traitent presque neuf demandes sur dix pour quelques centimes. C'est lui qui rapporte le plus.",
+        "Enfin, on cherche ce qui cassera le lundi matin, et ce qui vieillira : les tarifs changent à chaque saison."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Un devis en 2 minutes",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord qui fait"
+        },
+        {
+          "t": "chaine",
+          "a": "D'abord qui fait",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Qui fait quoi",
+              "sous": "Claude lit, le code calcule",
+              "a": "D'abord qui fait"
+            },
+            {
+              "g": "barriere",
+              "c": "rose",
+              "nom": "La barre",
+              "sous": "l'agent : 3 minutes",
+              "a": "Ensuite la barre"
+            },
+            {
+              "g": "balance",
+              "c": "jaune",
+              "nom": "La balance",
+              "sous": "le workflow rapporte le plus",
+              "a": "Puis la balance"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "nom": "Ce qui casse",
+              "sous": "lundi matin, puis les tarifs",
+              "a": "Enfin on cherche"
+            }
+          ]
+        }
+      ],
+      "decor": "hall"
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "qui": [],
+      "dit": [
+        "À toi, maintenant.",
+        "Une directrice écrit : chaque réclamation doit nous coûter moins cher. Et le client a sa réponse en dix secondes, c'est dans le contrat.",
+        "Un : un agent, qui règle neuf réclamations sur dix, en vingt secondes.",
+        "Deux : un workflow, qui en règle huit sur dix, en six secondes.",
+        "Trois : un assistant qui propose aussi des offres au client, très applaudi en démonstration.",
+        "C'est la deux.",
+        "L'agent réussit mieux, mais vingt secondes dépassent le contrat. Il sort avant la pesée.",
+        "L'assistant qui vend fait rêver, mais la directrice achète un coût par réclamation, pas des ventes. Il sert un autre pilier."
+      ],
+      "silences": {
+        "Trois : un assistant qui propose aussi des offres au client, très applaudi en démonstration.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "« Chaque réclamation doit coûter moins cher. » Contrat : une réponse en 10 secondes.",
+          "options": [
+            {
+              "txt": "1. Un agent : 9 sur 10, en 20 s",
+              "a": "Un un agent",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. Un workflow : 8 sur 10, en 6 s",
+              "a": "Deux un workflow",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. Un assistant qui vend aussi",
+              "a": "Trois un assistant",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le soir, Albert range son sommelier dans un tiroir, avec une étiquette : à rouvrir si le budget monte.",
+        "Retiens la règle : écarte ce qui dépasse la barre, pèse avec le poids de celle qui paie, et dis ce que tu laisses."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "fromage",
+              "c": "jaune",
+              "nom": "Le sommelier",
+              "a": ""
+            },
+            {
+              "g": "etiquette",
+              "c": "turq",
+              "nom": "À rouvrir si…",
+              "a": "avec une étiquette"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Écarte ce qui dépasse la barre, pèse avec le poids de celle qui paie, dis ce que tu laisses",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le lundi matin, quand un maillon casse avant les autres.",
+        "Le prix de chaque demande, ligne par ligne.",
+        "Et la décision de Virginie, à écrire avec sa condition."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "pont",
+              "c": "orange",
+              "vers": "architecture-valeur",
+              "titre": "Évaluer une architecture : ce qui casse en premier",
+              "quoi": "Le lundi matin",
+              "a": "Le lundi matin"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "vers": "cout",
+              "titre": "Le coût d'une flotte d'agents",
+              "quoi": "Le prix de chaque demande",
+              "a": "Le prix de"
+            },
+            {
+              "g": "plume",
+              "c": "turq",
+              "vers": "adr",
+              "titre": "Écrire une décision : l'ADR",
+              "quoi": "La décision de Virginie",
+              "a": "Et la décision"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Racle ton potentiel"
+        }
+      ]
+    }
+  ]
+}

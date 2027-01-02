@@ -18,12 +18,8 @@
    "devant": "Le score baisse, le système n'a rien. Qui a bougé ?"
   },
   {
-   "dessin": "filtre",
-   "devant": "Garder surtout les échecs : utile à quoi, trompeur pour quoi ?"
-  },
-  {
    "dessin": "loupe",
-   "devant": "Trois traces, même défaut : preuve ou hypothèse ?"
+   "devant": "L'alerte a sonné. Quel groupe échoue, et combien ?"
   }
  ],
  "portes": {
@@ -258,68 +254,6 @@
     "schema": true
    }
   },
-  "analyser-des-traces-a-grande-echelle": {
-   "dessin": "graphe",
-   "accroche": "Présent dans la moitié des échecs, et innocent",
-   "lien": "Tu sais qu'il y a un problème. Les traces, le récit étape par étape de chaque tâche, te diront où il est et combien il pèse.",
-   "voir": {
-    "q": "Tu analyses tes traces. Quel est le bon réflexe ?",
-    "signes": [
-     [
-      "Taux",
-      "jauge"
-     ],
-     [
-      "Lift",
-      "loupe"
-     ],
-     [
-      "Priorité",
-      "trophee"
-     ],
-     [
-      "Racine",
-      "arbre"
-     ]
-    ],
-    "cas": [
-     {
-      "b": "48 % d'échecs en tail sampling",
-      "s": "Ce tri, fait à la fin de chaque trace, garde tous les échecs et peu de réussites : le taux est faux. Corrige-le : une réussite gardée une fois sur cent compte pour cent.",
-      "oui": [
-       0
-      ]
-     },
-     {
-      "b": "L'outil X : moitié des échecs",
-      "s": "Il sert aussi dans la moitié des tâches. Son lift, c'est-à-dire son taux d'échec divisé par le taux global, est proche de 1 : rien ne le désigne.",
-      "oui": [
-       1
-      ]
-     },
-     {
-      "b": "Quel groupe réparer d'abord ?",
-      "s": "Compte les échecs évitables : ses tâches, multipliées par l'écart entre son taux d'échec et celui du reste. Multiplie par le coût d'un cas. Un dommage grave et irréversible passe devant.",
-      "oui": [
-       2
-      ]
-     },
-     {
-      "b": "Des traces à trous",
-      "s": "Chaque service a choisi de son côté les traces à garder, donc des morceaux manquent. Décide une seule fois, au départ de la tâche, et transmets la décision aux subagents.",
-      "oui": [
-       3
-      ]
-     }
-    ],
-    "retenir": [
-     "Trois traces donnent une hypothèse, pas une preuve : compte par cohorte, un groupe de tâches qui partagent un trait. Zéro défaut sur 200 tâches laisse encore possible un taux de 1,5 % (3 divisé par 200).",
-     "Le head sampling choisit les traces au départ : taux juste, mais échecs rares manqués. Le tail sampling choisit à la fin : pour un agent, allonge son attente, de 30 s par défaut.",
-     "Retire les données personnelles d'une trace avant de demander à un modèle de l'étiqueter."
-    ],
-    "schema": true
-   }
-  },
   "pieges-d-examen": {
    "dessin": "attention",
    "lien": "Dernier tour : les réflexes qui rassurent et ne détectent rien."
@@ -329,20 +263,15 @@
   "monitoring-01": "pourquoi-tes-tableaux-de-bord-restent-verts",
   "monitoring-02": "slo-budget-d-erreur-et-burn-rate",
   "monitoring-03": "detecter-la-derive-et-la-regression",
-  "monitoring-04": "analyser-des-traces-a-grande-echelle",
-  "monitoring-05": "analyser-des-traces-a-grande-echelle",
   "monitoring-06": "detecter-la-derive-et-la-regression",
   "monitoring-07": "slo-budget-d-erreur-et-burn-rate",
-  "monitoring-11": "analyser-des-traces-a-grande-echelle",
-  "monitoring-12": "detecter-la-derive-et-la-regression",
-  "monitoring-14": "analyser-des-traces-a-grande-echelle"
+  "monitoring-12": "detecter-la-derive-et-la-regression"
  },
  "moqueries": [
   "Réponse livrée en 200. Dans le mur, mais en 200.",
   "L'astreinte est réveillée. Cette fois, c'était justifié.",
   "Burn rate de tes points : 14. Il te reste deux jours.",
   "Budget d'erreur entamé. Il servait à ça, après tout.",
-  "Un échec de plus dans ta cohorte. Le lift monte.",
   "Tableau vert, case rouge."
  ],
  "bravos": [

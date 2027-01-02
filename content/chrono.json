@@ -1,7 +1,8 @@
 {
 "adr-01": 8, "adr-02": 8, "adr-03": 12, "adr-05": 12, "adr-10": 12, "adr-11": 5, "adr-13": 8, "adr-14": 12,
 "ancrage-02": 12, "ancrage-03": 8, "ancrage-04": 8, "ancrage-05": 12, "ancrage-08": 8, "ancrage-09": 20,
-"archi-01": 27, "archi-02": 12, "archi-04": 8, "archi-05": 18, "archi-07": 27, "archi-13": 8,
+"archi-01": 27, "archi-02": 12, "archi-04": 8, "archi-05": 18, "archi-07": 27, "archi-13": 8, "archi-18": 8,
+"valeur-01": 18, "valeur-02": 8, "valeur-03": 14, "valeur-04": 18, "valeur-05": 8,
 "biais-01": 8, "biais-02": 12, "biais-03": 16, "biais-04": 8, "biais-05": 12, "biais-06": 12, "biais-09": 16,
 "mcpp-03": 8, "mcpp-05": 8, "mcpp-06": 12, "mcpp-16": 12, "mcpp-17": 8,
 "choix-01": 8, "choix-03": 8, "choix-04": 18, "choix-07": 8, "choix-08": 12, "choix-09": 12,
@@ -37,6 +38,7 @@
 "migr-01": 8, "migr-02": 8, "migr-07": 8, "migr-08": 8, "migr-10": 12, "migr-11": 8,
 "modeles-01": 8, "modeles-02": 8, "modeles-03": 8, "modeles-05": 8, "modeles-07": 8,
 "monitoring-01": 8, "monitoring-02": 15, "monitoring-03": 8, "monitoring-04": 8, "monitoring-05": 18, "monitoring-06": 8, "monitoring-07": 12, "monitoring-11": 23, "monitoring-12": 14, "monitoring-14": 18,
+"traces-01": 12, "traces-02": 14, "traces-03": 10, "traces-04": 12, "traces-05": 9, "traces-06": 18,
 "multi-01": 12, "multi-03": 8, "multi-04": 8, "multi-05": 8, "multi-06": 8, "multi-07": 5, "multi-09": 8, "multi-13": 12,
 "outils-01": 5, "outils-02": 5, "outils-03": 8, "outils-06": 8, "outils-08": 5,
 "patterns-01": 8, "patterns-02": 8, "patterns-04": 12, "patterns-05": 12, "patterns-06": 12, "patterns-07": 8, "patterns-08": 8, "patterns-10": 12, "patterns-11": 8,

@@ -18,12 +18,12 @@
    "devant": "Avec Claude, qui cède souvent en premier ?"
   },
   {
-   "dessin": "balance",
-   "devant": "Plusieurs options. Quel geste d'abord, lequel ensuite ?"
+   "dessin": "cadenas",
+   "devant": "Où se fait le contrôle d'accès : prompt ou code ?"
   },
   {
-   "dessin": "piece",
-   "devant": "Quel chiffre compte plus que le prix du token ?"
+   "dessin": "horloge",
+   "devant": "Qu'est-ce qui se dégrade sans jamais tomber en panne ?"
   }
  ],
  "portes": {
@@ -219,197 +219,6 @@
     ]
    }
   },
-  "choisir-par-la-valeur": {
-   "dessin": "balance",
-   "accroche": "Le meilleur score a perdu. Le moins cher aussi",
-   "lien": "Le système tient la charge. Reste à choisir l'option qui vaut le plus.",
-   "voir": {
-    "q": "Plafond 0,50 €, réponse en moins de 10 s : laquelle choisir ?",
-    "jauges": [
-     "Valeur nette",
-     "Délai (p95)"
-    ],
-    "cas": [
-     {
-      "b": "Appel simple",
-      "s": "Il respecte les deux limites : 0,02 € et 2 secondes. Mais il échoue dans 38 % des cas, qu'une personne doit reprendre.",
-      "v": [
-       [
-        77,
-        "2,15 €"
-       ],
-       [
-        10,
-        "2 s"
-       ]
-      ]
-     },
-     {
-      "b": "Workflow avec recherche",
-      "s": "Retenu. Il respecte les deux limites (0,09 € et 6 secondes). Parmi les options qui restent, il rapporte le plus, une fois son coût déduit : c'est la valeur nette.",
-      "v": [
-       [
-        98,
-        "2,75 €"
-       ],
-       [
-        30,
-        "6 s"
-       ]
-      ]
-     },
-     {
-      "b": "Agent",
-      "s": "Il rapporte un peu plus, mais répond en 19 secondes. Le délai promis au client (SLA) est de 10 secondes. Il est donc éliminé avant la comparaison.",
-      "v": [
-       [
-        100,
-        "2,78 €"
-       ],
-       [
-        95,
-        "19 s"
-       ]
-      ]
-     },
-     {
-      "b": "Multi-agent",
-      "s": "Éliminé deux fois : 1,10 € dépasse le plafond, et 45 secondes dépassent le délai promis.",
-      "v": [
-       [
-        73,
-        "2,05 €"
-       ],
-       [
-        100,
-        "45 s"
-       ]
-      ]
-     }
-    ],
-    "retenir": [
-     "Élimine d'abord les options qui violent une contrainte. Classe ensuite les autres par valeur nette : taux de réussite × valeur d'une réussite − coût.",
-     "Le décideur vise un levier : efficacité, productivité, transformation, coût ou SLA. Ce levier fixe le chiffre à améliorer. Sur un système existant, dépense sur l'exigence qui n'est pas tenue.",
-     "S'il y a une date limite, ne compte que la valeur produite à temps : part des demandes couvertes × part du volume qui reste après la mise en service."
-    ],
-    "schema": true
-   }
-  },
-  "un-roi-qui-resiste-aux-questions": {
-   "dessin": "graphe",
-   "accroche": "380 % sur le papier, 13 % pour de vrai",
-   "lien": "La valeur annoncée est belle. Elle va devoir survivre aux questions.",
-   "voir": {
-    "q": "Ce retour sur investissement (ROI) tient-il la première année ?",
-    "jauges": [
-     "Gain",
-     "Coût"
-    ],
-    "note": "Les montants sont en milliers d'euros (k€), et toutes les barres ont la même échelle.",
-    "cas": [
-     {
-      "b": "Dossier optimiste",
-      "s": "Il suppose que tous s'en servent et que chaque minute gagnée rapporte. Il oublie la maintenance. Le ROI annoncé est de 380 %.",
-      "v": [
-       [
-        100,
-        "1 021 k€"
-       ],
-       [
-        21,
-        "212 k€"
-       ]
-      ]
-     },
-     {
-      "b": "Dossier défendable",
-      "s": "Il compte 60 % d'adoption, la moitié du temps gagné vraiment réutilisée, et 72 000 € de maintenance. Le ROI tombe à 13 %.",
-      "v": [
-       [
-        30,
-        "306 k€"
-       ],
-       [
-        27,
-        "271 k€"
-       ]
-      ]
-     },
-     {
-      "b": "Analyse de sensibilité",
-      "s": "Cherche l'hypothèse qui renverse la décision. Ici, le projet perd de l'argent sous 53 % d'adoption, ou sous 44 % de temps réutilisé. Un pilote mesure les deux.",
-      "v": [
-       [
-        27,
-        ""
-       ],
-       [
-        27,
-        ""
-       ]
-      ]
-     }
-    ],
-    "retenir": [
-     "ROI = (gain − coût) ÷ coût. Vérifie trois lignes : l'adoption, le temps gagné vraiment réutilisé, et la maintenance.",
-     "À valeur comparable, prends l'option que tu peux retirer. Avant un pilote, écris la population, la durée, le budget, la mesure, le seuil de succès et le critère d'arrêt."
-    ],
-    "schema": true
-   }
-  },
-  "cas-complet-concevoir-de-bout-en-bout": {
-   "dessin": "batiment",
-   "accroche": "Un hôtel, 300 e-mails, et tu décides de tout",
-   "lien": "Tu as tous les outils de cette partie. Un hôtel t'écrit : à toi de concevoir.",
-   "voir": {
-    "q": "Virginie veut des devis en 2 minutes. Quel montage ?",
-    "signes": [
-     [
-      "Garde",
-      "ok"
-     ],
-     [
-      "Élimine",
-      "croix"
-     ]
-    ],
-    "cas": [
-     {
-      "b": "Trois agents, 92 % de réussite",
-      "s": "Ils répondent en quatre minutes. La limite de deux minutes les élimine, avant même de regarder le coût.",
-      "oui": [
-       1
-      ]
-     },
-     {
-      "b": "Un workflow, 88 %",
-      "s": "Il répond en 25 secondes, et ses étapes sont connues d'avance. C'est le bon montage : il rapporte 5,19 € par demande, son coût déduit.",
-      "oui": [
-       0
-      ]
-     },
-     {
-      "b": "Un appel simple, 55 %",
-      "s": "Il respecte le délai, mais laisse presque une demande sur deux à une personne. Il ne rapporte que 3,28 € par demande.",
-      "oui": [
-       1
-      ]
-     },
-     {
-      "b": "Un modèle plus rapide",
-      "s": "Le lundi à 9 h, ce sont les devis à relire qui attendent, pas Claude. Il faut une deuxième personne.",
-      "oui": [
-       1
-      ]
-     }
-    ],
-    "retenir": [
-     "Conçois dans cet ordre : ce que tu confies à Claude, ce qui est interdit, ce que ça rapporte, ce qui casse en premier, ce qui vieillit.",
-     "Si les étapes sont connues d'avance, et toujours dans le même ordre, prends un workflow plutôt qu'un agent."
-    ],
-    "schema": true
-   }
-  },
   "pieges-d-examen": {
    "dessin": "attention",
    "lien": "Avant le quiz, repère les achats et les calculs qui ne touchent pas le vrai problème."
@@ -419,21 +228,17 @@
   "archi-01": "trouver-ce-qui-casse-en-premier",
   "archi-02": "trouver-ce-qui-casse-en-premier",
   "archi-04": "lire-la-chaine-de-bout-en-bout",
-  "archi-05": "choisir-par-la-valeur",
-  "archi-07": "un-roi-qui-resiste-aux-questions",
-  "archi-13": "choisir-par-la-valeur"
+  "archi-18": "lire-la-chaine-de-bout-en-bout"
  },
  "moqueries": [
   "Tu viens de doubler le mauvais quota. La file te remercie.",
   "Capacité de cette réponse : zéro demande par minute.",
-  "ROI de ce clic : négatif, même dans le dossier optimiste.",
   "Le goulot, cette fois, c'était la case cochée.",
   "Testé avec un seul utilisateur, j'imagine.",
-  "Valeur nette calculée. Il vaut mieux ne pas l'afficher."
+  "Le prompt a dit non. Le compte de service a dit oui."
  ],
  "bravos": [
   "Goulot trouvé, sans rien acheter.",
-  "Sous le plafond, dans les délais, et juste.",
-  "Rentable dès le premier clic."
+  "Le bon maillon, du premier coup."
  ]
 }

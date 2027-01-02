@@ -32,3 +32,25 @@
 }
 @media print{.decor{background:none}.d-art,.d-gens,.d-bat{display:none!important}}
 @media(max-width:700px){.d-mcp-production .d-art .d-ciel{opacity:.3}}
+/* Traces et Valeur : on est dans la salle, le bâtiment ne se voit plus (sa place reste, pour que le titre ne passe pas sur la scène).
+   Même mise en page que la V3 : la vidéo est une zone interdite, les côtés se posent à côté d'elle et le sol au bas du premier écran (--pli), que le décor remplit toujours.
+   Tout est accroché au haut du décor : le bouton des sous-titres (--st) ne déplace rien. */
+.decor:is(.d-traces,.d-valeur){--film:clamp(820px,calc(100vw - 600px),960px);--pli:max(600px,calc(100svh - var(--haut) - var(--bas,0px) - env(safe-area-inset-top,0px)));--u:max(1px,calc(100vw/1600));--marge:max(0px,min(500px,calc((100% - var(--film))/2 - 22px),calc((var(--pli) - 214px)*4/7)));min-height:var(--pli);padding-bottom:max(0px,calc(150px - var(--st,0px)))}
+.decor:is(.d-traces,.d-valeur)>.video{max-width:var(--film)}
+.decor:is(.d-traces,.d-valeur) .d-bat{visibility:hidden}
+.decor:is(.d-traces,.d-valeur) .d-art .d-g,.decor:is(.d-traces,.d-valeur) .d-art .d-d{overflow:visible}
+@media(min-width:701px){
+  .decor:is(.d-traces,.d-valeur) .d-bat{height:0}
+  .decor:is(.d-traces,.d-valeur) .d-art .d-sol{top:calc(var(--pli) - 150*var(--u));bottom:auto;height:calc(260*var(--u))}
+  .decor:is(.d-traces,.d-valeur) .d-art .d-g,.decor:is(.d-traces,.d-valeur) .d-art .d-d{top:200px;bottom:auto;height:calc(var(--pli) - 214px);width:var(--marge)}
+  .decor:is(.d-traces,.d-valeur) .d-art .d-g{left:calc(50% - var(--film)/2 - 22px - var(--marge))}.decor:is(.d-traces,.d-valeur) .d-art .d-d{right:calc(50% - var(--film)/2 - 22px - var(--marge))}
+}
+/* Sans côtés (tablette) : la scène en petit, à la place du bâtiment. */
+@media(min-width:701px) and (max-width:1100px){
+  .decor:is(.d-traces,.d-valeur) .d-art .d-g,.decor:is(.d-traces,.d-valeur) .d-art .d-d{display:none}
+  .decor:is(.d-traces,.d-valeur) .d-art .d-tel{display:block;left:auto;right:calc(var(--g) - 12px);top:30px;width:min(300px,36%)}.mod>.decor:is(.d-traces,.d-valeur)>.tete{min-height:300px}
+}
+@media(max-width:700px){
+  .decor:is(.d-traces,.d-valeur){padding-bottom:max(0px,calc(230px - var(--st,0px)))}
+  .decor:is(.d-traces,.d-valeur) .d-art .d-g,.decor:is(.d-traces,.d-valeur) .d-art .d-d{display:none}.decor:is(.d-traces,.d-valeur) .d-art .d-sol{height:250px}.decor:is(.d-traces,.d-valeur) .d-art .d-ciel{opacity:.35}
+}
