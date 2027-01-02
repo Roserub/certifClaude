@@ -65,5 +65,5 @@
       + droite(lueur('prm-d', 200, 420, 200, 300, '#9fc4ff', 0.14) + `<g class="prm-m prm-d">${G(0, 642, machine())}</g><style></style>`)
       + haut(lueur('prm-t', 195, 150, 190, 150, '#ffd08a', 0.28) + R(0, 272, 390, 13, U('bois'), `rx="4" ${tr(2.5)}`) + G(160, 272, machine(), 0.57) + G(12, 272, portebloc(), 0.53) + G(78, 44, lampe(0, 0), 0.5));
   }
-  DECORS['prompts'] = { ...DECORS['prompts'], art, fond: 'linear-gradient(#1c0f2a,#361738 42%,#6a2c3a 76%,#240c14)' };
+  DECORS['prompts'] = { art, gens: [], fond: 'linear-gradient(#1c0f2a,#361738 42%,#6a2c3a 76%,#240c14)' };
 })();

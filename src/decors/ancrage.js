@@ -90,5 +90,5 @@
       + gauche(css + defs + `<g class="an-g">${G(94, -16, source(), 0.85)}${[[110, 1, 1], [224, 2, 1], [336, 3, 0]].map(([x, n, ok]) => G(x, 650, bouee(n, ok), 0.8)).join('')}</g>`) + droite(css + defs + `<g class="an-d">${mouillage()}</g>`)
       + haut(defs + G(107, -4, mouillage(), 0.44));
   }
-  DECORS['ancrage'] = { ...DECORS['ancrage'], art, fond: 'linear-gradient(#070b26, #162552 42%, #2b4f86 66%, #123052 75%, #071530)' };
+  DECORS['ancrage'] = { art, gens: [], fond: 'linear-gradient(#070b26, #162552 42%, #2b4f86 66%, #123052 75%, #071530)' };
 })();

@@ -1,4 +1,4 @@
-/* Décors propres à une leçon (decors.js) : la scène derrière le titre et la vidéo, son bâtiment en grand, et les personnages qu'elle présente. */
+/* Décors propres à une leçon (decors.js) : la scène derrière le titre et autour de la vidéo, et les personnages qu'elle présente. */
 .decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) max(0px,calc(150px - var(--st,0px)));background:var(--fond)}
 .mod>.decor{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}
 /* Seul le dessin du fond reste immobile : la vidéo, posée dans le même cadre, garde ses animations. */
@@ -9,10 +9,6 @@
 .d-art{position:absolute;inset:0;z-index:-1;pointer-events:none}.d-art>svg{position:absolute;display:block}.d-art .d-tel{display:none;top:0;left:0;width:100%;height:auto}
 .d-art .d-ciel{top:0;left:0;width:100%;aspect-ratio:1600/640;min-height:min(640px,100%)}.d-art .d-sol{bottom:0;left:0;width:100%;height:260px}
 .d-art .d-g,.d-art .d-d{bottom:0;width:min(400px,26vw);height:min(700px,100%)}.d-art .d-g{left:0}.d-art .d-d{right:0}
-.d-incidents{--fond:linear-gradient(#0a0e2c,#221049 45%,#4b1640 82%,#12081f)}
-.d-multi-agents{--fond:linear-gradient(#0d5a72,#093a58 34%,#0b2148 70%,#070f28)}
-.d-tool-use{--fond:linear-gradient(#241252,#5b2470 44%,#b84f7c 80%,#4a1636)}
-.d-prompts{--fond:linear-gradient(#24122e,#47223f 52%,#7d3b2c 86%,#2a1420)}
 /* Le bâtiment de la leçon : à côté du titre, et au pied de la vidéo quand l'écran a des côtés. */
 .d-bat{display:flex;justify-content:center;align-items:flex-end;position:relative}.d-bat.nuit::before{content:"";position:absolute;z-index:-1;inset:-14% -34% -8%;background:radial-gradient(closest-side,rgb(196 206 255/.34),rgb(150 150 255/.13) 55%,transparent)}
 @media(max-width:1499px){.d-bat::after{content:"";position:absolute;left:7%;right:7%;bottom:-11px;height:13px;background:#2a1550;border:3px solid #150a2c;border-top-color:#c98a26;border-radius:3px 3px 9px 9px;box-shadow:0 14px 22px -6px rgb(5 2 14/.7)}}.d-bat img{display:block;width:auto;height:360px;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 24px rgb(5 2 14/.6))}
@@ -32,53 +28,21 @@
 }
 @media print{.decor{background:none}.d-art,.d-gens,.d-bat{display:none!important}}
 @media(max-width:700px){.d-mcp-production .d-art .d-ciel{opacity:.3}}
-/* Aperçu : la vue « ancien » de Traces et Valeur garde la mise en page en ligne. Traces et Valeur : on est dans la salle, le bâtiment ne se voit plus (sa place reste, pour que le titre ne passe pas sur la scène).
-   Même mise en page que la V3 : la vidéo est une zone interdite, les côtés se posent à côté d'elle et le sol au bas du premier écran (--pli), que le décor remplit toujours.
-   Tout est accroché au haut du décor : le bouton des sous-titres (--st) ne déplace rien. */
-.decor.ancien:is(.d-traces,.d-valeur){--film:clamp(820px,calc(100vw - 600px),960px);--pli:max(600px,calc(100svh - var(--haut) - var(--bas,0px) - env(safe-area-inset-top,0px)));--u:max(1px,calc(100vw/1600));--marge:max(0px,min(500px,calc((100% - var(--film))/2 - 22px),calc((var(--pli) - 214px)*4/7)));min-height:var(--pli);padding-bottom:max(0px,calc(150px - var(--st,0px)))}
-.decor.ancien:is(.d-traces,.d-valeur)>.video{max-width:var(--film)}
-.decor.ancien:is(.d-traces,.d-valeur) .d-bat{visibility:hidden}
 .decor:is(.d-traces,.d-valeur) .d-art .d-g,.decor:is(.d-traces,.d-valeur) .d-art .d-d{overflow:visible}
-@media(min-width:701px){
-  .decor.ancien:is(.d-traces,.d-valeur) .d-bat{height:0}
-  .decor.ancien:is(.d-traces,.d-valeur) .d-art .d-sol{top:calc(var(--pli) - 150*var(--u));bottom:auto;height:calc(260*var(--u))}
-  .decor.ancien:is(.d-traces,.d-valeur) .d-art .d-g,.decor.ancien:is(.d-traces,.d-valeur) .d-art .d-d{top:200px;bottom:auto;height:calc(var(--pli) - 214px);width:var(--marge)}
-  .decor.ancien:is(.d-traces,.d-valeur) .d-art .d-g{left:calc(50% - var(--film)/2 - 22px - var(--marge))}.decor.ancien:is(.d-traces,.d-valeur) .d-art .d-d{right:calc(50% - var(--film)/2 - 22px - var(--marge))}
-}
-/* Sans côtés (tablette) : la scène en petit, à la place du bâtiment. */
-@media(min-width:701px) and (max-width:1100px){
-  .decor.ancien:is(.d-traces,.d-valeur) .d-art .d-g,.decor.ancien:is(.d-traces,.d-valeur) .d-art .d-d{display:none}
-  .decor.ancien:is(.d-traces,.d-valeur) .d-art .d-tel{display:block;left:auto;right:calc(var(--g) - 12px);top:30px;width:min(300px,36%)}.mod>.decor.ancien:is(.d-traces,.d-valeur)>.tete{min-height:300px}
-}
-@media(max-width:700px){
-  .decor.ancien:is(.d-traces,.d-valeur){padding-bottom:max(0px,calc(230px - var(--st,0px)))}
-  .decor.ancien:is(.d-traces,.d-valeur) .d-art .d-g,.decor.ancien:is(.d-traces,.d-valeur) .d-art .d-d{display:none}.decor.ancien:is(.d-traces,.d-valeur) .d-art .d-sol{height:250px}.decor.ancien:is(.d-traces,.d-valeur) .d-art .d-ciel{opacity:.35}
-}
-/* V3 (aperçu) : la bande sous la vidéo est plus haute, le bâtiment n'est plus dessiné en haut (sa place reste), et au téléphone les côtés ne passent plus sous la vidéo.
-   « .ancien » (le bouton de comparaison) rend la mise en page d'avant. */
-.decor:not(.ancien):not(.sans-film){padding-bottom:max(0px,calc(90px - var(--st,0px)))}
-.decor:not(.ancien) .d-bat{visibility:hidden}@media(min-width:701px){.decor:not(.ancien) .d-bat{display:none}}
+/* Le bâtiment n'est pas dessiné en haut (au téléphone, sa place reste), et au téléphone les côtés ne passent pas sous la vidéo. */
+.decor:not(.sans-film){padding-bottom:max(0px,calc(90px - var(--st,0px)))}
+.decor .d-bat{visibility:hidden}@media(min-width:701px){.decor .d-bat{display:none}}
 /* Cachés sans « display:none » : leurs dégradés servent aussi au dessin du téléphone. */
-@media(max-width:700px){.decor:not(.ancien):not(.sans-film){padding-bottom:max(0px,calc(200px - var(--st,0px)))}.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{visibility:hidden;width:0;height:0}}
+@media(max-width:700px){.decor:not(.sans-film){padding-bottom:max(0px,calc(200px - var(--st,0px)))}.decor .d-art .d-g,.decor .d-art .d-d{visibility:hidden;width:0;height:0}}
 /* La vidéo est une zone interdite, et rien d'important ne va dessous. Le décor remplit tout l'écran à l'arrivée, quel que soit son format, et la vidéo s'y centre.
    Les côtés se collent à la vidéo (jamais au bord de l'écran) et s'arrêtent au bas du premier écran (--pli) ; la vidéo grandit sur les grands écrans. */
-.decor:not(.ancien){--plein:calc(100svh - var(--haut));--film:max(clamp(820px,calc(100vw - 600px),960px),min(calc((var(--plein) - 500px)*16/9),calc(100vw - 900px),1500px));--pli:max(620px,calc(var(--plein) - 44px));--ecart:34px;--marge:max(0px,calc(50vw - var(--film)/2 - var(--ecart)));--cote:min(var(--marge),calc((var(--pli) - 190px)*.5715));
+.decor{--plein:calc(100svh - var(--haut));--film:max(clamp(820px,calc(100vw - 600px),960px),min(calc((var(--plein) - 500px)*16/9),calc(100vw - 900px),1500px));--pli:max(620px,calc(var(--plein) - 44px));--ecart:34px;--marge:max(0px,calc(50vw - var(--film)/2 - var(--ecart)));--cote:min(var(--marge),calc((var(--pli) - 190px)*.5715));
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;min-height:var(--plein);box-sizing:border-box}
-.mod>.decor:not(.ancien)>.tete{margin-bottom:1.8rem}
-.decor:not(.ancien)>.video{max-width:var(--film)}
-.decor:not(.ancien) .d-art .d-sol{height:max(260px,16.25vw)}
-@media(min-width:701px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{top:190px;bottom:auto;height:calc(var(--pli) - 190px);width:var(--cote)}.decor:not(.ancien) .d-art .d-g{left:auto;right:calc(50% + var(--film)/2 + var(--ecart))}.decor:not(.ancien) .d-art .d-d{right:auto;left:calc(50% + var(--film)/2 + var(--ecart))}}
-@media(min-width:1101px){.decor:not(.ancien) .d-gens{position:absolute;left:auto;right:calc(50% + var(--film)/2 + var(--ecart));width:var(--cote);top:calc(var(--pli) - (var(--pli) - 190px)*.05);bottom:auto;transform:translateY(-100%);margin:0;gap:4%}.decor:not(.ancien) .d-gens figure{width:min(46%,clamp(100px,calc((var(--pli) - 190px)*.2),220px))}}
-@media(min-width:1101px) and (max-width:1500px){.decor:not(.ancien) .d-gens figcaption{font-size:var(--t1);padding:2px 6px 3px;margin-inline:-6px}}
-@media(min-width:1101px){.decor.d-multi-agents:not(.ancien) .d-gens{top:calc(var(--pli) - (var(--pli) - 190px)*.17)}}
-@media(min-width:701px) and (max-width:1100px){.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}.decor:not(.ancien):not(.sans-film){padding-bottom:max(0px,calc(270px - var(--st,0px)))}}
-.choix{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:10px;width:min(1120px,calc(100vw - 20px));box-sizing:border-box;padding:8px;border-radius:14px;background:#160c2ef2;border:2px solid #ffc83d;box-shadow:0 10px 30px #05020ecc;color:#ffe9a8;font-size:.92rem;display:flex;align-items:center;gap:8px}
-.choix button{font:inherit;font-weight:700;white-space:nowrap;color:#ffe9a8;background:#251350;border:2px solid #6a4fb0;border-radius:10px;min-height:40px;padding:4px 10px;cursor:pointer}
-.choix button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#1b0d38}
-.choix .cx-corps{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.cx-nav,.cx-vues{display:flex;align-items:center;gap:6px}.cx-nav span{min-width:3.6em;text-align:center}.choix .cx-nav button{min-width:40px;font-size:1.25rem}
-.choix textarea{flex:1 1 200px;min-width:0;box-sizing:border-box;height:40px;resize:vertical;font:inherit;color:#fff3dc;background:#0c0719;border:2px solid #6a4fb0;border-radius:10px;padding:7px 9px}
-.choix .cx-tout{flex-basis:100%;height:110px}
-.choix .cx-plie{align-self:flex-start;flex:none}.choix.replie{left:auto;right:10px;transform:none;width:auto}.choix.replie .cx-corps{display:none}
-main:has(.choix){padding-bottom:130px}
-@media(max-width:900px){.choix{bottom:calc(70px + env(safe-area-inset-bottom,0px));gap:4px;padding:6px;font-size:.85rem}.choix .cx-corps{gap:6px}.choix button{padding:3px 7px;min-height:36px}.choix textarea{flex-basis:130px;height:36px}.choix .cx-nav button{min-width:34px}.cx-nav span{min-width:3.2em}.choix .cx-plie{border:0;background:none;padding:2px}main:has(.choix){padding-bottom:200px}}
+.mod>.decor>.tete{margin-bottom:1.8rem}
+.decor>.video{max-width:var(--film)}
+.decor .d-art .d-sol{height:max(260px,16.25vw)}
+@media(min-width:701px){.decor .d-art .d-g,.decor .d-art .d-d{top:190px;bottom:auto;height:calc(var(--pli) - 190px);width:var(--cote)}.decor .d-art .d-g{left:auto;right:calc(50% + var(--film)/2 + var(--ecart))}.decor .d-art .d-d{right:auto;left:calc(50% + var(--film)/2 + var(--ecart))}}
+@media(min-width:1101px){.decor .d-gens{position:absolute;left:auto;right:calc(50% + var(--film)/2 + var(--ecart));width:var(--cote);top:calc(var(--pli) - (var(--pli) - 190px)*.05);bottom:auto;transform:translateY(-100%);margin:0;gap:4%}.decor .d-gens figure{width:min(46%,clamp(100px,calc((var(--pli) - 190px)*.2),220px))}}
+@media(min-width:1101px) and (max-width:1500px){.decor .d-gens figcaption{font-size:var(--t1);padding:2px 6px 3px;margin-inline:-6px}}
+@media(min-width:1101px){.decor.d-multi-agents .d-gens{top:calc(var(--pli) - (var(--pli) - 190px)*.17)}}
+@media(min-width:701px) and (max-width:1100px){.decor .d-art .d-g,.decor .d-art .d-d{display:none}.decor:not(.sans-film){padding-bottom:max(0px,calc(270px - var(--st,0px)))}}

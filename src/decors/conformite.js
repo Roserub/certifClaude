@@ -65,5 +65,5 @@
       + haut(E(195, 150, 210, 160, U('l')) + G(111, 4, bureau(), .42) + G(-12, 84, globe(), .31) + G(345, 276, sablier(0, 0), .74));
   }
 
-  DECORS['conformite'] = { ...DECORS['conformite'], art, fond: 'linear-gradient(#081a17,#103029 42%,#245045 72%,#0a1512)' };
+  DECORS['conformite'] = { art, gens: [], fond: 'linear-gradient(#081a17,#103029 42%,#245045 72%,#0a1512)' };
 })();

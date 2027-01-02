@@ -65,5 +65,5 @@
       + R(10, 272, 370, 6, '#a87ab4', 'rx="3"');
     return ciel('') + sol(salle) + gauche(g) + droite(d) + haut(tel);
   }
-  DECORS['deux-examens'] = { ...DECORS['deux-examens'], art, fond: 'linear-gradient(#1d1440, #382260 38%, #5c3670 68%, #2a1334)' };
+  DECORS['deux-examens'] = { art, gens: [], fond: 'linear-gradient(#1d1440, #382260 38%, #5c3670 68%, #2a1334)' };
 })();

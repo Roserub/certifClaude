@@ -78,5 +78,5 @@
       + [['HAIKU', 'H', 48, 58], ['SONNET', 'S', 118, 70], ['OPUS', 'O', 200, 58], ['FABLE', 'F', 300, 62]].map(([n, k, x, l]) => plaque(x, 276, n, k, l, 11)).join('') + '</g>';
     return ciel(ciel_) + sol(sol_) + gauche(g) + droite(d) + haut(tel);
   }
-  DECORS['modeles'] = { ...DECORS['modeles'], art, fond: 'linear-gradient(#070a22,#131742 34%,#33235f 66%,#7a3f6c 86%,#1a1030)' };
+  DECORS['modeles'] = { art, gens: [], fond: 'linear-gradient(#070a22,#131742 34%,#33235f 66%,#7a3f6c 86%,#1a1030)' };
 })();

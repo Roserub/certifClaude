@@ -78,5 +78,5 @@
     const tel = defs('in-t') + lueur('in-tp', 195, 150, 220, 170, '#b48cff', .4) + R(6, 282, 378, 8, '#8a4a62', 'rx="3"') + G(4, 63, turbine('in-t'), .33) + G(190, 2, pupitre('in-t'), .406);
     return ciel(defs('in-c') + etoiles(h, 60, 260) + ciel_) + sol(sol_) + gauche(g) + droite(d) + haut(tel);
   }
-  DECORS['intro'] = { ...DECORS['intro'], art, fond: 'linear-gradient(#171448,#33205f 38%,#6e3470 68%,#a85866 86%,#3a1a3a)' };
+  DECORS['intro'] = { art, gens: [], fond: 'linear-gradient(#171448,#33205f 38%,#6e3470 68%,#a85866 86%,#3a1a3a)' };
 })();

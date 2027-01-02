@@ -75,5 +75,5 @@
       + droite(DEFS + `<g class="k">${store() + machine()}</g>`)
       + haut(DEFS + G(103, -6, store() + machine(), 0.46));
   }
-  DECORS['plugins-distribution'] = { ...DECORS['plugins-distribution'], art, fond: 'linear-gradient(transparent calc(100% - 300px),#6fa0a0 0 calc(100% - 296px),transparent 0),linear-gradient(transparent calc(100% - 296px),#1d3336 0,#0c1719),repeating-linear-gradient(90deg,rgb(255 255 255/.035) 0 3px,transparent 3px 22px,rgb(0 0 0/.12) 22px 40px,transparent 40px 48px),linear-gradient(#081c23,#12363e 45%,#2a5558 calc(100% - 300px))' };
+  DECORS['plugins-distribution'] = { art, gens: [], fond: 'linear-gradient(transparent calc(100% - 300px),#6fa0a0 0 calc(100% - 296px),transparent 0),linear-gradient(transparent calc(100% - 296px),#1d3336 0,#0c1719),repeating-linear-gradient(90deg,rgb(255 255 255/.035) 0 3px,transparent 3px 22px,rgb(0 0 0/.12) 22px 40px,transparent 40px 48px),linear-gradient(#081c23,#12363e 45%,#2a5558 calc(100% - 300px))' };
 })();

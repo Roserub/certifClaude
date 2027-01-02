@@ -61,5 +61,5 @@
     const tel = `<circle cx="180" cy="140" r="170" fill="url(#ev-or)"/><ellipse cx="180" cy="284" rx="120" ry="9" fill="#08160c" opacity=".55"/>` + cible(174, 160, 98, 282) + egare(338, 280, 0.85);
     return ciel(fond) + sol(pre) + gauche(g) + droite(d) + haut(tel);
   }
-  DECORS.evals = { ...DECORS.evals, art, fond: 'linear-gradient(#0d2236,#1c4652 38%,#6a8760 60%,#d6a95a 74%,#1c3220 88%,#122414)' };
+  DECORS.evals = { art, gens: [], fond: 'linear-gradient(#0d2236,#1c4652 38%,#6a8760 60%,#d6a95a 74%,#1c3220 88%,#122414)' };
 })();

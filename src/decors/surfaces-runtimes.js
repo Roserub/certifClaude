@@ -78,5 +78,5 @@
       + droite(DEFS + `<g class="sr-d">${piste()}${sieges()}</g>`)
       + haut(DEFS + puce(25, 'API', 0) + puce(143, 'AWS', 1) + puce(261, 'GCP', 0) + tel);
   }
-  DECORS['surfaces-runtimes'] = { ...DECORS['surfaces-runtimes'], art, fond: 'linear-gradient(#131c49,#37306a 40%,#954a7b 68%,#e08c5a 85%,#3a1f3a)' };
+  DECORS['surfaces-runtimes'] = { art, gens: [], fond: 'linear-gradient(#131c49,#37306a 40%,#954a7b 68%,#e08c5a 85%,#3a1f3a)' };
 })();

@@ -1,5 +1,5 @@
 // Captures d'un ou plusieurs décors de leçon, la vidéo remplacée par un cadre sombre à sa place.
-//   node tools/decors-shots.mjs <dossier> [id…]     (sans id : les 52)
+//   node tools/decors-shots.mjs <dossier> [id…]     (sans id : toutes les leçons)
 // Charge src/decors/<id>.js par-dessus la page construite : pas besoin de reconstruire après une retouche.
 // Écrit <id>-pc.png (1920 de large), <id>-portable.png (1366) et <id>-tel.png (390), et affiche les zones masquées.
 import { createRequire } from 'node:module';

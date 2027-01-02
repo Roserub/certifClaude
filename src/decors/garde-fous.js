@@ -82,5 +82,5 @@
       + droite(DEFS() + lueur('gf-d', 200, 220, 200, 220, CY, .14) + `<g class="gf-r">${piste()}${rack()}</g>`)
       + haut(DEFS() + lueur('gf-h', 290, 150, 100, 150, RO, .22) + G(208, 2, piste() + rack(), .43) + G(-4, -31, tableau(), .47));
   }
-  DECORS['garde-fous'] = { ...DECORS['garde-fous'], art, fond: 'linear-gradient(#0d0724,#24104a 44%,#451652 74%,#0d0518)' };
+  DECORS['garde-fous'] = { art, gens: [], fond: 'linear-gradient(#0d0724,#24104a 44%,#451652 74%,#0d0518)' };
 })();

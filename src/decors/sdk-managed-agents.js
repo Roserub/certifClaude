@@ -125,5 +125,5 @@
       + haut(cintres(0, 390, 12) + G(195, 286, marionnette(true), 0.41) + G(58, 140, manivelle(), 0.42) + G(52, 282, ressort(), 0.42) + G(328, 283, moteur(), 0.37)
         + G(330, 74, nuage(), 0.42));
   }
-  DECORS['sdk-managed-agents'] = { ...DECORS['sdk-managed-agents'], art, fond: 'linear-gradient(#170a26,#33103a 40%,#5a1a3c 74%,#1c0a14)' };
+  DECORS['sdk-managed-agents'] = { art, gens: [], fond: 'linear-gradient(#170a26,#33103a 40%,#5a1a3c 74%,#1c0a14)' };
 })();

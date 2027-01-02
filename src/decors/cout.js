@@ -77,5 +77,5 @@
     const t = haut(defs('co-t') + lueur('co-t1', 195, 160, 220, 160, '#ffb46a', 0.3) + G(49, -103, meuble('co-t') + ombre(210, 506, 165, 9) + cochon('co-t') + pile('co-t', 362, 500, 7, 22) + pile('co-t', 52, 500, 4, 25), 0.58) + jauge('co-t', 335, 72, 42));
     return c + s + g + d + t;
   }
-  DECORS['cout'] = { ...DECORS['cout'], art, fond: 'linear-gradient(#1d0826,#46124a 40%,#7a2a5c 68%,#5a1f4e 80%,#24091f)' };
+  DECORS['cout'] = { art, gens: [], fond: 'linear-gradient(#1d0826,#46124a 40%,#7a2a5c 68%,#5a1f4e 80%,#24091f)' };
 })();

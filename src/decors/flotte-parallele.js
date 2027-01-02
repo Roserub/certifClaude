@@ -67,5 +67,5 @@
       + droite(DEFS + `<g class="k">${depot()}</g>`)
       + haut(DEFS + lueur('fp-lt', 195, 170, 190, 130, '#b069c0', 0.3) + G(111, 6, depot(), 0.42));
   }
-  DECORS['flotte-parallele'] = { ...DECORS['flotte-parallele'], art, fond: 'linear-gradient(transparent calc(100% - 300px),#8b83c0 0 calc(100% - 297px),transparent 0),linear-gradient(transparent calc(100% - 297px),#332a4e 0,#14101f),linear-gradient(#0b1030,#222a5c 45%,#57417c calc(100% - 297px))' };
+  DECORS['flotte-parallele'] = { art, gens: [], fond: 'linear-gradient(transparent calc(100% - 300px),#8b83c0 0 calc(100% - 297px),transparent 0),linear-gradient(transparent calc(100% - 297px),#332a4e 0,#14101f),linear-gradient(#0b1030,#222a5c 45%,#57417c calc(100% - 297px))' };
 })();

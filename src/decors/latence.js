@@ -61,5 +61,5 @@
     const t = haut(defs('lt-t') + lueur('lt-t1', 200, 150, 220, 160, '#ffb86a', 0.35) + G(86, 276, guichet('lt-t'), 0.47) + G(174, 20, salle('lt-t'), 0.37) + R(8, 276, 374, 5, '#d8965e', 'rx="2"'));
     return c + s + g + d + t;
   }
-  DECORS['latence'] = { ...DECORS['latence'], art, fond: 'linear-gradient(#1c1030,#3a1f48 34%,#6a3a58 62%,#5a3050 78%,#2a1730)' };
+  DECORS['latence'] = { art, gens: [], fond: 'linear-gradient(#1c1030,#3a1f48 34%,#6a3a58 62%,#5a3050 78%,#2a1730)' };
 })();

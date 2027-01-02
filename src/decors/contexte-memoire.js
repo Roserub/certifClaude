@@ -92,5 +92,5 @@
       + droite(`<g class="ctx-m">${G(200, 688, classeur(), 0.86)}</g><style></style>` + G(200, 398, fondue(), 0.95))
       + haut(lueur('ctx-t', 195, 160, 190, 140, '#c9a8ff', 0.25) + R(0, 274, 390, 11, U('bois'), `rx="4" ${tr(2.5)}`) + G(60, 274, silo(), 0.51) + G(200, 274, fondue(), 0.56) + G(330, 274, classeur(true), 0.4));
   }
-  DECORS['contexte-memoire'] = { ...DECORS['contexte-memoire'], art, fond: 'linear-gradient(#171233,#33214f 40%,#5a3560 74%,#1d1020)' };
+  DECORS['contexte-memoire'] = { art, gens: [], fond: 'linear-gradient(#171233,#33214f 40%,#5a3560 74%,#1d1020)' };
 })();

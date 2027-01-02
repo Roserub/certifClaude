@@ -84,5 +84,5 @@
       + droite(defs() + `<g class="in-r">${G(0, 12, logo(), 0.98)}</g>`)
       + haut(defs() + lueur('in-h', 195, 150, 190, 150, '#d0703c', .2) + G(8, 34, parchemin(), .37) + G(196, 42, logo(), .34));
   }
-  DECORS['injection-menaces'] = { ...DECORS['injection-menaces'], art, fond: 'linear-gradient(#0e0a28,#2a1442 42%,#5c2a40 70%,#a85c38 86%,#231018)' };
+  DECORS['injection-menaces'] = { art, gens: [], fond: 'linear-gradient(#0e0a28,#2a1442 42%,#5c2a40 70%,#a85c38 86%,#231018)' };
 })();

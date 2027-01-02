@@ -95,5 +95,5 @@
       + haut(lueur('mcb-t', 195, 130, 190, 150, '#ffc56e', 0.3) + G(85, -86, pupitre(), 0.55) + [18, 312].map((x, k) => G(x, 120, ombre(30, 150, 36, 5) + R(0, 0, 60, 146, U('bois'), `rx="8" ${tr(2.5)}`) + (k ? [2] : [0, 1]).map((i, j) => G(30, k ? 72 : 40 + j * 68, R(-23, -27, 46, 54, U('ebonite'), `rx="6" stroke="${U('laiton')}" stroke-width="2.5"`) + icone(i))).join(''))).join('')
         + cordon('M78 160C104 160 90 250 114 250', C[0], 5) + cordon('M78 228C96 230 92 270 114 272', C[1], 5) + cordon('M312 192C284 192 300 262 278 262', C[2], 5));
   }
-  DECORS['mcp-bases'] = { ...DECORS['mcp-bases'], art, fond: 'linear-gradient(#1f0d09,#4a2014 40%,#74382a 74%,#260e12)' };
+  DECORS['mcp-bases'] = { art, gens: [], fond: 'linear-gradient(#1f0d09,#4a2014 40%,#74382a 74%,#260e12)' };
 })();

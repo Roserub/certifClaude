@@ -42,7 +42,7 @@ for (const [w, h] of [[1366, 680], [1920, 950], [2543, 1259], [390, 844]]) {
     });
     const aire = caches.out.reduce((s, c) => s + c.aire, 0);
     ((bilan[id] ||= {}))[w] = { n: caches.out.length, aire, video: caches.video, formes: caches.out.sort((a, c) => c.aire - a.aire).slice(0, 14) };
-    if (vues) { await p.addStyleTag({ content: '.decor>.video>*{visibility:hidden!important}.decor .vp{visibility:visible!important;background:#ff2d9555!important;box-shadow:0 0 0 13px #ff2d9555!important}.decor .vp>*{visibility:hidden!important}.choix{display:none!important}' }); await (await p.$('.decor')).screenshot({ path: `${vues}/${id}-${w}.png` }); await p.screenshot({ path: `${vues}/${id}-${w}-ecran.png` }); }
+    if (vues) { await p.addStyleTag({ content: '.decor>.video>*{visibility:hidden!important}.decor .vp{visibility:visible!important;background:#ff2d9555!important;box-shadow:0 0 0 13px #ff2d9555!important}.decor .vp>*{visibility:hidden!important}' }); await (await p.$('.decor')).screenshot({ path: `${vues}/${id}-${w}.png` }); await p.screenshot({ path: `${vues}/${id}-${w}-ecran.png` }); }
   }
   await p.close();
 }

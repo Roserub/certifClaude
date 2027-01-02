@@ -93,5 +93,5 @@
       + G(286, 268, cible('fi-t', 0, 0), 0.46) + G(188, -22, porte('fi-t'), 0.45) + coche(362, 190, true, 19));
     return c + s + g + d + t;
   }
-  DECORS['fiabilite'] = { ...DECORS['fiabilite'], art, fond: 'linear-gradient(#162250,#31468a 30%,#6a5f9c 52%,#c9808a 68%,#efab85 78%,#1f3a45 90%)' };
+  DECORS['fiabilite'] = { art, gens: [], fond: 'linear-gradient(#162250,#31468a 30%,#6a5f9c 52%,#c9808a 68%,#efab85 78%,#1f3a45 90%)' };
 })();

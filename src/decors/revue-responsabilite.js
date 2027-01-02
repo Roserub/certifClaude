@@ -66,5 +66,5 @@
       + droite(DEFS + lueur('rv-lb', 200, 350, 190, 300, '#ffc37a', 0.28) + `<g class="k">${passe()}</g>`)
       + haut(DEFS + lueur('rv-lt', 195, 150, 190, 150, '#ffc37a', 0.25) + G(111, 2, passe(), 0.42));
   }
-  DECORS['revue-responsabilite'] = { ...DECORS['revue-responsabilite'], art, fond: 'linear-gradient(transparent calc(100% - 168px),#d5e8e6 0 calc(100% - 165px),#7e9b9e 0,#a9c3c4 calc(100% - 137px),#f2fbfa 0 calc(100% - 132px),#3f5a60 0,#14252a),radial-gradient(ellipse 60% 30% at 50% 78%,#6b4a30 0,transparent 100%),linear-gradient(#07181c,#0f2e32 45%,#1d4446 calc(100% - 300px))' };
+  DECORS['revue-responsabilite'] = { art, gens: [], fond: 'linear-gradient(transparent calc(100% - 168px),#d5e8e6 0 calc(100% - 165px),#7e9b9e 0,#a9c3c4 calc(100% - 137px),#f2fbfa 0 calc(100% - 132px),#3f5a60 0,#14252a),radial-gradient(ellipse 60% 30% at 50% 78%,#6b4a30 0,transparent 100%),linear-gradient(#07181c,#0f2e32 45%,#1d4446 calc(100% - 300px))' };
 })();

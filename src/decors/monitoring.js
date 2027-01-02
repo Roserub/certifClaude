@@ -93,5 +93,5 @@
       + droite(DEFS() + lueur('mo-r0', 200, 250, 192, 230, VERT, .17) + `<g class="mo-r">${radar()}</g>`)
       + haut(DEFS() + lueur('mo-h', 195, 140, 190, 150, '#3fd89f', .18) + G(6, 66, slo(), .58) + G(233, 26, radar(), .38));
   }
-  DECORS['monitoring'] = { ...DECORS['monitoring'], art, fond: 'linear-gradient(#060a1e,#101a42 48%,#25306a 76%,#0a0d22)' };
+  DECORS['monitoring'] = { art, gens: [], fond: 'linear-gradient(#060a1e,#101a42 48%,#25306a 76%,#0a0d22)' };
 })();

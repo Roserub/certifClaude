@@ -70,5 +70,5 @@
       + droite(DEFS() + `<g class="cx-d">${telepherique()}</g>`)
       + haut(DEFS() + F('M0 300V236L60 200l50 40 70-60 80 70 60-30 70 40v40Z', 'url(#cx-m1)', 'opacity=".5"') + G(18, 20, telepherique(), 0.39).replace(/id="cx-/g, 'id="cx-t-').replace(/url\(#cx-(pl|bal|lan|cl|int)\)/g, 'url(#cx-t-$1)') + G(190, -76, multiprise(), 0.54));
   }
-  DECORS['connexions'] = { ...DECORS['connexions'], art, fond: 'linear-gradient(#0f1a48,#23366e 40%,#545c98 68%,#a8809e 84%,#222848)' };
+  DECORS['connexions'] = { art, gens: [], fond: 'linear-gradient(#0f1a48,#23366e 40%,#545c98 68%,#a8809e 84%,#222848)' };
 })();

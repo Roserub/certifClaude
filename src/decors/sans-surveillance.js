@@ -88,5 +88,5 @@
       + droite(DEFS + scene())
       + haut(DEFS + G(88, 0, scene(), 0.44));
   }
-  DECORS['sans-surveillance'] = { ...DECORS['sans-surveillance'], art, fond: `linear-gradient(transparent calc(100% - 298px),#14343c 0,#06141a),${foret},linear-gradient(#030c1a,#0a2036 45%,#1c4a5a calc(100% - 298px))` };
+  DECORS['sans-surveillance'] = { art, gens: [], fond: `linear-gradient(transparent calc(100% - 298px),#14343c 0,#06141a),${foret},linear-gradient(#030c1a,#0a2036 45%,#1c4a5a calc(100% - 298px))` };
 })();

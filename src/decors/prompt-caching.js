@@ -67,5 +67,5 @@
       + gauche(`<g class="pc-g">${pile()}</g>`) + droite(`<g class="pc-d">${lueur('pc-pl', 200, 400, 200, 290, '#ffc27a', 0.16)}${biblio()}</g>`)
       + haut(G(0, -41, pile(), 0.5) + G(205, 0, biblio(), 0.43));
   }
-  DECORS['prompt-caching'] = { ...DECORS['prompt-caching'], art, fond: 'linear-gradient(#071228, #0d2748 45%, #123c5c 75%, #081630)' };
+  DECORS['prompt-caching'] = { art, gens: [], fond: 'linear-gradient(#071228, #0d2748 45%, #123c5c 75%, #081630)' };
 })();

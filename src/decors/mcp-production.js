@@ -76,5 +76,5 @@
     const tel = G(100, -2, pont(), 0.43);
     return ciel(ciel_) + sol(defs + fleuve) + gauche(g) + droite(d) + haut(tel);
   }
-  DECORS['mcp-production'] = { ...DECORS['mcp-production'], art, fond: 'linear-gradient(#0f1138,#2d1f58 36%,#74325c 62%,#d07a58 80%,#1a1c48)' };
+  DECORS['mcp-production'] = { art, gens: [['gardien', 'Le gardien']], fond: 'linear-gradient(#0f1138,#2d1f58 36%,#74325c 62%,#d07a58 80%,#1a1c48)' };
 })();
