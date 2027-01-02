@@ -25,7 +25,7 @@ globalThis.AFFICHE = (() => {
     "ancrage":["a8fec1a8","#151e40","#24426f","#ecc757"],
     "outils-moindre-privilege":["6ffc043f","#2a3f2f","#365139","#d2994b"],
     "identite-secrets":["0df6f95f","#243247","#36475b","#f4d06f"],
-    "fiabilite":["ac780382","#293772","#4d3a51","#e1aa6f"],
+    "fiabilite":["435efdf1","#293772","#4d3a51","#e1aa6f"],
     "execution-durable":["3b42b793","#102633","#1c485a","#db9d48"],
     "debit-capacite":["ca30a9fe","#1c0f30","#4d2756","#dda141"],
     "latence":["3d845460","#2e1b3c","#3e264c","#f1b050"],
