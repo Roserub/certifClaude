@@ -195,9 +195,9 @@ L'OWASP, qui classe les risques des applications LLM, appelle *Improper Output H
 Le cas suivant réunit les deux risques de cette partie : une capacité trop courte, et des droits trop larges.
 
 ::: case Du pilote à toute l'entreprise
-**Situation.** Un assistant RH marche bien avec 200 salariés, soit 5 demandes par minute. On l'ouvre à 4 000 salariés, soit 100 demandes par minute attendues. Au test de charge, le p95 passe de 6 à 40 secondes dès 40 demandes par minute. Il n'y a aucune erreur 429, 40 % du quota de tokens est utilisé, et la base vectorielle occupe 12 % de son processeur. L'API de paie accepte 8 connexions, chaque appel prend 4 secondes, et l'agent l'appelle trois fois par demande avec un compte administrateur. Le prompt dit de ne montrer que les données du demandeur. L'équipe propose d'augmenter le quota et de changer de base vectorielle.
+**Situation.** Un assistant RH marche bien avec 200 salariés, soit 5 demandes par minute. On l'ouvre à 4 000 salariés, soit 100 demandes par minute attendues. Au test de charge, le p95 passe de 6 à 40 secondes dès 40 demandes par minute. Il n'y a aucune erreur 429, 20 % du quota de tokens est utilisé, et la base vectorielle occupe 12 % de son processeur. L'API de paie accepte 8 connexions, chaque appel prend 4 secondes, et l'agent l'appelle trois fois par demande avec un compte administrateur. Le prompt dit de ne montrer que les données du demandeur. L'équipe propose d'augmenter le quota et de changer de base vectorielle.
 
-**Ce qu'on élimine.** Sans 429 et à 40 % du quota, les tokens ne limitent rien. À 12 % de processeur, la base vectorielle non plus. Les deux achats proposés ne changeraient pas le p95.
+**Ce qu'on élimine.** Sans 429 et à 20 % du quota, les tokens ne limitent rien : à 100 demandes par minute, on serait encore à la moitié. À 12 % de processeur, la base vectorielle non plus. Les deux achats proposés ne changeraient pas le p95.
 
 **Ce qu'on calcule.** 8 connexions ÷ 4 secondes = 2 appels par seconde, soit 120 par minute. À trois appels par demande, le plafond est de **40 demandes par minute**, exactement là où la courbe décroche.
 
