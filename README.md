@@ -16,6 +16,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 - **Vidéos** : la position est gardée par leçon (« Reprendre à 3:12 »). Les noms du bandeau se touchent pour changer de partie ; au clavier, Page préc. et Page suiv.
 - **Clavier** : 1 à 9 répondent à la question à l'écran (Entrée valide un choix multiple) ; en ville, gauche, droite et Entrée ; sur une carte retournée, 1 et 2.
 - **Téléphone** : sous la vidéo d'une leçon, trois volets (Questions, ouvert à l'arrivée, puis Détail et Cartes), un seul affiché à la fois ; le détail se lit partie par partie, comme sur PC. Une carte retournée se pousse à droite (acquis) ou à gauche (à revoir).
+- **Détail d'une leçon** : la salle du film en fond, ses couleurs, et en tête de chaque partie les scènes du film qui la racontent, rejouées sans la voix (« Avec la voix » rouvre la vidéo à cet endroit). Rien n'est à écrire leçon par leçon : les scènes viennent des plans qui « couvrent » la partie (`src/detail.js`). Après avoir changé la salle d'un film, `node tools/salles.mjs` refait `content/salles.json`.
 - **Glossaire** : un mot souligné en pointillé dans une leçon s'ouvre au toucher.
 - **Recherche** (la loupe, ou Ctrl K) : d'abord la définition du glossaire, puis les leçons dont un titre répond, puis les passages du texte. Le mot entier passe avant un morceau de mot. Une définition choisie ouvre le glossaire sur ce terme.
 
@@ -27,6 +28,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/quiz/` | QCM et flashcards de chaque module |
 | `content/chrono.json` | Mode « Flash » : les secondes de réflexion de chaque question, calcul compris. La page y ajoute le temps de lecture (4,5 mots par seconde, 4 en anglais) et 3 s quand il faut cocher deux réponses, entre 20 et 60 s. « Chrono Chill », dans le menu, ajoute 20 s. Une question sans entrée compte 9 s de réflexion |
 | `content/en/` | Énoncés et réponses des QCM en anglais (menu « Langue des questions » ; les explications restent en français). Une question dont le français change reste en français tant que sa traduction n'est pas refaite : efface son champ `src`, corrige le texte, puis `node tools/anglais.mjs --signe <id>`. `node tools/anglais.mjs` les contrôle |
+| `content/salles.json` | Les couleurs de la salle de chaque film, reprises par le détail de la leçon (écrit par `tools/salles.mjs`) |
 | `content/scenes/` | Schéma animé de chaque module : enseignes, tubes, lumières et écran |
 | `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module ; `lien` et `voir` (objet à toucher de chaque partie) |
 | `content/exams/` | Examens blancs |

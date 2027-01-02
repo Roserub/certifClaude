@@ -90,7 +90,7 @@ function lecture(id, qui, dossier) {
     const R = parTitre[nu(p.titre)]; let dernier = debut[k];
     const auChoix = (c, r) => { for (const x of r.split('|')) { try { return (dernier = heure(x)); } catch { /* au suivant */ } } perdus.push(`« ${p.titre} » ${c} : « ${r} »`); return (dernier = sec(dernier + 0.5)); };
     const parle = film && phrases.filter((x) => x.plan === k && x.qui).map((x) => [...x.voix, x.qui, x.role]);
-    return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs, ...(R && { k: Object.fromEntries(Object.entries(R).map(([c, r]) => [c, auChoix(c, r)])) }), ...(parle?.length && { parle }) };
+    return { titre: p.titre, ...(p.mot && { mot: p.mot }), ...(p.couvre && { couvre: p.couvre }), t: debut[k], blocs, ...(R && { k: Object.fromEntries(Object.entries(R).map(([c, r]) => [c, auChoix(c, r)])) }), ...(parle?.length && { parle }) };
   });
   /* Un titre de plan changé laisserait son film sans repères : on le dit tout de suite. */
   const sansPlan = Object.keys(film || {}).filter((t) => !V.plans.some((p) => nu(p.titre) === nu(t))); if (sansPlan.length) throw new Error(`film ${id} : plan(s) introuvable(s) « ${sansPlan.join(' », « ')} »`);
