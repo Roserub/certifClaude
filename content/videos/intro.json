@@ -50,10 +50,11 @@
       "mot": "Le problème",
       "dit": [
         "Mardi soir, au Raclette Palace, un client frappe à la porte du restaurant.",
-        "Il est minuit, il a faim, et il a une preuve : l'assistant de l'hôtel lui a promis la raclette à volonté jusqu'à deux heures du matin.",
+        "[client] Attendez, il est minuit, j'ai pas mangé, et votre assistant m'a promis la raclette à volonté jusqu'à deux heures du matin.",
         "Sauf que la vraie règle, c'est de dix-neuf heures à vingt-trois heures.",
         "Virginie Fumée dirige l'hôtel.",
-        "Elle appelle Albert Ail des Ours, le développeur : pourquoi ton robot a menti à mon client ?"
+        "Elle appelle Albert Ail des Ours, le développeur.",
+        "[virginie] Albert, pourquoi ton robot a menti à mon client ?"
       ],
       "blocs": [
         {
@@ -72,7 +73,7 @@
               "cote": "d",
               "c": "orange",
               "txt": "Bien sûr ! La raclette est à volonté jusqu'à 2 h du matin.",
-              "a": "une preuve",
+              "a": "m'a promis la",
               "mal": "Sauf que"
             },
             {
@@ -100,8 +101,8 @@
         "Derrière cet assistant, il y a Claude, le modèle créé par Anthropic.",
         "Claude a lu énormément de textes, et il a appris à deviner la suite.",
         "Regarde-le travailler : la raclette est à volonté jusqu'à quelle heure ?",
-        "Deux heures du matin, ça sonne bien.",
-        "Minuit aussi.",
+        "[claude] Deux heures du matin, ça sonne bien.",
+        "[claude] Minuit aussi.",
         "Vingt-trois heures, il n'a aucune raison d'y penser.",
         "Alors il écrit deux heures, puis il devine le mot d'après, et ainsi de suite.",
         "Un programme qui écrit comme ça s'appelle un LLM.",
@@ -179,9 +180,10 @@
       "titre": "Le mauvais réflexe",
       "mot": "Prompt",
       "dit": [
-        "Virginie propose une solution simple : dis-lui d'être exact.",
+        "Virginie propose une solution simple.",
+        "[virginie] Tu lui dis d'être exact, et c'est bon.",
         "Albert ajoute la consigne, et repose la question.",
-        "Réponse : minuit.",
+        "[claude] Minuit.",
         "Toujours aussi sûr de lui.",
         "Pour comprendre, imagine un collègue brillant, enfermé dans un bureau sans fenêtre et sans téléphone.",
         "Il a beaucoup lu avant d'entrer.",
@@ -198,7 +200,7 @@
               "qui": "Virginie",
               "cote": "g",
               "c": "rose",
-              "txt": "Dis-lui d'être exact, tout simplement.",
+              "txt": "Tu lui dis d'être exact, et c'est bon.",
               "a": ""
             },
             {
@@ -294,8 +296,9 @@
       "titre": "Le bureau vidé",
       "mot": "Sans mémoire",
       "dit": [
-        "Le lendemain, le client revient : et pour ma raclette, du coup ?",
-        "L'assistant répond : quelle raclette ?",
+        "Le lendemain, le client revient.",
+        "[client] Et pour ma raclette, du coup ?",
+        "[claude] Quelle raclette ?",
         "Rien de cassé, là non plus.",
         "Entre deux demandes, le bureau est vidé, entièrement.",
         "Pour que Claude suive, le programme d'Albert repose donc toute la conversation, à chaque message.",
@@ -355,7 +358,7 @@
       ],
       "dit": [
         "Virginie y prend goût.",
-        "Elle apporte toutes les recettes et les procédures de la maison : trois mille feuilles, dont certaines changent chaque semaine.",
+        "[virginie] Tiens, je t'ai mis toutes les recettes et les procédures de la maison. Trois mille feuilles. Et y en a qui changent toutes les semaines.",
         "Tout poser à chaque question ? Claude s'y perdrait.",
         "Et puis, chaque morceau de mot posé sur le bureau se paie.",
         "Ces morceaux s'appellent des tokens : on paie ceux que Claude lit, et ceux qu'il écrit.",
@@ -446,7 +449,8 @@
         "Reste une question que les feuilles ne règlent pas : où est ma commande de fromage ?",
         "Ça change toutes les heures, et Claude est enfermé : il ne peut pas aller voir.",
         "Mais il peut écrire.",
-        "Alors il glisse un mot sous la porte : regarde la commande {quatre cent douze|412}, s'il te plaît.",
+        "Alors il glisse un mot sous la porte.",
+        "[claude] Regarde la commande {quatre cent douze|412}, s'il te plaît.",
         "Le programme d'Albert va voir, et pose la réponse sur le bureau : livraison jeudi.",
         "C'est ça, un outil : Claude demande, et le programme exécute.",
         "Et quand il choisit lui-même le mot suivant, d'après la réponse reçue, jusqu'à finir le travail, c'est un agent."
@@ -510,10 +514,8 @@
       ],
       "dit": [
         "Léon, qui s'occupe de la sécurité, lève la main.",
-        "Et s'il glisse un mot pour rembourser dix mille euros ?",
-        "Parce qu'il se trompe, ou parce qu'un client malin a caché cet ordre dans son message.",
-        "Albert lui répond : un mot sous la porte, ce n'est qu'une demande.",
-        "Mon programme peut dire non, et au-dessus de cent euros, il attend la signature de Virginie.",
+        "[leon] Et s'il demande de rembourser dix mille euros ? Soit il se trompe, soit un client malin a caché cet ordre dans son message.",
+        "[albert] Il peut demander ce qu'il veut. Mon programme peut dire non. Et au-dessus de cent euros, il attend la signature de Virginie.",
         "Donc on ne compte pas sur Claude pour être parfait.",
         "On décide ce qui a le droit de sortir du bureau."
       ],
@@ -617,7 +619,7 @@
               "qui": "Virginie",
               "cote": "d",
               "c": "rose",
-              "txt": "Votre raclette est offerte : cette erreur est la nôtre.",
+              "txt": "La raclette est pour nous, c'est notre erreur.",
               "a": ""
             },
             {

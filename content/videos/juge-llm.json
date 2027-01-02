@@ -55,22 +55,24 @@
       "titre": "Le juge content",
       "mot": "Le problème",
       "dit": [
-        "Au Raclette Palace, l'assistant écrit cinq mille réponses par semaine. Léon ne peut pas tout relire.",
-        "Albert a une idée : demander à un autre modèle de les noter. Verdict : quatre-vingt-seize pour cent de bonnes réponses. Tout le monde est content.",
+        "Au Raclette Palace, l'assistant écrit cinq mille réponses par semaine.",
+        "[leon] Je peux pas tout relire. Et crois-moi, j'aimerais bien.",
+        "[albert] On a qu'à demander à un autre modèle de les noter.",
+        "Verdict : quatre-vingt-seize pour cent de bonnes réponses. Tout le monde est content.",
         "Un mois plus tard, Léon tombe sur des erreurs énormes. Le juge les avait toutes validées.",
         "Alors, peut-on faire confiance à un modèle qui note un autre modèle ?"
       ],
       "blocs": [
         {
           "t": "cartes",
-          "a": "albert a",
+          "a": "on a qu",
           "items": [
             {
               "g": "claude",
               "c": "turq",
               "titre": "Le juge",
               "txt": "96 % de bonnes réponses",
-              "a": "albert a"
+              "a": "on a qu"
             },
             {
               "g": "attention",
@@ -86,7 +88,7 @@
           "txt": "5 000 réponses par semaine",
           "c": "jaune",
           "a": "",
-          "fin": "albert a"
+          "fin": "on a qu"
         },
         {
           "t": "gros",
@@ -748,27 +750,29 @@
       ],
       "dit": [
         "Avant de gronder le juge, une question gênante : est-ce que les deux experts sont d'accord entre eux ?",
-        "Léon trouve la réponse polie. Virginie la trouve froide. Si eux ne sont pas d'accord, le juge ne peut pas faire mieux.",
+        "[leon] Pour moi, la réponse est polie.",
+        "[virginie] Polie ? Elle est super froide.",
+        "Si eux ne sont pas d'accord, le juge ne peut pas faire mieux.",
         "Et souvent, le problème, c'est le barème. Il est flou. On discute du cas, on ajoute l'exemple au barème, et on recommence."
       ],
       "blocs": [
         {
           "t": "fil",
-          "a": "leon trouve",
+          "a": "la reponse",
           "items": [
             {
               "qui": "Léon",
               "cote": "g",
               "c": "turq",
               "txt": "« Elle est polie »",
-              "a": "leon trouve"
+              "a": "la reponse"
             },
             {
               "qui": "Virginie",
               "cote": "d",
               "c": "rose",
               "txt": "« Elle est froide »",
-              "a": "virginie la"
+              "a": "Polie Elle est"
             }
           ]
         },
@@ -777,7 +781,7 @@
           "txt": "Les experts sont-ils d'accord ?",
           "c": "jaune",
           "a": "",
-          "fin": "leon trouve"
+          "fin": "la reponse"
         },
         {
           "t": "pastilles",

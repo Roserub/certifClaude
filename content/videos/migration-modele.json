@@ -52,21 +52,22 @@
    "mot": "Le problème",
    "dit": [
     "Un matin, Albert reçoit un mail. Le modèle utilisé par le Raclette Palace s'arrête dans soixante jours.",
-    "Facile, se dit-il. Il change un nom dans le code. Ça marche, aucune erreur. Il rentre chez lui.",
+    "[albert] Ok. Bon, ça va être vite fait.",
+    "Il change un nom dans le code. Ça marche, aucune erreur. Il rentre chez lui.",
     "Le lendemain, des réponses sont coupées en plein milieu. La facture grimpe. Et rien, dans les alertes.",
     "Alors, comment changer de modèle sans mauvaise surprise ?"
    ],
    "blocs": [
     {
      "t": "cartes",
-     "a": "Facile se dit",
+     "a": "ok bon ça",
      "items": [
       {
        "g": "ok",
        "c": "turq",
        "titre": "Le soir",
        "txt": "Un nom changé, aucune erreur",
-       "a": "Facile se dit"
+       "a": "ok bon ça"
       },
       {
        "g": "attention",
@@ -82,7 +83,7 @@
      "txt": "Fin du modèle dans 60 jours",
      "c": "jaune",
      "a": "",
-     "fin": "Facile se dit"
+     "fin": "ok bon ça"
     },
     {
      "t": "gros",
@@ -720,7 +721,8 @@
     "la-reponse-est-elle-fausse-ou-seulement-ecrite-autrement"
    ],
    "dit": [
-    "Albert refait tout proprement. La note passe de quatre-vingt-douze à quatre-vingt-quatre. Catastrophe ?",
+    "Albert refait tout proprement.",
+    "[albert] La note passe de quatre-vingt-douze à quatre-vingt-quatre. Ah oui, quand même.",
     "Il lit les réponses ratées, une par une. Dans quatorze cas, le nouveau a écrit : mille deux cents euros. Le programme qui note attendait le petit signe euro. La réponse était juste !",
     "Il corrige la notation, et il renote les deux modèles. Quatre-vingt-treize contre quatre-vingt-onze. La vraie baisse, c'est deux points. Pas huit.",
     "Donc avant de juger, lis dix ou vingt ratés."

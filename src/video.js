@@ -68,7 +68,7 @@ globalThis.VIDEO = (() => {
   };
   /* Les personnages d'un plan (tools/casting.mjs) : l'un à gauche, l'autre à droite, chacun entre quand la voix parle de lui. */
   const T = globalThis.TABLEAU;
-  const acteurs = (p) => (p.qui || []).map((x, k) => { const [nom, role] = x.nom ? [x.nom] : T.NOMS[x.o]; return `<div class="v-acteur ${x.cote} o-${x.o}" style="--k:${k + 1}" data-de="${x.a}" data-fin="${x.fin ?? 1e6}" data-dits="${(x.dits || []).join(' ')}">${T.QUI[x.o](x)}<p><b>${nom}</b>${role ? `<i>, </i><span>${role}</span>` : ''}</p></div>`; }).join('');
+  const acteurs = (p) => (p.qui || []).map((x, k) => { const [nom, role] = x.nom ? [x.nom] : T.NOMS[x.o]; return `<div class="v-acteur ${x.cote} o-${x.o}" style="--k:${k + 1}" data-de="${x.a}" data-fin="${x.fin ?? 1e6}" data-dits="${(x.dits || []).join(' ')}"${x.voix ? ` data-voix="${x.voix.join(' ')}"` : ''}>${T.QUI[x.o](x)}<p><b>${nom}</b>${role ? `<i>, </i><span>${role}</span>` : ''}</p></div>`; }).join('');
   const dessine = (p) => p.blocs.map((b) => `<div class="vb" data-de="${b.a ?? p.t}"${b.fin == null ? '' : ` data-fin="${b.fin}"`}>${BLOCS[b.t]({ ...b, a: b.a ?? p.t, items: b.items?.map((x) => ({ ...x, a: x.a ?? b.a ?? p.t })) })}</div>`).join('');
 
   /* Sans voix enregistrée (V.audio nul), une horloge tient la place du son et répond comme lui. */
@@ -84,6 +84,8 @@ globalThis.VIDEO = (() => {
     load() {} removeAttribute() {}
   }
 
+  /* Le nom de chaque voix dans les sous-titres. */
+  const DIT = { virginie: 'Virginie', albert: 'Albert', leon: 'Léon', claude: 'Claude', client: 'Le client', cliente: 'La cliente', voleur: 'L’inconnu', chef: 'Le chef', auditeur: 'L’auditeur', juriste: 'Le juriste' };
   function monte(el, V, { mur, vitesse = 1, choisit, volume = 1, choisitVol, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo', reprise = 0, retient } = {}) {
     const fini = V.duree, affiche = V.plans[1] ? V.plans[1].t - 0.05 : fini;
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
@@ -103,6 +105,8 @@ globalThis.VIDEO = (() => {
     plans.forEach((p, k) => { const q = p.n.nextElementSibling, V1 = V.plans[k]; p.qui = q?.classList.contains('v-qui') ? q : null; p.souci = V1.souci || [];
       p.acteurs = p.qui ? [...p.qui.children].map((x) => ({ x, de: +x.dataset.de, fin: +x.dataset.fin, dits: x.dataset.dits ? x.dataset.dits.split(' ').map(Number) : [] })) : [];
       p.gestes = [...new Set(p.pieces.filter((x) => !x.x.closest('.v-gros')).map((x) => x.a))]; p.legers = V1.blocs.map(ecrit); });
+    /* Ceux qui parlent avec leur propre voix : leurs répliques, [début, fin] en secondes. Bonshommes sur le côté et scènes dessinées. */
+    const parleurs = tous('[data-voix]').map((x) => ({ x, v: x.dataset.voix.split(' ').map((y) => y.split(',').map(Number)) }));
     let cur = -1, phrase = -2, image = 0, pret = null, url = null, vit = VITESSES.includes(vitesse) ? vitesse : 1, voulu = 0, verrou = null, mort = false, forme = '';
 
     /* L'image à l'instant t. Sous les rideaux, le dernier plan reste en place. */
@@ -112,8 +116,9 @@ globalThis.VIDEO = (() => {
       if (k !== cur) { const f = V.plans[Math.min(k, N_PLANS - 1)].fond; fonds.forEach((x) => x.classList.toggle('la', x.dataset.decor === f)); plans.forEach((p, i) => p.qui?.classList.toggle('la', i === k || (k === N_PLANS && i === k - 1))); cur = k; plans.forEach((p, i) => p.n.classList.toggle('la', i === k || (k === N_PLANS && i === k - 1))); chap.textContent = k < N_PLANS ? `${k + 1} / ${N_PLANS} · ${V.plans[k].titre}` : ''; defile(); }
       if (k === N_PLANS) image1(plans[k - 1], V.plans[k].t - 0.02);
       image1(plans[k], t);
+      for (const p of parleurs) p.x.classList.toggle('voix', p.v.some(([a, b]) => t >= a && t < b));
       let s = -1; while (V.sous[s + 1] && V.sous[s + 1][0] <= t) s++;
-      if (s !== phrase) { phrase = s; st.textContent = s < 0 ? '' : V.sous[s][1]; }
+      if (s !== phrase) { phrase = s; const q = s < 0 ? null : V.sous[s]; st.textContent = q ? q[1] : ''; if (q?.[2]) { const b = document.createElement('b'); b.className = 'de-' + q[2]; b.textContent = DIT[q[2]] + ' : '; st.prepend(b); } }
     }
     /* L'en-tête : un mot par partie, la bande glisse pour garder au centre celui de la partie en cours. */
     const bande = $('.v-mots>div'), motsT = bande ? [...bande.children] : [];
@@ -136,7 +141,7 @@ globalThis.VIDEO = (() => {
     function ajuste(plan, seul) {
       const n = plan.n, [W, H] = TAILLE[forme || 'paysage'], L = [...n.children].filter((x) => x.classList.contains('la')); n.style.removeProperty('--z'); n.style.removeProperty('--bas'); if (!L.length || !n.offsetHeight) return;
       const mesure = () => L.reduce((s, x) => s + x.offsetHeight, 0) + (forme === 'portrait' ? 16 : 26) * (L.length - 1), large = () => Math.max(1, ...L.map((x) => x.scrollWidth / Math.max(1, x.clientWidth)));
-      let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(92, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
+      let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(60, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
       for (let k = 0, z = 1; k < 4; k++) { const trop = Math.max(mesure() / dispo * z, large()); if (k ? mesure() * z <= dispo + 1 && large() <= 1.004 : trop <= 1.004) break; z = Math.max(0.5, k ? z * 0.95 : z / trop); n.style.setProperty('--z', z.toFixed(3)); }
     }
     const heure = (t) => { temps.textContent = `${mmss(t)} / ${mmss(fini)}`; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };

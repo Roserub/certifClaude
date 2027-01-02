@@ -54,7 +54,8 @@
       "dit": [
         "Au Raclette Palace, Claude lit les contrats des fromagers, et remplit une fiche pour chacun.",
         "Un lundi, Virginie, la directrice, ouvre le classeur : six fiches sur cent sont vides.",
-        "Albert, le développeur, regarde son tableau de bord : tout est vert, aucune erreur.",
+        "Albert, le développeur, regarde son tableau de bord.",
+        "[albert] Bah, tout est vert. J'ai aucune erreur.",
         "Alors il fait ce que presque tout le monde ferait : quand une fiche est vide, on redemande, trois fois de suite.",
         "Résultat : la facture monte de quinze pour cent, et les fiches restent vides."
       ],
@@ -440,7 +441,7 @@
         "Ce sont les structured outputs, et la forme est tenue, à de rares exceptions près.",
         "Mais un formulaire bien rempli peut mentir : un montant faux, dans la bonne case, ça passe.",
         "Et si une case est obligatoire alors que le contrat n'en parle pas, l'expert risque d'inventer. Donc Albert autorise une réponse : absent du document.",
-        "Virginie voudrait en plus la page exacte de chaque valeur.",
+        "[virginie] Moi, il me faut la page exacte de chaque valeur.",
         "Sauf que les citations et ce formulaire, dans la même lettre, c'est une erreur {quatre cents|400}.",
         "Albert demande donc les valeurs avec leurs citations, et c'est son code qui remplit le formulaire."
       ],
@@ -470,7 +471,7 @@
         {
           "t": "mail",
           "a": "Alors il glisse",
-          "fin": "virginie voudrait",
+          "fin": "moi il me",
           "de": "Fiche fournisseur",
           "lignes": [
             {
@@ -497,18 +498,18 @@
           "sous": "la forme est tenue, pas la vérité",
           "c": "turq",
           "a": "Ce sont les structured",
-          "fin": "virginie voudrait"
+          "fin": "moi il me"
         },
         {
           "t": "chaine",
-          "a": "virginie voudrait",
+          "a": "moi il me",
           "items": [
             {
               "g": "livre",
               "c": "violet",
               "nom": "Citations",
               "sous": "la page exacte",
-              "a": "virginie voudrait"
+              "a": "moi il me"
             },
             {
               "g": "croix",
@@ -535,7 +536,7 @@
       ],
       "dit": [
         "Avec une feuille plus grande, une réponse peut prendre des minutes.",
-        "Virginie fixe un écran vide, et croit que tout est planté.",
+        "[virginie] Albert, l'écran est vide. C'est planté, ton truc ?",
         "Alors Albert demande à l'expert d'envoyer sa lettre ligne par ligne, pendant qu'il l'écrit : c'est le streaming.",
         "Les premiers mots arrivent tout de suite.",
         "Mais la dernière ligne, celle qui dit pourquoi il s'est arrêté, arrive toujours en dernier.",
@@ -554,7 +555,7 @@
               "cote": "g",
               "c": "rose",
               "txt": "Ça tourne depuis deux minutes. C'est planté ?",
-              "a": "virginie fixe"
+              "a": "l ecran"
             },
             {
               "qui": "L'écran",
@@ -608,7 +609,7 @@
         "compter-avant-d-envoyer-ou-envoyer-plus-tard"
       ],
       "dit": [
-        "Léon a une dernière question : faut-il payer pour découvrir qu'un contrat est trop long ?",
+        "[leon] Attends, il faut payer pour découvrir qu'un contrat est trop long ?",
         "Non : on pèse l'enveloppe avant de la poster.",
         "{Count tokens|count_tokens} estime ce que Claude va lire, gratuitement, sans le faire travailler.",
         "C'est précieux avec un PDF : chaque page compte aussi comme une image, même presque vide.",

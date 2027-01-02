@@ -143,7 +143,7 @@ globalThis.TABLEAU = (() => {
 
   const bloc = (b, h) => `<div class="v-tableau${b.agite ? ' agite' : ''}"><svg class="decor" viewBox="0 0 960 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${DECORS[b.decor](b.a)}</svg>${b.decor === 'facade' ? NEIGE : ''}${b.items.map((x) => {
     const [px, py, pl] = x.p || [x.x, x.y ?? 6, (x.l || 200) * 0.9], corps = x.o === 'averse' ? averse(x) : (QUI[x.o] || QUOI[x.o])(x);
-    return `<div class="vi piece o-${x.o}${x.miroir ? ' miroir' : ''}${x.de ? ' de-' + x.de : ''}" style="--x:${x.x}%;--y:${x.y ?? 6}%;--l:${x.l ? x.l + 'px' : 'max-content'};--px:${px}%;--py:${py}%;--pl:${pl && x.l ? pl + 'px' : 'max-content'};--k:${x.k || 0}"${h({ a: x.a, on: x.on, mal: x.mal })}>${corps}</div>`; }).join('')}</div>`;
+    return `<div class="vi piece o-${x.o}${x.miroir ? ' miroir' : ''}${x.de ? ' de-' + x.de : ''}" style="--x:${x.x}%;--y:${x.y ?? 6}%;--l:${x.l ? x.l + 'px' : 'max-content'};--px:${px}%;--py:${py}%;--pl:${pl && x.l ? pl + 'px' : 'max-content'};--k:${x.k || 0}"${h({ a: x.a, on: x.on, mal: x.mal })}${x.voix ? ` data-voix="${x.voix.join(' ')}"` : ''}>${corps}</div>`; }).join('')}</div>`;
   /* Ce qui s'accroche ou se pose dans l'ambiance d'une page (ambiance() dans app.js). */
   Object.assign(QUOI, {
     cles: () => svg(312, 176, `<rect x="6" y="6" width="300" height="164" rx="12" fill="#3a1d2e" stroke="#c97a1c" stroke-width="8"/>${suite(18, (k) => { const x = 32 + (k % 6) * 47, y = 36 + Math.floor(k / 6) * 46; return `<path d="M${x} ${y - 8}v8" stroke="#c97a1c" stroke-width="4"/><circle cx="${x}" cy="${y + 4}" r="6" fill="none" stroke="#ffc83d" stroke-width="4"/><path d="M${x} ${y + 10}v12h5" fill="none" stroke="#ffc83d" stroke-width="4"/>`; })}`),

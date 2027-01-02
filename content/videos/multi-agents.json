@@ -54,8 +54,8 @@
         "Le Raclette Palace envoie son fromage dans douze pays. Chaque mois, des agents vérifient si les règles sur le lait cru ont changé.",
         "Ce mois-ci, le rapport est clair et bien écrit. Espagne : rien à signaler.",
         "Trois semaines plus tard, deux cents meules sont bloquées à la frontière espagnole. La règle avait changé.",
-        "Albert relit le rapport : aucune erreur, aucune alerte.",
-        "Alors, qui a menti ?"
+        "[albert] J'ai relu le rapport. Y a aucune erreur, aucune alerte.",
+        "[leon] Bon, alors, qui a menti ?"
       ],
       "blocs": [
         {
@@ -589,7 +589,7 @@
       "titre": "Mille reporters",
       "mot": "Plafonds de subagents",
       "dit": [
-        "Et si chaque reporter embauchait dix assistants, qui en embauchent dix à leur tour ?",
+        "[albert] Et si chaque reporter prenait dix assistants, qui en prennent dix eux aussi ?",
         "Dix, puis cent, puis mille. Onze cent dix personnes, pour un article.",
         "Il faut donc trois limites, et aucune ne remplace les autres.",
         "La profondeur : un reporter n'embauche personne.",
@@ -671,7 +671,8 @@
       ],
       "dit": [
         "Un jour, un reporter veut commander un guide à deux cents euros. La rédactrice lui répond : vas-y, Léon est d'accord.",
-        "Sauf que Léon n'a rien dit. Un agent peut transmettre une phrase. Il ne peut pas signer à la place de quelqu'un.",
+        "[leon] Ah bon ? J'ai rien dit, moi.",
+        "Un agent peut transmettre une phrase. Il ne peut pas signer à la place de quelqu'un.",
         "L'accord vient de la personne, sur l'achat exact, et c'est le programme qui le vérifie.",
         "Et si un site piégé glisse un ordre dans un article, c'est pareil : un rapport informe, il ne commande pas.",
         "Le plus sûr, c'est que les reporters lisent, et qu'un seul agisse."
@@ -695,7 +696,7 @@
               "c": "orange",
               "txt": "Vas-y, Léon est d'accord.",
               "a": "La rédactrice lui",
-              "mal": "sauf que"
+              "mal": "j'ai rien"
             }
           ]
         },

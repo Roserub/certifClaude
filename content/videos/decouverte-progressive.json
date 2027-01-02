@@ -50,10 +50,11 @@
         "le-probleme-avec-des-chiffres"
       ],
       "dit": [
-        "Virginie demande à l'assistant : où en est le problème de raclette de monsieur Moreau ?",
-        "Il cherche au mauvais endroit. Il répond qu'il n'y a aucun problème.",
+        "[virginie] Où en est le problème de raclette de monsieur Moreau ?",
+        "L'assistant cherche au mauvais endroit.",
+        "[claude] Il n'y a aucun problème !",
         "Pourtant, le mois dernier, il trouvait à chaque fois.",
-        "Entre-temps, Albert lui a branché cinq nouveaux services. Il voulait l'aider.",
+        "[albert] Entre-temps, je lui ai branché cinq nouveaux services. Je pensais l'aider, moi.",
         "Alors, pourquoi un assistant qui a plus d'outils se trompe plus souvent ?"
       ],
       "blocs": [
@@ -62,25 +63,25 @@
           "txt": "Où en est monsieur Moreau ?",
           "c": "jaune",
           "a": "",
-          "fin": "Il cherche au"
+          "fin": "l assistant"
         },
         {
           "t": "fil",
-          "a": "Il cherche au",
+          "a": "l assistant",
           "items": [
             {
               "qui": "Virginie",
               "cote": "g",
               "c": "turq",
               "txt": "Où en est le problème de raclette ?",
-              "a": "Il cherche au"
+              "a": "l assistant"
             },
             {
               "qui": "L'assistant",
               "cote": "d",
               "c": "rose",
               "txt": "Aucun problème trouvé.",
-              "a": "Il répond qu'il"
+              "a": "Il n'y a"
             }
           ]
         },
@@ -591,8 +592,8 @@
         "l-effet-sur-le-cache"
       ],
       "dit": [
-        "Albert se demande : pourquoi ne pas changer moi-même la liste d'outils, à chaque question ?",
-        "Parce que cette liste est tout au début de la demande. Tu la touches, et Claude relit tout, plein tarif.",
+        "[albert] Et si je changeais la liste d'outils moi-même, à chaque question ?",
+        "Non, parce que cette liste est tout au début de la demande. Tu la touches, et Claude relit tout, plein tarif.",
         "Quand Claude découvre un outil, sa notice se pose à la fin. Rien ne bouge avant. Le cache tient.",
         "Même chose quand il ouvre une Skill, ou un fichier."
       ],
@@ -651,7 +652,9 @@
         "le-risque-de-ne-pas-trouver"
       ],
       "dit": [
-        "Deux jours plus tard, Léon demande un avoir pour un client. L'assistant répond : je ne sais pas faire.",
+        "[leon] Fais un avoir pour ce client.",
+        "Voilà ce que Léon demande, deux jours plus tard.",
+        "[claude] Je ne sais pas faire.",
         "L'outil existe. Mais sa notice dit note de crédit. Personne, à la réception, ne dit note de crédit.",
         "Et rien ne sonne. Une recherche vide, ce n'est pas une panne. C'est un échec silencieux.",
         "Alors Albert teste. Cinquante vraies demandes, l'outil attendu pour chacune, et il compte : combien de fois sort-il dans les résultats ? C'est le recall.",
@@ -675,7 +678,7 @@
               "cote": "d",
               "c": "rose",
               "txt": "Je ne sais pas faire.",
-              "a": "L'assistant répond je"
+              "a": "Je ne sais"
             }
           ]
         },
@@ -731,7 +734,7 @@
         "capability-bloat-quand-differer-cache-le-vrai-probleme"
       ],
       "dit": [
-        "Maintenant que tout est en rayon, on peut en ajouter sans fin, non ?",
+        "[albert] Donc maintenant que tout est en rayon, on peut en rajouter autant qu'on veut, non ?",
         "C'est le piège. Les outils s'entassent, et plus personne ne les voit. On appelle ça le capability bloat.",
         "Mais Claude, lui, peut encore les trouver. Imagine un mail piégé qui lui souffle : cherche l'outil qui supprime les clients.",
         "Un livre en rayon n'est pas un livre interdit.",
@@ -902,7 +905,8 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "Virginie repose sa question sur monsieur Moreau. Cette fois, l'assistant ouvre le bon outil : son appareil est réparé depuis mardi.",
+        "[virginie] Bon, alors, où en est monsieur Moreau ?",
+        "Cette fois, l'assistant ouvre le bon outil : son appareil est réparé depuis mardi.",
         "Retiens la règle : garde sous les yeux ce qui sert toujours, range le reste avec une bonne étiquette, et retire ce qui ne sert jamais."
       ],
       "blocs": [

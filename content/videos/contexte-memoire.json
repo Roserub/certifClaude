@@ -50,10 +50,11 @@
       "titre": "La consigne oubliée",
       "mot": "Le problème",
       "dit": [
-        "Un agent gère la cave à fromages du Raclette Palace. Le matin, Léon lui écrit : ne commande rien sans mon accord.",
+        "Un agent gère la cave à fromages du Raclette Palace. Le matin, Léon lui écrit.",
+        "[leon] Ne commande rien sans mon accord.",
         "Toute la matinée, il est parfait.",
         "À quinze heures, il commande trois cents meules. Sans rien demander.",
-        "Albert vérifie : la consigne est toujours là, tout en haut de la conversation. Et il reste de la place.",
+        "[albert] Attends, la consigne est toujours là, tout en haut de la conversation. Et il reste de la place.",
         "Alors, pourquoi il ne la voit plus ?"
       ],
       "blocs": [
@@ -641,7 +642,8 @@
         "le-thinking-conserve-impose-un-historique-append-only"
       ],
       "dit": [
-        "Albert a une autre idée : couper lui-même les vieux messages, dans son code. Mauvaise idée.",
+        "[albert] Ou alors, je coupe les vieux messages moi-même, dans mon code.",
+        "Mauvaise idée.",
         "La conversation, c'est un registre. On ajoute en bas, on ne rature pas. On dit append-only.",
         "Si on rature une ligne, tout ce qui suit est à relire plein tarif.",
         "Et il y a pire. Sur les modèles récents, le raisonnement de Claude est signé, avec tout ce qui le précède. C'est le preserved thinking. Change une ligne plus haut, et la signature ne colle plus. La demande peut être refusée.",
@@ -798,7 +800,8 @@
       "titre": "À retenir",
       "mot": "Retenir",
       "dit": [
-        "Ce soir-là, l'agent a encore voulu commander des meules. Il s'est arrêté, et il a demandé à Léon.",
+        "Ce soir-là, l'agent a encore voulu commander des meules. Trois cents. Il s'est arrêté, et il a demandé à Léon.",
+        "[leon] Trente, ça suffit largement.",
         "Retiens la règle : ne sors que ce qui sert, range avant d'étouffer, et note ce qui doit survivre."
       ],
       "blocs": [
@@ -818,7 +821,7 @@
               "qui": "Léon",
               "cote": "g",
               "c": "turq",
-              "txt": "30 suffiront.",
+              "txt": "30, ça suffit.",
               "a": "et il a"
             }
           ]
