@@ -91,7 +91,11 @@ async function main() {
   const empreinte = (x) => createHash('sha1').update(x).digest('hex').slice(0, 12);
   /* Le dessin d'un film voyage avec sa leçon : la page reste légère, et rien n'est chargé pour les autres. */
   const dessinDe = (n) => { const id = n === 'palace' ? PALACE : n.replace(/^m-/, ''), f = `src/films/${id}.js`; return (n === 'palace' || n.startsWith('m-')) && fs.existsSync(f) ? `(globalThis.FILM_ATTENTE??=[]).push(()=>{\n${typoJS(read(f))}\n});\n` : ''; };
-  const sources = Object.fromEntries(Object.entries(paquets).map(([n, x]) => [n, `CC.donne(${JSON.stringify(n)},${JSON.stringify(x)});\n` + dessinDe(n)]));
+  /* Le décor d'une leçon aussi : les 54 réunis pesaient un tiers de la page (decorDe, src/decors.js, l’inscrit à la demande). */
+  const decorsDe = fs.readdirSync('src/decors').filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
+  for (const id of decorsDe) if (!paquets[`m-${id}`]) throw new Error(`src/decors/${id}.js : aucune leçon de ce nom`);
+  const decorDe = (n) => { const id = n.replace(/^m-/, ''); return n.startsWith('m-') && decorsDe.includes(id) ? `(globalThis.DECOR_ATTENTE??=[]).push([${JSON.stringify(id)},()=>{\n${typoJS(read(`src/decors/${id}.js`))}\n}]);\n` : ''; };
+  const sources = Object.fromEntries(Object.entries(paquets).map(([n, x]) => [n, `CC.donne(${JSON.stringify(n)},${JSON.stringify(x)});\n` + decorDe(n) + dessinDe(n)]));
   fs.mkdirSync('donnees', { recursive: true });
   for (const f of fs.readdirSync('donnees')) if (!(f.slice(0, -3) in sources)) fs.unlinkSync('donnees/' + f);
   for (const [n, x] of Object.entries(sources)) if (!fs.existsSync(`donnees/${n}.js`) || read(`donnees/${n}.js`) !== x) fs.writeFileSync(`donnees/${n}.js`, x);
@@ -99,7 +103,7 @@ async function main() {
 
   /* Les bloqueurs de publicité masquent les classes « ad-… » : un décor entier a disparu comme ça chez Corentin. */
   for (const f of fs.readdirSync('src/decors')) if (/class="ads?-|id="ads?-/.test(read('src/decors/' + f))) throw new Error(`src/decors/${f} : pas de classe ni d'id en « ad- », les bloqueurs de publicité les masquent`);
-  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', ...fs.readdirSync('src/decors').filter((f) => f.endsWith('.js')).sort().map((f) => 'decors/' + f.slice(0, -3)), 'films', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
+  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'films', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
   const page = (dedans) => read('src/index.html').replace('/*LANCEMENT*/', () => read('src/lancement.js')).replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
     .replace('/*JS*/', () => JS.map((f) => typoJS(read(`src/${f}.js`))).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));

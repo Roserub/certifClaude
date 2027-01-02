@@ -36,7 +36,7 @@ const ORDRE = ['n-pizzicato', 'entree', 'juste-02', 'juste-10', 'rate-04', 'rate
 async function ajoute(dec, x, octets) {
   const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
   /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
-  const d = b.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.015) on++;
+  const d = b.getChannelData(0), n = d.length; let pk = 0; for (let i = 0; i < n; i++) { const v = d[i] < 0 ? -d[i] : d[i]; if (v > pk) pk = v; } let on = 0; const seuil = pk * 0.015; while (on < n && Math.abs(d[on]) < seuil) on++;
   (banque[x.i] ??= []).push({ m: x.m, c: x.c || 0, l: x.l, b, on: Math.max(0, x.l ? Math.min(0.1, on / SR - 0.003) : on / SR - 0.003) });
 }
 async function load(list) {

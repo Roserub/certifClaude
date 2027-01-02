@@ -149,7 +149,8 @@ globalThis.VIDEO = (() => {
       let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(60, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
       for (let k = 0, z = 1; k < 4; k++) { const trop = Math.max(mesure() / dispo * z, large()); if (k ? mesure() * z <= dispo + 1 && large() <= 1.004 : trop <= 1.004) break; z = Math.max(0.5, k ? z * 0.95 : z / trop); n.style.setProperty('--z', z.toFixed(3)); }
     }
-    const heure = (t) => { temps.textContent = `${mmss(t)} / ${mmss(fini)}`; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
+    /* La barre et le compteur suivent au dixième de seconde, le pas du curseur : les réécrire à chaque image remettait la page en page soixante fois par seconde. */
+    let dixieme = -1; const heure = (t) => { const d = Math.round(t * 10); if (d === dixieme) return; dixieme = d; const x = `${mmss(t)} / ${mmss(fini)}`; if (temps.textContent !== x) temps.textContent = x; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
     /* Le bruit des rideaux : un seul fichier pour toutes les leçons, lancé quand la lecture arrive à la fin. Le premier appui le déverrouille sur téléphone. */
     const T_RIDEAU = N_PLANS < V.plans.length ? V.plans[N_PLANS].t : Infinity; let drap = null, avant = 0;
     const prepare = () => { if (drap || T_RIDEAU === Infinity) return; drap = new Audio('videos/rideau.mp3'); drap.volume = son.volume ?? volume; drap.muted = true; drap.play().then(() => { drap.pause(); drap.currentTime = 0; drap.muted = false; }).catch(() => { drap.muted = false; }); };
