@@ -65,6 +65,9 @@ Dessins des voix : claude → `robot`, client et cliente → `client`, auditeur 
   (les blocs du scénario `content/videos/<id>.json` et `content/modules/<id>.md` disent ce qu'il faut montrer).
 - Les scènes varient de composition ; jamais d'écran vide plus de 2 s ; du mouvement discret en continu.
 - « À toi » montre la question et ses choix (voir les pilotes) ; « À retenir » la règle ; « Pour aller plus loin » des liens `<a href="#/m/…">`.
+  Le moteur redessine ensuite chaque lien en carte : la vignette de la leçon visée (prise dans son film) et les couleurs de sa salle.
+  Le film garde son décor, son titre et ses entrées. Un film dont le décor change : ajuster son cadrage dans `content/affiches.json`,
+  puis `node tools/affiches.mjs <id> --planche /tmp/vignettes.png`, et regarder.
 
 ## Lisibilité
 Titres des chapitres en haut (y 12 à 46) : le contenu commence sous y 60, avec un voile en `dessus` si le ciel est clair.

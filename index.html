@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="c8aba2ecdc7c">
+<meta name="version" content="81aaceb7e494">
 <meta name="donnees" content="m-deux-examens:7c257ff07738 m-intro:592b5039cca4 m-modeles:e89a6f44eb67 m-messages-api:63771547bfc8 m-tool-use:13b73307a762 m-mcp-bases:cca010aa1480 m-claude-code-bases:5c18346d7ccf m-sdk-managed-agents:b847846db07e m-prompts:c4a7651bb0a0 m-contexte-memoire:49bfe470c38f m-prompt-caching:f079e7861390 m-decouverte-progressive:b3b9c48fed42 m-choix-modele-effort:63c2d31489d4 m-delegation:b233fa5b5ac8 m-patterns:d3f3f6392e99 m-multi-agents:4cd92f4b1ad9 m-surfaces-runtimes:f27f56e3de72 m-architecture-valeur:a03b58b4799e m-valeur:33f11312f54a m-connexions:d468aa8938ea m-rag:ea178b102052 m-ancrage:cb7c634abef5 m-outils-moindre-privilege:20b25539ffd3 m-identite-secrets:9b72fb243ec5 m-fiabilite:f93487d52d5d m-execution-durable:3e2f522b1e4d m-debit-capacite:89e87d405f5f m-latence:fe102fd71a67 m-cout:27060fd0339e m-mcp-production:862543ca1164 m-evals:38ab812b1b4e m-juge-llm:3ad0d9f754a5 m-experiences:bd92f959b7f9 m-changements:1422b8d5b5f7 m-migration-modele:07fede142f82 m-telemetrie:0a7dd6c65b6e m-monitoring:805ed30a2fc3 m-traces:bdfebe8e41b4 m-diagnostic:cac6afc5dec8 m-incidents:12ccb77b7fc8 m-injection-menaces:aa07d0601f9d m-garde-fous:51865cdf460d m-hitl:398452ef66cb m-risques:793ab53dc38d m-conformite:933e63313024 m-biais:bd3c2f42582d m-exigences-sla:909d04626994 m-adr:513e50e66f8e m-handoff:61ca9e166f67 m-config-entreprise:f99bf5a24efe m-plugins-distribution:75cc7179f266 m-flotte-parallele:15fd6bd99485 m-revue-responsabilite:d21cafc9e571 m-sans-surveillance:72c8b306fee4 examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:19c00daadeef sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -995,6 +995,8 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .v-film text{font-variant-numeric:tabular-nums}
 .v-film svg svg{overflow:visible}
 .v-film a{cursor:pointer}
+/* Les calques de l'ancienne image, vides avec un film, ne doivent pas prendre le clic des cartes. */
+.vp[data-film] .v-plan:empty{pointer-events:none}
 .vp:not(.joue) .v-film *{animation-play-state:paused!important}
 .vp[data-film] .v-pluie{display:none}
 @media(prefers-reduced-motion:reduce){.v-film *{animation:none!important}}
@@ -1703,6 +1705,70 @@ globalThis.DECORS = (() => {
    et un dessin qui casse laisse les autres entiers. */
 globalThis.decorDe = (id) => { const l = globalThis.DECOR_ATTENTE; while (l?.length) { const [k, dessine] = l.shift(); if (!DECORS[k]) try { dessine(); } catch (e) { console.error(e); } } return DECORS[id]; };
 
+/* La vignette de chaque leçon (apercus/), prise dans son film. Fichier écrit par tools/affiches.mjs : ne pas le modifier à la main.
+   AFFICHE(id) : l'image en SVG (160 × 100), lisible de 110 à 300 px de large. AFFICHE.url(id) : son adresse. AFFICHE.couleurs(id) : { h, m, o } (haut, mur, accent). */
+globalThis.AFFICHE = (() => {
+  const A = {"deux-examens":["21ab4f58","#2c1e4e","#432c5c","#df9950"],
+    "intro":["6a30c3b9","#2a1e50","#502e5b","#db964d"],
+    "modeles":["ccfa05a6","#16193a","#30255a","#de9d51"],
+    "messages-api":["187aa333","#2a4e57","#374b56","#ce9743"],
+    "tool-use":["09903581","#29164a","#52275f","#dd455d"],
+    "mcp-bases":["7ebe2747","#533421","#5d2d1f","#dcb47b"],
+    "claude-code-bases":["31677f17","#121130","#241a49","#f2b83d"],
+    "sdk-managed-agents":["e51e0cb9","#321233","#541c3e","#c62f52"],
+    "prompts":["d57caa37","#281430","#411c3a","#da5263"],
+    "contexte-memoire":["8701a979","#271d47","#3b2b5d","#db9e5d"],
+    "prompt-caching":["5fc50641","#0d1e38","#3a4856","#dd9f4c"],
+    "decouverte-progressive":["a0365aab","#153129","#3f5841","#d1974e"],
+    "choix-modele-effort":["1d9be39e","#1d2844","#18213a","#f7d65e"],
+    "delegation":["5bf09f94","#2f1e34","#4e4248","#e3a35b"],
+    "patterns":["d1800485","#474e42","#233d43","#e3b444"],
+    "multi-agents":["aca2093f","#105573","#11345f","#fc71e0"],
+    "surfaces-runtimes":["f35683b3","#29295e","#4c325a","#ecae41"],
+    "architecture-valeur":["eaa6ce92","#0f2651","#243d71","#dd8f46"],
+    "valeur":["fd826be6","#2e1d2e","#3f213c","#dfb36c"],
+    "connexions":["4d8cb9e5","#252b58","#4c3e4e","#eea855"],
+    "rag":["2f9037dd","#172523","#3b4338","#efce66"],
+    "ancrage":["9b7dc586","#151e40","#24426f","#ecc757"],
+    "outils-moindre-privilege":["a0222883","#2a3f2f","#365139","#d2994b"],
+    "identite-secrets":["e75525cf","#243247","#36475b","#f4d06f"],
+    "fiabilite":["8c58ff21","#293772","#4d3a51","#e1aa6f"],
+    "execution-durable":["10deb637","#102633","#1c485a","#db9d48"],
+    "debit-capacite":["b16c5380","#1c0f30","#4d2756","#dda141"],
+    "latence":["28b3f7cd","#2e1b3c","#3e264c","#f1b050"],
+    "cout":["1bf1f3e3","#431c3c","#622650","#dba348"],
+    "mcp-production":["9cd99cc0","#241a4c","#292051","#e36f55"],
+    "evals":["4b93d61c","#173544","#35574c","#dc4e57"],
+    "juge-llm":["74b8ad19","#422223","#68372e","#e19f5a"],
+    "experiences":["4c923f06","#1a1028","#3c1f43","#dba039"],
+    "changements":["cfe48177","#3e2b56","#633c39","#e8a069"],
+    "migration-modele":["790396d8","#3e3367","#593946","#de9b4e"],
+    "telemetrie":["72aa4ad3","#143028","#0c271f","#eeb865"],
+    "monitoring":["9d51a477","#0f2032","#162449","#ea4867"],
+    "traces":["177b62b6","#111b3f","#1b285a","#e1af5b"],
+    "diagnostic":["ee7c419a","#252141","#363054","#df8c46"],
+    "incidents":["3641fea4","#1e214b","#3d3b60","#39abd0"],
+    "injection-menaces":["41d05d4e","#1b0e35","#54234a","#e8b57a"],
+    "garde-fous":["ce66e1fe","#201835","#2d4367","#da9f5f"],
+    "hitl":["43b8d5db","#282358","#2f2862","#e14059"],
+    "risques":["548766a5","#611f32","#7c2339","#d13f54"],
+    "conformite":["61c08203","#1f362f","#354e40","#e9bd60"],
+    "biais":["8b85a6a5","#383665","#4e3e4c","#dc9b50"],
+    "exigences-sla":["9803c35b","#0f193b","#1c2853","#ebc46a"],
+    "adr":["eb66eba2","#414c3b","#36493c","#d09b44"],
+    "handoff":["d2c8dbf6","#191e4f","#392e68","#f3b15b"],
+    "config-entreprise":["d5d6c506","#0a1b33","#132d4e","#cf9632"],
+    "plugins-distribution":["a6faa911","#10282e","#193a3f","#dda965"],
+    "flotte-parallele":["7e589767","#0f1336","#464151","#f9c556"],
+    "revue-responsabilite":["9394e14d","#0b2126","#263f3e","#edb06c"],
+    "sans-surveillance":["3181d99d","#051222","#122a39","#eebe48"]};
+  const url = (id) => (A[id] ? `apercus/${id}.webp?v=${A[id][0]}` : '');
+  const f = (id) => (A[id] ? `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${url(id)}" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>` : '');
+  f.url = url;
+  f.couleurs = (id) => (A[id] ? { h: A[id][1], m: A[id][2], o: A[id][3] } : { h: '#241a49', m: '#3a2a5c', o: '#f2b83d' });
+  return f;
+})();
+
 /* Films sur mesure (src/films/) : des leçons en vidéo dessinées en SVG dans la direction artistique de leur page.
    La page ne porte que ce moteur : le dessin d'un film arrive avec sa leçon (donnees/m-<id>.js), où le build le range dans FILM_ATTENTE.
    Comme le lecteur (video.js), rien n'est filmé : à chaque instant, l'image est recalculée à partir de l'heure du son.
@@ -1787,7 +1853,14 @@ globalThis.FILM = (() => {
   /* Son nom sur une plaque. */
   const plaque = (nom, role, s = 19) => { const txt = role ? `${nom}, ${role}` : nom, l = txt.length * s * 0.52 + 24; return R(-l / 2, -s * 0.95, l, s * 1.5, '#1b0d38', `rx="9" stroke="#ffc83d" stroke-width="2"`) + T(0, s * 0.18, txt, { s, w: 700, f: '#ecdcf5', max: l - 14 }); };
   /* Un texte en néon. */
-  const neon = (x, y, txt, s, c, o = {}) => T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.3)}" stroke-linejoin="round" opacity=".28"` }) + T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.12)}" stroke-linejoin="round"` }) + T(x, y, txt, { ...o, s, f: '#fffdf6' });
+  /* Un grand titre lumineux. La lueur reste dehors : la lettre a sa couleur pleine et un contour sombre, pour se lire sur tout fond. */
+  const clair = (c) => {
+    const m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(c); if (!m) return '#fffdf6';
+    const h = m[1].length === 3 ? [...m[1]].map((x) => x + x).join('') : m[1], v = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16));
+    const l = (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255, q = l < 0.66 ? (0.66 - l) / (1 - l) : 0;
+    return '#' + v.map((x) => Math.round(x + (255 - x) * q).toString(16).padStart(2, '0')).join('');
+  };
+  const neon = (x, y, txt, s, c, o = {}) => T(x, y, txt, { ...o, s, f: 'none', p: `stroke="${c}" stroke-width="${n(s * 0.34)}" stroke-linejoin="round" opacity=".2"` }) + T(x, y, txt, { ...o, s, f: '#150a2c', p: `stroke="#150a2c" stroke-width="${n(s * 0.19)}" stroke-linejoin="round"` }) + T(x, y, txt, { ...o, s, f: clair(c) });
   /* Une étiquette arrondie, centrée. */
   const chip = (txt, c, s = 20, o = {}) => { const lignes = String(txt).split('|'), l = o.l || Math.max(...lignes.map((x) => x.length)) * s * 0.54 + 30, h = lignes.length * s * 1.18 + s * 0.7; return R(-l / 2, -h / 2, l, h, o.fond || '#160a30', `rx="${o.rx ?? Math.min(h / 2, 20)}" stroke="${c}" stroke-width="3"`) + T(0, -h / 2 + s * 1.28, txt, { s, f: o.f || '#fff', w: o.w || 750, max: l - 18 }); };
   /* Une bulle de dialogue : le bec en (0,0), le corps au-dessus. « cote » : g ou d. */
@@ -1841,6 +1914,52 @@ globalThis.FILM = (() => {
       }
       return scenes.get(i);
     }
+    /* Les cartes « Pour aller plus loin » portent la direction artistique de la leçon visée : sa vignette, prise dans son film (src/affiches.js),
+       et les couleurs de sa salle. Chaque film garde son décor, son titre et ses entrées : seules les cartes sont redessinées. */
+    function cartes(sc) {
+      const bloc = sc.c.blocs.find((b) => b.t === 'plusloin'), liens = [...sc.g.querySelectorAll('a[href^="#/m/"]')];
+      if (!bloc || !liens.length || !globalThis.AFFICHE) return;
+      const deplace = (e) => /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(e.getAttribute('transform') || '');
+      /* La boîte d'un élément dans le plan, entrées non comprises. */
+      const boite = (el) => { const b = el.getBBox(); let x = 0, y = 0; for (let e = el; e && e !== sc.g; e = e.parentNode) { const m = !e.dataset?.fx && deplace(e); if (m) { x += +m[1]; y += +m[2]; } } return { x: x + b.x, y: y + b.y, w: b.width, h: b.height }; };
+      const avant = liens.map(boite), haut = Math.min(...avant.map((b) => b.y)), bas = Math.max(...avant.map((b) => b.y + b.h)), nb = liens.length;
+      /* Ce que le film posait à côté de chacune de ses cartes, sur sa rangée (cadre de mise en valeur, voyant, place vide), ne tombe plus juste : il part. */
+      for (const g of sc.g.querySelectorAll('[data-fx]')) { if (!g.isConnected || g.closest('a') || g.querySelector('a')) continue; const b = boite(g), m = b.y + b.h / 2; if (b.h && m > haut - 10 && avant.some((c) => Math.abs(m - c.y - c.h / 2) < 26)) g.remove(); }
+      /* Une carte seule, et celles du téléphone, sont en rangée (image à gauche) ; sur grand écran, trois colonnes. */
+      const rangee = tel || nb === 1, ecart = tel ? 14 : 20, cw = tel ? 448 : nb === 1 ? 640 : Math.min(272, (W - 60 - (nb - 1) * ecart) / nb);
+      const ch = tel ? Math.max(112, Math.min(128, (bas - haut - (nb - 1) * ecart) / nb)) : nb === 1 ? 164 : Math.round((cw - 14) / 1.6) + 110;
+      const total = rangee ? nb * ch + (nb - 1) * ecart : ch, milieu = (haut + bas) / 2;
+      const y0 = tel ? Math.max(164, Math.min(milieu - total / 2, H - 150 - total)) : nb === 1 ? milieu - ch / 2 : Math.max(140, Math.min(milieu - ch / 2, 148));
+      const mesure = document.createElementNS(SVG, 'text'); mesure.setAttribute('font-weight', '800'); sc.g.append(mesure);
+      const coupe = (txt, s, large) => { mesure.setAttribute('font-size', s); const l = ['']; for (const mot of txt.split(' ')) { const essai = l.at(-1) ? `${l.at(-1)} ${mot}` : mot; mesure.textContent = essai; if (l.at(-1) && mesure.getComputedTextLength() > large) l.push(mot); else l[l.length - 1] = essai; } return l; };
+      liens.forEach((a, i) => {
+        const x = bloc.items.find((q) => `#/m/${q.vers}` === a.getAttribute('href')); if (!x) return;
+        const c = AFFICHE.couleurs(x.vers), id = `f-carte-${sc.c.i}-${i}`, o = clair(c.o);
+        const iw = rangee ? Math.round((ch - 14) * 1.6) : cw - 14, ih = rangee ? ch - 14 : Math.round(iw / 1.6);
+        const tx = rangee ? iw + 22 : cw / 2, large = rangee ? cw - iw - 34 : cw - 22;
+        let s = nb === 1 && !tel ? 27 : tel ? 22 : 21, titre = coupe(x.titre, s, large); while (titre.length > 3 && s > 15) titre = coupe(x.titre, --s, large);
+        const quoi = coupe(x.quoi || '', 14, large).slice(0, rangee ? 2 : 1), pas = s * 1.16, bloch = quoi.length * 17 + 6 + titre.length * pas;
+        const ty = rangee ? (ch - bloch) / 2 : ih + 7 + (ch - ih - 7 - bloch) / 2, ancre = rangee ? 'start' : 'middle';
+        const lignes = (l, y, h, taille, f, g) => l.map((t, j) => `<text x="${n(tx)}" y="${n(y + j * h + taille * 0.86)}" text-anchor="${ancre}" font-size="${taille}" font-weight="${g}" fill="${f}">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`).join('');
+        const dedans = `<defs><linearGradient id="${id}-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.m}"/><stop offset="1" stop-color="${c.h}"/></linearGradient><clipPath id="${id}-c"><rect x="7" y="7" width="${iw}" height="${ih}" rx="11"/></clipPath></defs>`
+          + R(4, 8, cw, ch, '#07030f', 'rx="17" opacity=".5"') + R(0, 0, cw, ch, `url(#${id}-f)`, 'rx="17"')
+          + `<image href="${AFFICHE.url(x.vers)}" x="7" y="7" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-c)"/>`
+          + R(7, 7, iw, ih, 'none', `rx="11" stroke="${c.o}" stroke-width="1.5" opacity=".7"`) + R(0, 0, cw, ch, 'none', `rx="17" stroke="${o}" stroke-width="3.5"`)
+          + lignes(quoi, ty, 17, 14, o, 700) + lignes(titre, ty + quoi.length * 17 + 6, pas, s, '#fffaf0', 800);
+        /* La carte se centre là où le film entre la sienne : son entrée se fait sur place. */
+        const cx = rangee ? W / 2 : W / 2 + (i - (nb - 1) / 2) * (cw + ecart), cy = rangee ? y0 + i * (ch + ecart) + ch / 2 : y0 + ch / 2;
+        let porte = a.parentNode; while (porte !== sc.g && (porte.dataset?.fx || !deplace(porte))) porte = porte.parentNode;
+        const seule = porte !== sc.g && porte.querySelectorAll('a').length === 1, b = boite(a);
+        let ox = cx, oy = cy;
+        if (seule) { const m = deplace(porte); porte.setAttribute('transform', `translate(${n(+m[1] + cx - (b.x + b.w / 2))} ${n(+m[2] + cy - (b.y + b.h / 2))})`); const k = a.getBBox(); ox = k.x + k.width / 2; oy = k.y + k.height / 2; }
+        else { const k = a.getBBox(); ox = k.x + k.width / 2 + cx - b.x - b.w / 2; oy = k.y + k.height / 2 + cy - b.y - b.h / 2; }
+        a.innerHTML = `<g transform="translate(${n(ox - cw / 2)} ${n(oy - ch / 2)})">${dedans}</g>`;
+        /* La carte passe devant les accessoires du film, qui gardent leur place. */
+        let tete = a; while (tete.parentNode !== sc.g) tete = tete.parentNode;
+        if (tete.querySelectorAll('a').length <= 1) sc.g.append(tete);
+      });
+      mesure.remove();
+    }
     /* Un plan ne s'ouvre pas sur un écran vide : si tout y attend son mot, la première image entre dès l'ouverture. */
     function ouvreSur(sc) {
       const debut = sc.c.t0 + 0.25, R = svg.getBoundingClientRect(), e = R.width / W || 1, L = [];
@@ -1861,7 +1980,7 @@ globalThis.FILM = (() => {
     }
     function joue(sc, t) {
       if (sc.neuve) {
-        Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g);
+        cartes(sc); Object.assign(sc, lus(sc.g), { $: outils(sc.g), neuve: false }); ajuste(sc.g);
         /* Les pièces que le plan déplace lui-même sont d'abord mises à leur place de l'ouverture. */
         try { sc.s.tick?.(sc.c.t0 + 0.25, sc.$, sc.c); } catch { /* signalé plus bas */ }
         ouvreSur(sc);
