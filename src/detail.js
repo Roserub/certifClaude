@@ -5,9 +5,18 @@ globalThis.DETAIL = (() => {
   function monte(id, V, { mod, couleurs }) {
     const { h, m, s, o } = couleurs; for (const [k, v] of Object.entries({ h, m, s, o })) mod.style.setProperty(`--sl-${k}`, v);
     mod.classList.add('salle');
-    const zone = mod.querySelector(':scope > .lecon') || mod.querySelector(':scope > .cours'); if (!zone || zone.hidden) return;
-    const fond = document.createElement('div'); fond.className = 'salle-fond'; fond.setAttribute('aria-hidden', 'true');
-    const salle = FILM.salle(id, V, ...TAILLE[innerWidth < 700 ? 'portrait' : 'paysage']); if (salle) { fond.append(salle); zone.prepend(fond); }
+    /* La salle derrière le Détail et derrière les cartes. Chacune a ses dégradés : un volet caché emporte les siens. */
+    const zones = [mod.querySelector(':scope > .lecon') || mod.querySelector(':scope > .cours'), mod.querySelector(':scope > .retourne')];
+    zones.forEach((zone, i) => { if (!zone) return; const salle = FILM.salle(id, V, ...TAILLE[innerWidth < 700 ? 'portrait' : 'paysage'], `s${i}`); if (!salle) return;
+      const fond = document.createElement('div'); fond.className = 'salle-fond'; fond.setAttribute('aria-hidden', 'true'); fond.append(salle); zone.prepend(fond); });
+    for (const x of mod.querySelectorAll('.cours section')) papier(x);
+  }
+  /* Le texte qui se suit se pose sur un même papier : sur le décor, il se lisait mal. */
+  function papier(bloc) {
+    let feuille = null;
+    for (const x of [...bloc.children].flatMap((c) => (c.matches('.ct') ? [] : [c]))) {
+      if (x.matches('p:not(.etape),ul,ol,h3,h4')) { if (!feuille) { feuille = document.createElement('div'); feuille.className = 'sch-papier'; x.before(feuille); } feuille.append(x); } else feuille = null;
+    }
   }
 
   /* ---------- Les schémas redessinés ---------- */
@@ -31,9 +40,11 @@ globalThis.DETAIL = (() => {
     maj(V.cas[+(boutons.find((b) => b.getAttribute('aria-pressed') === 'true') || boutons[0]).dataset.k]);
   }
   /* « S » : { defs, voir: { partie: fn }, dg: { partie: { flow, stack } }, scene }. « portes » : content/textes. */
-  function habille(S, { id, cours, portes }) {
+  function habille(S, { id, cours, cartes, portes }) {
     if (!S) return;
     if (!document.getElementById(`sch-defs-${id}`)) document.body.append(noeud(`<div id="sch-defs-${id}" class="sch-defs" aria-hidden="true"><svg width="0" height="0"><defs>${S.defs.replace(/(\sid=")([^"]+)"/g, '$1$2-d"').replace(/url\(#([^)]+)\)/g, 'url(#$1-d)')}</defs></svg></div>`));
+    /* Les cartes à retourner prennent les objets du film à la place des enseignes. */
+    if (S.cartes) cartes.querySelectorAll('.flip .f1').forEach((f, k) => { const n = S.cartes[k] && f.querySelector('svg'); if (n) n.replaceWith(noeud(S.cartes[k])); });
     for (const sec of cours.querySelectorAll('section')) {
       const titre = sec.querySelector('h2[id]'); if (!titre) continue; const k = titre.id.split('--')[1];
       const v = sec.querySelector('.voir'); if (v && S.voir?.[k]) voir(v, portes[k].voir, S.voir[k]);

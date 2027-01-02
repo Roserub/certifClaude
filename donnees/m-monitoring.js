@@ -651,9 +651,20 @@ CC.donne("m-monitoring",{"html":"<section class=\"s-minute\"><h2 id=\"monitoring
     return `<div class="sch sch-liste"><p class="sch-alerte">${dessin('-56 -96 112 100', phare(true, 1))}<b>${b[0].t}</b></p><ol><li>${question(b[1], 1)}${boite(b[2], 'vert', 'oui')}</li><li>${question(b[3], 2)}${boite(b[4], 'vert', 'oui')}</li><li>${question(b[5], 3)}${boite(b[6], 'rouge', 'oui')}${boite(b[7], 'ambre', 'non')}</li></ol></div>`;
   };
 
+  /* ---------- Les cartes à retourner : un objet de la vigie par question ---------- */
+  const carte = (html) => dessin('-46 -46 92 92', C(0, 0, 44, U('laiton'), ct(3.5)) + C(0, 0, 37, U('phos'), ct(3)) + html);
+  const CARTES = [
+    carte(K(0, 2, 0.46, O.panneau(100, 64)) + L('M-14 2l10 10 18-22', VERT, 6)),
+    carte(many(3, (i) => R(-22 + i * 5, -22 + i * 16, 44 - i * 10, 13, ['#5d6db0', '#7f8cc0', '#dfe6ff'][i], `rx="3" ${ct(2.5)}`))),
+    carte(K(0, 22, 0.55, phare(true, 1))),
+    carte(trafic),
+    carte(C(-4, -4, 17, '#bfe8ff', `fill-opacity=".3" stroke="${AM}" stroke-width="5"`) + L('M9 9l15 15', AM, 8)),
+  ];
+
   (globalThis.SCHEMAS ??= {}).monitoring = {
     defs: O.defs,
     scene,
+    cartes: CARTES,
     voir: {
       'pourquoi-tes-tableaux-de-bord-restent-verts': voyants([octogone, horloge, boucle, bouee]),
       'choisir-ses-sli': jauges(['vert', 'vert']),

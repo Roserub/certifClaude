@@ -287,12 +287,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .jauges{margin-top:1rem;display:grid;gap:.55rem}.jauges>div{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) minmax(4.5rem,auto);gap:.6rem;align-items:center;font-size:var(--t2)}.jauges i{height:14px;border-radius:7px;background:#0a0618;overflow:hidden}.jauges u{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#8d6bff,#ff6fb0,#ffb26b);transition:width .35s}.jauges b{font-variant-numeric:tabular-nums;text-align:right}
 .voir .dit-v{margin-top:.9rem;min-height:3em;font-size:var(--t3)}.voir .note-v{margin-top:.5rem;font-size:var(--t1);color:var(--ink-2)}
 .cours .porte.apres{margin-top:2rem;box-shadow:inset 0 0 0 2px var(--lampe)}
-.voir .ecoute{margin-top:.6rem}
 .voir .retenir{margin:.8rem 0 0;padding-left:1.1rem;line-height:1.45}.voir .retenir li{margin:.3rem 0}.voir .retenir li::marker{color:var(--lampe)}
 .cours.suivi section{margin-top:0;padding-top:1.2rem}.cours.suivi section+section{border-top:1px solid var(--line)}.etape{margin:0 0 .2rem;font-weight:700;color:var(--lampe)}.cours.suivi section h2{margin:0 0 .6rem}.lien{margin:0 0 .9rem;font-size:var(--t3)}.cours.suivi>.row{display:none}.cours.suivi .fold{margin-bottom:1.4rem;font-size:var(--t2);opacity:.78}
 @media print{.voir{display:none!important}}
 /* Une leçon se lit partie par partie, au menu numéroté. Sur téléphone, trois volets en plus sous la vidéo. */
-.mod>[hidden],.lecon [hidden],.aux-cartes[hidden]{display:none!important}
+.mod>[hidden],.lecon [hidden]{display:none!important}
 /* La page réserve déjà la barre du haut (scroll-padding) : on n'ajoute ici que ce qui vient en plus. */
 .lecon{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px + 1.4rem - 16px)}
 .menu{margin-bottom:1.4rem}.menu>div{display:flex;flex-wrap:wrap;gap:.3rem}.menu>p{display:none}
@@ -317,7 +316,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .cours>.page{max-width:none}
   .duo{display:grid;grid-template-columns:minmax(0,1fr) min(36rem,43%);gap:0 2.6rem;align-items:start}.duo>.cv>*:first-child{margin-top:0}.duo>.cv>.voir{padding:1.5rem 1.7rem}.duo>.cv .voyants svg{max-width:6.5rem}.duo>.cv .voyants b{font-size:var(--t2)}.duo>.pied{grid-column:1/-1}
   .cours section:not(.duo)>:not(.pied){max-width:38rem;margin-left:auto;margin-right:auto}
-  .voir-t{margin:0 0 1.2rem}.voir-t .retenir{margin:0;padding-left:1.1rem;line-height:1.5}.voir-t .retenir li{margin:.45rem 0}.voir-t .retenir li::marker{color:var(--lampe)}.voir-t .note-v{margin:.8rem 0 0;font-size:var(--t2);color:var(--ink-2)}.voir-t .ecoute{margin-top:.8rem}
+  .voir-t{margin:0 0 1.2rem}.voir-t .retenir{margin:0;padding-left:1.1rem;line-height:1.5}.voir-t .retenir li{margin:.45rem 0}.voir-t .retenir li::marker{color:var(--lampe)}.voir-t .note-v{margin:.8rem 0 0;font-size:var(--t2);color:var(--ink-2)}
   .pied{justify-content:flex-end}.pied .btn{flex:0 1 auto}
 }
 /* Les quartiers : les enseignes des bâtiments de la ville, toujours en couleur ; elles brillent quand une fenêtre est allumée. */

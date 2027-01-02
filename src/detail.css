@@ -2,10 +2,31 @@
    le haut, le mur, le sol et le filet de la salle. */
 .mod.salle{--sl-or:#ffd27a;--sl-nuit:color-mix(in srgb,var(--sl-m) 24%,#0e081f);--sl-carte:color-mix(in srgb,var(--sl-m) 42%,#130a28);--sl-filet:color-mix(in srgb,var(--sl-o) 72%,transparent);--sl-filet2:color-mix(in srgb,var(--sl-o) 34%,transparent)}
 .salle>.lecon,.salle>.cours{position:relative;isolation:isolate}
-.salle-fond{position:absolute;z-index:-1;top:-1.4rem;left:calc(50% - 50vw);width:100vw;height:min(94vh,780px);pointer-events:none;opacity:.46;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 46%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 46%,transparent)}
-.salle-fond svg{display:block;width:100%;height:100%}
-.salle .lecon .lien,.salle .lecon .ct,.salle .lecon .intro{text-shadow:0 1px 3px rgb(9 4 20/.9)}
-@media(max-width:700px){.salle-fond{opacity:.36}}
+.salle>.retourne{position:relative;isolation:isolate}
+/* La salle suit la lecture : elle tient tout le Détail, le dessin reste à l'écran pendant qu'on descend. */
+.salle-fond{position:absolute;z-index:-1;top:-1.4rem;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(transparent,#000 5rem,#000 calc(100% - 7rem),transparent);mask-image:linear-gradient(transparent,#000 5rem,#000 calc(100% - 7rem),transparent)}
+.salle-fond svg{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;max-height:100%}
+@media(max-width:700px){.salle-fond{opacity:.42}}
+
+/* Le texte ne se lit jamais sur le dessin : il a son papier. */
+.salle{--sl-papier:color-mix(in srgb,var(--sl-m) 13%,#0e0a1c)}
+.salle .sch-papier,.salle .lecon .duo>.ct,.salle .lecon figcaption,.salle .animee>.intro,.salle .sc-tete,.salle .legende p{background:var(--sl-papier);border-radius:16px}
+.salle .sch-papier{margin:.6rem 0;padding:.85rem 1rem}.salle .sch-papier>:first-child{margin-top:0}.salle .sch-papier>:last-child{margin-bottom:0}.salle .sch-papier:not(:has(>:not([hidden]))){display:none}
+.salle .lecon .duo>.ct{padding:1.2rem 1.4rem;align-self:start}
+.salle .lecon figcaption{margin-top:.5rem;padding:.7rem .9rem}.salle .animee>.intro,.salle .sc-tete,.salle .legende p{padding:.7rem .9rem}
+.salle .animee>.sc-t{text-shadow:0 2px 8px #05020d,0 0 3px #05020d}
+
+/* Les pièges d'examen : un carton par piège, bordé de rouge. */
+.salle .s-traps .sch-papier{padding:0;background:none}.salle .s-traps ul{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
+.salle .s-traps li{margin:0;padding:.85rem 1rem .85rem 1.1rem;border-left:6px solid #ff6f88;border-radius:6px 16px 16px 6px;background:var(--sl-papier);color:var(--ink);line-height:1.55}.salle .s-traps li strong{color:var(--sl-or)}
+
+/* Les cartes à retourner : les plaques du film devant, la feuille claire au dos. */
+.salle .retourne h2{display:table;max-width:100%;margin-inline:auto;padding:.6rem 1.4rem;border:3px solid var(--sl-or);border-radius:16px;background:linear-gradient(color-mix(in srgb,var(--sl-m) 45%,#1a0d30),#150a28);box-shadow:inset 0 0 0 3px #150a28,0 10px 26px rgb(0 0 0/.4);color:var(--sl-or);text-align:center;text-wrap:balance}
+.salle .flip .f1{position:relative;background:linear-gradient(var(--sl-carte),var(--sl-nuit));border:3px solid var(--sl-filet);box-shadow:inset 0 0 0 3px #150a28,inset 0 0 0 4px var(--sl-filet2),0 14px 30px rgb(0 0 0/.35)}
+.salle .flip .f1::after{content:"";position:absolute;top:.7rem;right:.7rem;width:.75rem;height:.75rem;border-radius:50%;background:#2a3563;box-shadow:0 0 0 2px #05020d}.salle .flip.vu .f1{border-color:var(--sl-or)}.salle .flip.vu .f1::after{background:#5dffad;box-shadow:0 0 0 2px #05020d,0 0 10px 2px #5dffad}
+.salle .flip .f1 .neon{box-sizing:border-box;padding:.65rem;border:3px solid var(--sl-or);border-radius:50%;background:var(--sl-nuit)}.salle .flip .f1 .sch-d{width:6.2rem;height:6.2rem}
+@media(max-width:640px){.salle .flip .f1 .sch-d{flex:none;width:3.8rem;height:3.8rem;margin:0}}
+.salle .flip .f2{background:linear-gradient(#f7f8ff,#dfe4fa);color:#1a0b2e;border:4px solid var(--sl-or)}
 
 /* Le menu des parties : des plaques, comme les titres du film. Sur PC, il laisse deviner la salle d'un bord à l'autre. */
 .salle .menu button{background:var(--sl-nuit);border-color:var(--sl-filet2)}.salle .menu button.vu{color:var(--sl-or)}.salle .menu button:hover{border-color:var(--sl-or)}.salle .menu button[aria-current]{background:var(--sl-or);border-color:var(--sl-or);color:#2b1040}.salle .menu>p{color:var(--ink)}

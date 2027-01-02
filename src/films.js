@@ -111,7 +111,7 @@ globalThis.FILM = (() => {
 
   /* La salle d'un film : son fond et les murs d'un plan, sans rien de ce qui entre en scène. Le « Détail » d'une leçon la reprend (detail.js).
      Ses dégradés sont renommés : la vidéo de la même page porte les mêmes noms. */
-  function salle(id, V, W, H) {
+  function salle(id, V, W, H, suffixe = 's') {
     arrivees(); const Fm = films[id]; if (!Fm) return null;
     const tel = W < H, i = Math.min(1, V.plans.length - 1), p = V.plans[i], nu = (t) => t.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'");
     const c = { i, k: p.k || {}, blocs: p.blocs, titre: p.titre, t0: p.t, t1: V.plans[i + 1]?.t ?? V.duree, W, H, tel, duree: V.duree, V };
@@ -119,7 +119,7 @@ globalThis.FILM = (() => {
     try { html += Fm.fond ? `<g>${Fm.fond({ W, H, tel, duree: V.duree, V }).html}</g>` : ''; html += `<g>${Object.entries(Fm.plans).find(([t]) => nu(t) === nu(p.titre))?.[1](c).html || ''}</g>`; } catch (e) { console.error(id, e); }
     const svg = document.createElementNS(SVG, 'svg');
     for (const [a, v] of [['viewBox', `0 0 ${W} ${H}`], ['preserveAspectRatio', 'xMidYMax slice'], ['class', `f-salle f-${id}`], ['aria-hidden', 'true']]) svg.setAttribute(a, v);
-    svg.innerHTML = `<defs>${Fm.defs || ''}</defs>${html}`.replace(/(\sid=")([^"]+)"/g, '$1$2-s"').replace(/url\(#([^)]+)\)/g, 'url(#$1-s)');
+    svg.innerHTML = `<defs>${Fm.defs || ''}</defs>${html}`.replace(/(\sid=")([^"]+)"/g, `$1$2-${suffixe}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${suffixe})`);
     svg.querySelectorAll('[data-fx],[data-id],text,.f-qui,a').forEach((x) => x.remove());
     return svg;
   }

@@ -304,7 +304,7 @@ const QHOTEL = { id: PALACE + '-1', type: 'single', level: 1, obj: [], src: PALA
 const lieux = (l) => [PALACE, ...l], etape = () => (S.hotel ? next() : PALACE);
 const lien = (m) => (m === PALACE ? '#/' + PALACE : '#/m/' + m), titre = (m) => (m === PALACE ? 'Raclette Palace' : D.mods[m].t);
 /* Les réglages du lecteur, les mêmes d'une vidéo à l'autre. */
-const reglages = () => ({ mur: SCENE.mur, vitesse: S.vitesse, choisit: (v) => { S.vitesse = v; save(); }, volume: S.volume ?? 1, choisitVol: (v) => { S.volume = v; save(); }, sousTitres: !!S.sousTitres, choisitST: (v) => { S.sousTitres = v; save(); }, lance: () => { tais(); sfx('quiz-leave'); } });
+const reglages = () => ({ mur: SCENE.mur, vitesse: S.vitesse, choisit: (v) => { S.vitesse = v; save(); }, volume: S.volume ?? 1, choisitVol: (v) => { S.volume = v; save(); }, sousTitres: !!S.sousTitres, choisitST: (v) => { S.sousTitres = v; save(); }, lance: () => sfx('quiz-leave') });
 /* La fin de chaque leçon : toujours le retour au menu, la ville, jamais un autre bâtiment. */
 const AU_MENU = '<a class="btn pri" href="#/">Retour au menu</a>';
 function palace() {
@@ -528,8 +528,7 @@ function moduleView(id, anchor) {
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
     <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" role="group" aria-label="Les questions, une par fenêtre">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(LECONS_BAT[id] && { ...BATIMENTS.taille(LECONS_BAT[id]), url: '' })}</div><div id="deck"></div></section>
-    <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row aux-cartes"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
-    ${plusLoin(id)}
+    <div class="page" style="margin-top:0">${plusLoin(id)}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <p class="row au-menu">${AU_MENU}</p>${FOOT}</div></div>`));
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
@@ -545,7 +544,7 @@ function moduleView(id, anchor) {
   /* La leçon continue en parties numérotées, chacune repliée sous son titre : on les ouvre sur place, l'une après l'autre. */
   const paint = () => { heads.forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); const apres = S.mode !== 'txt' && open && rooms[k - 1] === open; b.classList.toggle('apres', !!apres); $('.ou', b).textContent = `${apres ? 'Ensuite · ' : ''}Partie ${k + 1} sur ${rooms.length}${v ? ', lue' : ''}`; }); const lues = rooms.filter((x) => seen()[key(x)]).length; $('#avance').textContent = `La même notion, en ${rooms.length} parties. ${lues ? `${lues} lue${lues > 1 ? 's' : ''} sur ${rooms.length}.` : 'Ouvre la première.'}`; $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
   let montrePartie = null;
-  const enter = (x, go, discret) => { tais(); if (x && go) ouvre?.('detail'); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
+  const enter = (x, go, discret) => { if (x && go) ouvre?.('detail'); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
   const suivi = rooms.some((x) => (F.portes || {})[key(x)]?.voir);
   if (suivi) parcours();
   else rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
@@ -568,12 +567,12 @@ function moduleView(id, anchor) {
       const v = $('.voir', x), vus = $$(':scope > .dg:not(.more), :scope > .lab', x); if (!v && !vus.length) continue;
       const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
       d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
-      if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v, :scope > .ecoute', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
+      if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
       g.append(...vus); x.append(g, d); x.classList.add('duo');
     }
     const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
     const serre = (d, l) => { const pc = $('svg:not(.tel)', d); return !!pc && l - 32 < pc.viewBox.baseVal.width * 0.92; };
-    const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
+    const va = (k, haut) => { vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
       /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, passe en pleine largeur, le texte dessous. */
       if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth))) x.classList.add('large');
       /* Dans la colonne du texte, il prend son dessin étroit, celui du téléphone. */
@@ -593,8 +592,8 @@ function moduleView(id, anchor) {
   if (decorDe(id)) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
     suites: [[() => (lights(id).every(Boolean) ? 'Voir le bâtiment allumé' : 'Allume le bâtiment'), () => vers('questions')], ...(m.v ? [] : [['Explications', () => vers('detail')], ['Flashcards', () => vers('cartes')]])] }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
-  if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
-  if (enSalle && !m.v) { DETAIL.monte(id, V, { mod: $('.mod', main), couleurs: m.c }); DETAIL.habille(habit, { id, cours: $('.cours', main), portes: F.portes }); }
+  if (film) document.addEventListener('cc:sfx', laisse);
+  if (enSalle && !m.v) { DETAIL.monte(id, V, { mod: $('.mod', main), couleurs: m.c }); DETAIL.habille(habit, { id, cours: $('.cours', main), cartes: $('#flips'), portes: F.portes }); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   /* Le toit de la façade est bien plus bas que l'écran d'arrivée : il se peint une fois la page affichée, sauf si l'on arrive droit sur les questions. */
@@ -618,12 +617,12 @@ function volets() {
   const mod = $('.mod', main), V = {
     questions: ['Questions', $$(':scope > .coupure, :scope > .jeu', mod)],
     detail: ['Détail', $$(':scope > .lecon, :scope > .animee, :scope > .cours', mod)],
-    cartes: ['Cartes', $$(':scope > .retourne, .aux-cartes', mod)] };
+    cartes: ['Cartes', $$(':scope > .retourne', mod)] };
   const repere = h('<div class="volets-haut"></div>').firstElementChild, barre = h(`<nav class="volets" aria-label="Volets de la leçon">${Object.entries(V).map(([k, [nom]]) => `<button type="button" data-v="${k}" data-sfx="suite">${nom}</button>`).join('')}</nav>`).firstElementChild;
   mod.classList.add('a-volets'); V.detail[1][0].before(repere, barre);
   const montre = (v) => { for (const [k, [, l]] of Object.entries(V)) l.forEach((x) => { x.hidden = k !== v; }); $$('button', barre).forEach((b) => b.toggleAttribute('aria-current', b.dataset.v === v)); };
   /* Le volet choisi vient sous la barre, qui reste en haut de l'écran. */
-  const ouvre = (v) => { tais(); montre(v); glisse(repere); };
+  const ouvre = (v) => { montre(v); glisse(repere); };
   $$('button', barre).forEach((b) => { b.onclick = () => ouvre(b.dataset.v); });
   montre('questions');
   return ouvre;
@@ -693,23 +692,10 @@ async function surprise(what) {
 $('#jeu-x').onclick = () => JD.close(); JD.addEventListener('click', (ev) => { if (ev.target === JD || ev.target.closest('a')) JD.close(); }); JD.addEventListener('close', () => { arrete(); sfx('quiz-leave'); accueil?.(); });
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-jeu]'); if (b) surprise(b.dataset.jeu); });
 
-/* Écouter la version courte avec la voix française de l'appareil : rien à télécharger. Le bouton reste caché sans voix française. */
-let LIT = null;
-const tais = () => { if (!LIT) return; LIT.textContent = 'Écouter'; LIT = null; speechSynthesis.cancel(); };
-function ecoute(b, phrases) {
-  if (!window.speechSynthesis) return;
-  const voix = () => { const v = speechSynthesis.getVoices().filter((x) => /^fr/i.test(x.lang)); return v.find((x) => x.lang.replace('_', '-') === 'fr-FR' && x.localService) || v.find((x) => x.localService) || v[0]; };
-  const montre = () => { b.hidden = !voix(); }; montre(); speechSynthesis.addEventListener('voiceschanged', montre);
-  b.onclick = () => { if (LIT === b) return tais(); tais(); LIT = b; b.textContent = 'Arrêter';
-    phrases.forEach((t, k) => { const u = new SpeechSynthesisUtterance(t.replace(/_/g, ' ').replace(/[«»]/g, '')); u.voice = voix(); u.lang = 'fr-FR'; u.rate = 1.05; if (k === phrases.length - 1) u.onend = () => { if (LIT === b) tais(); }; speechSynthesis.speak(u); }); };
-}
-document.addEventListener('cc:sfx', (ev) => { if (ev.detail.name.startsWith('quiz')) tais(); });
-addEventListener('hashchange', tais);
 
 /* Une notion à toucher : des cas en boutons ; des enseignes et des jauges répondent, avec une phrase. Décrit dans content/textes (« voir »). */
 function voir(V) {
-  const el = h(`<div class="voir"><p class="vq">${e(V.q)}</p><div class="cas">${V.cas.map((c, k) => `<button aria-pressed="false" data-k="${k}" data-sfx="suite">${e(c.b)}</button>`).join('')}</div>${V.signes ? `<div class="voyants">${V.signes.map(([nom, g]) => `<span class="v">${signe(g, { off: 1 })}<b>${e(nom)}</b><small></small></span>`).join('')}</div>` : ''}${V.jauges ? `<div class="jauges">${V.jauges.map((n) => `<div><span>${e(n)}</span><i><u></u></i><b></b></div>`).join('')}</div>` : ''}<p class="dit-v" aria-live="polite"></p>${V.retenir ? `<ul class="retenir">${V.retenir.map((x) => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${V.note ? `<p class="note-v">${e(V.note)}</p>` : ''}<button class="btn sm ecoute" hidden>Écouter</button></div>`).firstElementChild;
-  ecoute($('.ecoute', el), [V.q, ...V.cas.map((c) => `${c.b}. ${c.s}`), ...(V.retenir || [])]);
+  const el = h(`<div class="voir"><p class="vq">${e(V.q)}</p><div class="cas">${V.cas.map((c, k) => `<button aria-pressed="false" data-k="${k}" data-sfx="suite">${e(c.b)}</button>`).join('')}</div>${V.signes ? `<div class="voyants">${V.signes.map(([nom, g]) => `<span class="v">${signe(g, { off: 1 })}<b>${e(nom)}</b><small></small></span>`).join('')}</div>` : ''}${V.jauges ? `<div class="jauges">${V.jauges.map((n) => `<div><span>${e(n)}</span><i><u></u></i><b></b></div>`).join('')}</div>` : ''}<p class="dit-v" aria-live="polite"></p>${V.retenir ? `<ul class="retenir">${V.retenir.map((x) => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${V.note ? `<p class="note-v">${e(V.note)}</p>` : ''}</div>`).firstElementChild;
   const voyants = $$('.v', el), jauges = $$('.jauges>div', el);
   $$('.cas button', el).forEach((b) => { b.onclick = () => { const c = V.cas[+b.dataset.k]; $$('.cas button', el).forEach((x) => x.setAttribute('aria-pressed', x === b));
     voyants.forEach((v, k) => { const non = (c.non || []).includes(k), oui = (c.oui || []).includes(k); $('svg', v).outerHTML = signe(V.signes[k][1], non ? { c: 'rouge' } : { off: oui ? 0 : 1 }); v.classList.toggle('on', oui); v.classList.toggle('non', non); $('small', v).textContent = non ? 'éliminé' : oui ? 'ici' : ''; });
