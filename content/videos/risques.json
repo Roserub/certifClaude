@@ -52,35 +52,37 @@
       "mot": "Le problème",
       "dit": [
         "Le Raclette Palace confie ses factures à un agent. Avant de le lancer, l'équipe note tout ce qui pourrait mal tourner. Huit idées.",
-        "Albert a peur des pirates. Léon a peur des erreurs. Virginie a peur de la facture.",
+        "[albert] J'ai peur des pirates.",
+        "[leon] J'ai peur des erreurs.",
+        "[virginie] Et moi, j'ai peur de la facture.",
         "Et ce mois-ci, ils n'ont le temps d'en traiter que deux.",
         "Alors, de quoi faut-il avoir peur en premier ?"
       ],
       "blocs": [
         {
           "t": "cartes",
-          "a": "albert a",
+          "a": "j ai",
           "items": [
             {
               "g": "intrus",
               "c": "rose",
               "titre": "Albert",
               "txt": "Les pirates",
-              "a": "albert a"
+              "a": "j ai"
             },
             {
               "g": "croix",
               "c": "violet",
               "titre": "Léon",
               "txt": "Les erreurs",
-              "a": "leon a"
+              "a": "peur des erreurs"
             },
             {
               "g": "piece",
               "c": "jaune",
               "titre": "Virginie",
               "txt": "La facture",
-              "a": "virginie a"
+              "a": "Et moi"
             }
           ]
         },
@@ -89,7 +91,7 @@
           "txt": "Huit peurs",
           "c": "jaune",
           "a": "",
-          "fin": "albert a"
+          "fin": "j ai"
         },
         {
           "t": "gros",
@@ -344,7 +346,7 @@
       "titre": "Le gardien qui dort",
       "mot": "Fatigue de validation",
       "dit": [
-        "Mais une comptable relit chaque paiement, dit Virginie. On est tranquilles.",
+        "[virginie] Mais une comptable relit chaque paiement. On est tranquilles.",
         "Elle en voit cinq cents par jour. Au début, elle lit. Au bout d'un mois, elle clique. Quatre-vingt-dix-neuf pour cent d'accords.",
         "Est-ce que tout est juste, ou est-ce que personne ne lit ? Le chiffre ne le dit pas.",
         "Un gardien qui dort n'est pas une protection. C'est un risque de plus, à écrire dans le cahier. Pour le savoir, glisse une fausse facture de temps en temps, et regarde si elle l'attrape."
@@ -560,7 +562,8 @@
       ],
       "dit": [
         "Et si le fournisseur du modèle tombe en panne ? Tout s'arrête le même jour.",
-        "Albert propose un deuxième magasin. Attention : deux enseignes peuvent avoir le même entrepôt. Vérifie qui est derrière.",
+        "[albert] On n'a qu'à prendre un deuxième magasin !",
+        "Attention : deux enseignes peuvent avoir le même entrepôt. Vérifie qui est derrière.",
         "Un plan de secours jamais essayé, c'est un extincteur vide. Fais l'exercice.",
         "Et parfois, le plus simple suffit : les factures attendent dans une file, et on en saisit quelques-unes à la main. Virginie peut aussi accepter deux heures d'arrêt. À condition de l'écrire."
       ],
@@ -660,7 +663,8 @@
       "titre": "Qui a la clé ?",
       "mot": "Exposition",
       "dit": [
-        "Ça arrive souvent ? Mais l'agent n'est même pas lancé, dit Léon. On n'en sait rien.",
+        "Ça arrive souvent ?",
+        "[leon] L'agent n'est même pas lancé. On n'en sait rien.",
         "Demande plutôt : qui peut le provoquer ?",
         "Premier cas : n'importe quel visiteur, sans compte, peut essayer cent fois d'obtenir un faux remboursement. L'argent part, il ne revient pas. Vingt.",
         "Second cas : deux administrateurs peuvent effacer l'index de recherche. Ça fait plus peur en réunion. Mais ils sont deux, on les connaît, et une sauvegarde le remet en place. Trois.",

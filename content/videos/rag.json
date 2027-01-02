@@ -53,10 +53,11 @@
         "le-probleme-claude-ne-connait-pas-tes-documents"
       ],
       "dit": [
-        "Virginie, la directrice du Raclette Palace, dîne à Lyon avec un client. Elle demande à l'assistant : quel est le plafond pour un repas ?",
+        "Virginie, la directrice du Raclette Palace, dîne à Lyon avec un client. Elle interroge l'assistant.",
+        "[virginie] Quel est le plafond pour un repas ?",
         "Il répond : trente-cinq euros. Sûr de lui.",
         "Ce chiffre n'existe nulle part. Il l'a inventé.",
-        "Albert soupire : on n'a qu'à prendre un modèle plus puissant.",
+        "[albert] On n'a qu'à prendre un modèle plus puissant.",
         "Ça ne changera rien. Il manque une page. Alors, comment lui donner la bonne, parmi des milliers ?"
       ],
       "blocs": [
@@ -627,7 +628,7 @@
         "agentic-search"
       ],
       "dit": [
-        "Virginie demande : est-ce qu'on a le droit de signer avec ce fournisseur ?",
+        "[virginie] Est-ce qu'on a le droit de signer avec ce fournisseur ?",
         "Aucune fiche ne répond à ça. Claude cherche le contrat. Il y lit que les données sont stockées à l'étranger. Alors il cherche une autre page : nos règles sur les données.",
         "La deuxième recherche dépendait de la première. Là, il faut donner le livre à Claude, et le laisser tourner les pages. C'est l'agentic search.",
         "C'est plus lent, et moins prévisible. Donc on limite le nombre de recherches.",
@@ -734,7 +735,8 @@
       ],
       "dit": [
         "Dans le livre, il y a aussi les salaires. Un stagiaire pose une question, et la fiche des salaires sort dans les résultats.",
-        "Albert avait pourtant écrit à Claude : ne révèle pas les salaires. Mais la page est déjà sous ses yeux. Une question bien tournée, et ça sort.",
+        "[albert] J'ai pourtant écrit à Claude : ne révèle pas les salaires.",
+        "Mais la page est déjà sous ses yeux. Une question bien tournée, et ça sort.",
         "La règle : une page que tu n'as pas le droit de lire n'arrive jamais sur la table.",
         "Et on filtre pendant la recherche, pas après. Sinon, on trouve cinq fiches, on en retire quatre, et il ne reste presque rien."
       ],
@@ -744,18 +746,18 @@
           "txt": "La fiche des salaires",
           "c": "rose",
           "a": "",
-          "fin": "albert avait"
+          "fin": "j ai"
         },
         {
           "t": "cartes",
-          "a": "albert avait",
+          "a": "j ai",
           "items": [
             {
               "g": "texte",
               "c": "rose",
               "titre": "Une consigne",
               "txt": "La page est déjà là",
-              "a": "albert avait"
+              "a": "j ai"
             },
             {
               "g": "filtre",
@@ -973,6 +975,7 @@
       "mot": "Retenir",
       "dit": [
         "Virginie repose sa question une dernière fois. L'assistant répond : avec un client, soixante euros. Et il montre la page.",
+        "[virginie] Parfait. On prendra le dessert.",
         "Retiens la règle : avant de changer d'élève, vérifie les pages qu'on lui donne. Filtre les droits dans ton code. Et prévois de dire : non trouvé."
       ],
       "blocs": [

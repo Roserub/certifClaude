@@ -54,7 +54,7 @@
         "Une serveuse du Raclette Palace demande : j'ai droit à combien de jours de congé ?",
         "L'assistant répond vingt-cinq, avec un lien vers le règlement. Elle clique. La page dit bien vingt-cinq.",
         "Et c'est faux. Cette page a trois ans. Aujourd'hui, c'est vingt-sept.",
-        "Albert n'y comprend rien : il a pourtant montré sa source.",
+        "[albert] Je n'y comprends rien. Il a pourtant montré sa source !",
         "Alors, une réponse qui montre sa source peut quand même être fausse ?"
       ],
       "blocs": [
@@ -288,7 +288,8 @@
       ],
       "dit": [
         "Un bon journaliste sait aussi écrire : nous n'avons pas pu le confirmer.",
-        "Léon demande si on rembourse un repas avec un client. Une bonne réponse a trois morceaux.",
+        "[leon] On rembourse un repas avec un client, oui ou non ?",
+        "Une bonne réponse a trois morceaux.",
         "Ce que dit la source : vingt-cinq euros par repas. Ce qui manque : elle ne parle pas des clients. Et ce qu'on en conclut : je ne peux pas confirmer.",
         "Pour l'obtenir, écris à Claude qu'il a le droit de ne pas savoir. Et si deux sources se contredisent, qu'il le dise, au lieu d'en choisir une en silence."
       ],
@@ -336,7 +337,7 @@
         "les-signaux-de-confiance"
       ],
       "dit": [
-        "Albert a une idée : demander à Claude s'il est sûr de lui. Il répond : à quatre-vingt-quinze pour cent.",
+        "[albert] J'ai une idée. Je demande à Claude s'il est sûr de lui. Il répond : à quatre-vingt-quinze pour cent !",
         "Albert vérifie sur de vraies questions. Quand Claude dit quatre-vingt-quinze, il a raison soixante-dix fois sur cent.",
         "Un chiffre qui tient sa promesse, on dit qu'il est calibré. Celui-là ne l'est pas.",
         "Croise plutôt trois indices. Un document parle bien du sujet. La phrase suit le document. Et ton code retrouve le montant dans le texte cité."

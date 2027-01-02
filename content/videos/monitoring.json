@@ -52,7 +52,7 @@
       "dit": [
         "Un lundi, l'assistant du Raclette Palace cesse de recevoir les nouveaux tarifs. Personne ne le remarque.",
         "Il continue à répondre. Vite, poliment, sans erreur. Mais avec les anciens prix. Pendant onze jours.",
-        "Sur l'écran d'Albert, tout était vert. Disponible. Rapide. Pas cher.",
+        "[albert] Sur mon écran, tout était vert. Disponible. Rapide. Pas cher.",
         "Alors, comment voir une panne avant les clients, quand tout est vert ?"
       ],
       "blocs": [
@@ -72,7 +72,7 @@
               "c": "turq",
               "titre": "L'écran d'Albert",
               "txt": "Disponible, rapide, pas cher",
-              "a": "sur l"
+              "a": "sur mon"
             }
           ]
         },
@@ -196,7 +196,8 @@
       "titre": "Le moins cher coûte plus",
       "mot": "Coût par réussite",
       "dit": [
-        "Même le prix peut tromper. La version A coûte quatre centimes par demande. La version B, cinq. On prend A ?",
+        "Même le prix peut tromper. La version A coûte quatre centimes par demande. La version B, cinq.",
+        "[virginie] On prend A.",
         "A réussit sept fois sur dix. B, dix-neuf fois sur vingt. Et une demande ratée, tu l'as payée quand même.",
         "Donc divise par les réussites. A revient à presque six centimes. B, à un peu plus de cinq. B est la moins chère."
       ],
@@ -510,7 +511,9 @@
         "d-abord-verifier-le-melange"
       ],
       "dit": [
-        "La courbe baisse. De presque quatre-vingt-douze à quatre-vingt-huit. Albert veut tout annuler. Attends.",
+        "La courbe baisse. De presque quatre-vingt-douze à quatre-vingt-huit.",
+        "[albert] On annule tout !",
+        "Attends.",
         "Regarde qui a écrit cette semaine. D'habitude, une question sur dix est difficile. Cette semaine, deux sur dix.",
         "L'assistant réussit toujours aussi bien les faciles, et toujours aussi bien les difficiles. Il en a juste reçu plus de difficiles. C'est le mélange de trafic.",
         "L'inverse existe. Un petit pays s'effondre de moitié, et la moyenne bouge à peine. Donc regarde toujours groupe par groupe."
@@ -687,6 +690,7 @@
       ],
       "dit": [
         "Trois heures du matin. Un hôtel partenaire consomme dix fois plus que d'habitude. Panne, succès, ou vol ?",
+        "[leon] Vol. Je dis toujours vol.",
         "Compare-le à lui-même, à la même heure, la semaine d'avant. Et regarde les détails.",
         "Le même appel raté, des centaines de fois ? Un programme tourne en rond. Ralentis-le.",
         "Mêmes horaires, mêmes outils, juste plus de monde ? C'est la raclette party. Laisse-lui son plafond, et appelle-le.",

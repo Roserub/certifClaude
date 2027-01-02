@@ -53,8 +53,10 @@
       "mot": "Le problème",
       "dit": [
         "Au Raclette Palace, Léon est au téléphone avec un client. L'assistant doit lui souffler la réponse. Une seconde, deux secondes, trois. Le client dit : allô ?",
-        "Le même jour, Virginie attend son rapport du mois. Quatre minutes. Elle trouve ça long, elle aussi.",
-        "Albert promet : je vais activer le cache. Pour les deux. Un seul des deux ira mieux.",
+        "Le même jour, Virginie attend son rapport du mois.",
+        "[virginie] Quatre minutes. J'ai le temps d'aller faire la raclette moi-même.",
+        "[albert] Je vais activer le cache. Pour les deux !",
+        "Un seul des deux ira mieux.",
         "Alors, qu'est-ce qui prend du temps, au juste ?"
       ],
       "blocs": [
@@ -689,7 +691,8 @@
         "le-mode-d-appel"
       ],
       "dit": [
-        "Et le rapport de quatre minutes ? Le meilleur moyen de le rendre plus rapide, c'est de ne plus attendre.",
+        "[virginie] Et mon rapport de quatre minutes ?",
+        "Le meilleur moyen de le rendre plus rapide, c'est de ne plus attendre.",
         "À la boulangerie, on te donne un numéro, et on t'appelle. Tu peux aller faire autre chose. Ici : c'est noté, vous recevrez un message.",
         "Le client qui regarde l'écran veut voir les mots arriver. Le programme qui a besoin d'un oui ou d'un non attend une réponse courte. Et les mille résumés de la nuit, personne ne les attend : moitié prix, demain matin."
       ],

@@ -56,7 +56,8 @@
       "mot": "Le problème",
       "dit": [
         "Une cliente du Raclette Palace appelle, furieuse. L'assistant lui avait promis une livraison mardi. On est jeudi.",
-        "Albert ouvre son tableau de bord. Tout est vert. Aucune erreur. Réponse en quatorze secondes.",
+        "Albert ouvre son tableau de bord.",
+        "[albert] Tout est vert ! Aucune erreur. Réponse en quatorze secondes.",
         "Et pourtant, ce jour-là, l'agent a cherché trois fois le mauvais numéro de commande. Puis il a inventé la date.",
         "Alors, comment savoir ce qu'un agent a vraiment fait ?"
       ],
@@ -540,7 +541,8 @@
         "compter-une-seule-fois"
       ],
       "dit": [
-        "Maintenant, l'argent. Le tableau d'Albert affiche beaucoup plus que la vraie facture.",
+        "Maintenant, l'argent.",
+        "[virginie] Albert, ton tableau affiche beaucoup plus que la vraie facture.",
         "Regarde une demande. Dix mille tokens en entrée, dont neuf mille relus dans le cache.",
         "Dans la réponse de l'API, on lit : mille d'un côté, neuf mille de l'autre. Dans la trace, on lit : dix mille, cache compris. Albert a encore ajouté les neuf mille. Dix-neuf mille !",
         "Et si les deux guichets notent la même demande, il la compte encore une fois. Donc une seule source, un seul niveau.",
@@ -800,10 +802,11 @@
         "capturer-le-contenu-sans-creer-une-fuite"
       ],
       "dit": [
-        "Et le contenu ? Les messages des clients, on les garde ?",
+        "[leon] Et le contenu ? Les messages des clients, vous les gardez ?",
         "Le facteur suit ton colis sans l'ouvrir. Il lit l'étiquette. Pour nous, l'étiquette, ce sont les métadonnées : la durée, l'outil, le résultat. Ça suffit presque toujours.",
         "S'il te faut vraiment le contenu, mets-le dans un coffre à part, avec peu de clés, et une date de destruction. Et cache les noms avant que ça parte.",
-        "Albert dit : Anthropic ne garde rien, on a signé pour ça. C'est la zero data retention. Oui, mais elle engage Anthropic. Pas l'outil où toi, tu envoies tes traces."
+        "[albert] Anthropic ne garde rien, on a signé pour ça.",
+        "C'est la zero data retention. Oui, mais elle engage Anthropic. Pas l'outil où toi, tu envoies tes traces."
       ],
       "blocs": [
         {

@@ -54,8 +54,10 @@
       "titre": "La note",
       "mot": "Le problème",
       "dit": [
-        "Virginie ouvre la facture du mois. Elle a triplé. Même nombre de clients, même nombre de demandes.",
-        "Elle demande à Albert : qui a mangé tout ça ? Il ne sait pas. Il n'a qu'un total, tout en bas.",
+        "Virginie ouvre la facture du mois.",
+        "[virginie] Elle a triplé ! Même nombre de clients, même nombre de demandes.",
+        "[virginie] Albert, qui a mangé tout ça ?",
+        "Il ne sait pas. Il n'a qu'un total, tout en bas.",
         "C'est comme une grande table au restaurant. Une seule note, et personne ne sait qui a pris le homard.",
         "Alors, qui a commandé quoi ?"
       ],
@@ -396,7 +398,8 @@
         "compter-par-etape-pas-par-nombre-d-appels"
       ],
       "dit": [
-        "Où agir ? Albert regarde le nombre d'appels. Le tri des documents en fait soixante-dix pour cent. Il veut le supprimer.",
+        "Où agir ? Albert regarde le nombre d'appels.",
+        "[albert] Le tri des documents en fait soixante-dix pour cent. Je le supprime !",
         "Regarde plutôt l'argent. Le tri, c'est un tout petit modèle : cinq pour cent de la note. La rédaction, elle, ne fait que quatre appels. Et soixante pour cent de la note.",
         "La table la plus bruyante n'est pas celle qui dépense le plus.",
         "Des textes plus courts d'un tiers, et tu gagnes quatorze pour cent. Sans toucher au reste."
@@ -621,8 +624,9 @@
       "titre": "Couper l'assiette en deux",
       "mot": "max_tokens",
       "dit": [
-        "Une fausse bonne idée, très courante. Albert baisse {max tokens|max_tokens}, la longueur maximale. Réponses plus courtes, facture plus légère ?",
-        "Non. Claude ne voit pas cette limite. Il écrit normalement, et on lui arrache la feuille des mains.",
+        "Une fausse bonne idée, très courante.",
+        "[albert] Je baisse {max tokens|max_tokens}, la longueur maximale. Réponses plus courtes, facture plus légère !",
+        "Eh non. Claude ne voit pas cette limite. Il écrit normalement, et on lui arrache la feuille des mains.",
         "Tu paies une demi-réponse, tu la jettes, et tu recommences. Demande plutôt : réponds en une ligne."
       ],
       "blocs": [

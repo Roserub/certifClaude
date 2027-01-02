@@ -49,8 +49,8 @@
    "dit": [
     "Une cliente écrit au Raclette Palace : ne m'envoyez plus de publicité, oubliez-moi.",
     "L'assistant obéit. Il efface sa fiche. Ses factures, ses réservations, ses allergies, tout.",
-    "Virginie propose d'écrire en majuscules dans les consignes : ne jamais supprimer.",
-    "Léon n'est pas rassuré. L'outil est toujours là.",
+    "[virginie] Écris-le en majuscules dans les consignes : ne jamais supprimer.",
+    "[leon] Ça ne me rassure pas. L'outil est toujours là.",
     "Alors, comment empêcher un geste qu'il n'aurait jamais dû pouvoir faire ?"
    ],
    "blocs": [
@@ -78,7 +78,7 @@
      "t": "gros",
      "txt": "« NE JAMAIS SUPPRIMER » suffit ?",
      "c": "jaune",
-     "a": "virginie propose"
+     "a": "ecris le"
     }
    ]
   },
@@ -627,7 +627,8 @@
     "un-acces-plus-econome-en-contexte"
    ],
    "dit": [
-    "Virginie propose autre chose : on cache les outils dans un catalogue, et Claude les cherche au besoin. C'est la tool search.",
+    "[virginie] Et si on cachait les outils dans un catalogue ? Claude les cherche au besoin.",
+    "C'est la tool search.",
     "Bonne idée pour les tokens. Mais un outil caché, il peut le trouver. Et s'en servir.",
     "C'est ranger le passe-partout dans un tiroir. Le tiroir n'est pas fermé à clé.",
     "Demande-toi toujours : est-ce que j'ai gagné de la place, ou est-ce que j'ai retiré un pouvoir ?"

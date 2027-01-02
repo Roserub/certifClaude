@@ -53,7 +53,8 @@
       "titre": "Neuf sur quarante et une",
       "mot": "Le problème",
       "dit": [
-        "Au Raclette Palace, Albert doit changer la même pièce dans soixante petits services. Il lance vingt agents d'un coup. Ça va aller vite.",
+        "Au Raclette Palace, Albert doit changer la même pièce dans soixante petits services.",
+        "[albert] Je lance vingt agents d'un coup. Ça va aller vite !",
         "Trois heures plus tard, ils ont proposé quarante et un changements. Chacun s'appelle une pull request.",
         "Neuf sont entrés. Les trente-deux autres se marchent dessus.",
         "Pourquoi vingt agents vont-ils parfois moins vite qu'un seul ?"
@@ -760,7 +761,8 @@
       ],
       "dit": [
         "Combien d'agents, alors ? Compte. Douze agents écrivent dix-huit changements par heure. Les tests en avalent vingt.",
-        "Mais Léon et Virginie, qui relisent, en lisent douze. Pas un de plus.",
+        "Mais Léon et Virginie relisent tout.",
+        "[leon] À deux, on en lit douze. Pas un de plus.",
         "C'est le goulot. Verse plus d'eau dans l'entonnoir : il ne coule pas plus vite, il déborde.",
         "Huit agents suffisent à occuper les relecteurs. Avec douze, six changements de plus attendent chaque heure. Ils vieillissent, et ils se cognent."
       ],
@@ -876,7 +878,8 @@
         "les-metriques-qui-comptent"
       ],
       "dit": [
-        "Le soir, Albert annonce fièrement : vingt agents, quarante et un changements, neuf mille lignes.",
+        "Le soir, Albert annonce fièrement ses chiffres.",
+        "[albert] Vingt agents, quarante et un changements, neuf mille lignes !",
         "C'est compter les pots de peinture ouverts. Compte les pièces où l'on peut habiter.",
         "Combien sont entrés. Combien coûte chacun, y compris ceux qu'on a jetés. Et deux semaines plus tard, combien il a fallu en retirer."
       ],

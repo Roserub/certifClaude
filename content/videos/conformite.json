@@ -54,8 +54,10 @@
    "mot": "Le problème",
    "dit": [
     "Une mutuelle veut offrir des séjours à ses patients en convalescence. Un très beau contrat pour le Raclette Palace.",
-    "Dedans, une phrase : les données des patients doivent être protégées, et ne pas quitter le territoire. Virginie signe.",
-    "Albert relit la phrase trois fois. Et il pose la bonne question : d'accord, mais je règle quoi ?",
+    "Dedans, une phrase : les données des patients doivent être protégées, et ne pas quitter le territoire.",
+    "[virginie] Évidemment. Où est-ce que je signe ?",
+    "Albert relit la phrase trois fois. Et il pose la bonne question.",
+    "[albert] D'accord, mais je règle quoi ?",
     "Comment transformer une promesse en réglages, et prouver qu'elle est tenue ?"
    ],
    "blocs": [

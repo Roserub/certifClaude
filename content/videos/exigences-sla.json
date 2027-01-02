@@ -50,8 +50,9 @@
    "mot": "Le problème",
    "dit": [
     "Une grande chaîne d'hôtels veut l'assistant du Raclette Palace. Virginie a le contrat sous les yeux, et le stylo en l'air.",
-    "Les réponses seront exactes. Toujours les mêmes. En moins de deux secondes. Jour et nuit.",
+    "[virginie] Les réponses seront exactes. Toujours les mêmes. En moins de deux secondes. Jour et nuit.",
     "C'est ce que tout client veut lire. Albert, lui, est devenu tout pâle.",
+    "[albert] On a promis quoi ?",
     "Quelles promesses peut-on signer, et lesquelles faut-il réécrire ?"
    ],
    "blocs": [
@@ -190,7 +191,8 @@
     "1-100-d-exactitude-et-zero-hallucination"
    ],
    "dit": [
-    "Première promesse : zéro erreur. Mais on a testé trois cents questions, dit Virginie, sans une seule faute !",
+    "Première promesse : zéro erreur.",
+    "[virginie] On a testé trois cents questions, sans une seule faute !",
     "Trois cents essais sans accident, ça ne prouve pas zéro. Le vrai taux peut encore être d'une erreur sur cent. Sur cinquante mille questions par mois, ça ferait cinq cents.",
     "Donner les bons documents et demander des citations, ça réduit beaucoup. Ça n'annule pas.",
     "Et pose la question qui calme tout le monde : vos conseillers, eux, se trompent combien de fois ? C'est à eux qu'il faut comparer."
@@ -352,7 +354,8 @@
    "mot": "Délai humain",
    "dit": [
     "Méfie-toi aussi de cette phrase : tout litige est traité en une heure, jour et nuit.",
-    "Claude prépare le dossier en trois minutes. Puis il attend la signature de Léon. Et Léon travaille de neuf heures à dix-sept heures.",
+    "Claude prépare le dossier en trois minutes. Puis il attend la signature de Léon.",
+    "[leon] Je travaille de neuf heures à dix-sept heures. Pas une minute de plus.",
     "Un litige du samedi soir attend le lundi. Même avec le modèle le plus rapide du monde.",
     "Coupe la promesse en deux : dossier reçu et préparé, à toute heure. Signé, pendant les heures d'ouverture."
    ],
@@ -740,7 +743,8 @@
    "titre": "Cent, ou mille ?",
    "mot": "Taille d'échantillon",
    "dit": [
-    "Quel chiffre oser ? Albert teste cent questions : quatre-vingt-dix-sept bonnes. Il écrit quatre-vingt-dix-sept au contrat ?",
+    "Quel chiffre oser ? Albert teste cent questions : quatre-vingt-dix-sept bonnes.",
+    "[albert] J'écris quatre-vingt-dix-sept au contrat !",
     "C'est jouer à pile ou face. Avec cent questions, le vrai chiffre est quelque part entre quatre-vingt-onze et quatre-vingt-dix-neuf.",
     "Avec mille questions, il est entre quatre-vingt-quinze et demi et quatre-vingt-dix-huit. Il promet quatre-vingt-quinze, et il dort bien.",
     "Mais seulement pour ce qu'il a testé. Un bon score en français ne promet rien en finnois."

@@ -31,8 +31,10 @@
       "titre": "La bonne raison",
       "mot": "Le problème",
       "dit": [
-        "Au Raclette Palace, Virginie relit les factures. L'assistant utilise un modèle cher. Pourquoi celui-là ?",
-        "Albert réfléchit. C'était il y a huit mois. Il y avait une bonne raison. Mais laquelle ?",
+        "Au Raclette Palace, Virginie relit les factures.",
+        "[virginie] L'assistant utilise un modèle cher. Pourquoi celui-là ?",
+        "Albert réfléchit.",
+        "[albert] C'était il y a huit mois. Il y avait une bonne raison. Mais laquelle ?",
         "Le moins cher a l'air très bien. Alors ils changent. Trois semaines plus tard, l'assistant se trompe dans les allergies d'un client.",
         "C'était ça, la bonne raison. Personne ne l'avait écrite.",
         "Que faut-il écrire, le jour où l'on décide ?"
