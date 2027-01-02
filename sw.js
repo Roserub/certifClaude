@@ -19,7 +19,7 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
 /* Ce qui ne sert plus quitte l'appareil : données d'anciennes versions, musiques retirées du site, voix gardées sans leur version (?v=…), qui peuvent être périmées. */
 const menage = async (garder) => {
   const c = await caches.open(CACHE), utiles = new Set(garder.map(absolue));
-  for (const k of await c.keys()) { const u = new URL(k.url), p = u.pathname; if ((p.includes('/donnees/') && !utiles.has(k.url)) || (p.includes('/src/sons/') && !MUSIQUES.some((f) => p.endsWith('/' + f))) || (p.includes('/videos/') && !u.searchParams.has('v'))) await c.delete(k); }
+  for (const k of await c.keys()) { const u = new URL(k.url), p = u.pathname; if ((p.includes('/donnees/') && !utiles.has(k.url)) || (p.includes('/src/sons/') && !MUSIQUES.some((f) => p.endsWith('/' + f))) || ((p.includes('/videos/') || p.includes('/apercus/')) && !u.searchParams.has('v'))) await c.delete(k); }
 };
 /* Une nouvelle version d'une voix remplace l'ancienne. */
 const garde = async (c, req, r) => { for (const k of await c.keys(req, { ignoreSearch: true })) await c.delete(k); await c.put(req, r); };
@@ -53,8 +53,8 @@ self.addEventListener('fetch', (e) => {
     /* Un morceau de fichier : le réseau seul sait le découper. */
   } else if (/\/donnees\/[\w-]+\.js$/.test(u.pathname) || FIXE.concat(MUSIQUES).some((f) => u.pathname.endsWith('/' + f))) {
     e.respondWith(caches.open(CACHE).then(async (c) => (await c.match(e.request)) || fetch(e.request).then((r) => { if (r.status === 200) e.waitUntil(c.put(e.request, r.clone())); return r; })));
-  } else if (/\/videos\/[\w-]+\.mp3$/.test(u.pathname)) {
-    /* Les voix des vidéos ne sont pas prises d'avance : chacune est gardée à sa première écoute. Son adresse porte sa version (tools/videos.mjs) : une voix refaite n'est donc jamais confondue avec l'ancienne. */
+  } else if (/\/(videos\/[\w-]+\.mp3|apercus\/[\w-]+\.webp)$/.test(u.pathname)) {
+    /* Les voix des vidéos et les vignettes des leçons ne sont pas prises d'avance : chacune est gardée à la première fois. Son adresse porte sa version (tools/videos.mjs) : une voix refaite n'est donc jamais confondue avec l'ancienne. */
     e.respondWith(caches.open(CACHE).then(async (c) => (await c.match(e.request)) || fetch(e.request).then((r) => { if (r.status === 200) e.waitUntil(garde(c, e.request, r.clone())); return r; })));
   }
 });
