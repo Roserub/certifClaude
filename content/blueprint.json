@@ -9,8 +9,8 @@
         ["A1.2", "End-to-End Architecture Evaluation", "Vérifier qu'une chaîne entrée, traitement, sortie, feedback tient la charge, la maintenance et le contrôle d'accès, et trouver ce qui casse en premier."],
         ["A1.3", "Architectural Pattern Selection", "Choisir entre workflow, agent, Augmented LLM et Skills selon la réutilisation, la gouvernance et le risque."],
         ["A1.4", "Orchestrator and Subagent Decomposition", "Juger un découpage orchestrateur et subagents : frontières, flux de contrôle, synthèse, observabilité, reprise sur erreur."],
-        ["A1.5", "Value-Based Architectural Decisions", "Choisir l'option qui maximise un résultat métier mesurable sous plafond de coût ou de SLA."],
-        ["A1.6", "Deployment Surface and Agent Runtime Selection", "Choisir la surface (API Anthropic, Bedrock, Vertex AI, Foundry) et le runtime (Messages API, Agent SDK, Managed Agents) sous contraintes."]]},
+        ["A1.5", "Value-Based Architectural Decisions", "Choisir l'option qui maximise un résultat métier mesurable sous plafond de coût ou de SLA, en pesant les piliers de valeur : efficiency, transformation, productivity, solution cost, performance SLAs."],
+        ["A1.6", "Deployment Surface and Agent Runtime Selection", "Choisir la surface (API Anthropic, Amazon Bedrock, Google Vertex AI, Microsoft Foundry) et le runtime (boucle Messages API, Agent SDK auto-hébergé ou Claude Code headless, Claude Managed Agents) selon résidence, conformité, modèles disponibles et exploitation."]]},
       {"id": "A2", "weight": 13, "name": "Claude Models, Prompting, and Context Engineering", "fr": "Modèles, prompts et contexte", "obj": [
         ["A2.1", "Model Tier Selection", "Choisir le modèle qui respecte toutes les limites de latence, coût et qualité, et dire pourquoi les autres échouent."],
         ["A2.2", "System Prompt Diagnosis and Revision", "Trouver la sous-spécification qui dégrade la sortie et corriger le system prompt sans bloquer les variations valides."],
@@ -47,8 +47,8 @@
         ["A6.2", "Architecture Decision Records", "Corriger un ADR qui ignore une contrainte et énoncer compromis et risque résiduel."],
         ["A6.3", "Operational Handoff Completeness", "Trouver ce qui manque dans un dossier de handoff et le documenter."]]},
       {"id": "A7", "weight": 8, "name": "Developer Productivity and Operational Enablement", "fr": "Productivité des développeurs", "obj": [
-        ["A7.1", "Packaging and Distributing Claude Code Workflows", "Emballer skills, hooks, subagents, commandes et MCP en plugin, puis le distribuer."],
-        ["A7.2", "Agent SDK and Claude Code Configuration", "Régler permission modes, hooks, subagents et exécution headless ou CI."],
+        ["A7.1", "Packaging and Distributing Claude Code Workflows", "Emballer skills, hooks, subagents, commandes et configuration MCP en plugin, le distribuer par marketplace et managed settings, et décider ce qui est imposé au centre ou laissé aux équipes."],
+        ["A7.2", "Agent SDK and Claude Code Configuration", "Régler les permission modes (default, acceptEdits, plan, auto, dontAsk, bypassPermissions), les hooks, les définitions de subagents et l'exécution headless ou CI."],
         ["A7.3", "Accountability for AI-Generated Code", "Trouver le contrôle qui garde un humain propriétaire du code généré."]]}
     ]
   },
@@ -68,11 +68,11 @@
         ["D2.3", "Production MCP and Change Management", "Déployer et authentifier MCP, versionner outils, prompts et modèles, déployer progressivement et revenir en arrière."],
         ["D2.4", "Retrieval and Knowledge Grounding at Scale", "Agentic search ou RAG, chunking, hybride, reranking, citations, incertitude, diagnostic par étape."]]},
       {"id": "D3", "weight": 12, "name": "Observability and Production Monitoring", "fr": "Observabilité et supervision", "obj": [
-        ["D3.1", "Telemetry and Instrumentation", "Traces distribuées, tokens et coût, diagnostics de cache, traçabilité de l'ancrage, capture de contenu sous contrainte de confidentialité."],
+        ["D3.1", "Telemetry and Instrumentation", "Traces distribuées, tokens et coût, diagnostics de cache, traçabilité de l'ancrage et du raisonnement, événements structurés, capture de contenu sous contrainte de confidentialité."],
         ["D3.2", "Production Monitoring and Alerting", "SLI, SLO, alertes et dashboards ; dérive de qualité et usage anormal, y compris après un changement de modèle."],
         ["D3.3", "Trace Analysis at Scale", "Échantillonnage, agrégation et cohortes d'échecs pour trouver les problèmes systémiques."]]},
       {"id": "D4", "weight": 10, "name": "Advanced Debugging and Incident Response", "fr": "Diagnostic et incidents", "obj": [
-        ["D4.1", "Complex Failure Diagnosis", "Isoler l'origine d'une panne multi-tour, multi-agent ou non déterministe : modèle, harness, outils ou données."],
+        ["D4.1", "Complex Failure Diagnosis", "Isoler l'origine d'une panne multi-tour, multi-agent ou non déterministe : modèle, harness, outils ou données, refusals et échecs d'ancrage compris."],
         ["D4.2", "Incident Response and Learning Loops", "Triage, mitigation, rollback, communication, puis évals de régression et postmortem."]]},
       {"id": "D5", "weight": 12, "name": "Evaluation Engineering and Quality Assurance", "fr": "Ingénierie de l'évaluation", "obj": [
         ["D5.1", "Evaluation System Design", "Golden sets, régression, gates CI/CD, métriques de retrieval, critères de release ; contamination, saturation et trous."],
@@ -83,7 +83,7 @@
         ["D6.2", "Latency Engineering", "Time-to-first-token ou latence totale ; streaming, outils parallèles, cache, effort."]]},
       {"id": "D7", "weight": 11, "name": "Runtime Guardrails and Production Security", "fr": "Guardrails et sécurité", "obj": [
         ["D7.1", "Runtime Guardrail Systems", "Couches de guardrails, filtres, PII, hooks, sandbox, gates ; règles déterministes pour l'irréversible ; faux positifs et négatifs."],
-        ["D7.2", "Threat Defense and Adversarial Testing for Agentic Systems", "Injection, empoisonnement, exfiltration, lethal trifecta, red team, OWASP LLM Top 10, NIST AI RMF."],
+        ["D7.2", "Threat Defense and Adversarial Testing for Agentic Systems", "Injection, empoisonnement d'outils et de mémoire, exfiltration, lethal trifecta, red team, configuration MCP sûre, OWASP Top 10 for LLM Applications, NIST AI RMF et son Generative AI Profile."],
         ["D7.3", "Identity, Secrets, and Audit at Scale", "Identité d'agent, workload identity federation, secrets, moindre privilège, journal d'audit."]]},
       {"id": "D8", "weight": 10, "name": "Agent Fleet Operations for Software Delivery", "fr": "Flottes d'agents de code", "obj": [
         ["D8.1", "Parallel Agent Orchestration for Engineering Work", "Fan-out sur worktrees isolés, découpage, stratégie de merge, pannes de flotte."],

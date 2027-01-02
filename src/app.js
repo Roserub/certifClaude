@@ -752,7 +752,8 @@ const extrait = (s) => s.replace(/<\/?(p|ul|ol|li|pre|br)\b[^>]*>/g, ' ').replac
 function result(i) {
   const r = S.exams[i], x = r && D.exams.find((y) => y.id === r.id); if (!x) return notFound();
   const v = r.g / r.n, rows = D.bp[x.exam].domains.map((d) => { const qs = x.questions.filter((q) => DOM[OBJ[q.obj[0]].d].id === d.id), g = qs.filter((q) => isRight(q, r.a[q.id] || [])).length; return { d, g, n: qs.length, v: g / qs.length }; });
-  const weak = [...rows].sort((a, b) => a.v - b.v).filter((y) => y.v < 0.8).slice(0, 3);
+  /* Les domaines à reprendre d'abord : ceux où l'examen réel ferait perdre le plus de points, poids du domaine × part ratée. */
+  const perdu = (y) => y.d.weight * (1 - y.v), weak = rows.filter((y) => y.v < 0.8).sort((a, b) => perdu(b) - perdu(a)).slice(0, 3);
   const p = page(`<p class="crumb">${e(x.title)}, ${new Date(r.t).toLocaleDateString('fr-FR')}, en ${Math.round(r.used / 60)} minutes</p><h1>${r.g} sur ${r.n}, soit ${pct(v)}</h1>
     <p class="lead">${v < 0.5 ? "On va rallumer ça ensemble. " : ''}${v >= 0.8 && rows.every((y) => y.v >= 0.65) ? 'Tu as la marge visée. Confirme-la sur un deuxième examen blanc.' : v >= 0.7 ? "Tu es proche, mais sans marge. Travaille les domaines ci-dessous avant de réserver." : 'Pas encore prêt. Reprends les modules des domaines les plus faibles.'}</p>
     <div class="tw"><table class="score-t"><thead><tr><th>Domaine</th><th>Résultat</th><th style="width:38%"></th></tr></thead><tbody>${rows.map((y) => `<tr><td>${e(y.d.fr)} (${y.d.weight}\u00a0%)</td><td>${y.g}/${y.n}</td><td><div class="bar ${x.exam}" style="margin-top:.45rem"><i style="width:${y.v * 100}%"></i></div></td></tr>`).join('')}</tbody></table></div>

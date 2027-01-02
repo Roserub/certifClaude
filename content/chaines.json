@@ -66,7 +66,7 @@
     "note": "Un breakpoint met en cache tout ce qui le précède : le stable d'abord, ce qui varie après.",
     "questions": {
       "caching-03": ["messages"], "caching-05": ["tools", "system"], "caching-06": ["messages"], "debit-07": ["system"], "decouv-06": ["messages"],
-      "tools-06": ["tools"], "mcpp-05": ["tools"], "rag-01": ["system"], "a2-015": ["system", "messages"], "a3-064": ["tools", "messages"],
+      "tools-06": ["tools"], "mcpp-05": ["tools"], "rag-01": ["system"], "a2-015": ["system", "messages"],
       "a4-036": ["system", "messages"], "d3-025": ["tools", "messages"], "d3-032": ["system", "messages"]
     }
   },
@@ -107,7 +107,7 @@
       { "id": "fichiers", "t": "Les fichiers et scripts joints", "d": "Lus ou exécutés seulement si `SKILL.md` y renvoie.", "r": "data" }
     ],
     "note": "La liste des descriptions a un budget : quand il déborde, les Skills les moins utilisées n'ont plus que leur nom.",
-    "questions": { "decouv-09": ["corps"], "a1-033": ["desc", "corps"], "a4-068": ["desc"], "d4-044": ["desc"], "plugins-01": ["desc", "corps"] }
+    "questions": { "decouv-09": ["corps"], "a1-033": ["desc", "corps"], "d4-044": ["desc"], "plugins-01": ["desc", "corps"] }
   },
   {
     "id": "incident",

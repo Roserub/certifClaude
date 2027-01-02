@@ -33,6 +33,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/pages/` | Page « L'examen en clair » |
 | `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json` ou `<id>-femme.mots.json`) ; les voix sont dans `videos/` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
+| `content/named.json` | Ce que chaque objectif officiel nomme (Vertex AI, permission modes, OWASP…) : `check.mjs --all` vérifie qu'un examen blanc l'emploie au moins une fois |
 | `content/terms.json` | Vocabulaire imposé |
 | `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon, `espaces.js` pour ce qui sépare les quartiers), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js` : pour chaque leçon, le haut de son bâtiment, sa forme de fenêtre, son mur et les objets de `vignettes.js` qu'une bonne réponse fait découvrir), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
 | `src/lancement.js`, `src/lancement/` | Animation jouée à l'ouverture de l'application installée sur un téléphone, et ses dessins. Pour la revoir dans un navigateur, sur une fenêtre étroite : `?lancement` au bout de l'adresse |

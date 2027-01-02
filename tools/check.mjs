@@ -131,5 +131,17 @@ if (process.argv.includes('--all')) {
     for (const [q, on] of Object.entries(c.questions)) { if (!ids.has(q)) E(c.id, `question inconnue ${q}`); if (vus.has(q)) E(c.id, `${q} déjà rattachée à une autre chaîne`); vus.add(q); for (const k of on) if (!etapes.has(k)) E(c.id, `${q} : étape inconnue ${k}`); }
   }
 }
+/* Ce que le guide officiel nomme dans un objectif (content/named.json : un nom, puis le motif qui le reconnaît) sert au moins une fois,
+   dans l'énoncé ou les options d'une question de cet objectif, sur l'ensemble des examens blancs. */
+if (process.argv.includes('--all')) {
+  const textes = {};
+  for (const f of fs.readdirSync('content/exams')) if (f.endsWith('.json')) for (const q of JSON.parse(fs.readFileSync('content/exams/' + f)).questions) for (const o of q.obj) (textes[o] ||= []).push(q.stem + ' ' + q.options.map((x) => x.t).join(' '));
+  console.log('\néléments nommés par le guide');
+  for (const [o, noms] of Object.entries(JSON.parse(fs.readFileSync('content/named.json')))) {
+    if (!OBJ.has(o)) { E('named', `objectif inconnu ${o}`); continue; }
+    const absents = noms.filter(([, motif]) => !(textes[o] || []).some((t) => new RegExp(motif).test(t))).map(([nom]) => nom);
+    if (absents.length) E(o, `aucune question d'examen blanc de cet objectif n'emploie : ${absents.join(', ')}`);
+  }
+}
 console.log(`\n${errors} erreur(s), ${warnings} avis`);
 process.exit(errors ? 1 : 0);
