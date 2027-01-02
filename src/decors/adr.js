@@ -1,6 +1,6 @@
 /* L'ADR : le grand registre ouvert sur son lutrin (options, décision, compromis), le meuble à fiches où l'ancienne fiche barrée reste à côté de la nouvelle, les volumes numérotés. */
 (() => {
-  const { ciel, sol, gauche, droite, haut, des, R, F, L, G, T, fois, ENCRE } = DKIT;
+  const { ciel, sol, gauche, droite, haut, des, rond, R, F, L, G, T, fois, ENCRE } = DKIT;
   const U = (n) => `url(#ad-${n})`;
   const lg = (n, c, x2 = 0, y2 = 1) => `<linearGradient id="ad-${n}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map((s, i) => `<stop offset="${(i / (c.length - 1)).toFixed(2)}" stop-color="${s}"/>`).join('')}</linearGradient>`;
   const rg = (n, c, o) => `<radialGradient id="ad-${n}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
@@ -93,16 +93,32 @@
       + fiche(132, 238, -7, 'ADR 012', true) + fiche(248, 226, 6, 'ADR 019', false) + R(8, 272, 364, 32, U('chene'), `rx="6" ${K}`) + L('M14 276H366', '#f0bd80', 4)
       + tiroir(46, 318, '007') + tiroir(196, 318, '008') + tiroir(46, 412, '009') + tiroir(196, 412, '010') + tiroir(46, 506, '011') + tiroir(196, 506, '012');
   }
+  /* Le mur d'archives derrière le lutrin : une bibliothèque du sol au plafond, son échelle, des cartons numérotés et un buste. Dans la pénombre, pour que le registre reste le sujet. */
+  function archives() {
+    const h = des(41), COUL = ['#8a3a4e', '#44568f', '#9a7438', '#37684f', '#6b4a86', '#7d4a2c'], X0 = -34, X1 = 560, rangs = [176, 282, 388, 494, 600];
+    let s = R(X0 - 14, 64, X1 - X0 + 28, 582, '#1a0f0a', `stroke="${ENCRE}" stroke-width="3"`) + R(X0 - 24, 46, X1 - X0 + 48, 22, U('chene'), `rx="3" stroke="${ENCRE}" stroke-width="3"`) + L(`M${X0 - 18} 52H${X1 + 18}`, '#f0bd80', 2, 'opacity=".6"');
+    const livres = (x, fin, y, haut) => { let t = ''; while (x < fin - 14) { const l = Math.min(13 + h() * 15, fin - x), q = haut * (0.66 + h() * 0.3), c = COUL[Math.floor(h() * 6)]; t += R(x, y - q, l - 1.5, q, c, `stroke="${ENCRE}" stroke-width="1.5"`) + R(x + 2, y - q + 3, 2.5, q - 6, '#fff', 'opacity=".16"') + R(x + 1, y - q + 12, l - 3.5, 3, '#e9c877', 'opacity=".85"') + (h() > 0.5 ? R(x + 1, y - 18, l - 3.5, 3, '#e9c877', 'opacity=".7"') : R(x + 3, y - q * 0.62, l - 7.5, 14, '#f3e3bd', 'opacity=".75"')); x += l; } return t; };
+    const carton = (x, y, nom) => R(x, y - 66, 50, 66, '#6d5238', `rx="2" stroke="${ENCRE}" stroke-width="2"`) + R(x + 9, y - 52, 32, 18, '#f3e3bd', 'rx="2"') + T(x + 25, y - 38, nom, 13, '#4a2a18') + rond(x + 25, y - 17, 5, '#d9a441', `stroke="${ENCRE}" stroke-width="1.5"`);
+    rangs.forEach((y, r) => {
+      const gros = r === 1 ? [[0, '013'], [1, '014'], [2, '015']] : r === 3 ? [[0, '020'], [1, '021'], [2, '022']] : r === 2 ? [[0, '016'], [1, '017'], [2, '018']] : [];
+      const cote = r % 2 ? X0 + 4 : X1 - 330; gros.forEach(([i, nom]) => { s += carton(cote + i * 54, y, nom); });
+      s += gros.length ? (r % 2 ? livres(X0 + 170, X1, y, 92) : livres(X0 + 4, X1 - 336, y, 92) + livres(X1 - 164, X1, y, 92)) : livres(X0 + 4, X1, y, 92);
+      s += R(X0 - 6, y, X1 - X0 + 12, 12, U('chene'), `stroke="${ENCRE}" stroke-width="2"`);
+    });
+    for (const x of [X0 - 14, X1]) s += R(x, 66, 14, 580, U('chene'), `stroke="${ENCRE}" stroke-width="2"`);
+    s += R(X0, 612, X1 - X0, 34, '#4a2816', `stroke="${ENCRE}" stroke-width="2"`) + L(`M${X0} 620H${X1}`, '#c98a52', 2, 'opacity=".6"');
+    return `<g opacity=".62">${s}</g>`;
+  }
   function art() {
     /* Le mur lambrissé de la salle d'archives. */
     const h = des(12), COUL = ['#7a3048', '#3c4c84', '#8c6a34', '#2f5c48'];
     const rayon = (x0, y, n) => { let s = '', x = x0; for (let i = 0; i < n; i++) { const l = 16 + h() * 14, t = 56 + h() * 30; s += R(x, y - t, l, t, COUL[Math.floor(h() * 4)], 'rx="2"') + R(x + 2, y - t + 12, l - 4, 4, '#e9cf8a'); x += l + 3; } return s + R(x0 - 10, y, x - x0 + 16, 11, '#6a4020'); };
     const travee = (x, l, t) => R(x - 14, t + 14, l + 28, 646 - t, '#0a150f') + [t + 104, t + 204, t + 304].filter((y) => y < 660).map((y) => rayon(x, y, Math.floor(l / 27))).join('') + R(x - 24, t, l + 48, 20, '#6a4020', 'rx="3"') + R(x - 20, t + 14, 12, 646 - t, '#5a3418') + R(x + l + 8, t + 14, 12, 646 - t, '#5a3418');
-    const rayons = K_('nt', `<g opacity=".3">${travee(20, 300, 326) + travee(1270, 320, 326)}</g>`);
+    const rayons = K_('nt', `<g opacity=".3">${travee(20, 300, 326)}</g>`);
     const fond = rayons + E(1420, 340, 320, 330, U('l'));
     const parquet = R(-40, 180, 1680, 90, U('chene')) + R(-40, 178, 1680, 6, '#e0a868') + fois(18, (i) => L(`M${i * 96 - 20} 184L${800 + (i * 96 - 820) * 1.4} 262`, '#3a1c0c', 2.5, 'opacity=".28"'));
     return ciel(DEFS() + CSS + fond)
-      + sol(parquet) + gauche(K_('g', E(208, 450, 184, 240, U('l')) + G(74, 155, meuble(), .82))) + droite(K_('d', E(200, 270, 200, 250, U('l')) + lampe(200, 40, .9) + lutrin() + encrier()))
+      + sol(parquet) + gauche(K_('g', E(208, 450, 184, 240, U('l')) + G(74, 155, meuble(), .82))) + droite(K_('d', archives() + E(200, 250, 230, 250, U('l')) + lampe(200, 40, .9) + lutrin() + encrier()))
       + haut(E(195, 140, 220, 170, U('l')) + G(91, 2, lampe(200, 40, .9) + lutrin() + encrier(), .43));
   }
 

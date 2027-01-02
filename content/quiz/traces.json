@@ -1,0 +1,121 @@
+{
+  "cards": [
+    {"q": "Head ou tail sampling pour estimer un taux d'échec ?", "a": "Head, car le tirage est au hasard. Avec du tail, il faut repondérer chaque trace par l'inverse de sa probabilité de tirage."},
+    {"q": "Pourquoi le tail sampling peut-il rater les échecs d'agents ?", "a": "Le collecteur décide après une attente (30 s par défaut). Une tâche de plusieurs minutes est jugée alors que sa trace est incomplète."},
+    {"q": "Qu'est-ce que le lift d'une cohorte ?", "a": "Son taux d'échec divisé par le taux global. Un lift proche de 1 ne désigne pas la cohorte, même si elle contient beaucoup d'échecs."},
+    {"q": "Zéro défaut sur 200 traces tirées au hasard. Que peux-tu affirmer ?", "a": "Le vrai taux est probablement sous 1,5 % (3 / 200). Ce n'est pas une preuve d'absence."},
+    {"q": "Lift ou échecs évitables : lequel choisit la réparation à faire en premier ?", "a": "Les **échecs évitables** : tâches de la cohorte × (son taux d'échec − le taux du reste). Multiplie-les par le coût d'un cas. Un dommage grave et irréversible passe devant."},
+    {"q": "Quelle agrégation révèle des subagents qui refont le même travail ?", "a": "Le nombre de requêtes communes entre les subagents d'une même tâche. Lue seule, chaque trace paraît normale."},
+    {"q": "Un modèle étiquette tes échecs. Comment valider ses étiquettes ?", "a": "Une personne étiquette un échantillon sans voir sa réponse, puis tu compares **type par type**. À refaire si le modèle ou le prompt change."},
+    {"q": "Quel échantillon de traces pour quelle question ?", "a": "**Au hasard** pour mesurer un taux. **Stratifié** (un quota par segment) pour voir les petits segments. **Ciblé sur les échecs** pour trouver les causes."},
+    {"q": "Pourquoi un échantillon ciblé sur les échecs ne donne-t-il jamais un taux ?", "a": "Le tri a changé le diviseur. Le chiffre lu dépend de la part de succès gardée, pas du système : 50 % si tu gardes 1 % des succès, 9 % si tu en gardes 10 %."},
+    {"q": "Dans quel ordre construire une liste de types d'échec ?", "a": "Lire un échantillon, écrire une note libre par échec, puis regrouper les notes en quelques types définis. Un modèle n'étiquette le reste qu'ensuite."},
+    {"q": "Quel outil pour faire étiqueter 50 000 traces par un modèle ?", "a": "La Message Batches API : en différé, à moitié prix, jusqu'à 100 000 requêtes ou 256 Mo par lot. Le `custom_id` rattache chaque résultat à sa trace."},
+    {"q": "Deux cohortes ont chacune un lift modeste. Que tenter avant de conclure ?", "a": "Les **croiser**. La cause est parfois à l'intersection de deux traits : un type de tâche sur une route précise, alors que ni l'un ni l'autre, seul, ne ressort."},
+    {"q": "Cite trois problèmes qui n'existent qu'entre les traces.", "a": "Le même travail fait par plusieurs subagents, des tours qui s'allongent de semaine en semaine, une tempête de retries. Regroupe par tâche, session ou client avant de compter."},
+    {"q": "Que devient une cohorte d'échecs, une fois trouvée et chiffrée ?", "a": "Ses traces deviennent des cas de régression dans les evals, où la correction se vérifie. Son défaut devient un signal supervisé, avec sa courbe et son seuil."}
+  ],
+  "questions": [
+    {
+      "id": "traces-01", "obj": ["D3.3"], "type": "single", "level": 2, "stem": "Un assistant répond en 40 langues. Son collecteur garde 2 % des tâches, au hasard, soit 4 000 traces par jour. Le finnois fait 0,1 % du trafic. Chaque semaine, une équipe doit lire une centaine de traces en finnois, réussies ou non, pour juger la qualité dans cette langue. Quel changement d'échantillonnage le permet ?",
+      "options": [
+        {"t": "Un tirage au hasard porté de 2 % à 4 % des tâches", "ok": false, "why": "Le finnois passerait de 4 à 8 traces par jour, soit 56 par semaine : toujours trop peu, pour un stockage doublé. Bon choix pour affiner un taux global."},
+        {"t": "Un quota de traces gardées pour chaque langue", "ok": true, "why": "Au hasard, le finnois ne laisse que 4 traces par jour. Un quota par segment, l'échantillon stratifié, garantit sa centaine de traces sans tout garder."},
+        {"t": "Un tri qui garde en plus toutes les tâches en échec", "ok": false, "why": "L'équipe n'aurait du finnois que ses échecs, sans les réussites qu'elle doit aussi lire. Bon choix pour chercher la cause d'une panne."},
+        {"t": "Un tirage fait par chaque service, au lieu de la racine", "ok": false, "why": "Chaque service jetterait des morceaux différents, et les traces auraient des trous. Le finnois n'y gagnerait aucune trace."}
+      ],
+      "takeaway": "Un tirage au hasard mesure un taux, mais laisse presque vides les petits segments. Pour les voir, fixe un quota par segment."
+    },
+    {
+      "id": "monitoring-04", "obj": ["D3.3"], "type": "single", "level": 2, "stem": "Un collecteur garde toutes les tâches en échec et tire au hasard 1 % des tâches réussies. Un analyste ouvre 1 000 traces gardées, y compte 480 échecs, et annonce un taux d'échec de 48 %. Comment obtenir le vrai taux avec ces mêmes traces ?",
+      "options": [
+        {"t": "Compter chaque réussite pour cent, et chaque échec pour un", "ok": true, "why": "Une réussite gardée en représente cent. Les 520 réussites valent 52 000 tâches, donc le taux est d'environ 0,9 %."},
+        {"t": "Compter chaque échec pour cent, et chaque réussite pour un", "ok": false, "why": "Les échecs sont déjà tous là, il n'y a rien à compenser. Ce calcul monterait le taux à 99 %."},
+        {"t": "Compter les spans en échec, et non les traces en échec", "ok": false, "why": "Une longue tâche a plus de spans et pèserait plus lourd. Utile pour trouver quelle étape échoue."},
+        {"t": "Compter les traces d'un mois, et non celles d'un jour", "ok": false, "why": "Plus de traces réduisent le hasard, mais les réussites resteraient cent fois trop rares."}
+      ],
+      "takeaway": "Un échantillon orienté échec sert à comprendre. Pour un taux, tire au hasard ou repondère."
+    },
+    {
+      "id": "monitoring-14", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un orchestrateur et ses subagents tournent dans deux services. Le collecteur enregistre tout ce qu'il reçoit. Sur 10 000 tâches de 2 à 6 minutes, toutes passées par les deux :\n\n- 2 000 traces ont des spans de l'orchestrateur\n- 2 000 ont des spans des subagents\n- 400 ont les deux\n\nLe stockage est plein. Quel changement donne des traces entières ?",
+      "options": [
+        {"t": "Faire suivre aux subagents le choix de garder ou non, fait à la racine", "ok": true, "why": "400 sur 10 000, c'est 20 % de 20 % : chaque service tire au sort de son côté. Avec une seule décision, portée par le drapeau `sampled`, les deux gardent les mêmes 2 000 tâches."},
+        {"t": "Faire garder aux subagents toutes leurs traces, sans rien changer d'autre", "ok": false, "why": "Les 2 000 traces de l'orchestrateur seraient entières, mais avec cinq fois plus de spans de subagents, et le stockage est plein. Possible si la place ne manquait pas."},
+        {"t": "Faire attendre six minutes au collecteur avant de trier les traces", "ok": false, "why": "Les tâches sont longues, ce qui rend l'idée tentante. Mais ce collecteur ne trie rien, il enregistre tout. Bon réglage quand un tail sampling décide trop tôt."},
+        {"t": "Faire passer `traceparent` dans chaque message envoyé aux subagents", "ok": false, "why": "Sans cet en-tête, aucune trace n'aurait les deux services. Or 400 les ont : le lien existe déjà. Bonne correction quand les subagents ouvrent des traces orphelines."}
+      ],
+      "takeaway": "Une seule décision d'échantillonnage par tâche, prise à la racine et suivie par tous. Deux tirages séparés à 20 % ne laissent que 4 % de traces entières."
+    },
+    {
+      "id": "traces-05", "obj": ["D3.3"], "type": "multi", "level": 2, "stem": "Les clients d'un agent de réservation se plaignent davantage. L'équipe a les 60 000 traces d'hier, mais aucune liste de types d'échec. Elle veut savoir quels problèmes existent, et combien de tâches chacun touche. Quelles étapes font partie d'une démarche fiable ? Choisis deux réponses.",
+      "options": [
+        {"t": "Lire un échantillon d'échecs, et écrire une note libre sur chacun", "ok": true, "why": "Sans liste, on ne sait pas quoi compter. Les notes libres font apparaître les familles d'échec réelles de ce système."},
+        {"t": "Faire classer les 60 000 traces par un modèle, dans les catégories qu'il propose", "ok": false, "why": "Sans liste fermée, les catégories changent d'un lot à l'autre, et personne n'a contrôlé les étiquettes. Les comptes ne vaudraient rien."},
+        {"t": "Regrouper les notes en quelques types, puis les faire appliquer par un modèle contrôlé", "ok": true, "why": "Les types viennent de la lecture humaine. Le modèle les applique aux 60 000 traces, une fois ses étiquettes comparées à celles d'une personne."},
+        {"t": "Calculer la part de chaque type parmi les seules traces en erreur HTTP", "ok": false, "why": "La plupart des échecs d'un agent répondent en HTTP 200. Cet échantillon oublierait justement ceux dont les clients se plaignent."},
+        {"t": "Lire les dix traces les plus longues, et généraliser leur défaut commun", "ok": false, "why": "Dix traces choisies pour leur longueur ne représentent pas le trafic. Elles donnent une piste, pas un nombre de tâches touchées."}
+      ],
+      "takeaway": "D'abord lire et noter, puis regrouper en types, puis faire étiqueter le reste par un modèle contrôlé. Le compte vient en dernier."
+    },
+    {
+      "id": "traces-02", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un modèle a étiqueté 30 000 échecs selon quatre types. Pour le contrôler, une personne a étiqueté 200 de ces échecs sans voir ses réponses. Accords, type par type :\n\n- document introuvable : 88 sur 90\n- outil en erreur : 58 sur 60\n- réponse coupée : 30 sur 30\n- consigne violée : 9 sur 20\n\nL'équipe veut publier le nombre d'échecs de chaque type. Que faire d'abord ?",
+      "options": [
+        {"t": "Publier les quatre comptes, car l'accord global dépasse 90 %", "ok": false, "why": "185 accords sur 200 font bien 92,5 %. Mais ce total cache un type où le modèle se trompe plus d'une fois sur deux : son compte serait faux."},
+        {"t": "Confier l'étiquetage des 30 000 échecs à des personnes", "ok": false, "why": "Trois types sur quatre sont étiquetés presque sans erreur : inutile de tout refaire à la main. Possible pour quelques centaines d'échecs."},
+        {"t": "Changer le modèle étiqueteur pour un modèle plus puissant", "ok": false, "why": "Rien ne dit que le modèle soit en cause : il réussit les trois autres types. Une définition floue tromperait aussi le suivant, qu'il faudrait contrôler de nouveau."},
+        {"t": "Préciser la définition de « consigne violée », puis recontrôler", "ok": true, "why": "Avec 9 accords sur 20, ce type n'est pas fiable, alors que les trois autres dépassent 96 %. On précise sa définition, ou on le fusionne, puis on refait le contrôle."}
+      ],
+      "takeaway": "Un étiqueteur se contrôle type par type, contre des étiquettes humaines. Un bon accord global peut cacher un type raté."
+    },
+    {
+      "id": "monitoring-05", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Sur 80 000 tâches, 3 200 échouent. Échecs par groupe :\n\n- outil `export_pdf` : 1 700 sur 42 000\n- néerlandais : 900 sur 3 000\n- tenant récent : 70 sur 200\n- plus de vingt tours : 520 sur 12 000\n\nOù chercher une cause en premier ?",
+      "options": [
+        {"t": "Dans l'outil `export_pdf`", "ok": false, "why": "Il figure dans la moitié des échecs, mais aussi dans la moitié des tâches. Il échoue à 4 %, comme la moyenne."},
+        {"t": "Chez le tenant récent", "ok": false, "why": "Il échoue à 35 %, mais ne pèse que 2 % des échecs. C'est un problème local, à traiter ensuite."},
+        {"t": "Dans les demandes en néerlandais", "ok": true, "why": "Elles échouent à 30 % contre 4 % en moyenne, et pèsent plus du quart des échecs. Le lift et le volume les désignent."},
+        {"t": "Dans les échanges de plus de vingt tours", "ok": false, "why": "Ils échouent à 4,3 %, presque comme la moyenne. La longueur n'explique donc rien ici."}
+      ],
+      "takeaway": "Compare le taux d'échec de la cohorte au taux global, pas sa part dans les échecs."
+    },
+    {
+      "id": "traces-06", "obj": ["D3.3"], "type": "single", "level": 2, "stem": "Sur 50 000 tâches, 5 000 échouent. Échecs par groupe :\n\n- fichiers PDF : 1 800 sur 12 000\n- modèle de secours : 1 100 sur 10 000\n- clients récents : 520 sur 5 000\n- PDF servis par le modèle de secours : 900 sur 1 500\n\nOù chercher une cause en premier ?",
+      "options": [
+        {"t": "Dans l'ensemble des fichiers PDF", "ok": false, "why": "Ils ont le plus d'échecs, à 15 %. Mais sans ceux du modèle de secours, il reste 900 échecs sur 10 500, soit 8,6 % : moins que la moyenne."},
+        {"t": "Dans toutes les tâches du modèle de secours", "ok": false, "why": "Elles échouent à 11 %, presque comme la moyenne. Hors PDF, il reste 200 échecs sur 8 500 : ce modèle n'est pas en cause partout."},
+        {"t": "Chez les clients récents", "ok": false, "why": "Ils échouent à 10,4 %, pour 10 % en moyenne. Rien ne les désigne."},
+        {"t": "Dans les PDF servis par le modèle de secours", "ok": true, "why": "Ce croisement échoue à 60 %, six fois la moyenne, et explique tout l'excès des deux groupes qu'il recoupe."}
+      ],
+      "takeaway": "Croise les cohortes : un excès d'échecs peut tenir tout entier à l'intersection de deux traits."
+    },
+    {
+      "id": "monitoring-11", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Une plateforme a 2 % d'échecs, sauf sur quatre groupes (tâches par jour, échecs) :\n\n- fichiers chiffrés : 800, 52 %\n- client Norval : 2 000, 12 %\n- commandes groupées : 9 000, 6 %\n- demandes en polonais : 30 000, 5 %\n\nUn seul groupe sera corrigé ce mois-ci, pour supprimer le plus d'échecs. Lequel ?",
+      "options": [
+        {"t": "Les fichiers chiffrés", "ok": false, "why": "Le taux est le plus haut, mais 800 × 50 % ne font que 400 échecs évitables par jour."},
+        {"t": "Le client Norval", "ok": false, "why": "2 000 × 10 % font 200 échecs évitables par jour. Un contrat ou un enjeu particulier pourrait changer la priorité."},
+        {"t": "Les demandes en polonais", "ok": true, "why": "30 000 × 3 % font 900 échecs évitables par jour, plus du double des fichiers chiffrés, malgré un taux dix fois plus bas."},
+        {"t": "Les commandes groupées", "ok": false, "why": "9 000 × 4 % font 360 échecs évitables par jour."}
+      ],
+      "takeaway": "Échecs évitables : volume multiplié par l'écart avec le taux du reste. Le lift dit où chercher. À gravité égale, ce nombre fixe la priorité."
+    },
+    {
+      "id": "traces-03", "obj": ["D3.3"], "type": "single", "level": 2, "stem": "Un service de paiement reçoit dix fois plus d'appels que d'habitude, alors que le nombre de commandes n'a pas bougé. Un ingénieur ouvre vingt traces d'agents au hasard. Chacune montre une erreur de délai, deux nouveaux essais espacés, puis une réussite : aucun agent ne dépasse sa limite de trois tentatives. Quelle mesure montre d'où vient la surcharge ?",
+      "options": [
+        {"t": "Le nombre d'appels au paiement, regroupés par commande", "ok": true, "why": "Chaque trace respecte sa limite, donc l'excès est entre les traces : plusieurs tâches relancées pour une même commande. Seul un regroupement par commande le montre."},
+        {"t": "Le nombre de tentatives de paiement par trace, au p99", "ok": false, "why": "Aucune trace ne dépasse trois tentatives : le p99 vaudra trois, comme d'habitude. Bonne mesure quand un seul agent boucle."},
+        {"t": "Le taux d'erreur du service de paiement, par minute", "ok": false, "why": "Il confirme que le service souffre, ce qu'on sait déjà. Il ne dit pas qui envoie les appels en trop."},
+        {"t": "Le nombre d'appels dans la trace la plus longue du jour", "ok": false, "why": "Une seule trace ne contient jamais plus de trois tentatives. Dix fois plus d'appels ne tiennent dans aucune."}
+      ],
+      "takeaway": "Une tempête de retries n'existe qu'entre les traces. Regroupe par demande d'origine avant de compter."
+    },
+    {
+      "id": "traces-04", "obj": ["D3.3"], "type": "single", "level": 2, "stem": "Un défaut touchait 15 % des tâches d'une cohorte. Après une correction, l'équipe tire 300 tâches au hasard dans cette cohorte et n'y trouve plus aucun défaut. Le contrat exige que moins de 0,5 % des tâches soient touchées. Que peut-elle affirmer, avec 95 % de confiance ?",
+      "options": [
+        {"t": "Le défaut a disparu de la cohorte, et le contrat est tenu", "ok": false, "why": "Zéro défaut observé ne prouve pas zéro défaut. Sur 300 tâches, un taux de 0,8 % passerait souvent inaperçu."},
+        {"t": "Le défaut touche moins de 0,5 % des tâches de la cohorte", "ok": false, "why": "Il faudrait 600 tâches sans défaut pour l'affirmer, car 3 / 600 font 0,5 %. Avec 300 tâches, la borne n'est qu'à 1 %."},
+        {"t": "Le défaut touche moins de 1 % des tâches de la cohorte", "ok": true, "why": "Règle des 3/n : 3 / 300 font 1 %. La correction a donc nettement agi, mais le seuil de 0,5 % n'est pas encore démontré."},
+        {"t": "Rien, car 300 tâches ne suffisent pas à mesurer un taux", "ok": false, "why": "Elles suffisent à borner le taux sous 1 %, loin des 15 % d'avant. Seul le seuil du contrat demande un tirage plus grand."}
+      ],
+      "takeaway": "Zéro défaut sur n tâches tirées au hasard : le vrai taux peut encore atteindre 3 / n."
+    }
+  ]
+}

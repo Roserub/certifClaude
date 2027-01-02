@@ -1,27 +1,19 @@
 ---
 id: monitoring
-title: Supervision, SLO et analyse de traces à grande échelle
-summary: Voir une panne de qualité avant les utilisateurs, et prouver qu'un problème est systémique au lieu de le deviner sur trois traces.
+title: Supervision et SLO
+summary: Voir une panne de qualité avant les utilisateurs, et ne réveiller quelqu'un que pour ce qui le mérite.
 intro: "Superviser, c'est surveiller le service en continu. Un SLO est l'objectif que l'équipe se fixe, qualité des réponses comprise."
-minutes: 40
-objectives: [D3.2, D3.3, A3.4]
+minutes: 30
+objectives: [D3.2, A3.4]
 sources:
   - title: Refusals and fallback (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback
   - title: OpenTelemetry tracing for the Claude API (Claude Docs)
     url: https://platform.claude.com/docs/en/manage-claude/opentelemetry
-  - title: Tail sampling processor (OpenTelemetry Collector)
-    url: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor
   - title: Alerting on SLOs (Google SRE Workbook)
     url: https://sre.google/workbook/alerting-on-slos/
   - title: Monitoring Distributed Systems (Google SRE Book)
     url: https://sre.google/sre-book/monitoring-distributed-systems/
-  - title: Sampling (OpenTelemetry)
-    url: https://opentelemetry.io/docs/concepts/sampling/
-  - title: "Clio, devenu Anthropic Insights (Anthropic)"
-    url: https://www.anthropic.com/research/clio
-  - title: A postmortem of three recent issues (Anthropic)
-    url: https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues
   - title: Monitoring (Claude Code)
     url: https://code.claude.com/docs/en/monitoring-usage
 ---
@@ -32,8 +24,7 @@ sources:
 - Il te faut donc des indicateurs de service (SLI, *service level indicators*) à plusieurs étages : service, réponse exploitable, tâche réussie, qualité, résultat métier. Ajoute le coût.
 - Alerte sur le **burn rate**, la vitesse à laquelle tu consommes ton budget d'erreur (*error budget*), c'est-à-dire la part d'échecs que ton objectif autorise. Un score de qualité mesuré sur un échantillon a une marge d'erreur : calcule-la avant de poser un seuil.
 - Une baisse de moyenne peut venir d'un **changement de trafic**, pas du système. Compare segment par segment.
-- Garder surtout les traces en échec sert à **comprendre**. Pour **mesurer** un taux, tire des traces au hasard ou corrige le calcul.
-- Quelques traces donnent une hypothèse. Pour établir un problème systémique (*systemic issue*), compte par cohorte, un groupe de tâches qui partagent un trait.
+- Une alerte dit qu'un signal a bougé. Pour savoir quel groupe de tâches échoue, et combien, passe à [l'analyse de traces à grande échelle](#/m/traces).
 
 ## Pourquoi tes tableaux de bord restent verts
 
@@ -281,149 +272,21 @@ Un signe isolé ne suffit pas à couper un client qui paie. Plusieurs signes de 
 
 La nuit, une détection sans action automatique risque d'arriver trop tard. Pose un plafond de dépense quotidien par tenant dans ta gateway. Celui que la Console Claude propose par workspace est **mensuel** : il laisse passer une nuit d'abus tant que le total du mois reste dessous.
 
-## Analyser des traces à grande échelle
+::: case Une nuit à dix fois la dépense normale
+**Situation.** Une plateforme revend un assistant à 300 entreprises clientes. Un samedi à 3 h, la dépense d'un petit tenant passe à dix fois sa normale. Le tableau de bord global bouge à peine : ce client pèse 0,5 % du trafic. Le lundi, la facture montre 4 000 $ de trop.
 
-À 100 000 tâches par jour, personne ne lit toutes les traces. Choisis lesquelles garder, étiquette les échecs, compte par cohorte, puis lis quelques exemples. Une cohorte (*cohort*) réunit les tâches qui partagent un trait : un outil, une langue, un tenant.
+**Ce qu'on élimine.** Une panne : les réponses arrivent en 200 et les tâches réussissent. Un pic légitime : les appels viennent d'une région nouvelle, la nuit, avec un modèle que ce client n'a jamais demandé.
 
-### Choisir une stratégie d'échantillonnage
+**Ce qu'on constate.** Plusieurs signes de vol étaient réunis dès la première heure. Aucune alerte ne comparait ce tenant à sa propre baseline. Le seul plafond de dépense était celui du workspace, mensuel, et le total du mois restait dessous.
 
-| Stratégie (*sampling*) | Principe | Bonne pour | Limite |
-|---|---|---|---|
-| **Head**, au départ | On décide dès le début de la trace, en général au hasard | Mesurer un taux sans biais, à bas coût | Presque tous les échecs rares manquent |
-| **Tail**, à la fin | On trie une fois la trace terminée | Garder les erreurs, les lenteurs, les coûts extrêmes | Le collecteur, qui reçoit les traces, a besoin de mémoire. Le taux d'échec est faux sans correction |
-| **Stratifié** (*stratified*) | On fixe un quota par segment | Voir les petits tenants et les langues rares | Il faut connaître les segments d'avance |
-| **Orienté échec** (*failure-focused*) | On garde tout ce qui porte un signe d'échec | Trouver les causes, nourrir les evals | Sans correction, le taux d'échec est faux |
+**Décision.** Couper la clé, en donner une autre, puis lire ce que l'ancienne a fait. Poser dans la gateway un plafond de dépense quotidien par tenant, qui bloque seul puis appelle l'astreinte. Comparer chaque tenant à sa baseline, à la même heure de la semaine.
 
-```stack
-title: Le tail sampling trouve les échecs et fausse le taux
-caption: Head : tirage au hasard, au départ. Tail : tri à la fin de la trace. En vert, les succès. En rouge, les échecs.
-row "Trafic réel : 100 000 tâches, 1 % d'échecs"
-seg "99 000 succès" 99 ok
-seg "" 1 danger
-row "Head à 1 % : 1 000 traces, dont 10 échecs"
-seg "990 succès" 99 ok "bon taux, trop peu d'échecs à lire"
-seg "" 1 danger
-row "Tail (tous les échecs, 1 % des succès) : 1 990 traces"
-seg "990 succès" 990 ok
-seg "1 000 échecs" 1000 danger "matière à enquête, taux faux"
-```
-
-Ce tail sampling affiche 50 % d'échecs. Pour retrouver le vrai taux, repondère (*reweight*) : donne à chaque trace un poids égal à l'inverse de sa probabilité de tirage. Ici, un échec compte pour 1 (tous sont gardés) et un succès pour 100 (un sur cent est gardé) : 1 000 échecs sur 1 000 + 990 × 100 = 100 000 tâches, soit 1 %. Garde la **probabilité de tirage** dans un attribut de la trace.
-
-Combine des **métriques sur 100 %** du trafic, un petit **tirage aléatoire** pour les taux de qualité, et un tirage **orienté échec** pour l'enquête.
-
-**Une seule décision par tâche.** Une trace à trous aide peu, car la cause est souvent dans le morceau jeté. Tu vois l'orchestrateur recevoir un résultat vide, et rien du subagent qui l'a produit. Décide une fois, à la racine, et transmets la décision aux subagents avec le drapeau `sampled` de l'en-tête [`traceparent`](#/m/telemetrie). Dans les SDK OpenTelemetry, le sampler `ParentBased` applique la décision reçue. Pour garder 10 % des tâches, règle `OTEL_TRACES_SAMPLER=parentbased_traceidratio` et `OTEL_TRACES_SAMPLER_ARG=0.1`. Ce tirage précède le collecteur : un tail sampling n'y verrait que ces 10 %.
-
-```stack
-title: Deux tirages séparés à 10 % ne laissent que 1 % de traces entières
-caption: Deux services gardent chacun 10 % des traces, au hasard. En vert, les traces entières. En rouge, celles dont un service a jeté sa partie.
-row "Chaque service tire de son côté : 1 % de traces entières"
-seg "" 1 ok
-seg "18 % coupées" 18 danger
-seg "81 % jetées" 81 plain
-row "Une décision à la racine : 10 % de traces entières"
-seg "10 %" 10 ok
-seg "90 % jetées" 90 plain
-```
-
-::: trap Le tail sampling coupe les longues tâches
-Dans le collecteur OpenTelemetry, le tail sampling attend 30 secondes par défaut (`decision_wait`) avant de décider. Une tâche d'agent dure souvent plusieurs minutes. La décision tombe alors sur une trace incomplète, avant l'échec. Les spans suivants (les étapes qui arrivent après) héritent de cette décision, ou sont jugés à part si le collecteur l'a déjà oubliée. Allonge l'attente, prévois la mémoire, et envoie tous les spans d'une trace à la **même** instance du collecteur. La note d'un juge ou d'un client arrive souvent bien plus tard. Conserve, pour toutes les tâches, un événement final léger, sans contenu, à étiqueter après coup.
-:::
-
-### Étiqueter, puis compter par cohorte
-
-Lis une cinquantaine d'échecs à la main, et tires-en une courte liste de types (*failure taxonomy*) : mauvais document, bon document ignoré, outil en erreur, résultat vide, coupure, consigne violée. Un modèle peut ensuite étiqueter les milliers d'autres, si tu valides ses étiquettes. Une personne en étiquette une centaine sans voir la réponse du modèle, avec une vingtaine de cas par type. Compare **type par type** : un accord global de 90 % peut cacher un type rare manqué une fois sur deux. Si l'accord est faible, précise la définition ou fusionne deux types. Recommence dès que le modèle ou le prompt d'étiquetage change.
-
-**Sans exposer le contenu.** Retire les données personnelles **avant** d'envoyer la trace au modèle, demande une étiquette plutôt qu'un résumé, et ne garde que cette étiquette. N'affiche que des groupes assez grands pour que personne n'y soit reconnu. Anthropic analyse ainsi l'usage de Claude, avec un outil nommé Clio, devenu Anthropic Insights en août 2026.
-
-Puis compte. La grandeur utile est le **lift** : le taux d'échec de la cohorte, divisé par le taux d'échec global.
-
-::: example Le volume trompe, le lift éclaire
-100 000 tâches, 4 000 échecs, donc un taux global de 4 %.
-
-| Cohorte | Tâches | Échecs | Taux | Part des échecs | Lift |
-|---|---|---|---|---|---|
-| Outil `search_v2` | 50 000 | 2 100 | 4,2 % | 52,5 % | 1,05 |
-| Documents scannés | 6 000 | 1 500 | 25 % | 37,5 % | 6,25 |
-| Tenant T17 | 300 | 60 | 20 % | 1,5 % | 5 |
-
-`search_v2` apparaît dans la moitié des échecs, mais aussi dans la moitié des tâches : avec un lift proche de 1, rien ne le désigne. Creuse les documents scannés : ils échouent six fois plus que la moyenne **et** forment plus du tiers des échecs.
-:::
-
-```matrix
-title: Le lift dit où chercher, le volume dit combien ça pèse
-caption: Lift : taux d'échec du groupe divisé par le taux global. À 1, le groupe échoue comme la moyenne.
-x "Part de tous les échecs" "petite" "grande"
-y "Lift" "proche de 1" "élevé"
-tl "Problème local" "Le tenant T17 échoue souvent, mais envoie peu de tâches. À corriger ensuite, sauf si un cas est grave." data
-tr "Cause à creuser d'abord" "Les documents scannés échouent souvent et pèsent lourd." danger
-bl "Bruit de fond" "Ces tâches échouent comme les autres, et pèsent peu. À surveiller, sans plus."
-br "Faux suspect, le plus souvent" "L'outil search_v2 est seulement très utilisé. Calcule quand même ses échecs évitables." ok
-```
-
-Pour choisir **quoi réparer en premier**, le lift ne suffit pas. Calcule d'abord les **échecs évitables** (*avoidable failures*) : le nombre de tâches de la cohorte, multiplié par l'écart entre son taux d'échec et celui du reste.
-
-```stack
-title: La cohorte la plus malade n'est pas toujours la première à soigner
-caption: Échecs par jour de deux groupes de tâches. En violet, ceux qu'ils auraient au taux du reste du trafic, 3 %. En rouge, les échecs en trop, donc évitables.
-row "1 500 tâches, 40 % d'échecs : 600 échecs"
-seg "555 évitables" 555 danger
-seg "" 45 data
-seg "" 2550 plain
-row "45 000 tâches, 7 % d'échecs : 3 150 échecs"
-seg "1 800 évitables" 1800 danger
-seg "1 350 au taux normal" 1350 data
-```
-
-La première cohorte a le lift le plus haut, 7,5 contre 1,3, pour un taux global de 5,3 %. Ramener la seconde au taux normal évite pourtant trois fois plus d'échecs.
-
-Tous les échecs n'ont pas la même **gravité** (*severity*). Multiplie donc les échecs évitables par le **coût d'un cas** : temps de reprise, argent perdu, client parti. Un dommage grave et **irréversible** passe devant, même avec un total plus petit, comme dans [le registre des risques](#/m/risques). Ajoutons un échec rare à nos deux cohortes :
-
-| Échec | Évitables par jour | Coût d'un cas | Coût par jour | Priorité |
-|---|---|---|---|---|
-| Virement vers un mauvais compte | 1 | 900 $, perdus | 900 $ | **1**, car irréversible |
-| Première cohorte : montant mal lu | 555 | 4 $ | 2 220 $ | **2** |
-| Seconde cohorte : tableau mal présenté | 1 800 | 0,20 $ | 360 $ | **3** |
-
-Croise enfin les cohortes, car elles peuvent se recouvrir. Si T17 n'envoie que des documents scannés, sa cause est sans doute déjà trouvée.
-
-### Ce qu'une trace lue seule laisse passer
-
-Parfois, chaque trace paraît normale. Une agrégation (*aggregation*), un calcul sur beaucoup de traces, montre alors le problème.
-
-| Problème | Ce que tu vois trace par trace | L'agrégation qui le révèle |
-|---|---|---|
-| Appels redondants | Chaque appel réussit | Appels identiques (même outil, mêmes arguments) par tâche |
-| Coût concentré | Une tâche un peu longue | Part de la dépense prise par les 5 % de tâches les plus chères |
-| Léger recul après un déploiement | Un échec banal | Taux d'échec par version, à segment égal |
-| Subagents qui refont le même travail | Chacun a bien travaillé | Requêtes communes entre les subagents d'une même tâche |
-| Panne d'une seule route | Une erreur isolée | Taux d'échec par région, plateforme et modèle servi |
-
-En août 2025, une erreur de routing chez Anthropic a touché environ 0,8 % des requêtes de Claude Sonnet 4, puis 16 % à la pire heure. Les plaintes se contredisaient, car beaucoup d'utilisateurs ne voyaient rien d'anormal.
-
-### Quantifier avant de conclure
-
-Trois traces montrent le même défaut : cela ne dit rien de sa fréquence. Pour savoir si le problème est systémique, tire 200 tâches au hasard dans la cohorte et compte. Si 30 ont le défaut, il touche 15 % de la cohorte, à cinq points près. À l'inverse, zéro défaut sur 200 ne prouve pas l'absence : le vrai taux peut encore atteindre 1,5 %, soit 3 divisé par 200. C'est la règle des 3/n (*rule of three*). Ces deux marges valent pour 95 % de confiance.
-
-Un problème quantifié tient en une phrase : « 15 % des documents scannés, soit 900 par jour, perdent une ligne de tableau, et chacun coûte 12 minutes de reprise ». Les traces de la cohorte deviennent des cas de [tes evals](#/m/evals), et la correction se vérifie sur la même cohorte.
-
-::: case Trois points de satisfaction en moins, aucun incident
-**Situation.** Un assistant d'assurance traite 40 000 dossiers par jour. Trois semaines après un changement de modèle, la satisfaction a baissé de trois points. La disponibilité et le p95 sont stables, le coût a baissé de 8 %. Un responsable lit cinq conversations, conclut que « le nouveau modèle est moins empathique », et demande un rollback.
-
-**Ce qu'on élimine.** Le mélange de trafic, le juge et sa rubric n'ont pas changé. Cinq mauvaises conversations choisies exprès ne mesurent rien.
-
-**Ce qu'on constate.** Les réponses coupées par `max_tokens` sont passées de 0,3 % à 6 %. Le lift atteint 9 sur les demandes avec pièces jointes et effort élevé, et reste sous 1 partout ailleurs. La baisse de coût vient du tarif du nouveau modèle, moins cher au token. Une réponse coupée, elle, se paie jusqu'au plafond.
-
-**Décision.** Relever `max_tokens` sur cette route, puisque le nouveau modèle y écrit plus de tokens de thinking. Compter ces coupures comme des échecs dans le SLI de réponse exploitable. Ajouter une sonde avec pièce jointe et une alerte sur la répartition des `stop_reason`.
-
-**Ce qu'on n'a pas fait.** Un rollback complet aurait masqué la cause et perdu les gains sur les autres cohortes.
+**Ce qu'on n'a pas fait.** Une alerte sur la dépense globale : un petit client qui décuple la sienne la déplace à peine.
 :::
 
 ## Pièges d'examen
 
 - **« Augmenter la fréquence des contrôles de santé »** ou **« baisser le seuil d'erreur HTTP »** ne détecte pas une réponse fausse en 200. Cherche un signal sur le contenu ou sur l'issue de la tâche.
-- **« Lire davantage de traces »** ne dit pas si un problème est systémique. Il faut compter par cohorte.
-- **« La plupart des échecs passent par l'outil X »** ne prouve rien sans la part de l'outil X dans le trafic total.
 - **« Revenir à l'ancien modèle »** est prématuré si l'énoncé signale un changement de clientèle, de documents ou de juge.
 - **« Ajouter une alerte »** ne remplace pas la prévention : l'alerte signale un virement frauduleux, [un guardrail](#/m/garde-fous) l'empêche.
 
@@ -439,11 +302,7 @@ Un problème quantifié tient en une phrase : « 15 % des documents scannés, so
 | Seuil d'un signal de comportement | Alerte quand l'écart à la baseline mesurée du segment dépasse la variation habituelle |
 | Baisse d'un score | Vérifie le trafic, puis le juge, puis les déploiements, puis la dérive externe |
 | Usage anormal | Boucle ou pic : limite le débit. Plusieurs signes de vol : coupe la clé. Écart ambigu : enquête |
-| Head sampling | Tirage au départ : taux juste, mais presque tous les échecs rares manquent |
-| Tail sampling | Tri à la fin : échecs gardés, mais taux à corriger par des poids. Pour un agent, allonge l'attente |
-| Lift | Taux d'échec de la cohorte (groupe de tâches) / taux global. Élevé, il dit où chercher |
-| Échecs évitables | Tâches × (taux de la cohorte − taux du reste) |
-| Priorité d'une correction | Échecs évitables × coût d'un cas. Un dommage grave et irréversible passe devant |
-| Zéro défaut sur n tâches | Le vrai taux peut atteindre 3 / n, à 95 % de confiance |
+| Petit segment | Il peut s'effondrer sans bouger la moyenne : donne-lui sa courbe et son seuil |
+| Après l'alerte | Quel groupe échoue, et combien : c'est [l'analyse de traces](#/m/traces) |
 
-**Le réflexe** : quel signal aurait bougé le jour de la panne, sur quelle cohorte, et qui aurait été prévenu ?
+**Le réflexe** : quel signal aurait bougé le jour de la panne, sur quel segment, et qui aurait été prévenu ?

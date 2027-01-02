@@ -2,132 +2,61 @@
   const { ciel, sol, gauche, droite, haut, des, rond, lueur, R, F, L, G, T, fois, etoiles, ENCRE } = DKIT;
   const deg = (id, st, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${st.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a ?? 1}"/>`).join('')}</linearGradient>`;
   const radial = (id, st, cx = 0.35, cy = 0.3, r = 0.75) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`;
-  const DEFS = '<defs>' + radial('ss-corps', [[0, '#a48bd0'], [0.55, '#5e467f'], [1, '#261a3e']], 0.3, 0.25, 0.85) + deg('ss-aile', [[0, '#74589c'], [1, '#231739']]) + radial('ss-face', [[0, '#f3e9e0'], [0.7, '#c9b2bc'], [1, '#876d92']], 0.45, 0.4, 0.65) + radial('ss-oeil', [[0, '#ffe58a'], [0.6, '#f2a61f'], [1, '#9a4d08']], 0.4, 0.35, 0.65) + radial('ss-ventre', [[0, '#efe3dc'], [1, '#8d739c']], 0.4, 0.3, 0.75) + deg('ss-ecorce', [[0, '#8a6a62'], [0.4, '#4d3436'], [1, '#1e1218']]) + deg('ss-laiton', [[0, '#fff0b8'], [0.4, '#dca63e'], [1, '#6e4512']], 0.5, 1) + deg('ss-metal', [[0, '#cfe6e8'], [1, '#3d6068']]) + deg('ss-brun', [[0, '#9a7050'], [0.55, '#6b4833'], [1, '#33200f']]) + radial('ss-disque', [[0, '#f6e3c0'], [0.55, '#d0a474'], [1, '#8a5c3c']], 0.5, 0.5, 0.55) + radial('ss-ambre', [[0, '#fff08a'], [0.5, '#ffb01c'], [1, '#c05a05']], 0.4, 0.4, 0.62) + deg('ss-bec', [[0, '#7d6e66'], [0.5, '#3a2c28'], [1, '#150c0a']]) + deg('ss-ombre', [[0, '#1a0a06', 0], [0.6, '#1a0a06', 0], [1, '#1a0a06', 0.55]]) + radial('ss-lune', [[0, '#fffdf2'], [0.7, '#eef0e0'], [1, '#bccbd8']], 0.4, 0.4, 0.65) + `<clipPath id="ss-cc"><path d="M196 226C262 226 304 272 310 345C316 420 292 492 252 522Q196 548 140 522C100 492 76 420 82 345C88 272 130 226 196 226Z"/></clipPath><clipPath id="ss-cg"><path d="M122 262C82 284 62 345 66 420C70 490 86 556 112 606Q126 580 130 556Q142 540 144 512C160 440 160 330 122 262Z"/></clipPath><clipPath id="ss-cd"><path d="M270 262C310 284 330 345 326 420C322 490 306 556 280 606Q266 580 262 556Q250 540 248 512C232 440 232 330 270 262Z"/></clipPath>` + '</defs>';
+  const DEFS = '<defs>' + [['ss-p0', '#3f7fa6', '#14264f'], ['ss-p1', '#6a62b8', '#1a1f52'], ['ss-p2', '#9fdcd6', '#22527c'], ['ss-p3', '#ffe2a0', '#a9601f'], ['ss-p4', '#fffaea', '#dba957']].map(([id, a, b]) => deg(id, [[0, a], [1, b]])).join('') + radial('ss-coeur', [[0, '#fffdf4'], [0.65, '#f8e6c4'], [1, '#d79f58']], 0.5, 0.4, 0.62) + radial('ss-iris', [[0, '#fff3a0'], [0.55, '#ffb52a'], [1, '#b85a08']], 0.4, 0.4, 0.62) + '<clipPath id="ss-ccorps"><path d="M0 -52C50 -52 66 -8 60 42C54 92 26 128 0 150C-26 128 -54 92 -60 42C-66 -8 -50 -52 0 -52Z"/></clipPath><clipPath id="ss-ccoeur"><path d="M0 -128C-14 -150 -62 -148 -62 -104C-62 -70 -28 -46 0 -30C28 -46 62 -70 62 -104C62 -148 14 -150 0 -128Z"/></clipPath>' + deg('ss-ecorce', [[0, '#8a6a62'], [0.4, '#4d3436'], [1, '#1e1218']]) + deg('ss-laiton', [[0, '#fff0b8'], [0.4, '#dca63e'], [1, '#6e4512']], 0.5, 1) + deg('ss-metal', [[0, '#cfe6e8'], [1, '#3d6068']]) + radial('ss-lune', [[0, '#fffdf2'], [0.7, '#eef0e0'], [1, '#bccbd8']], 0.4, 0.4, 0.65) + '</defs>';
   const bord = (w = 3) => `stroke="${ENCRE}" stroke-width="${w}" stroke-linejoin="round"`;
-  /* Le grand-duc : aigrettes, disque facial rayonnant, plumes en écailles, yeux d'ambre, serres. Dessiné dans les 400x700 du calque droit. */
-  const n = (v) => v.toFixed(1);
-  const CORPS = 'M196 226C262 226 304 272 310 345C316 420 292 492 252 522Q196 548 140 522C100 492 76 420 82 345C88 272 130 226 196 226Z';
-  const AILE_G = 'M122 262C82 284 62 345 66 420C70 490 86 556 112 606Q126 580 130 556Q142 540 144 512C160 440 160 330 122 262Z';
-  const AILE_D = 'M270 262C310 284 330 345 326 420C322 490 306 556 280 606Q266 580 262 556Q250 540 248 512C232 440 232 330 270 262Z';
-  /* Une plume : la racine en 0,0, la pointe vers le bas. */
-  const plume = (x, y, l, h, a, f, trait, t = 1.6) => G(x, y, F(`M${n(-l / 2)} 0Q${n(-l * 0.56)} ${n(h * 0.7)} 0 ${n(h)}Q${n(l * 0.56)} ${n(h * 0.7)} ${n(l / 2)} 0Z`, f, `stroke="${trait}" stroke-width="${t}"`), 1, a);
-  function plumage() {
-    const h = des(31);
-    let s = '';
-    /* le poitrail : de bas en haut, chaque rang recouvre le précédent */
-    for (let r = 12; r >= 0; r--) {
-      const y = 262 + r * 21;
-      for (let i = -6; i <= 6; i++) {
-        const x = 196 + i * 21 + (r % 2) * 10.5 + (h() - 0.5) * 4, bord_ = Math.abs(x - 196) / 115;
-        const f = bord_ > 0.62 ? '#8a6244' : bord_ > 0.36 ? (h() > 0.5 ? '#c79a6c' : '#b5865a') : (h() > 0.5 ? '#f1dfbd' : '#e6cda4');
-        s += plume(x, y, 25, 30 + h() * 6, (x - 196) * -0.14, f, '#6a4630') + L(`M${n(x)} ${n(y + 8)}v${n(13 + h() * 6)}`, '#5a3826', bord_ > 0.36 ? 2.6 : 2, 'opacity=".8"') + (r > 2 && bord_ < 0.5 ? L(`M${n(x - 7)} ${n(y + 17)}q7 4 14 0`, '#8a6040', 1.6, 'opacity=".65"') : '');
-      }
-    }
-    return s;
+  /* La chouette effraie, ailes ouvertes devant la lune, à la manière d'une affiche Art déco : plumes en éventail, filets d'or, visage en cœur.
+     Dessinée autour de (0,0), le haut du poitrail, puis posée dans le calque. */
+  const n = (v) => v.toFixed(1), rad = Math.PI / 180;
+  /* Une plume : la racine en 0,0, la pointe vers le haut ; « f » son dégradé, un filet d'or au bord et sur le rachis. */
+  const plume = (x, y, l, e_, a, f, or = '#e8b04a', t = 1.8) => G(x, y, F(`M0 0C${n(-e_ * 0.75)} ${n(-l * 0.3)} ${n(-e_ * 0.62)} ${n(-l * 0.86)} 0 ${n(-l)}C${n(e_ * 0.62)} ${n(-l * 0.86)} ${n(e_ * 0.75)} ${n(-l * 0.3)} 0 0Z`, `url(#${f})`, `stroke="#0b1230" stroke-width="${t + 1.6}"`)
+    + L(`M${n(-e_ * 0.44)} ${n(-l * 0.72)}C${n(-e_ * 0.36)} ${n(-l * 0.88)} ${n(-e_ * 0.16)} ${n(-l * 0.94)} 0 ${n(-l + 4)}C${n(e_ * 0.16)} ${n(-l * 0.94)} ${n(e_ * 0.36)} ${n(-l * 0.88)} ${n(e_ * 0.44)} ${n(-l * 0.72)}`, or, t) + L(`M0 ${n(-l * 0.25)}V${n(-l + 12)}`, or, t * 0.7, 'opacity=".7"'), 1, a);
+  /* Une aile : des éventails superposés, des rémiges aux petites plumes de l'épaule. */
+  function aile() {
+    const bras = (t) => [34 + 104 * t, 6 - 104 * t + 26 * Math.sin(t * Math.PI)]; /* de l'épaule au poignet */
+    const rang = (nb, l0, l1, e0, f, a0, a1, t0 = 0, t1 = 1) => { let s = ''; for (let i = 0; i < nb; i++) { const k = i / (nb - 1), [x, y] = bras(t0 + (t1 - t0) * k); s += plume(x, y, l0 + (l1 - l0) * k, e0, a0 + (a1 - a0) * k, f); } return s; };
+    let s = rang(8, 128, 168, 40, 'ss-p0', 158, 92);
+    const [px, py] = bras(1);
+    for (let i = 8; i >= 0; i--) s += plume(px, py, [176, 192, 200, 200, 196, 188, 180, 174, 168][i], 38, 8 + i * 10, i % 2 ? 'ss-p0' : 'ss-p1');
+    s += rang(8, 84, 104, 34, 'ss-p2', 156, 88);
+    for (let i = 6; i >= 0; i--) s += plume(px, py, 116 - Math.abs(i - 2) * 4, 32, 10 + i * 12, 'ss-p2');
+    s += rang(9, 50, 62, 27, 'ss-p3', 150, 70);
+    for (let i = 4; i >= 0; i--) s += plume(px, py, 66, 25, 8 + i * 15, 'ss-p3');
+    return s + rang(10, 27, 32, 20, 'ss-p4', 140, 40);
   }
-  function aile(d, clip, sens) {
-    const h = des(sens > 0 ? 8 : 19), x0 = sens > 0 ? 106 : 286;
-    let s = F(d, 'url(#ss-brun)');
-    /* les rémiges, longues et barrées */
-    for (let i = 3; i >= 0; i--) {
-      const x = x0 + sens * (i * 13 - 20), y = 430 + i * 6, long = 150 + i * 9;
-      s += plume(x, y, 30, long, sens * (-4 - i), i % 2 ? '#6d4a34' : '#553826', '#241510', 2.5) + L(`M${x} ${y + 12}L${n(x + sens * (4 + i) * 1.7)} ${y + long - 14}`, '#c29a72', 1.4, 'opacity=".7"');
-      for (let j = 44; j < long - 14; j += 22) s += L(`M${n(x - 9 + sens * j * 0.07)} ${y + j}q9 6 18 0`, '#caa079', 3.5, 'opacity=".55"');
-    }
-    /* les couvertures, en écailles */
-    for (let r = 8; r >= 0; r--) {
-      const y = 268 + r * 24;
-      for (let i = -4; i <= 4; i++) {
-        const x = x0 + i * 22 + (r % 2) * 11;
-        s += plume(x, y, 27, 36, sens * -6, ['#7d5539', '#946a47', '#664330', '#a87c55'][Math.floor(h() * 4)], '#2c1a12', 2) + L(`M${x} ${y + 7}v20`, '#33200f', 2.2) + (h() > 0.55 ? `<ellipse cx="${x + 6}" cy="${y + 16}" rx="3.5" ry="5" fill="#ecd3a6" opacity=".8"/>` : '');
-      }
-    }
-    return `<g clip-path="url(#${clip})">${s}</g>` + L(d, ENCRE, 3.5);
+  function chouette() {
+    const A = aile();
+    let queue = ''; for (const i of [3, -3, 2, -2, 1, -1, 0]) queue += plume(i * 5, 112, 128 - Math.abs(i) * 7, 34, 180 - i * 11, Math.abs(i) % 2 ? 'ss-p1' : 'ss-p0');
+    for (const i of [2, -2, 1, -1, 0]) queue += plume(i * 6, 108, 70 - Math.abs(i) * 5, 26, 180 - i * 13, 'ss-p2');
+    /* le corps : une goutte, en écailles d'or et d'ivoire */
+    const corps = 'M0 -52C50 -52 66 -8 60 42C54 92 26 128 0 150C-26 128 -54 92 -60 42C-66 -8 -50 -52 0 -52Z';
+    let ec = ''; for (let r = 9; r >= 0; r--) for (let i = -4; i <= 4; i++) ec += plume(i * 19 + (r % 2) * 9.5, -38 + r * 18, 31, 21, 180, Math.abs(i * 19 + (r % 2) * 9.5) > 36 ? 'ss-p3' : 'ss-p4', '#c98a2e', 1.3);
+    /* les serres, repliées sous le ventre */
+    const serre = (x) => [-11, 0, 11].map((d) => L(`M${x} 122Q${x + d * 0.8} 136 ${x + d} 146`, '#0b1230', 9) + L(`M${x} 122Q${x + d * 0.8} 136 ${x + d} 146`, '#e8b04a', 5.5) + F(`M${x + d - 4} 143q9 2 5 17q-8-6-5-17z`, '#101a3c', 'stroke="#e8b04a" stroke-width="1"')).join('');
+    /* la tête : un cœur d'ivoire cerclé d'or, deux yeux profonds */
+    const coeur = 'M0 -128C-14 -150 -62 -148 -62 -104C-62 -70 -28 -46 0 -30C28 -46 62 -70 62 -104C62 -148 14 -150 0 -128Z';
+    let rayons = ''; for (const k of [-1, 1]) for (let i = 0; i < 26; i++) { const a = (i / 26) * 360 * rad, cx = k * 27, cy = -101; rayons += L(`M${n(cx + Math.cos(a) * 19)} ${n(cy + Math.sin(a) * 19)}L${n(cx + Math.cos(a) * 31)} ${n(cy + Math.sin(a) * 33)}`, '#d9a860', 1.2, 'opacity=".75"'); }
+    let couronne = ''; for (let i = -7; i <= 7; i++) couronne += plume(i * 4.5, -92, 66 - Math.abs(i) * 0.8, 21, i * 14.5, i % 2 ? 'ss-p3' : 'ss-p2', '#ffe2a0', 1.3);
+    const tete = couronne + F(coeur, '#0b1230', 'stroke="#0b1230" stroke-width="15" stroke-linejoin="round"') + F(coeur, 'url(#ss-coeur)', 'stroke="#e8b04a" stroke-width="6" stroke-linejoin="round"') + `<g clip-path="url(#ss-ccoeur)">${rayons}</g>`
+      + [-1, 1].map((k) => lueur(`ss-oe${k}`, k * 27, -101, 30, 30, '#ffb52a', 0.55) + G(k * 27, -101, F('M-20 3C-14 -15 12 -19 20 -7C17 12 -7 18 -20 3Z', '#0b1230') + rond(1, -2, 11.5, 'url(#ss-iris)') + rond(1, -2, 6.5, '#050818') + rond(-3, -6, 3, '#fffdf0') + L('M-21 2C-14 -17 12 -21 21 -8', '#e8b04a', 2.4), k < 0 ? 1 : 1, 0, k < 0 ? '' : 'style="transform-box:fill-box"')).join('')
+      + F('M0 -94C9 -84 8 -62 0 -48C-8 -62 -9 -84 0 -94Z', 'url(#ss-p3)', 'stroke="#0b1230" stroke-width="2.5"') + L('M-2 -82C-5 -72 -4 -64 -1 -57', '#fff8e4', 1.8);
+    return queue + A + `<g transform="scale(-1 1)">${A}</g>` + serre(-20) + serre(20) + F(corps, '#0b1230', 'stroke="#0b1230" stroke-width="7"') + F(corps, 'url(#ss-p3)') + `<g clip-path="url(#ss-ccorps)">${ec}</g>` + L(corps, '#e8b04a', 2.2) + tete;
   }
-  function tete() {
-    const h = des(77);
-    let s = '';
-    /* les aigrettes : des faisceaux de plumes pointues, écartés */
+  /* Le lac sous la lune : son reflet en traits de lumière, et des roseaux filetés d'or sur les deux rives. */
+  function lac() {
+    const h = des(12);
+    let s = lueur('ss-lac', 200, 598, 190, 90, '#ffe9b8', 0.28);
+    for (let i = 0; i < 13; i++) {
+      const y = 524 + i * 12.5, l = 128 - Math.abs(i - 3) * 9.5 + (h() - 0.5) * 22, x = 200 + (h() - 0.5) * 16, c = i % 3 === 1 ? '#e8b04a' : '#fff3d0', o = (0.85 - i * 0.045).toFixed(2);
+      s += L(`M${n(x - l)} ${n(y)}H${n(x + l * (0.2 + h() * 0.3))}M${n(x + l * 0.62)} ${n(y)}H${n(x + l)}`, c, i % 3 === 1 ? 2.2 : 4.5 - i * 0.16, `opacity="${o}"`);
+    }
+    const roseau = (x, y, t, a, epi) => G(x, y, L(`M0 0Q${n(-t * 0.02)} ${n(-t * 0.5)} ${n(t * 0.05)} ${n(-t)}`, '#0b1a30', 6) + L(`M0 0Q${n(-t * 0.02)} ${n(-t * 0.5)} ${n(t * 0.05)} ${n(-t)}`, '#2f6f80', 3) + (epi ? G(t * 0.05, -t + 6, R(-6, -36, 12, 40, 'url(#ss-p3)', `rx="6" stroke="#0b1230" stroke-width="2.5"`) + L('M0 -36V-50', '#e8b04a', 2)) : ''), 1, a);
+    const feuille = (x, y, t, a) => G(x, y, F(`M-5 0Q${n(-t * 0.14)} ${n(-t * 0.6)} ${n(t * 0.12)} ${n(-t)}Q${n(t * 0.03)} ${n(-t * 0.5)} 6 0Z`, 'url(#ss-p0)', 'stroke="#0b1230" stroke-width="2"') + L(`M0 -6Q${n(-t * 0.06)} ${n(-t * 0.56)} ${n(t * 0.11)} ${n(-t + 5)}`, '#e8b04a', 1.3, 'opacity=".8"'), 1, a);
     for (const k of [-1, 1]) {
-      for (const [dx, dy, a, l, c] of [[66, -64, 52, 54, '#4a2f20'], [58, -72, 38, 76, '#6d4a32'], [46, -74, 27, 70, '#3a2418'], [36, -72, 20, 48, '#a57a52']]) {
-        const x = 196 + k * dx, y = 204 + dy, ang = k * a;
-        s += G(x, y, F(`M-15 26Q-18 ${-l * 0.35} 0 ${-l}Q7 ${-l * 0.6} 16 ${-l * 0.28}Q14 4 13 26Z`, c, bord(2.5)) + L(`M0 14Q-3 ${-l * 0.45} 0 ${-l + 10}`, '#d8b288', 1.8, 'opacity=".7"'), 1, ang);
-      }
+      let g = ''; for (const [x, t, a] of [[10, 120, -16], [34, 150, -7], [58, 118, 8], [78, 84, 20]]) g += feuille(x, 0, t, a);
+      for (const [x, t, a] of [[22, 168, -6], [46, 138, 5]]) g += roseau(x, 0, t, a, 1);
+      for (const [x, t, a] of [[4, 78, -26], [48, 92, 0], [66, 62, 14]]) g += feuille(x, 0, t, a);
+      s += `<g transform="translate(${k < 0 ? 40 : 360} 690) scale(${-k} 1)">${g}</g>`;
     }
-    const crane = 'M196 130C252 128 300 162 300 216C300 262 262 298 196 300C130 298 92 262 92 216C92 162 140 128 196 130Z';
-    s += F(crane, 'url(#ss-brun)', bord(3.5));
-    for (let i = 0; i < 150; i++) {
-      const a = h() * Math.PI * 2, q = 0.72 + h() * 0.25, x = 196 + Math.cos(a) * 102 * q, y = 214 + Math.sin(a) * 84 * q;
-      s += L(`M${n(x)} ${n(y)}l${n(Math.cos(a) * 9)} ${n(Math.sin(a) * 9 + 2)}`, h() > 0.6 ? '#d9b386' : '#2e1c12', 3, 'opacity=".75"');
-    }
-    /* le disque facial : deux coupes, des barbes qui rayonnent autour de chaque œil */
-    for (const k of [-1, 1]) {
-      const cx = 196 + k * 45, cy = 222;
-      s += `<ellipse cx="${cx}" cy="${cy + 6}" rx="52" ry="56" fill="url(#ss-disque)" stroke="#2a180e" stroke-width="5"/>`;
-      for (let i = 0; i < 64; i++) {
-        const a = (i / 64) * Math.PI * 2, r0 = 27 + h() * 6, r1 = 41 + h() * 10;
-        s += L(`M${n(cx + Math.cos(a) * r0)} ${n(cy + Math.sin(a) * r0)}L${n(cx + Math.cos(a) * r1)} ${n(cy + 5 + Math.sin(a) * (r1 + 2))}`, i % 3 ? '#8c6140' : '#fff0d4', 1.5, 'opacity=".8"');
-      }
-    }
-    /* les yeux */
-    for (const k of [-1, 1]) {
-      const x = 196 + k * 45, y = 216;
-      s += lueur(`ss-yl${k}`, x, y, 48, 48, '#ffb52a', 0.45) + rond(x, y, 31, '#1c0e08') + rond(x, y, 26.5, 'url(#ss-ambre)');
-      for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; s += L(`M${n(x + Math.cos(a) * 15)} ${n(y + Math.sin(a) * 15)}L${n(x + Math.cos(a) * 24)} ${n(y + Math.sin(a) * 24)}`, '#a85306', 1.2, 'opacity=".6"'); }
-      s += rond(x - k * 2, y + 1, 13.5, '#0b0503') + rond(x - 8, y - 6, 5.5, '#fffdf2') + rond(x + 7, y + 9, 2.4, '#fff4d0', 'opacity=".8"');
-      /* la paupière, basse vers le bec : le regard du grand-duc */
-      s += F(`M${x - k * 33} ${y - 10}Q${x} ${y - 30} ${x + k * 33} ${y - 34}Q${x + k * 6} ${y - 40} ${x - k * 33} ${y - 10}Z`, '#5a3a26', bord(2.5));
-    }
-    /* les sourcils clairs, qui montent du bec vers les aigrettes */
-    for (const k of [-1, 1]) {
-      for (let i = 0; i < 5; i++) {
-        const x = 196 + k * (10 + i * 17), y = 199 - i * 9;
-        s += F(`M${x - k * 8} ${y + 8}Q${x + k * 10} ${y - 16} ${x + k * 34} ${y - 19 - i}Q${x + k * 14} ${y - 2} ${x - k * 8} ${y + 8}Z`, i % 2 ? '#d9b78c' : '#f2ddb8', 'stroke="#4a2e1c" stroke-width="1.5"');
-      }
-    }
-    /* les moustaches et le bec crochu */
-    for (const k of [-1, 1]) for (let i = 0; i < 7; i++) s += L(`M${196 + k * 8} ${234 + i * 3}q${k * (16 + i * 2)} ${6 + i} ${k * (28 + i * 2)} ${20 + i * 4}`, i % 2 ? '#fff3da' : '#d7b88e', 2);
-    s += F('M181 226Q196 214 211 226Q213 250 203 266Q198 275 195 280Q190 270 186 264Q178 248 181 226Z', 'url(#ss-bec)', bord(3)) + L('M190 228Q186 244 192 262', '#c9bba8', 3, 'opacity=".75"') + L('M186 238l5 3M206 238l-5 3', '#160c08', 3);
-    /* la gorge blanche */
-    for (let i = -3; i <= 3; i++) s += plume(196 + i * 14, 288 - Math.abs(i) * 3, 18, 30 - Math.abs(i) * 3, i * -9, '#fbf0da', '#a8835e');
-    return s;
-  }
-  function pattes() {
-    let s = '';
-    for (const x of [156, 238]) {
-      /* la jambe emplumée */
-      s += F(`M${x - 14} 494C${x - 30} 504 ${x - 29} 534 ${x - 18} 548L${x - 10} 540L${x - 3} 555L${x + 6} 541L${x + 16} 550C${x + 30} 532 ${x + 29} 504 ${x + 14} 494Q${x} 488 ${x - 14} 494Z`, '#e0c295', `stroke="#6a4630" stroke-width="2"`) + [[-9, 500], [9, 500], [-16, 513], [0, 511], [16, 513], [-9, 525], [9, 525], [-15, 536], [0, 535], [15, 536]].map(([a, b]) => L(`M${x + a - 5} ${b}l5 8l5-8`, '#8a6040', 2)).join('');
-      for (const [dx, y] of [[-23, 566], [0, 572], [23, 566]]) {
-        const d = `M${x + dx * 0.25} 543Q${x + dx * 0.9} 543 ${x + dx} ${y - 8}`;
-        s += L(d, ENCRE, 19) + L(d, '#b99a72', 13.5) + L(`M${x + dx - 5} ${y - 17}h10M${x + dx * 0.75 - 5} ${y - 25}h10`, '#7a5c40', 2) + F(`M${x + dx - 7} ${y - 10}Q${x + dx + 8} ${y - 12} ${x + dx + 7} ${y + 5}Q${x + dx + 5} ${y + 18} ${x + dx - 3} ${y + 21}Q${x + dx + 2} ${y + 6} ${x + dx - 7} ${y - 10}Z`, '#140a07', `stroke="${ENCRE}" stroke-width="1.5"`) + L(`M${x + dx + 2} ${y - 6}q4 6 1 15`, '#9aa7b8', 1.6);
-      }
-    }
-    return s;
-  }
-  function hibou() {
-    let queue = '';
-    for (const [x, a, l] of [[174, 9, 112], [218, -9, 112], [188, 3, 124], [204, -3, 124]]) {
-      queue += plume(x, 500, 34, l, a, '#6d4a34', '#241510', 2.5);
-      for (let j = 60; j < l - 8; j += 20) queue += L(`M${n(x - a * j / 60 - 10)} ${500 + j}q10 7 20 0`, '#d9b386', 4, 'opacity=".7"');
-    }
-    return queue
-      + F(CORPS, 'url(#ss-brun)') + `<g clip-path="url(#ss-cc)">${plumage()}<path d="${CORPS}" fill="url(#ss-ombre)"/></g>` + L(CORPS, ENCRE, 3.5)
-      + aile(AILE_G, 'ss-cg', 1) + aile(AILE_D, 'ss-cd', -1)
-      + tete()
-      /* le liseré de lune */
-      + L('M98 210C100 172 130 142 166 134M99 296C76 322 64 370 67 425', '#fff3d4', 3.5, 'opacity=".75"')
-      + L('M294 210C292 172 262 142 226 134M293 296C316 322 328 370 325 425', '#bfe0ff', 2.5, 'opacity=".55"');
-  }
-  /* La branche noueuse, sur son vieux tronc. */
-  function perchoir() {
-    const tronc = 'M318 690Q334 640 326 590Q318 540 338 500Q352 470 346 438L362 452L374 424L379 462Q392 500 380 545Q372 600 388 650L392 690L370 682L356 690L340 680Z';
-    const br = 'M352 548C322 532 288 552 250 556C214 560 188 544 150 550C112 556 96 574 62 566Q40 560 14 538Q22 566 44 580C70 598 108 596 138 588C176 578 196 596 244 592C286 588 318 584 356 598Z';
-    let s = F(tronc, 'url(#ss-ecorce)', bord()) + L('M346 690q6-50-6-90t6-92M368 670q-10-46 0-90t-4-100', '#150b10', 4) + L('M330 640q6-30-2-56', '#a98d80', 2.5)
-      + F(br, 'url(#ss-ecorce)', bord()) + L('M40 568q38 16 82 10t90 2t128-2M88 582q30 6 62-2M240 570q36-6 70 6', '#170c10', 3) + L('M50 566q30 8 66-6q30-6 60 0M250 558q40-2 78-12', '#b8a4a0', 2.5, 'opacity=".7"')
-      + [[92, 577, 13, 7], [296, 573, 15, 8], [358, 524, 9, 14]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#2a171b" stroke="#8a6a62" stroke-width="2.5"/><ellipse cx="${x}" cy="${y}" rx="${a * 0.45}" ry="${b * 0.45}" fill="#150b10"/>`).join('')
-      + L('M70 588Q56 616 30 628M50 616q2 14-6 26M30 540Q22 520 26 500', '#3f2a2c', 7);
-    /* les aiguilles de pin au bout des rameaux */
-    for (const [x, y, a] of [[30, 628, 70], [44, 642, 10], [26, 498, 178]]) for (let i = -5; i <= 5; i++) s += G(x, y, L('M0 0Q3 16 0 30', i % 2 ? '#2f7a70' : '#1f5a58', 3), 1, a + i * 13);
     return s;
   }
   const lune = (x, y, r) => lueur(`ss-h${x}`, x, y, r * 1.22, r * 1.22, '#dcecff', 0.55) + rond(x, y, r, 'url(#ss-lune)') + [[-0.55, -0.3, 0.16], [0.52, 0.22, 0.2], [0.42, -0.55, 0.09], [-0.6, 0.34, 0.1], [0.16, -0.72, 0.07], [0.7, -0.12, 0.06]].map(([a, b, c]) => rond(x + a * r, y + b * r, c * r, '#a9bccd', 'opacity=".4"') + rond(x + a * r + 2, y + b * r + 2, c * r * 0.72, '#c3d1dc', 'opacity=".5"')).join('');
@@ -148,12 +77,14 @@
     return s;
   }
   const k = '<style>.d-sans-surveillance .d-d{overflow:visible}</style>';
+  /* Les anneaux d'or autour de la lune, la chouette devant, le lac dessous. */
+  const scene = () => lune(200, 262, 150) + [162, 174, 180].map((r, i) => `<circle cx="200" cy="262" r="${r}" fill="none" stroke="#e8b04a" stroke-width="${[1.5, 3, 1][i]}" opacity="${[0.5, 0.75, 0.4][i]}"/>`).join('') + lac() + G(200, 302, chouette(), 0.645);
   function art() {
     return ciel(DEFS + etoiles(des(9), 80, 420, '#e6f4ff'))
       + sol(DEFS + L('M0 120H1600M0 190H1600', '#2c6a6c', 3, 'opacity=".45"'))
       + gauche(k + DEFS + `<g class="k">${veille()}</g>`)
-      + droite(DEFS + lune(200, 248, 154) + `<g class="k">${perchoir() + hibou() + pattes()}</g>`)
-      + haut(DEFS + G(85, 6, lune(200, 248, 154) + perchoir() + hibou() + pattes(), 0.42));
+      + droite(DEFS + scene())
+      + haut(DEFS + G(88, 0, scene(), 0.44));
   }
   DECORS['sans-surveillance'] = { ...DECORS['sans-surveillance'], art, fond: `linear-gradient(transparent calc(100% - 298px),#14343c 0,#06141a),${foret},linear-gradient(#030c1a,#0a2036 45%,#1c4a5a calc(100% - 298px))` };
 })();

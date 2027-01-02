@@ -1,0 +1,454 @@
+{
+ "embleme": "loupe",
+ "minute": [
+  {
+   "dessin": "oeil",
+   "devant": "Aucune trace ne montre le problème. Où se voit-il ?"
+  },
+  {
+   "dessin": "filtre",
+   "devant": "Mesurer, voir un petit segment, comprendre : quel tirage ?"
+  },
+  {
+   "dessin": "plume",
+   "devant": "Par quoi commencer, avant de compter quoi que ce soit ?"
+  },
+  {
+   "dessin": "etiquette",
+   "devant": "Un modèle étiquette tes échecs. Que vérifier d'abord ?"
+  },
+  {
+   "dessin": "trophee",
+   "devant": "Lift ou échecs évitables : lequel choisit la réparation ?"
+  },
+  {
+   "dessin": "lien",
+   "devant": "Chaque trace est normale. Où le problème se cache-t-il ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-lire-ne-suffit-plus": {
+   "dessin": "pile",
+   "accroche": "400 traces lues par jour : 2 % du trafic",
+   "lien": "Commençons par une limite simple : personne ne peut lire 20 000 traces par jour.",
+   "voir": {
+    "q": "Que t'apprend chaque geste ?",
+    "signes": [
+     [
+      "Exemple",
+      "oeil"
+     ],
+     [
+      "Compte",
+      "compteur"
+     ],
+     [
+      "Groupes",
+      "graphe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Lire cinq traces en échec",
+      "s": "Tu découvres à quoi ressemble l'échec. Tu ne sais ni combien de tâches il touche, ni lesquelles : tu tiens une hypothèse, pas une mesure.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Calculer sur tout le trafic",
+      "s": "Une agrégation est un calcul sur beaucoup de traces : un compte, un taux, une somme. Elle montre ce qu'aucune trace ne montre seule.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Comparer des groupes de tâches",
+      "s": "L'analyse par cohorte compare le taux d'échec de groupes de tâches qui partagent un trait. Elle dit où chercher, et combien pèse le problème.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un problème systémique a une cause commune, qui touche tout un groupe de tâches. Il s'établit par un compte, jamais par un exemple.",
+     "Le chemin : tirer un échantillon, lire et noter, regrouper en types d'échec, faire étiqueter le reste, compter par cohorte, puis chiffrer et décider."
+    ],
+    "schema": true
+   }
+  },
+  "choisir-l-echantillon-selon-la-question": {
+   "dessin": "filtre",
+   "accroche": "50 % d'échecs affichés, 1 % en réalité",
+   "lien": "Puisqu'on ne lit pas tout, il faut choisir quelles traces garder. Le bon choix dépend de ta question.",
+   "voir": {
+    "q": "Quel échantillon répond à ta question ?",
+    "signes": [
+     [
+      "Hasard",
+      "de"
+     ],
+     [
+      "Quota",
+      "balance"
+     ],
+     [
+      "Échecs",
+      "attention"
+     ],
+     [
+      "Racine",
+      "arbre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Quel est le taux d'échec ?",
+      "s": "Tire au hasard : chaque tâche a la même chance d'être gardée, donc le taux est juste. Mais à 1 % d'échecs, 1 000 traces n'en contiennent que dix à lire.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Comment va ce petit segment ?",
+      "s": "Fixe un quota par segment : c'est l'échantillon stratifié. Une langue rare a ainsi assez de traces. Pour un taux global, pondère chaque segment par sa part réelle du trafic.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Pourquoi ça échoue ?",
+      "s": "Garde tout ce qui porte un signe d'échec. Tu as de quoi enquêter, mais jamais un taux : le chiffre lu dépend de la part de succès que tu as gardée.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "48 % d'échecs en tail sampling",
+      "s": "Ce tri, fait à la fin de chaque trace, garde tous les échecs et peu de réussites : le taux est faux. Corrige-le : une réussite gardée une fois sur cent compte pour cent.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Des traces à trous",
+      "s": "Chaque service a choisi de son côté les traces à garder, donc des morceaux manquent. Décide une seule fois, au départ de la tâche, et transmets la décision aux subagents.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Le head sampling choisit les traces au départ : taux juste, mais échecs rares manqués. Le tail sampling choisit à la fin : pour un agent, allonge son attente, de 30 s par défaut.",
+     "Une seule décision par tâche, prise à la racine et transmise aux subagents par le drapeau sampled. Deux tirages séparés à 10 % ne laissent que 1 % de traces entières."
+    ],
+    "schema": true
+   }
+  },
+  "le-cas-lire-noter-regrouper": {
+   "dessin": "plume",
+   "accroche": "Trois réussites polies, qui sont des échecs",
+   "lien": "Passons à la pratique : un agent de service client, 200 traces tirées au hasard, et un tableur.",
+   "voir": {
+    "q": "Que fais-tu à chaque étape ?",
+    "signes": [
+     [
+      "Tirer",
+      "de"
+     ],
+     [
+      "Noter",
+      "plume"
+     ],
+     [
+      "Regrouper",
+      "dossier"
+     ],
+     [
+      "Douter",
+      "question"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "200 tâches tirées au hasard",
+      "s": "Tu veux un taux, donc un tirage au hasard. L'issue se vérifie dans les systèmes, pas dans la réponse de l'agent : 24 échecs sur 200, soit 12 %.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Une note libre par échec",
+      "s": "Pas encore de catégories : une phrase avec tes mots. « Annonce un remboursement, aucun appel à l'outil qui le crée. » Les colonnes techniques, elles, semblaient normales.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Des familles apparaissent",
+      "s": "Regroupe les notes en quelques types d'échec, chacun avec une définition qu'un collègue appliquerait comme toi. Garde une ligne « autre » : si elle grossit, un type te manque.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "12 échecs sur 13 se ressemblent",
+      "s": "Presque tous les échecs du premier type sont des remboursements de la route économique. C'est une hypothèse : 13 traces ne disent pas combien de clients sont touchés.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Lis et note avant de nommer des catégories. La liste des types d'échec (failure taxonomy) sort de tes notes, avec une définition par type et une ligne « autre ».",
+     "Une erreur d'outil n'est pas un échec, et une trace sans erreur n'est pas une réussite. Seule l'issue de la tâche, vérifiée dans les systèmes, le dit."
+    ]
+   }
+  },
+  "etiqueter-des-milliers-de-traces": {
+   "dessin": "etiquette",
+   "accroche": "88 % d'accord, et un type inutilisable",
+   "lien": "Ta liste de types repose sur 24 échecs. Il y en a 2 400 par jour : un modèle va les étiqueter.",
+   "voir": {
+    "q": "Que faut-il pour croire les comptes du modèle ?",
+    "signes": [
+     [
+      "Liste",
+      "liste"
+     ],
+     [
+      "Volume",
+      "pile"
+     ],
+     [
+      "Contrôle",
+      "balance"
+     ],
+     [
+      "Secret",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Une liste fermée de types",
+      "s": "Donne au modèle tes types, leur définition et deux exemples. Il rend une seule étiquette, dans un format imposé par un schéma. Sans liste fermée, les comptes de deux lots ne s'additionnent pas.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "2 400 échecs à étiqueter",
+      "s": "La Message Batches API traite les requêtes en différé, à moitié prix, jusqu'à 100 000 par lot. Le custom_id de chaque requête porte l'identifiant de sa trace.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Accord global : 88 %",
+      "s": "Compare type par type avec des étiquettes humaines, faites sans voir celles du modèle. Ici, un type n'a que 55 % d'accord : son compte ne vaut rien, il faut préciser sa définition.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Des traces pleines de noms",
+      "s": "Retire les données personnelles avant l'envoi au modèle. Demande une étiquette plutôt qu'un résumé, et ne garde que cette étiquette.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Un modèle étiquette à ta place après deux choses : une liste de types tirée de ta lecture, et un contrôle de ses étiquettes, type par type. À refaire si le modèle ou le prompt change.",
+     "Ce qui se lit dans un champ ne se demande pas à un modèle : une réponse coupée se trouve par une requête sur stop_reason."
+    ]
+   }
+  },
+  "compter-par-cohorte": {
+   "dessin": "graphe",
+   "accroche": "Dans trois quarts des échecs, et innocente",
+   "lien": "Chaque échec porte maintenant une étiquette fiable. Reste à savoir dans quels groupes de tâches ils se concentrent.",
+   "voir": {
+    "q": "Quelle cohorte creuser, laquelle réparer ?",
+    "signes": [
+     [
+      "Lift",
+      "loupe"
+     ],
+     [
+      "Croiser",
+      "puzzle"
+     ],
+     [
+      "Priorité",
+      "trophee"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "La route de 77 % des échecs",
+      "s": "La route économique sert aussi 60 % des tâches. Son lift, c'est-à-dire son taux d'échec divisé par le taux global, vaut 1,3 : presque rien ne la désigne.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Deux traits croisés",
+      "s": "Les remboursements de la route économique échouent à 62 %, cinq fois la moyenne, et portent la moitié des échecs. Aucun des deux traits, pris seul, ne le montrait nettement.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Quel groupe réparer d'abord ?",
+      "s": "Compte les échecs évitables : ses tâches, multipliées par l'écart entre son taux d'échec et celui du reste. Multiplie par le coût d'un cas. Un dommage grave et irréversible passe devant.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Une cohorte est un groupe de tâches qui partagent un trait : type de tâche, outil, langue, client, modèle servi. On ne compte que par les traits enregistrés dans les traces.",
+     "La part d'une cohorte dans les échecs ne prouve rien sans sa part dans le trafic. Compare son taux d'échec au taux global."
+    ],
+    "schema": true
+   }
+  },
+  "agreger-au-dela-d-une-trace": {
+   "dessin": "lien",
+   "accroche": "Trois bons rapports, 26 recherches en double",
+   "lien": "Jusqu'ici, chaque trace comptait seule. Certains problèmes n'apparaissent qu'en regroupant plusieurs traces.",
+   "voir": {
+    "q": "Chaque trace est normale. Par quoi regrouper ?",
+    "signes": [
+     [
+      "Tâche",
+      "dossier"
+     ],
+     [
+      "Semaine",
+      "calendrier"
+     ],
+     [
+      "Demande",
+      "enveloppe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Trois subagents en parallèle",
+      "s": "Chacun fait 15 recherches utiles. Regroupées par tâche, les 45 recherches n'en comptent que 19 différentes : le brief ne répartissait pas les sujets.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "De 4 tours à 7 en trois mois",
+      "s": "Aucune trace ne choque. La médiane des tours par tâche, suivie semaine après semaine et à type de tâche égal, montre la pente, et le coût qui la suit.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "27 appels pour une demande",
+      "s": "L'agent, l'orchestrateur et le client réessaient chacun trois fois. Aucune trace ne dépasse trois tentatives : il faut compter par demande d'origine pour voir la tempête de retries.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Pour regrouper des traces, chacune doit porter l'identifiant de sa session, de son client et de sa tâche.",
+     "Autres calculs utiles : la part de la dépense prise par les 5 % de tâches les plus chères, et le taux d'échec par version, par région et par modèle servi."
+    ],
+    "schema": true
+   }
+  },
+  "quantifier-puis-agir": {
+   "dessin": "regle",
+   "accroche": "Zéro défaut sur 200 ne prouve pas zéro",
+   "lien": "Tu tiens une cohorte suspecte. Donne-lui un nombre avant de décider, puis empêche-la de revenir.",
+   "voir": {
+    "q": "Que vaut cette preuve, et qu'en fais-tu ?",
+    "signes": [
+     [
+      "Hypothèse",
+      "question"
+     ],
+     [
+      "Mesure",
+      "regle"
+     ],
+     [
+      "Action",
+      "ok"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Trois traces, même défaut",
+      "s": "Tu ne sais rien de sa fréquence. Tire 200 tâches au hasard dans la cohorte et compte : si 30 ont le défaut, il touche 15 % de la cohorte, à cinq points près.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Zéro défaut sur 200",
+      "s": "Le vrai taux peut encore atteindre 1,5 %, soit 3 divisé par 200 : c'est la règle des 3/n, à 95 % de confiance. Ce n'est pas une preuve d'absence.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "1 100 échecs évitables par jour",
+      "s": "Le problème tient en une phrase chiffrée : 62 % des remboursements de la route économique sont annoncés sans être créés. On corrige cette route, sans toucher au reste.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Et après la correction ?",
+      "s": "Les traces de la cohorte deviennent des cas de régression dans tes evals, les tests rejoués à chaque version. Le défaut devient un signal supervisé, avec sa courbe et son seuil.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un problème quantifié dit combien de tâches sont touchées, dans quelle cohorte, et ce que coûte chaque cas.",
+     "Un rollback complet, décidé sur cinq conversations choisies exprès, masque la cause et perd les gains des autres cohortes."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Dernier tour : les raccourcis qui donnent un chiffre faux, ou pas de chiffre du tout."
+  }
+ },
+ "indices": {
+  "traces-01": "choisir-l-echantillon-selon-la-question",
+  "monitoring-04": "choisir-l-echantillon-selon-la-question",
+  "monitoring-14": "choisir-l-echantillon-selon-la-question",
+  "traces-05": "le-cas-lire-noter-regrouper",
+  "traces-02": "etiqueter-des-milliers-de-traces",
+  "monitoring-05": "compter-par-cohorte",
+  "traces-06": "compter-par-cohorte",
+  "monitoring-11": "compter-par-cohorte",
+  "traces-03": "agreger-au-dela-d-une-trace",
+  "traces-04": "quantifier-puis-agir"
+ },
+ "moqueries": [
+  "Un échec de plus dans ta cohorte. Le lift monte.",
+  "Échantillon ciblé sur tes erreurs : 100 % d'échecs.",
+  "Trois erreurs de suite. Hypothèse, ou problème systémique ?",
+  "Note libre : « a répondu vite, et à côté ».",
+  "Un point de plus dans le mauvais nuage.",
+  "Rangé dans la ligne « autre ». Elle grossit."
+ ],
+ "bravos": [
+  "Une cohorte de bonnes réponses.",
+  "Compté, puis conclu. Dans cet ordre.",
+  "Zéro défaut. Sur un seul tirage, restons prudents."
+ ]
+}

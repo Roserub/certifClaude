@@ -33,32 +33,8 @@
    "a": "Dans la recherche et les outils, avec l'identité vérifiée de l'utilisateur, avant que la donnée entre dans le contexte."
   },
   {
-   "q": "Dans quel ordre choisir entre des architectures ?",
-   "a": "Éliminer celles qui violent une contrainte, puis classer les autres par valeur nette."
-  },
-  {
-   "q": "Pourquoi le coût par tâche réussie peut-il tromper ?",
-   "a": "Il ignore ce que coûtent les échecs. Une option très bon marché peut laisser beaucoup de travail à des humains."
-  },
-  {
-   "q": "Quelles trois lignes manquent souvent dans un ROI ?",
-   "a": "L'adoption progressive, la part du temps libéré vraiment réutilisée, et la maintenance."
-  },
-  {
    "q": "Un 429 vient-il toujours de la limite par minute ?",
    "a": "Non. Il peut venir d'une hausse trop brutale du trafic (ramp limit) ou du plafond de dépense mensuel de ton palier. On lit le détail de l'erreur avant de choisir le remède."
-  },
-  {
-   "q": "Comment comparer une version étroite prête tôt et une version complète prête tard ?",
-   "a": "Multiplier la **couverture** par la **part du volume qui reste** avant l'échéance. Souvent, l'étroite part d'abord, puis on l'étend."
-  },
-  {
-   "q": "Que faut-il écrire avant de lancer un pilote ?",
-   "a": "La population, la durée, le budget, la mesure, le seuil de succès et le **critère d'arrêt**. Sans lui, un pilote moyen continue par habitude."
-  },
-  {
-   "q": "Efficacité ou productivité : quelle différence ?",
-   "a": "L'efficacité garde le même volume et baisse la dépense. La productivité garde la même équipe et augmente le volume. Le levier du décideur choisit la métrique."
   }
  ],
  "questions": [
@@ -164,100 +140,36 @@
    "takeaway": "Une qualité qui baisse sans alerte désigne la maintenance et le feedback."
   },
   {
-   "id": "archi-05",
+   "id": "archi-18",
    "obj": [
-    "A1.5"
+    "A1.2"
    ],
    "type": "single",
    "level": 2,
-   "stem": "Plafond : 0,50 € par demande. SLA : p95 sous 20 s. Une demande résolue évite 4 € de traitement humain.\n\nCoût, réussite, p95 :\n\n- Appel simple : 0,03 €, 60 %, 2 s\n- Workflow : 0,10 €, 76 %, 7 s\n- Agent : 0,35 €, 92 %, 15 s\n- Multi-agent : 0,45 €, 95 %, 40 s\n\nLaquelle retiens-tu ?",
+   "stem": "Un assistant interne répond aux salariés à partir de l'intranet et du logiciel de paie. Il lit les deux avec un compte de service qui voit tout. Son system prompt dit : « Ne montre à chacun que ses propres données. » Sur 500 questions de test, aucune fuite. Avant l'ouverture aux 3 000 salariés, que changes-tu ?",
    "options": [
     {
-     "t": "L'appel simple",
+     "t": "Durcir la consigne du system prompt, et la tester sur 5 000 questions",
      "ok": false,
-     "why": "Valeur nette : 60 % × 4 € − 0,03 € = 2,37 €. Il gagnerait si une réussite valait moins de 40 centimes."
+     "why": "Un test sans fuite ne prouve pas qu'aucune question ne la contournera. Claude reçoit toujours les données de tout le monde."
     },
     {
-     "t": "Le workflow",
+     "t": "Bloquer en sortie toute réponse qui contient un montant de salaire",
      "ok": false,
-     "why": "Valeur nette : 76 % × 4 € − 0,10 € = 2,94 €. Il gagnerait avec un SLA de 10 secondes, qui écarterait l'agent."
+     "why": "Tentant, mais le salarié a le droit de lire son propre salaire : le filtre bloquerait aussi les bonnes réponses. Et la donnée des autres est déjà dans le contexte."
     },
     {
-     "t": "Le multi-agent",
-     "ok": false,
-     "why": "Il tient le plafond de coût, mais 40 secondes violent le SLA. Une contrainte l'élimine avant toute comparaison."
-    },
-    {
-     "t": "L'agent",
+     "t": "Appeler la paie et la recherche avec les droits du salarié identifié",
      "ok": true,
-     "why": "Il respecte le coût et le délai. Parmi les options qui restent, il a la plus haute valeur nette : 92 % × 4 € − 0,35 € = 3,33 €."
+     "why": "Ton code vérifie l'identité, et chaque outil ne renvoie que ce que ce salarié peut voir. Une donnée que Claude ne reçoit pas, il ne peut pas la révéler."
+    },
+    {
+     "t": "Ouvrir d'abord à 300 salariés, pour limiter le nombre de curieux",
+     "ok": false,
+     "why": "Le défaut reste entier : un seul curieux suffit. Un périmètre réduit sert à mesurer un bénéfice, pas à vivre avec une fuite possible."
     }
    ],
-   "takeaway": "Élimine ce qui viole une contrainte, puis compare la valeur nette de ce qui reste."
-  },
-  {
-   "id": "archi-07",
-   "obj": [
-    "A1.5"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Dossier d'un assistant de rédaction, première année :\n\n- gain : 300 000 €, avec 60 % d'adoption et 50 % du temps gagné réutilisé\n- coût : 180 000 € de construction, 30 000 € d'appels à l'API\n- annexe : 48 % d'adoption au pilote. Une juriste et un développeur tiendront les modèles de courriers, à mi-temps chacun (95 000 € par poste)\n\nQuelle correction suffit, seule, à mettre le projet en perte ?",
-   "options": [
-    {
-     "t": "L'adoption : compter les 48 % du pilote, au lieu de 60 %",
-     "ok": false,
-     "why": "Le chiffre mesuré inquiète, et il faut corriger le dossier. Mais le gain tombe à 240 000 €, encore 30 000 € au-dessus du coût. Ce serait décisif sous 42 % d'adoption."
-    },
-    {
-     "t": "Le temps réutilisé : compter 40 %, au lieu de 50 %",
-     "ok": false,
-     "why": "Hypothèse souvent trop optimiste, donc bonne à tester. Mais le gain tombe à 240 000 €, pour 210 000 € de coût. Ce serait décisif sous 35 % de temps réutilisé."
-    },
-    {
-     "t": "Le suivi : compter les deux personnes de l'annexe",
-     "ok": true,
-     "why": "Deux mi-temps font un poste, soit 95 000 € absents du coût. Il passe à 305 000 €, au-dessus du gain de 300 000 €. La ligne oubliée pèse plus que les hypothèses affichées."
-    },
-    {
-     "t": "Les appels : compter une facture d'API deux fois plus haute",
-     "ok": false,
-     "why": "Cela ajoute 30 000 €, soit un tiers de la marge de 90 000 €. À regarder d'abord si les appels dominaient le coût."
-    }
-   ],
-   "takeaway": "Dans un ROI, cherche d'abord la ligne qui manque, souvent la maintenance. Refais ensuite le calcul : c'est la marge qui dit quelle correction renverse la décision."
-  },
-  {
-   "id": "archi-13",
-   "obj": [
-    "A1.5"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Un assistant de réclamations :\n\n- p95 : 1 s (contrat : 3 s)\n- cas corrects : 86 % (contrat : 92 %)\n- coût : 0,08 € par demande (plafond : 0,20 €)\n\nUn seul chantier est finançable. Résultats attendus d'après l'eval ci-dessous. Lequel choisis-tu ?",
-   "options": [
-    {
-     "t": "Le fast mode : 86 % de cas corrects, 0,6 seconde, 0,14 €",
-     "ok": false,
-     "why": "Le délai est déjà tenu avec 2 secondes de marge, donc ce gain ne vaut rien. Ce serait le bon chantier si le contrat demandait moins d'une seconde."
-    },
-    {
-     "t": "Un modèle plus petit : 84 % de cas corrects, 0,7 seconde, 0,03 €",
-     "ok": false,
-     "why": "Il améliore le délai et le coût, deux exigences déjà tenues, et éloigne de celle qui manque. Bon choix si l'exactitude avait de la marge."
-    },
-    {
-     "t": "Un effort plus élevé : 93 % de cas corrects, 2,2 secondes, 0,13 €",
-     "ok": true,
-     "why": "C'est le seul qui atteint l'exigence manquée. Il paie avec la marge du délai et celle du coût, sans violer aucune des deux."
-    },
-    {
-     "t": "Un système multi-agent : 96 % de cas corrects, 7 secondes, 0,19 €",
-     "ok": false,
-     "why": "Il a la meilleure exactitude, mais il viole le délai du contrat. Bon choix si personne n'attendait la réponse."
-    }
-   ],
-   "takeaway": "Dépense sur l'exigence manquée, et paie avec la marge de celles qui sont déjà tenues."
+   "takeaway": "Un agent qui lit avec plus de droits que la personne servie est un confused deputy. Le filtre se pose dans la recherche et les outils, pas dans le prompt."
   }
  ]
 }

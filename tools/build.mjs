@@ -85,7 +85,7 @@ async function main() {
   paquets['sons-touches'] = tous.filter(touche); paquets['sons-orchestre'] = tous.filter((x) => !touche(x));
   /* Les dessins de l'animation de lancement : demandés seulement par l'application installée sur téléphone. */
   paquets.lancement = Object.fromEntries(fs.readdirSync('src/lancement').map((f) => [f.slice(0, -5), `data:image/webp;base64,${b64(`src/lancement/${f}`)}`]));
-  const examens = exams.map((x) => ({ id: x.id, title: x.title, exam: x.exam, questions: x.questions.map((q) => ({ id: q.id, obj: q.obj })) }));
+  const examens = exams.map((x) => ({ id: x.id, title: x.title, exam: x.exam, niveau: x.niveau, questions: x.questions.map((q) => ({ id: q.id, obj: q.obj })) }));
   const data = JSON.stringify({ parts, bp, chaines: chaines(), mods, quiz, cards, exams: examens, textes, scenes: {}, glo: [], videos: Object.fromEntries(Object.keys(films).map((id) => [id, 0])) }).replace(/</g, '\\u003c');
 
   const empreinte = (x) => createHash('sha1').update(x).digest('hex').slice(0, 12);

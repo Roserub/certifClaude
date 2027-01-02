@@ -30,7 +30,7 @@
     ],
     "renvoyees": {
       "hitl": "placer une validation utile",
-      "architecture-valeur": "le calcul complet de la valeur",
+      "valeur": "le calcul complet de la valeur",
       "patterns": "qui choisit la route"
     },
     "fiche": [
@@ -745,8 +745,8 @@
             {
               "g": "piece",
               "c": "jaune",
-              "vers": "architecture-valeur",
-              "titre": "Évaluer une architecture : ce qui casse, ce qui rapporte",
+              "vers": "valeur",
+              "titre": "Choisir par la valeur",
               "quoi": "Le prix du trajet",
               "a": "Le prix du"
             },

@@ -678,7 +678,7 @@
        "g": "jauge",
        "c": "turq",
        "vers": "monitoring",
-       "titre": "Supervision, SLO et analyse de traces à grande échelle",
+       "titre": "Supervision et SLO",
        "quoi": "Ce qui est normal",
        "a": "Et ce qui"
       }

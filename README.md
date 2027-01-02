@@ -1,6 +1,6 @@
 # Claude City Certified
 
-Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une vidéo sur les deux examens (hors examen), 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et huit examens blancs en anglais.
+Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une vidéo sur les deux examens (hors examen), 52 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et huit examens blancs en anglais.
 
 La page est `index.html` (1 Mo) ; ce qui est lourd (leçons, examens, cartes, glossaire, sons) est dans `donnees/` et n'arrive qu'au moment d'en avoir besoin. Aucune dépendance à l'exécution. GitHub Pages sert le tout depuis la racine de `main`.
 
@@ -17,6 +17,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 - **Clavier** : 1 à 9 répondent à la question à l'écran (Entrée valide un choix multiple) ; en ville, gauche, droite et Entrée ; sur une carte retournée, 1 et 2.
 - **Téléphone** : sous la vidéo d'une leçon, trois volets (Questions, ouvert à l'arrivée, puis Détail et Cartes), un seul affiché à la fois ; le détail se lit partie par partie, comme sur PC. Une carte retournée se pousse à droite (acquis) ou à gauche (à revoir).
 - **Glossaire** : un mot souligné en pointillé dans une leçon s'ouvre au toucher.
+- **Recherche** (la loupe, ou Ctrl K) : d'abord la définition du glossaire, puis les leçons dont un titre répond, puis les passages du texte. Le mot entier passe avant un morceau de mot. Une définition choisie ouvre le glossaire sur ce terme.
 
 ## Modifier le cours
 
@@ -33,6 +34,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/pages/` | Page « L'examen en clair » |
 | `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json` ou `<id>-femme.mots.json`) ; les voix sont dans `videos/` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
+| `content/named.json` | Ce que chaque objectif officiel nomme (Vertex AI, permission modes, OWASP…) : `check.mjs --all` vérifie qu'un examen blanc l'emploie au moins une fois |
 | `content/terms.json` | Vocabulaire imposé |
 | `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon, `espaces.js` pour ce qui sépare les quartiers), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js` : pour chaque leçon, le haut de son bâtiment, sa forme de fenêtre, son mur et les objets de `vignettes.js` qu'une bonne réponse fait découvrir), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
 | `src/lancement.js`, `src/lancement/` | Animation jouée à l'ouverture de l'application installée sur un téléphone, et ses dessins. Pour la revoir dans un navigateur, sur une fenêtre étroite : `?lancement` au bout de l'adresse |

@@ -1,0 +1,39 @@
+{
+  "titre": "Le plafond élimine, le pilier classe",
+  "noeuds": {
+    "sponsor": { "g": "toi", "nom": "Sponsor", "ord": [1, 1], "tel": [1, 1] },
+    "props": { "type": "blocs", "c": "orange", "nom": "Propositions", "ord": [2, 1], "tel": [2, 1] },
+    "plafond": { "g": "barriere", "c": "jaune", "nom": "Plafond", "ord": [3, 1], "tel": [2, 2] },
+    "pilier": { "g": "balance", "c": "turq", "nom": "Pilier annoncé", "ord": [4, 1], "tel": [2, 3] },
+    "choix": { "g": "ok", "nom": "Retenue", "ord": [5, 1], "tel": [2, 4] },
+    "cout": { "type": "afficheur", "c": "jaune", "nom": "Par mois", "ord": [3, 2], "tel": [3, 2] },
+    "dossier": { "type": "afficheur", "c": "turq", "nom": "Par dossier", "ord": [4, 2], "tel": [3, 3] }
+  },
+  "tubes": [["sponsor", "props"], ["props", "plafond"], ["plafond", "pilier"], ["pilier", "choix"], ["plafond", "cout"], ["pilier", "dossier"]],
+  "etapes": [
+    { "leg": "La directrice veut un <b>coût par dossier sous 3,20 €</b>, pour 15 000 € par mois au plus. Quatre équipes proposent chacune une fonction.",
+      "flux": [["sponsor", "props", "orange"]], "on": ["sponsor", "props"],
+      "blocs": { "props": "oooo" }, "txt": { "cout": "?", "dossier": "4,00 €" },
+      "ecran": "[j]// ce que dit la directrice[/]\ncoût par dossier  < 3,20 €\nbudget mensuel  ≤ 15 000 €\n\n[j]// aujourd'hui[/]\n40 000 dossiers par mois\n12 min, soit [r]4,00 €[/]" },
+    { "leg": "Le réflexe : financer <b>la plus impressionnante</b>. Le conseiller santé fait la meilleure démonstration, mais il ne traite aucun dossier.",
+      "flux": [["props", "plafond", "violet", "C"], ["plafond", "pilier", "violet"], ["pilier", "dossier", "rouge"]], "on": ["sponsor", "props", "plafond", "pilier"], "mal": ["dossier"],
+      "blocs": { "props": "oojo" }, "txt": { "dossier": "4,35 €" },
+      "ecran": "[j]// C. conseiller santé[/]\ncoût mensuel      14 000 €\nconversations      8 000 ?\ndossiers traités         [r]0[/]\n\n[j]// coût par dossier[/]\n4,00 + 0,35 = [r]4,35 €[/]" },
+    { "leg": "D'abord <b>le plafond</b>. L'agent qui règle le dossier pendant l'appel coûte 38 000 € par mois, pour 15 000 € permis. Il est éliminé, malgré sa valeur.",
+      "flux": [["props", "plafond", "orange", "D"], ["plafond", "cout", "rouge"]], "on": ["sponsor", "props", "plafond"], "mal": ["cout"],
+      "blocs": { "props": "ooox" }, "txt": { "cout": "38 000 €", "dossier": "4,00 €" },
+      "ecran": "[j]// plafond : 15 000 € / mois[/]\nA  préremplir      [v]9 000 €[/]\nB  rédiger         [v]7 000 €[/]\nC  conseiller     [v]14 000 €[/]\nD  pendant l'appel [r]38 000 €[/]\n\n[j]// A + B = 16 000 € : non[/]" },
+    { "leg": "Ensuite <b>le pilier annoncé</b> : l'efficacité. Chaque proposition restante se juge sur le coût par dossier, pas sur le chiffre que son équipe préfère.",
+      "flux": [["props", "plafond", "orange"], ["plafond", "pilier", "orange"], ["pilier", "dossier", "turq"]], "on": ["sponsor", "props", "plafond", "pilier", "dossier", "cout"],
+      "blocs": { "props": "ooox" }, "txt": { "cout": "15 000 €", "dossier": "3,20 €" },
+      "ecran": "[j]// ce que chaque équipe montre[/]\nA  8 min par dossier\nB  25 dossiers par jour\nC  8 000 conversations\n\n[j]// ce que le sponsor compte[/]\nle coût par dossier" },
+    { "leg": "Puis <b>le résultat mesuré</b>. A descend à 2,89 € par dossier. B s'arrête à 3,38 €. C monte à 4,35 €. Une seule passe sous 3,20 €.",
+      "flux": [["pilier", "dossier", "turq"], ["pilier", "choix", "turq", "A"]], "on": ["props", "plafond", "pilier", "dossier", "choix", "cout"],
+      "blocs": { "props": "tjjx" }, "txt": { "dossier": "2,89 €" },
+      "ecran": "[j]// coût par dossier[/]\naujourd'hui         4,00 €\nA  2,67 + 0,23 =  [v]2,89 €[/]\nB  3,20 + 0,18 =    3,38 €\nC  4,00 + 0,35 =  [r]4,35 €[/]\n\n[j]// demandé : sous 3,20 €[/]" },
+    { "leg": "Enfin, <b>nomme le compromis</b> : on renonce au nouveau service et à la réponse en 2 minutes. Et on écrit ce qui rouvrirait la décision.",
+      "flux": [["pilier", "choix", "turq", "A"], ["choix", "pilier", "jaune"], ["plafond", "cout", "jaune"]], "on": ["sponsor", "props", "plafond", "pilier", "dossier", "choix", "cout"],
+      "blocs": { "props": "t..." }, "txt": { "cout": "9 000 €", "dossier": "2,89 €" },
+      "ecran": "[j]// décision[/]\nretenue    A, [v]2,89 €[/]\nen moins   44 000 € / mois\n\n[j]// abandonné[/]\nC  le nouveau service\nD  la réponse en 2 min\n[j]// à revoir si le budget monte[/]" }
+  ]
+}
