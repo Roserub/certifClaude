@@ -90,7 +90,6 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 **Méthode**
 - Il choisit tout ce qui est créatif : propose plusieurs idées, souvent sur une page HTML locale, et attends son choix.
 - Fais exactement la zone ou la leçon qu'il montre, pas plus.
-- La liste « À faire » du README attend son signal.
 
 **Vidéos** (détail dans [`SPECIFICATIONS.md`](content/videos/SPECIFICATIONS.md))
 - Toute la leçon y est, une idée à la fois, avec un exemple concret. Jamais de liste de termes.
