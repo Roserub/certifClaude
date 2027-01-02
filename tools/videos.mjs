@@ -44,9 +44,11 @@ function estime(V) {
 
 /* Une voix par leçon : un homme, puis une femme, et ainsi de suite dans l'ordre du cours. Une leçon déjà enregistrée garde sa voix, même si l'ordre change : seules les nouvelles suivent l'alternance. Sans voix, les heures sont estimées. */
 const ordre = () => JSON.parse(fs.readFileSync('content/parts.json', 'utf8')).flatMap((p) => p.modules);
-/* Les leçons ajoutées après le tournage ne comptent pas dans la numérotation : le rang d'une leçon choisit le décor, les personnages et la voix de sa vidéo, qui ne doivent pas bouger. */
-const HORS_TOURNAGE = ['deux-examens'], tournees = () => ordre().filter((id) => !HORS_TOURNAGE.includes(id));
-const voixDe = (id) => (/* La présentation de l'hôtel n'est pas une leçon : voix de femme, juste avant l'homme de l'introduction. */ id === PALACE ? 'femme' : ['homme', 'femme'].find((q) => fs.existsSync(`content/videos/${id}-${q}.mots.json`)) || (tournees().indexOf(id) % 2 ? 'femme' : 'homme'));
+/* Les leçons ajoutées après le tournage ne comptent pas dans la numérotation : le rang d'une leçon choisit le décor, les personnages et la voix de sa vidéo, qui ne doivent pas bouger. Une leçon ajoutée reçoit ici un rang à elle (impair : voix de femme). */
+const HORS_TOURNAGE = { 'deux-examens': 0, traces: 7, valeur: 3 }, tournees = () => ordre().filter((id) => !(id in HORS_TOURNAGE)), rang = (id) => HORS_TOURNAGE[id] ?? Math.max(0, tournees().indexOf(id));
+/* La carte des notions ne prend pas la leçon hors examen sur les deux certifications. */
+const cartees = () => ordre().filter((id) => id !== 'deux-examens');
+const voixDe = (id) => (/* La présentation de l'hôtel n'est pas une leçon : voix de femme, juste avant l'homme de l'introduction. */ id === PALACE ? 'femme' : ['homme', 'femme'].find((q) => fs.existsSync(`content/videos/${id}-${q}.mots.json`)) || (rang(id) % 2 ? 'femme' : 'homme'));
 /* Les essais sont dans « exemples/ » et portent le nom de leur leçon : « exemples/intro-nouvelle ». */
 const lecon = (id) => id.replace(/^exemples\//, '').replace(/-(nouvelle|initiale|continue|bandeau|raclette)$/, '');
 /* « memeVoix » : ce scénario dit le même texte qu'un autre et reprend son enregistrement. */
@@ -75,7 +77,7 @@ function lecture(id, qui, dossier) {
     return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs };
   });
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
-  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, Math.max(0, tournees().indexOf(lecon(id))), V.sans);
+  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, rang(lecon(id)), V.sans);
   return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.flatMap((x) => x.st.map(([de, st]) => [sec(t[de] - 0.15), st])), part, ...(V.manque && { manque: V.manque.length }) };
 }
 
@@ -116,7 +118,7 @@ function presse(id) {
 const titreDe = (id) => fs.readFileSync(`content/modules/${id}.md`, 'utf8').match(/^title: *"?(.*?)"?\r?$/m)[1];
 const CARTE = () => JSON.parse(fs.readFileSync('content/videos/carte.donnees.json', 'utf8'));
 function carte() {
-  const C = CARTE(), tous = tournees(), G = JSON.parse(fs.readFileSync('content/glossary.json', 'utf8')), E = [];
+  const C = CARTE(), tous = cartees(), G = JSON.parse(fs.readFileSync('content/glossary.json', 'utf8')), E = [];
   for (const id of tous) if (!C[id]) E.push(`leçon absente de la carte : ${id}`);
   for (const [id, c] of Object.entries(C)) { if (!tous.includes(id)) E.push(`leçon inconnue : ${id}`); if (c.suites.length !== 3 || new Set(c.suites).size !== 3) E.push(`${id} : il faut trois suites différentes`); c.suites.forEach((x) => { if (x === id || !tous.includes(x)) E.push(`${id} : suite impossible « ${x} »`); }); }
   if (E.length) throw new Error(E.join('\n'));

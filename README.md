@@ -1,6 +1,6 @@
 # Claude City Certified
 
-Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une vidéo sur les deux examens (hors examen), 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et huit examens blancs en anglais.
+Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une vidéo sur les deux examens (hors examen), 52 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et huit examens blancs en anglais.
 
 La page est `index.html` (1 Mo) ; ce qui est lourd (leçons, examens, cartes, glossaire, sons) est dans `donnees/` et n'arrive qu'au moment d'en avoir besoin. Aucune dépendance à l'exécution. GitHub Pages sert le tout depuis la racine de `main`.
 

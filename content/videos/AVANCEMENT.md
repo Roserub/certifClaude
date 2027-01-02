@@ -2,7 +2,7 @@
 
 Écrit par `node tools/videos.mjs --plan`. Ne pas modifier à la main.
 
-**Images : 53 / 53. Voix : 52 / 53.** Toutes les images sont faites.
+**Images : 54 / 54. Voix : 52 / 54.** Toutes les images sont faites.
 
 ## Introduction
 
@@ -40,7 +40,8 @@
 | Workflow, agent ou Skill : choisir le patron (`patterns`) | fait | femme, fait | 8 min 12 |
 | Orchestrateur et subagents (`multi-agents`) | fait | homme, fait | 7 min 55 |
 | Choisir la surface et le runtime (`surfaces-runtimes`) | fait | femme, fait | 6 min 52 |
-| Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`) | fait | homme, fait | 8 min 35 |
+| Évaluer une architecture : ce qui casse en premier (`architecture-valeur`) | fait | homme, fait | 8 min 35 |
+| Choisir par la valeur (`valeur`) | fait | femme, à faire | 6 min 45 (estimée) |
 
 ## Brancher outils et données
 
