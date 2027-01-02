@@ -313,6 +313,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .sc-tete .intro{font-size:var(--t3);margin-bottom:.8rem}
   .cours>.page{max-width:none}
   .duo{display:grid;grid-template-columns:minmax(0,1fr) min(36rem,43%);gap:0 2.6rem;align-items:start}.duo>.cv>*:first-child{margin-top:0}.duo>.cv>.voir{padding:1.5rem 1.7rem}.duo>.cv .voyants svg{max-width:6.5rem}.duo>.cv .voyants b{font-size:var(--t2)}.duo>.pied{grid-column:1/-1}
+  .duo>.rang{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) min(36rem,43%);gap:0 2.6rem;align-items:start;margin-top:1.8rem}.rang>*{min-width:0}.rang-v>*{margin-block:0}.rang-v>*+*{margin-top:1.2rem}.rang-t>:first-child{margin-top:0}.rang-t>:last-child{margin-bottom:0}.rang-t:empty{display:none}.rang>.rang-v.colle{position:sticky;top:calc(var(--haut) + 5.5rem)}
   .cours section:not(.duo)>:not(.pied){max-width:38rem;margin-left:auto;margin-right:auto}
   .voir-t{margin:0 0 1.2rem}.voir-t .retenir{margin:0;padding-left:1.1rem;line-height:1.5}.voir-t .retenir li{margin:.45rem 0}.voir-t .retenir li::marker{color:var(--lampe)}.voir-t .note-v{margin:.8rem 0 0;font-size:var(--t2);color:var(--ink-2)}
   .pied{justify-content:flex-end}.pied .btn{flex:0 1 auto}
@@ -356,7 +357,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .gl{border-bottom:1.5px dotted var(--lampe);cursor:help}.gl[aria-expanded="true"]{color:var(--lampe)}.gl:focus-visible{outline:2px solid var(--lampe);outline-offset:2px}
 .gl-bulle{position:absolute;z-index:60;width:min(21rem,calc(100vw - 24px));padding:.8rem 1rem;border-radius:12px;background:#241246;border:1px solid var(--lampe);box-shadow:0 12px 30px rgb(0 0 0/.55);font-size:var(--t2);line-height:1.5;color:var(--ink)}
 .gl-bulle b{display:block;color:var(--lampe)}.gl-bulle small{color:var(--ink-2)}.gl-bulle p{margin:.4rem 0 0}.gl-bulle a{display:inline-flex;align-items:center;min-height:36px}
-@media(min-width:1100px){.cours .duo.large{display:block}.duo.large>.cv>*{max-width:62rem;margin-left:auto;margin-right:auto}.duo.large>.ct{max-width:38rem;margin:1.6rem auto 0}}
+@media(min-width:1100px){.duo>.pleine{grid-column:1/-1;width:100%;max-width:62rem;min-width:0;margin:1.8rem auto 0}}
 
 /* Lisibilité : ce qui ne se règle que sur une taille d'écran. */
 @media(max-width:700px){

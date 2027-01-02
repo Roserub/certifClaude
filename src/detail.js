@@ -5,7 +5,7 @@ globalThis.DETAIL = (() => {
   function monte(id, V, { mod, couleurs }) {
     const { h, m, s, o } = couleurs; for (const [k, v] of Object.entries({ h, m, s, o })) mod.style.setProperty(`--sl-${k}`, v);
     mod.classList.add('salle');
-    for (const x of mod.querySelectorAll('.cours section, .suite-cours')) papier(x);
+    for (const x of mod.querySelectorAll('.cours section')) papier(x);
     decor(id, V, mod);
   }
   /* Une seule salle, tendue du haut du Détail au bas des cartes : posée deux fois, elle se coupait au milieu. */

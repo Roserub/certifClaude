@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="eb2b4a3072a2">
+<meta name="version" content="9eb4cc42f338">
 <meta name="donnees" content="m-deux-examens:7c257ff07738 m-intro:592b5039cca4 m-modeles:e89a6f44eb67 m-messages-api:63771547bfc8 m-tool-use:13b73307a762 m-mcp-bases:cca010aa1480 m-claude-code-bases:5c18346d7ccf m-sdk-managed-agents:b847846db07e m-prompts:c4a7651bb0a0 m-contexte-memoire:49bfe470c38f m-prompt-caching:f079e7861390 m-decouverte-progressive:b3b9c48fed42 m-choix-modele-effort:63c2d31489d4 m-delegation:b233fa5b5ac8 m-patterns:d3f3f6392e99 m-multi-agents:4cd92f4b1ad9 m-surfaces-runtimes:f27f56e3de72 m-architecture-valeur:a03b58b4799e m-valeur:33f11312f54a m-connexions:d468aa8938ea m-rag:ea178b102052 m-ancrage:cb7c634abef5 m-outils-moindre-privilege:20b25539ffd3 m-identite-secrets:9b72fb243ec5 m-fiabilite:f93487d52d5d m-execution-durable:3e2f522b1e4d m-debit-capacite:89e87d405f5f m-latence:fe102fd71a67 m-cout:27060fd0339e m-mcp-production:862543ca1164 m-evals:38ab812b1b4e m-juge-llm:3ad0d9f754a5 m-experiences:bd92f959b7f9 m-changements:1422b8d5b5f7 m-migration-modele:07fede142f82 m-telemetrie:0a7dd6c65b6e m-monitoring:6f2188088ab9 m-traces:bdfebe8e41b4 m-diagnostic:2a8d6fa8326c m-incidents:12ccb77b7fc8 m-injection-menaces:aa07d0601f9d m-garde-fous:51865cdf460d m-hitl:398452ef66cb m-risques:793ab53dc38d m-conformite:933e63313024 m-biais:bd3c2f42582d m-exigences-sla:909d04626994 m-adr:513e50e66f8e m-handoff:61ca9e166f67 m-config-entreprise:f99bf5a24efe m-plugins-distribution:75cc7179f266 m-flotte-parallele:15fd6bd99485 m-revue-responsabilite:d21cafc9e571 m-sans-surveillance:72c8b306fee4 examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:19c00daadeef sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -337,6 +337,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .sc-tete .intro{font-size:var(--t3);margin-bottom:.8rem}
   .cours>.page{max-width:none}
   .duo{display:grid;grid-template-columns:minmax(0,1fr) min(36rem,43%);gap:0 2.6rem;align-items:start}.duo>.cv>*:first-child{margin-top:0}.duo>.cv>.voir{padding:1.5rem 1.7rem}.duo>.cv .voyants svg{max-width:6.5rem}.duo>.cv .voyants b{font-size:var(--t2)}.duo>.pied{grid-column:1/-1}
+  .duo>.rang{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) min(36rem,43%);gap:0 2.6rem;align-items:start;margin-top:1.8rem}.rang>*{min-width:0}.rang-v>*{margin-block:0}.rang-v>*+*{margin-top:1.2rem}.rang-t>:first-child{margin-top:0}.rang-t>:last-child{margin-bottom:0}.rang-t:empty{display:none}.rang>.rang-v.colle{position:sticky;top:calc(var(--haut) + 5.5rem)}
   .cours section:not(.duo)>:not(.pied){max-width:38rem;margin-left:auto;margin-right:auto}
   .voir-t{margin:0 0 1.2rem}.voir-t .retenir{margin:0;padding-left:1.1rem;line-height:1.5}.voir-t .retenir li{margin:.45rem 0}.voir-t .retenir li::marker{color:var(--lampe)}.voir-t .note-v{margin:.8rem 0 0;font-size:var(--t2);color:var(--ink-2)}
   .pied{justify-content:flex-end}.pied .btn{flex:0 1 auto}
@@ -380,7 +381,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .gl{border-bottom:1.5px dotted var(--lampe);cursor:help}.gl[aria-expanded="true"]{color:var(--lampe)}.gl:focus-visible{outline:2px solid var(--lampe);outline-offset:2px}
 .gl-bulle{position:absolute;z-index:60;width:min(21rem,calc(100vw - 24px));padding:.8rem 1rem;border-radius:12px;background:#241246;border:1px solid var(--lampe);box-shadow:0 12px 30px rgb(0 0 0/.55);font-size:var(--t2);line-height:1.5;color:var(--ink)}
 .gl-bulle b{display:block;color:var(--lampe)}.gl-bulle small{color:var(--ink-2)}.gl-bulle p{margin:.4rem 0 0}.gl-bulle a{display:inline-flex;align-items:center;min-height:36px}
-@media(min-width:1100px){.cours .duo.large{display:block}.duo.large>.cv>*{max-width:62rem;margin-left:auto;margin-right:auto}.duo.large>.ct{max-width:38rem;margin:1.6rem auto 0}}
+@media(min-width:1100px){.duo>.pleine{grid-column:1/-1;width:100%;max-width:62rem;min-width:0;margin:1.8rem auto 0}}
 
 /* Lisibilité : ce qui ne se règle que sur une taille d'écran. */
 @media(max-width:700px){
@@ -1051,8 +1052,8 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .salle .cours .lab{background:var(--sl-carte);box-shadow:inset 0 0 0 2px var(--sl-filet2)}
 .salle .cours .tw{padding:.35rem .6rem;border-radius:16px;background:var(--sl-nuit);box-shadow:inset 0 0 0 2px var(--sl-filet2)}.salle .cours .tw th{color:var(--sl-or)}
 .salle .cours pre.code{border:2px solid var(--sl-filet2)}
-/* Le cours entier, sous la carte : une colonne large, calme à lire. */
-.duo>.suite-cours{grid-column:1/-1;width:100%;max-width:54rem;min-width:0;margin:1.6rem auto 0}
+/* Le texte du cours, en face de son tableau ou de son exemple : le même papier que le haut de la partie. */
+.salle .lecon .rang-t{padding:1.2rem 1.4rem;border-radius:16px;background:var(--sl-papier)}
 
 /* « L'histoire » : le schéma en néon se joue dans la salle. */
 .scene.avec-salle{background:#0d0820;box-shadow:inset 0 0 0 2px var(--sl-filet2)}.scene>.f-salle{position:absolute;inset:0;width:100%;height:100%;opacity:.62}
@@ -2168,7 +2169,7 @@ globalThis.DETAIL = (() => {
   function monte(id, V, { mod, couleurs }) {
     const { h, m, s, o } = couleurs; for (const [k, v] of Object.entries({ h, m, s, o })) mod.style.setProperty(`--sl-${k}`, v);
     mod.classList.add('salle');
-    for (const x of mod.querySelectorAll('.cours section, .suite-cours')) papier(x);
+    for (const x of mod.querySelectorAll('.cours section')) papier(x);
     decor(id, V, mod);
   }
   /* Une seule salle, tendue du haut du Détail au bas des cartes : posée deux fois, elle se coupait au milieu. */
@@ -4837,19 +4838,20 @@ function moduleView(id, anchor) {
     if (PC.matches) for (const x of fil) {
       const v = $('.voir', x), vus = $$(':scope > .dg:not(.suite), :scope > .lab', x); if (!v && !vus.length) continue;
       const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
-      /* Le cours entier passe sous les deux colonnes, sur toute leur largeur : serrés à droite, ses tableaux ne se liraient pas. */
-      const reste = h('<div class="suite-cours"></div>').firstElementChild; reste.append(...$$(':scope > .suite', x));
-      d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
+      const suite = $$(':scope > .suite', x);
+      d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c) && !suite.includes(c)));
       if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
-      g.append(...vus); x.append(g, d); if (reste.children.length) x.append(reste); x.classList.add('duo');
+      g.append(...vus); x.append(g, d, ...grille(suite, d)); x.classList.add('duo');
     }
     const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L’histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
     const serre = (d, l) => { const pc = $('svg:not(.tel)', d); return !!pc && l - 32 < pc.viewBox.baseVal.width * 0.92; };
     const va = (k, haut) => { vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
-      /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, passe en pleine largeur, le texte dessous. */
-      if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth))) x.classList.add('large');
+      /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, prend toute la largeur, entre le haut et la suite. */
+      for (const d of $$(':scope > .cv .dg-scroll', x)) if (d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth)) { const p = h('<div class="pleine"></div>').firstElementChild; $(':scope > .ct', x).after(p); p.append(d.closest('.dg')); }
       /* Dans la colonne du texte, il prend son dessin étroit, celui du téléphone. */
-      $$('.ct .dg,.suite-cours .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } }); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+      $$('.ct .dg,.rang-v .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } });
+      /* Un tableau ou un exemple plus court que l'écran reste en vue pendant qu'on lit son texte, sans sortir de sa rangée. */
+      $$('.rang-v', x).forEach((c) => c.classList.toggle('colle', c.offsetHeight < innerHeight - 170));bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
     vues.forEach((x, k) => { if (x === histoire && !TEL.matches) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : vers('questions')); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
@@ -4978,6 +4980,19 @@ function voir(V) {
   return el;
 }
 
+/* Sur PC, le cours entier suit la même grille que le haut de la partie : le tableau, l'exemple ou le schéma à gauche, le texte qui l'amène
+   à droite. Un sous-titre sans dessin attend le suivant ; sans aucun dessin, le texte rejoint la colonne de droite. */
+function grille(suite, droite) {
+  const rangs = [], titre = (x) => x.matches('h3,h4'); let ici = null, attente = [];
+  for (const x of suite) {
+    if (x.matches('.tw,.box,.dg,.lab,pre')) { if (ici && !attente.length) ici.v.push(x); else { rangs.push(ici = { v: [x], t: attente }); attente = []; } }
+    else if (titre(x)) { if (ici) { ici.t.push(...attente); attente = []; ici = null; } attente.push(x); }
+    else if (ici && ici.t.every(titre)) ici.t.push(x);
+    else attente.push(x);
+  }
+  if (rangs.length) rangs.at(-1).t.push(...attente); else droite.append(...attente);
+  return rangs.map(({ v, t }) => { const r = h('<div class="rang"><div class="rang-v"></div><div class="rang-t"></div></div>').firstElementChild; r.firstElementChild.append(...v); r.lastElementChild.append(...t); return r; });
+}
 /* Habille le cours : enseignes, cartes, schémas en mouvement. */
 let DGIO = null;
 function dress(id, F) {

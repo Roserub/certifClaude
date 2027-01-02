@@ -567,19 +567,20 @@ function moduleView(id, anchor) {
     if (PC.matches) for (const x of fil) {
       const v = $('.voir', x), vus = $$(':scope > .dg:not(.suite), :scope > .lab', x); if (!v && !vus.length) continue;
       const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
-      /* Le cours entier passe sous les deux colonnes, sur toute leur largeur : serrés à droite, ses tableaux ne se liraient pas. */
-      const reste = h('<div class="suite-cours"></div>').firstElementChild; reste.append(...$$(':scope > .suite', x));
-      d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
+      const suite = $$(':scope > .suite', x);
+      d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c) && !suite.includes(c)));
       if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
-      g.append(...vus); x.append(g, d); if (reste.children.length) x.append(reste); x.classList.add('duo');
+      g.append(...vus); x.append(g, d, ...grille(suite, d)); x.classList.add('duo');
     }
     const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
     const serre = (d, l) => { const pc = $('svg:not(.tel)', d); return !!pc && l - 32 < pc.viewBox.baseVal.width * 0.92; };
     const va = (k, haut) => { vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
-      /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, passe en pleine largeur, le texte dessous. */
-      if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth))) x.classList.add('large');
+      /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, prend toute la largeur, entre le haut et la suite. */
+      for (const d of $$(':scope > .cv .dg-scroll', x)) if (d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth)) { const p = h('<div class="pleine"></div>').firstElementChild; $(':scope > .ct', x).after(p); p.append(d.closest('.dg')); }
       /* Dans la colonne du texte, il prend son dessin étroit, celui du téléphone. */
-      $$('.ct .dg,.suite-cours .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } }); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+      $$('.ct .dg,.rang-v .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } });
+      /* Un tableau ou un exemple plus court que l'écran reste en vue pendant qu'on lit son texte, sans sortir de sa rangée. */
+      $$('.rang-v', x).forEach((c) => c.classList.toggle('colle', c.offsetHeight < innerHeight - 170));bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
     vues.forEach((x, k) => { if (x === histoire && !TEL.matches) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : vers('questions')); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
@@ -708,6 +709,19 @@ function voir(V) {
   return el;
 }
 
+/* Sur PC, le cours entier suit la même grille que le haut de la partie : le tableau, l'exemple ou le schéma à gauche, le texte qui l'amène
+   à droite. Un sous-titre sans dessin attend le suivant ; sans aucun dessin, le texte rejoint la colonne de droite. */
+function grille(suite, droite) {
+  const rangs = [], titre = (x) => x.matches('h3,h4'); let ici = null, attente = [];
+  for (const x of suite) {
+    if (x.matches('.tw,.box,.dg,.lab,pre')) { if (ici && !attente.length) ici.v.push(x); else { rangs.push(ici = { v: [x], t: attente }); attente = []; } }
+    else if (titre(x)) { if (ici) { ici.t.push(...attente); attente = []; ici = null; } attente.push(x); }
+    else if (ici && ici.t.every(titre)) ici.t.push(x);
+    else attente.push(x);
+  }
+  if (rangs.length) rangs.at(-1).t.push(...attente); else droite.append(...attente);
+  return rangs.map(({ v, t }) => { const r = h('<div class="rang"><div class="rang-v"></div><div class="rang-t"></div></div>').firstElementChild; r.firstElementChild.append(...v); r.lastElementChild.append(...t); return r; });
+}
 /* Habille le cours : enseignes, cartes, schémas en mouvement. */
 let DGIO = null;
 function dress(id, F) {
