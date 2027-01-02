@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="ea536a45fc4d">
+<meta name="version" content="5959171e40b8">
 <meta name="donnees" content="m-deux-examens:cc6f23e8428b m-intro:967ffc712f3f m-modeles:9df48260c6c1 m-messages-api:ef458b7dbc99 m-tool-use:1b3faa715533 m-mcp-bases:e3416f2ff58a m-claude-code-bases:96872f64e747 m-sdk-managed-agents:5d85aa79c95f m-prompts:a34a24978022 m-contexte-memoire:34e0a1417b37 m-prompt-caching:19bfd2d1670e m-decouverte-progressive:cb57a411f38d m-choix-modele-effort:d5ead7ca9e12 m-delegation:e0c82812e169 m-patterns:86d5971b6055 m-multi-agents:d70f8afe98f6 m-surfaces-runtimes:c4e262d592f1 m-architecture-valeur:7f7ab5839b05 m-connexions:545b04668bb1 m-rag:96080bf4a8f0 m-ancrage:1f123edd3a03 m-outils-moindre-privilege:827f72322af6 m-identite-secrets:6d526d003b07 m-fiabilite:69309f7a2a27 m-execution-durable:46ccd1bac89f m-debit-capacite:8eaeaae3b9fc m-latence:b847e7dc333b m-cout:d3c90d148b17 m-mcp-production:042754be13d7 m-evals:e4b4ec5e85ba m-juge-llm:a58246c93353 m-experiences:08f0fad11e3d m-changements:fadbc6997e96 m-migration-modele:ee4c74d708f2 m-telemetrie:fd79c6d18d1a m-monitoring:75d3ec93da7e m-diagnostic:75528ff02ad0 m-incidents:faf776668b8d m-injection-menaces:688f0508496b m-garde-fous:cb132b3e8a25 m-hitl:69e2a56facd5 m-risques:5d363698abfe m-conformite:b0bb4fab0ba2 m-biais:435df4da76e1 m-exigences-sla:726acf639ef3 m-adr:a91b04fa30e1 m-handoff:52ec5a8cf32e m-config-entreprise:f021ad484514 m-plugins-distribution:1a1b8fbf4233 m-flotte-parallele:034a7c0527bc m-revue-responsabilite:b6e140249e8a m-sans-surveillance:80d8f9aad8d8 examens:60bf400500ae cartes:93aad40e8517 glossaire:487b0ff57e91 palace:76be866fb1ab sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -908,13 +908,13 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 @media print{.bati-t{display:none}}
 
 /* Décors propres à une leçon (decors.js) : la scène derrière le titre et la vidéo, son bâtiment en grand, et les personnages qu'elle présente. */
-.decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) 150px;background:var(--fond)}
+.decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) calc(150px - var(--st,0px));background:var(--fond)}
 .mod>.decor{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}
 /* Seul le dessin du fond reste immobile : la vidéo, posée dans le même cadre, garde ses animations. */
 .d-art *,.d-gens *{animation:none!important}.decor.sans-film{padding-bottom:350px}.decor.sans-film>.tete{margin-bottom:0}.mod>.decor.sans-film{margin-bottom:1.6rem}.mod>.decor.d-tool-use>.tete{padding-top:4.6rem}
 .mod>.decor>.tete{position:static;background:none;border:0;margin:0 calc(-1*var(--g)) 2.4rem;padding-top:2.2rem;padding-bottom:0}
 .decor .tete>div:first-child{text-shadow:0 2px 14px #0a0418,0 0 4px #0a0418}.decor .lead{color:#f3e6fa}.decor .metas .chip{background:#1b0d38;text-shadow:none}
-.decor>.video{position:relative;margin-bottom:0}.decor .vp{box-shadow:0 0 0 7px #1a0b2e,0 0 0 13px #c98a26,0 0 0 16px #1a0b2e,0 26px 50px -10px #000}
+.decor>.video{position:relative;z-index:1;margin-bottom:0}.decor .vp{box-shadow:0 0 0 7px #1a0b2e,0 0 0 13px #c98a26,0 0 0 16px #1a0b2e,0 26px 50px -10px #000}
 .d-art{position:absolute;inset:0;z-index:-1;pointer-events:none}.d-art>svg{position:absolute;display:block}.d-art .d-tel{display:none;top:0;left:0;width:100%;height:auto}
 .d-art .d-ciel{top:0;left:0;width:100%;aspect-ratio:1600/640;min-height:min(640px,100%)}.d-art .d-sol{bottom:0;left:0;width:100%;height:260px}
 .d-art .d-g,.d-art .d-d{bottom:0;width:min(400px,26vw);height:min(700px,100%)}.d-art .d-g{left:0}.d-art .d-d{right:0}
@@ -925,7 +925,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* Le bâtiment de la leçon : à côté du titre, et au pied de la vidéo quand l'écran a des côtés. */
 .d-bat{display:flex;justify-content:center;align-items:flex-end;position:relative}.d-bat.nuit::before{content:"";position:absolute;z-index:-1;inset:-14% -34% -8%;background:radial-gradient(closest-side,rgb(196 206 255/.34),rgb(150 150 255/.13) 55%,transparent)}
 @media(max-width:1499px){.d-bat::after{content:"";position:absolute;left:7%;right:7%;bottom:-11px;height:13px;background:#2a1550;border:3px solid #150a2c;border-top-color:#c98a26;border-radius:3px 3px 9px 9px;box-shadow:0 14px 22px -6px rgb(5 2 14/.7)}}.d-bat img{display:block;width:auto;height:360px;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 24px rgb(5 2 14/.6))}
-.d-gens{display:flex;justify-content:center;align-items:flex-end;gap:2rem;margin:1.8rem auto -130px;position:relative}
+.d-gens{display:flex;justify-content:center;align-items:flex-end;gap:2rem;margin:calc(1.8rem - var(--st,0px)) auto calc(var(--st,0px) - 130px);position:relative}
 .d-gens figure{margin:0;width:128px;text-align:center}.d-gens svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 1px rgb(255 235 200/.8)) drop-shadow(0 8px 10px rgb(5 2 14/.6))}
 .d-gens figcaption{display:inline-block;margin-top:-6px;position:relative;padding:3px 12px 4px;border-radius:9px;background:#1b0d38;border:2px solid #ffc83d;font-size:var(--t2);font-weight:700;color:#ffe9a8;white-space:nowrap}
 @media(min-width:1500px){
@@ -933,11 +933,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .d-gens{position:absolute;right:calc(50% + 524px);bottom:44px;margin:0;gap:1rem}.d-gens figure{width:clamp(120px,9vw,180px)}
 }
 @media(max-width:700px){
-  .decor{padding-bottom:110px}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
+  .decor{padding-bottom:calc(110px - var(--st,0px))}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
   .decor .d-bat{order:-1;width:fit-content;justify-self:center}.d-bat img{height:250px}
   .d-art .d-tel{display:block}.d-art .d-sol{height:170px}.d-art .d-g,.d-art .d-d{width:46vw;opacity:.75}
   .decor .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}
-  .d-gens{margin-bottom:-96px;gap:1.2rem}.d-gens figure{width:104px}
+  .d-gens{margin-bottom:calc(var(--st,0px) - 96px);gap:1.2rem}.d-gens figure{width:104px}
 }
 @media print{.decor{background:none}.d-art,.d-gens,.d-bat{display:none!important}}
 @media(max-width:700px){.d-mcp-production .d-art .d-ciel{opacity:.3}}
@@ -2702,6 +2702,15 @@ globalThis.VIDEO = (() => {
     const revient = () => { if (document.hidden && muet) pause(); else if (!document.hidden && !son.paused) etat(); }; document.addEventListener('visibilitychange', revient);
 
     regle(vit); titres(sousTitres || muet); cadre(); montre(affiche); document.fonts?.ready.then(() => { if (!mort) defile(); }); st.textContent = ''; phrase = -2; heure(0);
+    /* Les sous-titres ne doivent rien déplacer : ce qu'ils ajoutent à la vidéo est repris sur la marge basse du décor.
+       On la mesure avec et sans (sur téléphone, l'image rétrécit aussi), dans la même image : rien ne clignote. */
+    const decor = el.closest('.decor');
+    if (decor) new ResizeObserver(() => {
+      if (document.fullscreenElement) return;
+      let ajout = 0;
+      if (!st.hidden) { const avec = el.getBoundingClientRect().height; st.hidden = true; cadre(); ajout = avec - el.getBoundingClientRect().height; st.hidden = false; cadre(); }
+      decor.style.setProperty('--st', ajout + 'px');
+    }).observe(el);
     if (reprise > 8 && reprise < fini - 15) {
       voulu = avant = reprise; montre(reprise); heure(reprise); go.querySelector('span').innerHTML = `Reprendre <b>${mmss(reprise)}</b>`;
       const zero = document.createElement('button'); zero.className = 'btn sm v-zero'; zero.textContent = 'Depuis le début'; go.after(zero);
