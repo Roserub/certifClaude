@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="4276d68bb5e1">
+<meta name="version" content="cf89cd7911ae">
 <meta name="donnees" content="m-deux-examens:7c257ff07738 m-intro:592b5039cca4 m-modeles:e89a6f44eb67 m-messages-api:63771547bfc8 m-tool-use:13b73307a762 m-mcp-bases:cca010aa1480 m-claude-code-bases:5c18346d7ccf m-sdk-managed-agents:b847846db07e m-prompts:c4a7651bb0a0 m-contexte-memoire:49bfe470c38f m-prompt-caching:f079e7861390 m-decouverte-progressive:b3b9c48fed42 m-choix-modele-effort:63c2d31489d4 m-delegation:b233fa5b5ac8 m-patterns:d3f3f6392e99 m-multi-agents:4cd92f4b1ad9 m-surfaces-runtimes:f27f56e3de72 m-architecture-valeur:a03b58b4799e m-valeur:33f11312f54a m-connexions:d468aa8938ea m-rag:ea178b102052 m-ancrage:cb7c634abef5 m-outils-moindre-privilege:20b25539ffd3 m-identite-secrets:9b72fb243ec5 m-fiabilite:f93487d52d5d m-execution-durable:3e2f522b1e4d m-debit-capacite:89e87d405f5f m-latence:fe102fd71a67 m-cout:27060fd0339e m-mcp-production:862543ca1164 m-evals:38ab812b1b4e m-juge-llm:3ad0d9f754a5 m-experiences:bd92f959b7f9 m-changements:1422b8d5b5f7 m-migration-modele:07fede142f82 m-telemetrie:0a7dd6c65b6e m-monitoring:805ed30a2fc3 m-traces:bdfebe8e41b4 m-diagnostic:2a8d6fa8326c m-incidents:12ccb77b7fc8 m-injection-menaces:aa07d0601f9d m-garde-fous:51865cdf460d m-hitl:398452ef66cb m-risques:793ab53dc38d m-conformite:933e63313024 m-biais:bd3c2f42582d m-exigences-sla:909d04626994 m-adr:513e50e66f8e m-handoff:61ca9e166f67 m-config-entreprise:f99bf5a24efe m-plugins-distribution:75cc7179f266 m-flotte-parallele:15fd6bd99485 m-revue-responsabilite:d21cafc9e571 m-sans-surveillance:72c8b306fee4 examens:623bccea5624 cartes:d773ee0b26d8 glossaire:72d0bdd29478 palace:19c00daadeef sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -4399,7 +4399,8 @@ const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70,
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. Toucher une fenêtre de la façade y mène tout droit. */
 function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], on = false, idx = 0, vue = null, attente = 0;
-  /* Les questions commencées et pas finies : on les retrouve comme on les a laissées, essais compris. */
+  /* Les questions commencées et pas encore ratées : on les retrouve comme on les a laissées. Une ratée qu'on quitte revient à neuf,
+     sinon deux ratées se renvoient l'une à l'autre et il n'y a plus rien à répondre. */
   const entamees = new Map();
   /* La file reprend à la fenêtre k et continue dans l'ordre des fenêtres. */
   const depuis = (k) => { const rang = (q) => (qs.indexOf(q) - k + qs.length) % qs.length; line.sort((a, b) => rang(a) - rang(b)); };
@@ -4408,8 +4409,8 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
   const pose = (q, el) => { clearTimeout(attente); end?.rejoue?.(); vise?.(qs.indexOf(q)); vue = q; el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q);
     let el = entamees.get(q.id);
-    if (el) { el.parle?.(); el.rangee(); $('.q-h b', el).textContent = titre(q); $('.ops', el).classList.remove('secoue'); return pose(q, el); }
-    el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: titre(q), onTry: (ok, premier) => essai?.(k, ok, premier),
+    if (el) { el.parle?.(); $('.q-h b', el).textContent = titre(q); return pose(q, el); }
+    el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: titre(q), onTry: (ok, premier) => { if (!ok) entamees.delete(q.id); essai?.(k, ok, premier); },
       onDone: (ok) => { entamees.delete(q.id); line = line.filter((x) => x !== q);
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
         if (!ok) { line = line.filter((x) => S.q[x.id]?.last !== 1); line.splice(Math.min(3, line.length), 0, q); }
@@ -4417,7 +4418,7 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
         /* Dernière fenêtre : la fin vient sans bouton, à la place du bouton suivant, l'explication restant dessous. Le temps que la fenêtre s'allume. */
         if (!line.length) attente = setTimeout(() => box.isConnected && finish(true), 700); }, boutons: (ok, finie) => rangee(q, ok, finie) });
     entamees.set(q.id, el); pose(q, el); };
-  /* Les boutons sous une question. Raté et réponse pas encore vue : « Question suivante » la met de côté, elle reviendra comme on l'a laissée ; la leçon s'ouvre sans la perdre. */
+  /* Les boutons sous une question. Raté et réponse pas encore vue : « Question suivante » la met de côté, elle reviendra à neuf ; la leçon s'ouvre sans la perdre. */
   const rangee = (q, ok, finie) => {
     if (!line.length) return null;
     const autre = line.some((x) => x !== q && S.q[x.id]?.last !== 1), nom = ok ? 'Allumer la suivante' : autre ? 'Question suivante' : finie ? 'La retenter' : '';
