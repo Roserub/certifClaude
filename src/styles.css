@@ -365,8 +365,8 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 @media(max-width:700px){
   .sr .ex{font-size:var(--t2);line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
   .ex-bar b{white-space:normal;line-height:1.15;font-size:var(--t2)}
-  /* Une annonce brève passe sur la barre du haut : en bas, elle couvrait une réponse. */
-  .dit{top:calc(env(safe-area-inset-top,0px) + .4rem);bottom:auto;transform:translateY(-20px)}
+  /* Une annonce brève passe juste sous la barre du haut : en bas, elle couvrait une réponse, et sur la barre, la flèche de mise à jour. */
+  .dit{top:calc(max(var(--haut),56px) + env(safe-area-inset-top,0px) + .4rem);bottom:auto;transform:translateY(-20px);width:max-content}
 }
 @media(max-width:400px){td{min-width:6.4rem}}
 .insec{white-space:nowrap}.page:not(.wide)>:is(p,ul,ol),.page .box :is(p,ul,ol){max-width:38rem}
