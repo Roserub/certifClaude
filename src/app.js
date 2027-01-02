@@ -285,7 +285,7 @@ function allumage(id, tour, fin) {
   const vu = new IntersectionObserver(([x]) => { if (x.isIntersecting) { z.classList.add('on'); vu.disconnect(); } }, { threshold: 0.6 }); vu.observe(z);
 }
 /* Le toit de la façade des QCM : le bâtiment de la leçon, éclairé autant que ses fenêtres. */
-const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2);
+const toiture = (id) => LECONS_BAT[id] && BATIMENTS.photo(LECONS_BAT[id], part(id), 2.2), peintToit = (id, tour) => { const t = toiture(id); if (t) $$('.toit', tour).forEach((i) => i.setAttribute('href', t.url)); };
 /* On rejoue : la façade des QCM revient à sa place. */
 const rallie = (tour) => { if (!tour.classList.contains('fini') && !$(':scope > .cliche', tour)) return; tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); $$('.fe', tour).forEach((f) => f.classList.remove('va', 'rate')); /* sinon elles rejoueraient leur allumage en reparaissant */ };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
@@ -527,7 +527,7 @@ function moduleView(id, anchor) {
     <section class="retourne"${m.v ? ' hidden' : ''}><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"${m.v ? ' hidden' : ''}><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>
     <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" role="group" aria-label="Les questions, une par fenêtre">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(toiture(id))}</div><div id="deck"></div></section>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" role="group" aria-label="Les questions, une par fenêtre">${((t) => FACADE(false, etat, id, t) + FACADE(true, etat, id, t))(LECONS_BAT[id] && { ...BATIMENTS.taille(LECONS_BAT[id]), url: '' })}</div><div id="deck"></div></section>
     <div class="page" style="margin-top:0">${m.v ? '' : `<p class="row aux-cartes"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>`}
     ${plusLoin(id)}
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
@@ -587,18 +587,20 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
-  const V = D.videos?.[id]; if (DECORS[id]) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
+  const V = D.videos?.[id]; if (decorDe(id)) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
     suites: [[() => (lights(id).every(Boolean) ? 'Voir le bâtiment allumé' : 'Allume le bâtiment'), () => vers('questions')], ...(m.v ? [] : [['Explications', () => vers('detail')], ['Flashcards', () => vers('cartes')]])] }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
+  /* Le toit de la façade est bien plus bas que l'écran d'arrivée : il se peint une fois la page affichée, sauf si l'on arrive droit sur les questions. */
+  if (anchor) peintToit(id, tour); else requestAnimationFrame(() => setTimeout(() => { if (tour.isConnected) peintToit(id, tour); }, 30));
   /* En bas de page : tant que le bâtiment n'est pas allumé, c'est lui qu'on met en avant, et le retour au menu reste à côté, en discret. */
   const pied = $('.row.au-menu', main), peintPied = () => { const fini = lights(id).every(Boolean); pied.innerHTML = fini ? AU_MENU : '<button class="btn pri" data-sfx="suite">Allumer le bâtiment</button><a class="btn" href="#/">Retour au menu</a>'; if (!fini) pied.firstElementChild.onclick = () => vers('questions'); };
   peintPied();
   const leave = deck($('#deck'), qs, { facade: tour, door: (q) => { const x = byKey((F.indices || {})[q.id] || '-'); if (x) enter(x, true); else vers('detail'); },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
-    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); f.forEach((g) => g.setAttribute('aria-label', `Question ${k + 1}${g.classList.contains('on') ? ', réussie' : ''}`)); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); peintPied(); },
+    essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); f.forEach((g) => g.setAttribute('aria-label', `Question ${k + 1}${g.classList.contains('on') ? ', réussie' : ''}`)); peintToit(id, tour); peintPied(); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); peintPied(); },
     end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();

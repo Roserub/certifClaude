@@ -141,22 +141,25 @@ globalThis.BATIMENTS = (() => {
 
   /* La photo d'un bâtiment, hors de la ville : le même dessin, développé en image avec les couleurs du crépuscule. « courant » de 0 (tout éteint) à 1.
      MARGE : la place laissée au halo, à gauche, à droite et en haut. */
-  const MARGE = 30, faites = {}, mel = (x, y, k) => x.map((q, i) => q + (y[i] - q) * k), A = [1, 0.78, 0.46], B = [1, 0.6, 0.42], R = [1, 0.3, 0.62], V = [0.66, 0.5, 1], T = [0.28, 0.92, 0.92], F = [1, 0.2, 0.3];
+  const MARGE = 30, faites = new Map(), mel = (x, y, k) => x.map((q, i) => q + (y[i] - q) * k), A = [1, 0.78, 0.46], B = [1, 0.6, 0.42], R = [1, 0.3, 0.62], V = [0.66, 0.5, 1], T = [0.28, 0.92, 0.92], F = [1, 0.2, 0.3];
   const teinte = (u) => (u > 0.076 && u < 0.081 ? [1, 0.7, 0.14] : u > 0.084 && u < 0.089 ? F : u > 0.89 && u < 0.92 ? [1, 0.7, 0.14] : u > 0.93 && u < 0.952 ? [0.98, 0.42, 0.1] : u < 0.2 ? mel(A, B, u * 5) : u < 0.4 ? mel(B, R, u * 5 - 1) : u < 0.6 ? mel(R, V, u * 5 - 2) : u < 0.8 ? mel(V, T, u * 5 - 3) : mel(T, F, u * 5 - 4)), TEINTES = Array.from({ length: 256 }, (_, i) => teinte(i / 255));
   /* Le bâtiment sans courant, au clair de lune : il garde ses couleurs, mates et refroidies. Ses néons sont des tubes éteints, ses vitres reflètent le ciel. Rien n'y brille. */
   const FROID = [0.84, 0.76, 1], lisse = (x, a, b) => { const z = Math.max(0, Math.min(1, (x - a) / (b - a))); return z * z * (3 - 2 * z); };
+  /* Écrit sans tableaux ni fonctions créés à chaque point : elle passe sur des centaines de milliers de points par bâtiment. */
   function lune(p, i, teinte, seuil, force, diag) {
-    const a = p[i + 3] / 255, r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, clair = Math.min(1, 0.5 * r + 0.42 * s), C = [0.07 + 0.3 * r + 0.3 * s + 0.3 * c, 0.06 + 0.27 * r + 0.42 * s + 0.4 * c, 0.15 + 0.5 * r + 0.5 * s + 0.6 * c];
-    let m = a;
+    const a = p[i + 3] / 255, r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, clair = Math.min(1, 0.5 * r + 0.42 * s);
+    let C0 = 0.07 + 0.3 * r + 0.3 * s + 0.3 * c, C1 = 0.06 + 0.27 * r + 0.42 * s + 0.4 * c, C2 = 0.15 + 0.5 * r + 0.5 * s + 0.6 * c, m = a, t0 = teinte[0], t1 = teinte[1], t2 = teinte[2];
     /* Une ampoule éteinte est crème, pas marron. */
-    const creme = teinte[1] > 0.58 && teinte[0] > 0.98 && teinte[2] > 0.3 ? 0.6 * lisse(force, 0.66, 0.84) : 0; if (creme) teinte = teinte.map((x, j) => x + ([1, 0.95, 0.84][j] - x) * creme);
-    const peins = (z, v) => { const g = 0.3 * teinte[0] + 0.5 * teinte[1] + 0.2 * teinte[2]; teinte.forEach((x, j) => { C[j] += ((g + (x - g) * 0.98) * (v + creme * 0.14) * (FROID[j] + ([0.92, 0.93, 1][j] - FROID[j]) * creme * 1.6) + [0.02, 0.02, 0.07][j] - C[j]) * z; }); };
+    const creme = t1 > 0.58 && t0 > 0.98 && t2 > 0.3 ? 0.6 * lisse(force, 0.66, 0.84) : 0; if (creme) { t0 = t0 + (1 - t0) * creme; t1 = t1 + (0.95 - t1) * creme; t2 = t2 + (0.84 - t2) * creme; }
+    let z = 0, v = 0, peins = false;
     if (seuil > 15 && a > 0.5) { /* une vitre */
-      const z = lisse(force, 0.3, 0.6), v = 0.2 + 0.36 * c + 0.4 * Math.sqrt(Math.max(0, 1 - Math.abs(((diag % 74) + 74) % 74 - 16) / 13)); [0.5, 0.72, 1].forEach((x, j) => { C[j] += (x * v + [0.03, 0.03, 0.1][j] - C[j]) * z; });
-    } else if (force > 0.02 && a > 0.5) peins(lisse(force, 0, 0.3), 0.42 + 0.4 * clair + 0.24 * force); /* posée sur le mur, la couleur se voit d'autant plus qu'elle éclairera fort */
-    else if (force > 0.02) { m = Math.max(a, lisse(force, 0.42, 0.72)); peins(1, 0.76); } /* un tube dans le vide ; un faisceau, lui, n'existe pas encore */
-    else if (seuil) peins(lisse(clair, 0.1, 0.24), 0.44 + 0.4 * clair); /* le bord d'une lumière, sauf sur un panneau noir */
-    p[i] = 255 * C[0]; p[i + 1] = 255 * C[1]; p[i + 2] = 255 * C[2]; p[i + 3] = 255 * m;
+      z = lisse(force, 0.3, 0.6); v = 0.2 + 0.36 * c + 0.4 * Math.sqrt(Math.max(0, 1 - Math.abs(((diag % 74) + 74) % 74 - 16) / 13)); C0 += (0.5 * v + 0.03 - C0) * z; C1 += (0.72 * v + 0.03 - C1) * z; C2 += (1 * v + 0.1 - C2) * z;
+    } else if (force > 0.02 && a > 0.5) { peins = true; z = lisse(force, 0, 0.3); v = 0.42 + 0.4 * clair + 0.24 * force; } /* posée sur le mur, la couleur se voit d'autant plus qu'elle éclairera fort */
+    else if (force > 0.02) { m = Math.max(a, lisse(force, 0.42, 0.72)); peins = true; z = 1; v = 0.76; } /* un tube dans le vide ; un faisceau, lui, n'existe pas encore */
+    else if (seuil) { peins = true; z = lisse(clair, 0.1, 0.24); v = 0.44 + 0.4 * clair; } /* le bord d'une lumière, sauf sur un panneau noir */
+    if (peins) { const g = 0.3 * t0 + 0.5 * t1 + 0.2 * t2, vv = v + creme * 0.14;
+      C0 += ((g + (t0 - g) * 0.98) * vv * (FROID[0] + (0.92 - FROID[0]) * creme * 1.6) + 0.02 - C0) * z; C1 += ((g + (t1 - g) * 0.98) * vv * (FROID[1] + (0.93 - FROID[1]) * creme * 1.6) + 0.02 - C1) * z; C2 += ((g + (t2 - g) * 0.98) * vv * (FROID[2] + (1 - FROID[2]) * creme * 1.6) + 0.07 - C2) * z; }
+    p[i] = 255 * C0; p[i + 1] = 255 * C1; p[i + 2] = 255 * C2; p[i + 3] = 255 * m;
   }
   /* La toile développée, pas encore encodée. */
   function developpe(plan, courant, k) {
@@ -172,9 +175,12 @@ globalThis.BATIMENTS = (() => {
     x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }
     return o;
   }
+  /* En PNG : posée tout de suite, comme il le faut ici, son écriture est cinq à dix fois plus rapide qu'en WebP sur un téléphone, et sans aucune perte.
+     Elle est plus lourde en mémoire : on ne garde que les dernières servies. */
   function photo(plan, courant = 1, k = 2.2) {
-    const cle = [plan, courant, k].join(), { l, h } = PLANS[plan];
-    return (faites[cle] ||= { url: developpe(plan, courant, k).toDataURL('image/webp', 0.92), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE });
+    const cle = [plan, courant, k].join(), { l, h } = PLANS[plan], x = faites.get(cle) || { url: developpe(plan, courant, k).toDataURL(), l: l + 2 * MARGE, h: h + MARGE, marge: MARGE };
+    faites.delete(cle); faites.set(cle, x); if (faites.size > 24) faites.delete(faites.keys().next().value);
+    return x;
   }
   /* Les vignettes des listes : l'encodage se fait à côté (toBlob), il pesait les deux tiers du temps de peinture. « prete » donne l'adresse d'une vignette déjà faite. */
   const petites = {}, demandes = {}, prete = (plan, courant, k) => petites[[plan, courant, k].join()];
@@ -182,5 +188,7 @@ globalThis.BATIMENTS = (() => {
     const cle = [plan, courant, k].join();
     return (demandes[cle] ||= new Promise((ok) => developpe(plan, courant, k).toBlob((b) => ok((petites[cle] = URL.createObjectURL(b))), 'image/webp', 0.92)));
   }
-  return { PLANS, peint, photo, vignette, prete };
+  /* La place que prendra la photo, sans la peindre. */
+  const taille = (plan) => ({ l: PLANS[plan].l + 2 * MARGE, h: PLANS[plan].h + MARGE });
+  return { PLANS, peint, photo, taille, vignette, prete };
 })();

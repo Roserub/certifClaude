@@ -1,0 +1,14 @@
+/* Les films sur mesure (films.js) : un dessin SVG qui remplit la toile, sous le bandeau des parties. */
+.v-film{position:absolute;inset:0;overflow:hidden}
+.v-film svg{display:block;font-family:var(--f);overflow:hidden}
+.v-film svg>g>g{will-change:transform}
+.v-film text{font-variant-numeric:tabular-nums}
+.v-film svg svg{overflow:visible}
+.v-film a{cursor:pointer}
+.vp:not(.joue) .v-film *{animation-play-state:paused!important}
+.vp[data-film] .v-pluie{display:none}
+@media(prefers-reduced-motion:reduce){.v-film *{animation:none!important}}
+/* Qui parle, dans un film : la bouche bouge (v-bouche : video.css), et s'arrête avec la lecture. */
+.f-qui.voix :is(.b-ok,.b-mal){transform-box:fill-box;transform-origin:50% 0;animation:v-bouche .34s ease-in-out infinite alternate}
+.vp:not(.joue) .f-qui.voix *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.f-qui.voix *{animation:none!important}}

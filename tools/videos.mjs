@@ -70,6 +70,11 @@ function lecture(id, qui, dossier) {
   const debut = V.plans.map((p, k) => { if (!k) return 0; /* Des rideaux sans réplique se ferment juste après le dernier mot. */ if (!p.dit.length) return sec(t.at(-1) + 0.9); const de = phrases.find((x) => x.plan === k).de; /* Les rideaux ont le temps de se fermer avant la réplique. */ return sec(p.blocs[0].t === 'rideau' ? Math.max(t[de - 1] + 0.9, t[de] - 3) : t[de] - 0.35); });
   /* Le temps de chaque réplique : du premier mot au souffle qui précède la phrase suivante. */
   for (const x of phrases) if (x.qui) { const fin = x.de + x.n; x.voix = [sec(t[x.de] - 0.1), sec(Math.min((t[fin] ?? M.duree) - 0.2, t[fin - 1] + 0.25 + texte[fin - 1].length * 0.07))]; }
+  /* Le film sur mesure de la leçon (src/films/) : ses repères nommés deviennent des heures, comme ceux du scénario. */
+  const film = fs.existsSync(`content/films/${id}.json`) ? JSON.parse(fs.readFileSync(`content/films/${id}.json`, 'utf8')) : null;
+  const perdus = [];
+  /* Les titres de plan se comparent sans la typographie (apostrophes, espaces insécables). */
+  const nu = (x) => x.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'"), parTitre = Object.fromEntries(Object.entries(film || {}).map(([t, r]) => [nu(t), r]));
   const plans = V.plans.map((p, k) => {
     if (!p.dit.length) return { titre: p.titre, t: debut[k], blocs: [{ ...p.blocs[0], a: debut[k] }] };
     const de = phrases.find((x) => x.plan === k).de, a = de + phrases.filter((x) => x.plan === k).reduce((s, x) => s + x.n, 0);
@@ -80,11 +85,18 @@ function lecture(id, qui, dossier) {
     for (const b of blocs) if (b.t === 'terme') b.a = sec(Math.max(debut[k], Math.min(b.a ?? debut[k], Math.min(b.fin ?? Infinity, debut[k + 1] ?? M.duree) - TERME)));
     /* Dans une scène dessinée, le bonhomme qui parle bouge la bouche. */
     for (const b of blocs) if (b.t === 'tableau') for (const o of b.items) { const v = phrases.filter((x) => x.plan === k && x.qui === o.o).map((x) => x.voix); if (v.length) o.voix = v; }
-    return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs };
+    /* Le film : ses repères nommés, et qui parle quand. « a|b » : le premier repère que le texte contient. Un repère perdu (réplique
+       réécrite) ne casse pas la construction : il suit le précédent d'une demi-seconde, et il est signalé (« perdus »). */
+    const R = parTitre[nu(p.titre)]; let dernier = debut[k];
+    const auChoix = (c, r) => { for (const x of r.split('|')) { try { return (dernier = heure(x)); } catch { /* au suivant */ } } perdus.push(`« ${p.titre} » ${c} : « ${r} »`); return (dernier = sec(dernier + 0.5)); };
+    const parle = film && phrases.filter((x) => x.plan === k && x.qui).map((x) => [...x.voix, x.qui, x.role]);
+    return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs, ...(R && { k: Object.fromEntries(Object.entries(R).map(([c, r]) => [c, auChoix(c, r)])) }), ...(parle?.length && { parle }) };
   });
+  /* Un titre de plan changé laisserait son film sans repères : on le dit tout de suite. */
+  const sansPlan = Object.keys(film || {}).filter((t) => !V.plans.some((p) => nu(p.titre) === nu(t))); if (sansPlan.length) throw new Error(`film ${id} : plan(s) introuvable(s) « ${sansPlan.join(' », « ')} »`);
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
-  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, rang(lecon(id)), V.sans);
-  return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.flatMap((x) => x.st.map(([de, st]) => [sec(t[de] - 0.15), st, ...(x.role ? [x.role] : [])])), part, ...(V.manque && { manque: V.manque.length }) };
+  if (id !== PALACE && !film && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, rang(lecon(id)), V.sans);
+  return { ...(film && { film: id }), audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.flatMap((x) => x.st.map(([de, st]) => [sec(t[de] - 0.15), st, ...(x.role ? [x.role] : [])])), part, ...(perdus.length && { perdus }), ...(V.manque && { manque: V.manque.length }) };
 }
 
 export const videos = () => Object.fromEntries((fs.existsSync('content/videos') ? fs.readdirSync('content/videos') : []).filter((f) => /^[a-z0-9-]+\.json$/.test(f)).map((f) => f.slice(0, -5)).map((id) => [id, caler(id)]));
@@ -98,7 +110,7 @@ function relit(id) {
   const va = (o, cle) => { if (typeof o === 'string') { if (cle === 'g' && !signes.has(o)) E.push(`enseigne inconnue : ${o}`); else if (cle === 'c' && !couleurs.has(o)) E.push(`couleur inconnue : ${o}`); else if (['dit', 'txt', 'nom', 'sous', 'titre', 'val', 'avant', 'apres', 'coupe'].includes(cle)) mot(ecrit(o)); } else if (Array.isArray(o)) o.forEach((x) => va(x, cle)); else if (o && typeof o === 'object') for (const [c, x] of Object.entries(o)) va(x, c); };
   va(V.plans); const fin = V.plans.at(-1);
   /* Qui parle est à l'écran pendant toute sa réplique. */
-  const C = caler(id); V.plans.forEach((p, k) => p.dit.forEach((s) => { const r = quiParle(s); if (!r) return; const q = VOIX[r]; if (!q) return E.push(`voix inconnue : [${r}]`); const la = p.blocs.some((b) => b.t === 'tableau' && b.items.some((x) => x.o === q)) || C.plans[k].qui?.some((x) => x.o === q && (x.voix || []).length); if (!la) E.push(`« ${p.titre} » : ${q} parle sans être à l'écran`); }));
+  const C = caler(id); if (!C.film) V.plans.forEach((p, k) => p.dit.forEach((s) => { const r = quiParle(s); if (!r) return; const q = VOIX[r]; if (!q) return E.push(`voix inconnue : [${r}]`); const la = p.blocs.some((b) => b.t === 'tableau' && b.items.some((x) => x.o === q)) || C.plans[k].qui?.some((x) => x.o === q && (x.voix || []).length); if (!la) E.push(`« ${p.titre} » : ${q} parle sans être à l'écran`); }));
   V.plans.forEach((p, k) => C.plans[k].qui?.forEach((x) => (x.voix || []).forEach(([a, b]) => { if (x.a > a + 0.3 || (x.fin ?? Infinity) < b - 0.3) E.push(`« ${p.titre} » : ${x.o} n'est pas là pendant toute sa réplique (${a} à ${b} s)`); }))); if (fin.blocs[0].t !== 'rideau') E.push('la vidéo doit finir par les rideaux');
   /* La réplique de fin (« txt » du bloc rideau), écrite et jamais dite : une de celles de Corentin, et seulement dans les leçons qui se passent chez Raclette Palace. */
   const chez = /Raclette Palace/.test(JSON.stringify(V.plans)), rep = fin.blocs[0].txt || ''; if (fin.dit.length) E.push('la réplique de fin est écrite sur les rideaux, jamais dite'); if (chez ? !REPLIQUES.includes(rep) : rep) E.push(chez ? `réplique de fin inconnue : « ${rep} »` : 'pas de réplique de fin dans une leçon sans Raclette Palace');
@@ -171,7 +183,7 @@ if (process.argv[1]?.endsWith('videos.mjs')) {
   const args = process.argv.slice(2), ids = args.filter((x) => !x.startsWith('--'));
   if (args.includes('--texte')) for (const id of ids) console.log(JSON.parse(fs.readFileSync(`content/videos/${id}.json`, 'utf8')).plans.map((p) => p.dit.map(dit).join(' ')).join('\n\n'));
   else {
-    for (const [id, v] of ids.length ? ids.map((x) => [x, caler(x)]) : Object.entries(videos())) { console.log(`${id} : ${Math.round(v.duree)} s, ${v.plans.length} plans, ${v.audio ? `voix ${voixDe(lecon(id))}, ${Math.round(v.part * 100)} % des mots retrouvés` : 'sans voix'}`); if (ids.length) v.plans.forEach((p) => console.log(`  ${p.t.toFixed(1).padStart(6)}  ${p.titre}`)); }
+    for (const [id, v] of ids.length ? ids.map((x) => [x, caler(x)]) : Object.entries(videos())) { console.log(`${id} : ${Math.round(v.duree)} s, ${v.plans.length} plans, ${v.audio ? `voix ${voixDe(lecon(id))}, ${Math.round(v.part * 100)} % des mots retrouvés` : 'sans voix'}`); if (ids.length) v.plans.forEach((p) => console.log(`  ${p.t.toFixed(1).padStart(6)}  ${p.titre}`)); for (const x of v.perdus || []) console.log(`  ! repère de film perdu, ${x}`); }
     for (const id of ids.length ? ids : Object.keys(videos())) relit(id).forEach((x) => { console.log(`  ✗ ${id} : ${x}`); process.exitCode = 1; });
     for (const id of ids.length ? ids : Object.keys(videos())) presse(id).forEach((x) => console.log(`  ! ${id}, liste trop rapide, ${x}`));
     if (args.includes('--plan')) fs.writeFileSync('content/videos/AVANCEMENT.md', avancement());

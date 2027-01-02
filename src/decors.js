@@ -1,4 +1,5 @@
 /* Les décors des leçons : une scène par leçon, dans src/decors/<leçon>.js, posée autour de la vidéo par decor() (app.js). Ici, la trousse commune.
+   Chaque dessin voyage avec les données de sa leçon (donnees/m-<leçon>.js, tools/build.mjs) : la page n'en porte aucun.
    Ils donnent l'ambiance du bâtiment sans le dessiner. La vidéo est une zone interdite et rien d'important ne va dessous.
    Vérifier un dessin : node tools/decors-cache.mjs <leçon> --vues=<dossier>.
    « gens » : les personnages que la leçon présente pour la première fois, avec le nom que sa vidéo leur donne. Rien n'y bouge. */
@@ -30,3 +31,6 @@ globalThis.DECORS = (() => {
 
   return {};
 })();
+/* Le décor d'une leçon, inscrit à la première demande. Un dessin chargé à la main pour l'essayer (tools/decors-cache.mjs) garde la priorité,
+   et un dessin qui casse laisse les autres entiers. */
+globalThis.decorDe = (id) => { const l = globalThis.DECOR_ATTENTE; while (l?.length) { const [k, dessine] = l.shift(); if (!DECORS[k]) try { dessine(); } catch (e) { console.error(e); } } return DECORS[id]; };

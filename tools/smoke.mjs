@@ -32,9 +32,16 @@ await Promise.all([[1360, 900], [390, 844]].map(async ([w, hgt]) => {
 if (!part) {
   const p = await b.newPage(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}'));
   for (const r of ['raclette-palace', 'm/intro']) {
-    await p.goto('about:blank'); await p.goto(url + '#/' + r); await p.waitForSelector('.vp .bonhomme', { state: 'attached' });
-    const figes = await p.$$eval('.vp .bonhomme', (l) => l.filter((x) => getComputedStyle(x).animationName === 'none').length);
-    if (figes) { bad++; console.log(r, figes, 'personnages figés dans la vidéo'); }
+    await p.goto('about:blank'); await p.goto(url + '#/' + r); await p.waitForSelector('.vp');
+    /* Un film ne dessine ses personnages qu'à leur plan : on avance dans la vidéo jusqu'à en trouver un. */
+    let figes = null;
+    for (let i = 0; i <= 30 && figes === null; i++) {
+      if (i) await p.$eval('.vp .v-ligne input', (c, i) => { c.value = (c.max * (i - 0.5)) / 30; c.dispatchEvent(new Event('input', { bubbles: true })); }, i);
+      await p.waitForTimeout(80);
+      const l = await p.$$eval('.vp .bonhomme', (l) => l.map((x) => getComputedStyle(x).animationName === 'none'));
+      if (l.length) figes = l.filter(Boolean).length;
+    }
+    if (figes !== 0) { bad++; console.log(r, figes === null ? 'aucun personnage trouvé' : `${figes} personnages figés`, 'dans la vidéo'); }
   }
   await p.close();
 }

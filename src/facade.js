@@ -116,7 +116,7 @@ globalThis.FACADE = (() => {
     for (let i = 0; i < (large ? 22 : 34); i++) o += `<circle cx="${f(r() * W)}" cy="${f(r() * toiture)}" r="${f(0.7 + r() * 1.3)}" fill="#fff" opacity="${(0.2 + r() * 0.5).toFixed(2)}"/>`;
     if (toit) {
       const l = toit.l - 60, h = toit.h - 30, v = toit.h - 6 - bas, k = Math.min((toiture - (large ? 2 : 8)) / v, (W - 16) / (l + 20)), la = (l + 20) * k, ha = v * k;
-      o += `<svg x="${f((W - la) / 2)}" y="${f(toiture - ha + 2)}" width="${f(la)}" height="${f(ha)}" viewBox="20 6 ${l + 20} ${v}" preserveAspectRatio="xMidYMax meet"><image class="toit" href="${toit.url}" width="${toit.l}" height="${toit.h}"/></svg>`;
+      o += `<svg x="${f((W - la) / 2)}" y="${f(toiture - ha + 2)}" width="${f(la)}" height="${f(ha)}" viewBox="20 6 ${l + 20} ${v}" preserveAspectRatio="xMidYMax meet"><image class="toit"${toit.url ? ` href="${toit.url}"` : ''} width="${toit.l}" height="${toit.h}"/></svg>`;
     }
     o += `<rect y="${toiture}" width="${W}" height="${H - toiture}" fill="url(#fm${u})"/><rect y="${toiture}" width="${W}" height="${H - toiture}" fill="url(#fp${u})"/>`;
     for (let i = 0; i < 26; i++) o += `<rect x="${Math.floor(r() * W / 12) * 12}" y="${f(ht + Math.floor(r() * (H - ht) / 12) * 12)}" width="12" height="12" fill="${r() < 0.5 ? '#160828' : lisere}" opacity="${(0.04 + r() * 0.08).toFixed(2)}"/>`;

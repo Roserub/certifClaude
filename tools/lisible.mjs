@@ -9,7 +9,7 @@ import { videos } from './videos.mjs';
 
 const pw = createRequire(path.resolve(process.env.NODE_PATH || '/opt/node22/lib/node_modules') + '/')('playwright');
 const ids = process.argv.slice(2), V = Object.entries(videos()).filter(([id]) => !ids.length || ids.includes(id));
-const code = ['neon', 'scene', 'batiments', 'tableau', 'video'].map((f) => fs.readFileSync(`src/${f}.js`, 'utf8')).join('\n'), style = css(), b = await pw.chromium.launch(); let n = 0;
+const code = ['neon', 'scene', 'batiments', 'tableau', 'films', ...fs.readdirSync('src/films').map((f) => 'films/' + f.slice(0, -3)), 'video'].map((f) => fs.readFileSync(`src/${f}.js`, 'utf8')).join('\n'), style = css(), b = await pw.chromium.launch(); let n = 0;
 await Promise.all([[412, 839, 12], [360, 780, 11]].flatMap((x) => [0, 1].map((k) => [...x, k])).map(async ([w, h, seuil, k]) => {
   const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
   await p.setContent(`<style>${style}</style><div id="r" style="width:${w - 12}px"></div>`); await p.addScriptTag({ content: code }); await p.evaluate(() => document.fonts.ready);

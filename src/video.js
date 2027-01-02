@@ -88,8 +88,10 @@ globalThis.VIDEO = (() => {
   const DIT = { virginie: 'Virginie', albert: 'Albert', leon: 'Léon', claude: 'Claude', client: 'Le client', cliente: 'La cliente', voleur: 'L’inconnu', chef: 'Le chef', auditeur: 'L’auditeur', juriste: 'Le juriste' };
   function monte(el, V, { mur, vitesse = 1, choisit, volume = 1, choisitVol, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo', reprise = 0, retient } = {}) {
     const fini = V.duree, affiche = V.plans[1] ? V.plans[1].t - 0.05 : fini;
+    /* Un film sur mesure (films.js) remplace les images du scénario, sauf les rideaux de fin. */
+    const FM = V.film && globalThis.FILM?.a(V.film) ? V.film : null, rideau = (p) => p.blocs[0].t === 'rideau';
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
-      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<button type="button" tabindex="-1" data-t="${p.t}">${e(p.mot)}</button>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`).join('')}</div>
+      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${FM ? '<div class="v-film" aria-hidden="true"></div>' : ''}${!FM && V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<button type="button" tabindex="-1" data-t="${p.t}">${e(p.mot)}</button>`).join('')}</div></div>` : ''}${V.plans.map((p) => (FM && !rideau(p) ? '<div class="v-plan"></div>' : `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`)).join('')}</div>
         <button class="v-go"><i>${ICO.joue}</i><span>${e(titre)} <b>${mmss(fini)}</b></span></button>
         <div class="v-apres" hidden>${suites.length ? `<button class="btn pri v-une" data-suite="0">${ICO.lampe}<span></span></button>` : ''}<div class="v-autres">${suites.slice(1).map(([nom], k) => `<button class="btn" data-suite="${k + 1}">${e(nom)}</button>`).join('')}<button class="btn" data-v="revoir">Revoir</button></div></div></div>
       <p class="v-msg" role="status" hidden></p><p class="v-st"></p>
@@ -105,6 +107,8 @@ globalThis.VIDEO = (() => {
     plans.forEach((p, k) => { const q = p.n.nextElementSibling, V1 = V.plans[k]; p.qui = q?.classList.contains('v-qui') ? q : null; p.souci = V1.souci || [];
       p.acteurs = p.qui ? [...p.qui.children].map((x) => ({ x, de: +x.dataset.de, fin: +x.dataset.fin, dits: x.dataset.dits ? x.dataset.dits.split(' ').map(Number) : [] })) : [];
       p.gestes = [...new Set(p.pieces.filter((x) => !x.x.closest('.v-gros')).map((x) => x.a))]; p.legers = V1.blocs.map(ecrit); });
+    const film = FM ? globalThis.FILM.monte($('.v-film'), FM, V) : null; let dernier = null;
+    if (film) vp.dataset.film = FM;
     /* Ceux qui parlent avec leur propre voix : leurs répliques, [début, fin] en secondes. Bonshommes sur le côté et scènes dessinées. */
     const parleurs = tous('[data-voix]').map((x) => ({ x, v: x.dataset.voix.split(' ').map((y) => y.split(',').map(Number)) }));
     let cur = -1, phrase = -2, image = 0, pret = null, url = null, vit = VITESSES.includes(vitesse) ? vitesse : 1, voulu = 0, verrou = null, mort = false, forme = '';
@@ -117,6 +121,7 @@ globalThis.VIDEO = (() => {
       if (k === N_PLANS) image1(plans[k - 1], V.plans[k].t - 0.02);
       image1(plans[k], t);
       for (const p of parleurs) p.x.classList.toggle('voix', p.v.some(([a, b]) => t >= a && t < b));
+      dernier = t; if (film && forme) film.montre(k === N_PLANS ? V.plans[k].t - 0.02 : t, Math.min(k, N_PLANS - 1), forme);
       let s = -1; while (V.sous[s + 1] && V.sous[s + 1][0] <= t) s++;
       if (s !== phrase) { phrase = s; const q = s < 0 ? null : V.sous[s]; st.textContent = q ? q[1] : ''; if (q?.[2]) { const b = document.createElement('b'); b.className = 'de-' + q[2]; b.textContent = DIT[q[2]] + ' : '; st.prepend(b); } }
     }
@@ -144,7 +149,8 @@ globalThis.VIDEO = (() => {
       let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(60, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
       for (let k = 0, z = 1; k < 4; k++) { const trop = Math.max(mesure() / dispo * z, large()); if (k ? mesure() * z <= dispo + 1 && large() <= 1.004 : trop <= 1.004) break; z = Math.max(0.5, k ? z * 0.95 : z / trop); n.style.setProperty('--z', z.toFixed(3)); }
     }
-    const heure = (t) => { temps.textContent = `${mmss(t)} / ${mmss(fini)}`; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
+    /* La barre et le compteur suivent au dixième de seconde, le pas du curseur : les réécrire à chaque image remettait la page en page soixante fois par seconde. */
+    let dixieme = -1; const heure = (t) => { const d = Math.round(t * 10); if (d === dixieme) return; dixieme = d; const x = `${mmss(t)} / ${mmss(fini)}`; if (temps.textContent !== x) temps.textContent = x; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
     /* Le bruit des rideaux : un seul fichier pour toutes les leçons, lancé quand la lecture arrive à la fin. Le premier appui le déverrouille sur téléphone. */
     const T_RIDEAU = N_PLANS < V.plans.length ? V.plans[N_PLANS].t : Infinity; let drap = null, avant = 0;
     const prepare = () => { if (drap || T_RIDEAU === Infinity) return; drap = new Audio('videos/rideau.mp3'); drap.volume = son.volume ?? volume; drap.muted = true; drap.play().then(() => { drap.pause(); drap.currentTime = 0; drap.muted = false; }).catch(() => { drap.muted = false; }); };
@@ -156,7 +162,7 @@ globalThis.VIDEO = (() => {
       if (mort) return; const plein = document.fullscreenElement === vp, larg = plein ? vp.clientWidth : ecran.clientWidth; if (!larg) return;
       const haut = plein ? vp.clientHeight - st.offsetHeight - $('.v-barre').offsetHeight : Infinity, f = (plein ? larg / haut < 0.95 : larg < 600) ? 'portrait' : 'paysage', [W, H] = TAILLE[f], z = Math.min(larg / W, plein ? haut / H : f === 'portrait' ? Math.max(360, innerHeight - (st.hidden ? 250 : 332)) / H : /* Téléphone en paysage : l'image et ses commandes tiennent ensemble à l'écran. */ innerHeight < 500 ? Math.max(200, innerHeight - (st.hidden ? 76 : 140)) / H : Infinity);
       toile.style.width = W + 'px'; toile.style.height = H + 'px'; toile.style.transform = `translateX(${(larg - W * z) / 2}px) scale(${z})`; toile.style.setProperty('--v-marge', (larg - W * z) / 2 / z + 'px'); ecran.style.height = H * z + 'px';
-      if (f !== forme) { forme = f; vp.dataset.forme = f; defile(); cv.width = W * 2; cv.height = H * 2; mur?.(cv, { W, H, sol: H * 0.88, T: 80, B: {}, tel: f === 'portrait' }, 2); }
+      if (f !== forme) { forme = f; vp.dataset.forme = f; defile(); cv.width = W * 2; cv.height = H * 2; mur?.(cv, { W, H, sol: H * 0.88, T: 80, B: {}, tel: f === 'portrait' }, 2); if (film && dernier != null) montre(dernier); }
     }
     const ro = new ResizeObserver(cadre); ro.observe(ecran); ro.observe(vp);
 
