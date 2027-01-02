@@ -508,7 +508,7 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
   }
   show(); return () => on && sfx('quiz-leave');
 }
-const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
+const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] }, TIPS = 'Tips examen';
 /* En bas d'une leçon, les cours que sa vidéo conseille, en cartes comme à la fin de la vidéo : la vignette du cours visé et les couleurs de sa salle. */
 function plusLoin(id) {
   const quoi = {}; for (const b of (D.videos?.[id]?.plans || []).flatMap((p) => p.blocs)) for (const x of b.t === 'plusloin' ? b.items : b.t === 'renvoi' ? [b] : []) quoi[x.vers] ||= x.quoi || '';
@@ -572,7 +572,7 @@ function moduleView(id, anchor) {
       if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
       g.append(...vus); x.append(g, d, ...grille(suite, d)); x.classList.add('duo');
     }
-    const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
+    const bs = vues.map((x, k) => { const b = document.createElement('button'), nom = x === histoire ? "L'histoire" : x.matches('.s-traps') ? TIPS : ''; b.type = 'button'; b.textContent = nom || fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', nom ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
     const serre = (d, l) => { const pc = $('svg:not(.tel)', d); return !!pc && l - 32 < pc.viewBox.baseVal.width * 0.92; };
     const va = (k, haut) => { vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
       /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, prend toute la largeur, entre le haut et la suite. */
@@ -727,6 +727,8 @@ let DGIO = null;
 function dress(id, F) {
   const body = $('#body');
   $$('h2[id]', body).forEach((x) => { const v = (F.portes || {})[x.id.split('--')[1]]?.dessin || REST[x.id.split('--')[1]]?.[0]; if (v && signe(v)) { const s = document.createElement('span'); s.append(...x.childNodes); x.append(h(signe(v)), s); x.classList.add('hv'); } });
+  /* La dernière partie s'appelle « Tips examen » à l'écran ; dans le cours elle garde son titre, dont dépend son adresse. */
+  const tips = $('.s-traps h2', body); if (tips) ($(':scope > span', tips) || tips).textContent = TIPS;
   /* La carte à toucher résume la partie, et le cours entier (« suite ») vient avec : rien à déplier. */
   for (const sec of $$('section', body)) { if (/s-(minute|traps)/.test(sec.className)) continue; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (!V) continue;
     t.after(voir(V)); const garde = V.schema && $('.dg', sec); [...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab')).forEach((x) => x.classList.add('suite')); }
