@@ -121,5 +121,5 @@
       + droite(DEFS() + `<g class="di-r">${baie()}</g>`)
       + haut(DEFS() + G(214, 14, baie(), .42) + G(12, 30, trace(), .37));
   }
-  DECORS.diagnostic = { ...DECORS.diagnostic, art, fond: 'linear-gradient(#0e0a22,#1c1640 46%,#182c48 76%,#090712)' };
+  DECORS.diagnostic = { art, gens: [], fond: 'linear-gradient(#0e0a22,#1c1640 46%,#182c48 76%,#090712)' };
 })();

@@ -89,5 +89,5 @@
     const tel = '<circle cx="284" cy="130" r="150" fill="url(#mg-aube)"/>' + R(0, 282, 390, 12, U('eau')) + G(82, 150, bloc(false, '4.6'), 0.52) + fois(3, (i) => F(`M${146 + i * 22} 158l20-12-20-12 7 12z`, '#fff3dc', K)) + preavis(80, 246, 0.6) + G(186, -2, envol(true), 0.43);
     return ciel(fond) + sol(fleuve) + gauche('<g class="mg-g">' + ancien + '</g>') + droite('<g class="mg-d">' + neuf + '</g>') + haut(tel);
   }
-  DECORS['migration-modele'] = { ...DECORS['migration-modele'], art, fond: 'linear-gradient(100deg,#1a1a4a00 30%,#ffb48a44 100%),linear-gradient(#1c1e54,#47478c 36%,#9a7cb0 62%,#eaa89c 82%,#2c2250)' };
+  DECORS['migration-modele'] = { art, gens: [], fond: 'linear-gradient(100deg,#1a1a4a00 30%,#ffb48a44 100%),linear-gradient(#1c1e54,#47478c 36%,#9a7cb0 62%,#eaa89c 82%,#2c2250)' };
 })();

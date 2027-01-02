@@ -97,5 +97,5 @@
       + haut(E(195, 150, 210, 160, U('l')) + G(109, 2, fil(), .43));
   }
 
-  DECORS['risques'] = { ...DECORS['risques'], art, fond: 'linear-gradient(#22081a,#4c0f28 46%,#73292c 76%,#1c0810)' };
+  DECORS['risques'] = { art, gens: [], fond: 'linear-gradient(#22081a,#4c0f28 46%,#73292c 76%,#1c0810)' };
 })();

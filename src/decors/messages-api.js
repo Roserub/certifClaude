@@ -65,5 +65,5 @@
     const tel = defs('ma-t') + lueur('ma-lt', 195, 140, 200, 170, '#ffcf7a', .28) + G(14, 36, requete('ma-t'), .43) + G(214, 12, station('ma-t'), .41) + R(6, 295, 378, 5, '#c98a26', 'rx="2"');
     return ciel(ciel_) + sol(ligne) + gauche(g) + droite(d) + haut(tel);
   }
-  DECORS['messages-api'] = { ...DECORS['messages-api'], art, fond: 'linear-gradient(#0b4050,#15395a 46%,#33285f 80%,#1a0d30)' };
+  DECORS['messages-api'] = { art, gens: [], fond: 'linear-gradient(#0b4050,#15395a 46%,#33285f 80%,#1a0d30)' };
 })();

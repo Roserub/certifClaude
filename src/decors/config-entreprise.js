@@ -59,5 +59,5 @@
       + droite(DEFS + lueur('ce-la', 200, 360, 200, 300, '#7fd0ff', 0.22) + `<g class="k">${armoire()}</g>`)
       + haut(DEFS + lueur('ce-lt', 195, 150, 190, 150, '#7fd0ff', 0.28) + '<path d="M60 296H330" stroke="#87a6d8" stroke-width="3"/>' + G(111, 6, armoire(), 0.42));
   }
-  DECORS['config-entreprise'] = { ...DECORS['config-entreprise'], art, fond: 'linear-gradient(transparent calc(100% - 300px),#6f97d0 0 calc(100% - 297px),transparent 0),linear-gradient(#071326,#102b4c 45%,#1b4763 calc(100% - 300px),#122036 calc(100% - 297px),#070d1a)' };
+  DECORS['config-entreprise'] = { art, gens: [], fond: 'linear-gradient(transparent calc(100% - 300px),#6f97d0 0 calc(100% - 297px),transparent 0),linear-gradient(#071326,#102b4c 45%,#1b4763 calc(100% - 300px),#122036 calc(100% - 297px),#070d1a)' };
 })();

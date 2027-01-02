@@ -72,5 +72,5 @@
       + droite(DEFS + `<g class="arv-d">${banc()}</g>`)
       + haut(DEFS + G(8, 24, banc(), 0.39).replace(/id="arv-/g, 'id="arv-t-').replace(/url\(#arv-(halo|feu)\)/g, 'url(#arv-t-$1)') + G(192, -8, balance(), 0.47));
   }
-  DECORS['architecture-valeur'] = { ...DECORS['architecture-valeur'], art, fond: 'linear-gradient(#0a1c40,#163a6e 48%,#6a4a6e 80%,#2a1420)' };
+  DECORS['architecture-valeur'] = { art, gens: [], fond: 'linear-gradient(#0a1c40,#163a6e 48%,#6a4a6e 80%,#2a1420)' };
 })();

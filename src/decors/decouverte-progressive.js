@@ -66,5 +66,5 @@
       + gauche(`<g class="dp-g">${G(44, 0, meuble())}</g>`) + droite(`<g class="dp-d">${table()}</g>`)
       + haut(lueur('dp-th', 100, 140, 130, 150, '#ffd98a', 0.3) + G(-2, -44, meuble(), 0.5) + G(176, -50, table(), 0.5));
   }
-  DECORS['decouverte-progressive'] = { ...DECORS['decouverte-progressive'], art, fond: 'linear-gradient(#0a201d,#123a32 45%,#1d4438 70%,#1a0f0a)' };
+  DECORS['decouverte-progressive'] = { art, gens: [], fond: 'linear-gradient(#0a201d,#123a32 45%,#1d4438 70%,#1a0f0a)' };
 })();

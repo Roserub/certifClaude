@@ -82,5 +82,5 @@
       + droite(DEFS + lueur('ho-halo', 200, 340, 190, 250, '#ffe2b0', 0.22) + `<g class="k">${relais()}</g>`)
       + haut(DEFS + G(88, -28, relais(), 0.54));
   }
-  DECORS.handoff = { ...DECORS.handoff, art, fond: 'linear-gradient(#0a1238,#232566 45%,#5a3a70 calc(100% - 300px),#b87262 calc(100% - 250px),#3a1a2c)' };
+  DECORS.handoff = { art, gens: [], fond: 'linear-gradient(#0a1238,#232566 45%,#5a3a70 calc(100% - 300px),#b87262 calc(100% - 250px),#3a1a2c)' };
 })();

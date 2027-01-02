@@ -104,5 +104,5 @@
       + G(52, 130, outils('tu-t').cle, .72) + G(338, 134, outils('tu-t').marteau, .72) + rond(52, 60, 5, 'url(#tu-tor)', K) + rond(342, 64, 5, 'url(#tu-tor)', K);
     return ciel(css + '<style>@media(max-width:700px){.tu-mur{display:none}}</style>' + defs('tu-c') + nuit) + sol(etab) + gauche(g) + droite(d) + haut(tel);
   }
-  DECORS['tool-use'] = { ...DECORS['tool-use'], art, fond: 'linear-gradient(#150c38,#33185a 40%,#63286a 68%,#924a5c 84%,#3a1430)' };
+  DECORS['tool-use'] = { art, gens: [['chef', 'Le chef']], fond: 'linear-gradient(#150c38,#33185a 40%,#63286a 68%,#924a5c 84%,#3a1430)' };
 })();

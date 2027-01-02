@@ -85,5 +85,5 @@
     const h = haut(defs('id-t') + lueur('id-t1', 170, 160, 210, 150, '#ffc866', 0.4) + G(71, -131, porte('id-t'), 0.62));
     return c + s + g + d + h;
   }
-  DECORS['identite-secrets'] = { ...DECORS['identite-secrets'], art, fond: 'linear-gradient(#0e1a2e,#1b2e47 30%,#2c4763 60%,#22364e 78%,#142034)' };
+  DECORS['identite-secrets'] = { art, gens: [], fond: 'linear-gradient(#0e1a2e,#1b2e47 30%,#2c4763 60%,#22364e 78%,#142034)' };
 })();

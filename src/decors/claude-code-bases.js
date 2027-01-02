@@ -92,5 +92,5 @@
         + R(0, 272, 390, 18, U('route'), 'rx="6"') + R(0, 272, 390, 3, '#7a74b8')
         + G(18, 273, auto(), 0.52) + G(194, 276, guerite(), 0.43));
   }
-  DECORS['claude-code-bases'] = { ...DECORS['claude-code-bases'], art, fond: 'linear-gradient(#080a24,#17133c 42%,#3a2259 70%,#0e0b20)' };
+  DECORS['claude-code-bases'] = { art, gens: [], fond: 'linear-gradient(#080a24,#17133c 42%,#3a2259 70%,#0e0b20)' };
 })();

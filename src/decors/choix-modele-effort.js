@@ -97,5 +97,5 @@
       + gauche(`<g class="ch-g">${G(28, 0, support + G(44, 146, cadran(), 0.82) + chrono(200, 250, 0.6))}</g>`) + droite(`<g class="ch-d">${mixage()}</g>`)
       + haut(G(2, -54, cadran(), 0.5) + G(196, -8, mixage(), 0.45));
   }
-  DECORS['choix-modele-effort'] = { ...DECORS['choix-modele-effort'], art, fond: 'linear-gradient(#0a1022,#15213e 45%,#233358 75%,#0c1122)' };
+  DECORS['choix-modele-effort'] = { art, gens: [], fond: 'linear-gradient(#0a1022,#15213e 45%,#233358 75%,#0c1122)' };
 })();

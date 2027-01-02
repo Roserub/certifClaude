@@ -231,18 +231,6 @@ function decor(id) {
   $('.neons', tete).replaceWith(h(`<div class="d-bat${lights(id).some(Boolean) ? '' : ' nuit'}"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
   if (D.fond) z.style.setProperty('--fond', D.fond);
   tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
-  compare(id, z);
-}
-/* Aperçu V3 : la barre du bas (choix.js) remet sur place le décor d'avant ou le nouveau. Seul le dessin change : la vidéo continue. */
-function compare(id, z) {
-  const art = $('.d-art', z);
-  const montre = (ancien) => {
-    const D = (ancien && DECORS_ANCIENS[id]) || DECORS[id];
-    if (ancien !== z.classList.contains('ancien')) art.innerHTML = D.art();
-    z.classList.toggle('ancien', ancien);
-    if (D.fond) z.style.setProperty('--fond', D.fond); else z.style.removeProperty('--fond');
-  };
-  CHOIX.barre({ id, ordre: lieux(ORDER), titre, lien, montre, ou: main });
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
 function devanture(id) {
@@ -311,8 +299,7 @@ function palace() {
   etatC(); if (S.hotel) { sortie(); bouton('Rejouer la question'); } else demande();
   ambiance('hall', [['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
   const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[() => (S.hotel ? "Voir l'hôtel allumé" : "Allume l'hôtel"), versZone], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
-  /* Aperçu V3 : la même barre que les leçons ; « ancien » rend la mise en page d'avant. */
-  const hall = $('.ambiance', main); CHOIX.barre({ id: PALACE, ordre: lieux(ORDER), titre, lien, montre: (ancien) => hall.classList.toggle('plein', !ancien), ou: main });
+  $('.ambiance', main).classList.add('plein');
   cleanup = () => film.arrete();
 }
 

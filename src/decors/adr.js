@@ -122,5 +122,5 @@
       + haut(E(195, 140, 220, 170, U('l')) + G(91, 2, lampe(200, 40, .9) + lutrin() + encrier(), .43));
   }
 
-  DECORS['adr'] = { ...DECORS['adr'], art, fond: 'linear-gradient(#081712,#10302a 46%,#2a3f2b 76%,#170f08)' };
+  DECORS['adr'] = { art, gens: [], fond: 'linear-gradient(#081712,#10302a 46%,#2a3f2b 76%,#170f08)' };
 })();

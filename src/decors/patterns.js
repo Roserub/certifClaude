@@ -75,5 +75,5 @@
       + droite(`<g class="pa-d">${rame()}</g>`)
       + haut(G(2, -40, plan() + banc(), 0.47) + G(200, -15, rame(), 0.45));
   }
-  DECORS['patterns'] = { ...DECORS['patterns'], art, fond: 'linear-gradient(#0a1420,#122836 45%,#1a3a42 75%,#0a141c)' };
+  DECORS['patterns'] = { art, gens: [], fond: 'linear-gradient(#0a1420,#122836 45%,#1a3a42 75%,#0a141c)' };
 })();

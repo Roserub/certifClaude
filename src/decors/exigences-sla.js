@@ -67,5 +67,5 @@
       + haut(tel);
   }
 
-  DECORS['exigences-sla'] = { ...DECORS['exigences-sla'], art, fond: 'linear-gradient(#070e26,#101d4a 46%,#2a3c7c 76%,#060a1a)' };
+  DECORS['exigences-sla'] = { art, gens: [], fond: 'linear-gradient(#070e26,#101d4a 46%,#2a3c7c 76%,#060a1a)' };
 })();

@@ -37,5 +37,5 @@
       + droite(`<g class="mag-d">${equipe()}</g>`)
       + haut(bras('M150 128C90 140 72 170 74 196', 11) + bras('M180 130C180 170 195 190 195 220', 11) + bras('M214 130C215 170 250 150 262 190C268 206 258 214 248 214', 11) + bras('M240 128C300 140 316 170 316 196', 11) + pieuvre(192, 6, 0.33) + pod(74, 226, 0, 0.72, -1) + pod(316, 226, 2, 0.72) + pod(195, 254, 1, 0.72));
   }
-  DECORS['multi-agents'] = { ...DECORS['multi-agents'], art, fond: 'linear-gradient(#0c566f,#08345a 34%,#0a1c48 68%,#050b22)' };
+  DECORS['multi-agents'] = { art, gens: [['expert', 'La rédactrice'], ['employe', 'Un reporter']], fond: 'linear-gradient(#0c566f,#08345a 34%,#0a1c48 68%,#050b22)' };
 })();

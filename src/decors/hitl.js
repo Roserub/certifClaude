@@ -78,5 +78,5 @@
       + haut(E(195, 150, 190, 145, U('lb')) + G(111, 8, pupitre(), .42) + G(-4, 88, barriere(), .3) + caisse(340, 282, 0, .8));
   }
 
-  DECORS['hitl'] = { ...DECORS['hitl'], art, fond: 'linear-gradient(#0b0f2e,#1c255a 44%,#3d3a78 74%,#15132f)' };
+  DECORS['hitl'] = { art, gens: [], fond: 'linear-gradient(#0b0f2e,#1c255a 44%,#3d3a78 74%,#15132f)' };
 })();

@@ -83,5 +83,5 @@
       + droite(DEFS() + lueur('te-d', 200, 350, 190, 300, VERT, .18) + `<g class="te-r">${d}</g>`)
       + haut(DEFS() + lueur('te-h', 195, 150, 190, 150, VERT, .2) + G(0, -20, moniteur(), .46) + courbes(212, 60, 170, 106) + barres(212, 178, 170, 106, 7));
   }
-  DECORS['telemetrie'] = { ...DECORS['telemetrie'], art, fond: 'linear-gradient(#03100d,#0a2a22 46%,#123f33 76%,#04130e)' };
+  DECORS['telemetrie'] = { art, gens: [], fond: 'linear-gradient(#03100d,#0a2a22 46%,#123f33 76%,#04130e)' };
 })();

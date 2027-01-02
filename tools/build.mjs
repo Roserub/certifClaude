@@ -97,7 +97,7 @@ async function main() {
 
   /* Les bloqueurs de publicité masquent les classes « ad-… » : un décor entier a disparu comme ça chez Corentin. */
   for (const f of fs.readdirSync('src/decors')) if (/class="ads?-|id="ads?-/.test(read('src/decors/' + f))) throw new Error(`src/decors/${f} : pas de classe ni d'id en « ad- », les bloqueurs de publicité les masquent`);
-  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', 'decors-socle', 'decors-concevoir', 'decors-production', 'decors-securite', 'decors-ancien', ...fs.readdirSync('src/decors').filter((f) => f.endsWith('.js')).sort().map((f) => 'decors/' + f.slice(0, -3)), 'choix', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
+  const JS = ['donnees', 'neon', 'scene', 'tableau', 'decors', ...fs.readdirSync('src/decors').filter((f) => f.endsWith('.js')).sort().map((f) => 'decors/' + f.slice(0, -3)), 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'vignettes', 'facade', 'confettis', 'labs', 'sound', 'app'];
   const page = (dedans) => read('src/index.html').replace('/*LANCEMENT*/', () => read('src/lancement.js')).replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
     .replace('/*JS*/', () => JS.map((f) => typoJS(read(`src/${f}.js`))).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));

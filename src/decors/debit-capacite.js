@@ -70,5 +70,5 @@
     const t = haut(defs('db-t') + lueur('db-t1', 195, 150, 220, 160, '#ffb46a', 0.25) + G(66, 280, cuve('db-t'), 0.43) + G(176, -2, portique('db-t'), 0.42));
     return c + s + g + d + t;
   }
-  DECORS['debit-capacite'] = { ...DECORS['debit-capacite'], art, fond: 'linear-gradient(#120a26,#2a1743 34%,#562b5c 62%,#6e3358 76%,#1a0d2c)' };
+  DECORS['debit-capacite'] = { art, gens: [], fond: 'linear-gradient(#120a26,#2a1743 34%,#562b5c 62%,#6e3358 76%,#1a0d2c)' };
 })();

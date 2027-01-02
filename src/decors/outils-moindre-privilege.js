@@ -86,5 +86,5 @@
       + droite(css + defs + `<g class="om-d">${console_('om-')}${grandeCle('om-')}</g>`)
       + haut(defs + G(111, 6, grandeCle('om-t-'), 0.46));
   }
-  DECORS['outils-moindre-privilege'] = { ...DECORS['outils-moindre-privilege'], art, fond: 'linear-gradient(#091914,#16322a 46%,#2e4026 78%,#0f1810)' };
+  DECORS['outils-moindre-privilege'] = { art, gens: [], fond: 'linear-gradient(#091914,#16322a 46%,#2e4026 78%,#0f1810)' };
 })();

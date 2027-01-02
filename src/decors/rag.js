@@ -95,5 +95,5 @@
       + droite(defs + `<g class="rg-d">${grande()}</g>`)
       + haut(defs + G(109, 0, grande(), 0.43));
   }
-  DECORS.rag = { ...DECORS.rag, art, fond: 'linear-gradient(#061a20,#0c333b 44%,#1b4a44 72%,#0b1a17)' };
+  DECORS.rag = { art, gens: [], fond: 'linear-gradient(#061a20,#0c333b 44%,#1b4a44 72%,#0b1a17)' };
 })();

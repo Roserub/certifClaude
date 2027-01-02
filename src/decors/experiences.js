@@ -80,5 +80,5 @@
     const tel = '<ellipse cx="130" cy="150" rx="130" ry="160" fill="url(#ex-sa)" opacity=".6"/><ellipse cx="260" cy="150" rx="130" ry="160" fill="url(#ex-sb)" opacity=".6"/>' + G(101, -2, ring(), 0.43);
     return ciel(fond) + sol(scene) + gauche('<g class="ex-g">' + G(38, 110, cloches(), 0.95) + cas() + '</g>') + droite(d) + haut(tel);
   }
-  DECORS['experiences'] = { ...DECORS['experiences'], art, fond: 'linear-gradient(#0b0819,#1f0d30 44%,#48143a 74%,#170712)' };
+  DECORS['experiences'] = { art, gens: [], fond: 'linear-gradient(#0b0819,#1f0d30 44%,#48143a 74%,#170712)' };
 })();

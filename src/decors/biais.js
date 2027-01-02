@@ -74,5 +74,5 @@
       + haut(E(195, 150, 220, 170, U('l')) + G(212, 10, ecart(), .41) + G(12, 40, balance(), .4) + E(195, 286, 190, 6, '#150a26', 'opacity=".25"'));
   }
 
-  DECORS['biais'] = { ...DECORS['biais'], art, fond: 'linear-gradient(#232f66,#5a4686 44%,#a8647a 74%,#3a2444)' };
+  DECORS['biais'] = { art, gens: [], fond: 'linear-gradient(#232f66,#5a4686 44%,#a8647a 74%,#3a2444)' };
 })();

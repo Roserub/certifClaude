@@ -71,5 +71,5 @@
       + balise('ex-t', 56, 252, 0.54, '2', true) + balise('ex-t', 160, 256, 0.76, '3', true) + marque('ex-t', 132, 72, 0.74) + ecume(240, 272, 0.6) + ecume(345, 276, 0.6));
     return c + s + g + d + t;
   }
-  DECORS['execution-durable'] = { ...DECORS['execution-durable'], art, fond: 'linear-gradient(#08131f,#12303f 40%,#235468 66%,#1a4354 80%,#0a1c2a)' };
+  DECORS['execution-durable'] = { art, gens: [], fond: 'linear-gradient(#08131f,#12303f 40%,#235468 66%,#1a4354 80%,#0a1c2a)' };
 })();

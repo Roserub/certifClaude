@@ -54,5 +54,5 @@
       + gauche(`<g class="dg-g">${humain()}</g>`) + droite(`<g class="dg-d">${machine()}</g>`)
       + haut(G(12, -38, humain(), 0.43) + G(206, -38, machine(), 0.43));
   }
-  DECORS.delegation = { ...DECORS.delegation, art, fond: 'linear-gradient(100deg,#3c1620,#3a1c38 40%,#16254c 62%,#0a3048)' };
+  DECORS.delegation = { art, gens: [], fond: 'linear-gradient(100deg,#3c1620,#3a1c38 40%,#16254c 62%,#0a3048)' };
 })();

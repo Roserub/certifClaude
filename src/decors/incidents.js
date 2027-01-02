@@ -80,5 +80,5 @@
     const h1 = haut(DEFS + lueur('inc-t', 90, 130, 130, 140, '#ff2f4f', .5) + G(0, 16, coupe(), .5) + G(222, 32, mat(), .38) + R(22, 292, 346, 7, '#6a6ab0', 'rx="3"'));
     return ciel1 + sol1 + g1 + d1 + h1;
   }
-  DECORS['incidents'] = { ...DECORS['incidents'], art, fond: 'linear-gradient(#080a26,#1a1650 48%,#3c1640 80%,#0e0a1e)' };
+  DECORS['incidents'] = { art, gens: [], fond: 'linear-gradient(#080a26,#1a1650 48%,#3c1640 80%,#0e0a1e)' };
 })();

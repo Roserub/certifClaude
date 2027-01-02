@@ -81,5 +81,5 @@
     const tel = G(-8, 24, tel0, 0.66) + G(210, 4, grue(), 0.42);
     return ciel(fond) + sol(ligne) + gauche('<g class="cg-g">' + gare + '</g>') + droite(d) + haut(tel);
   }
-  DECORS['changements'] = { ...DECORS['changements'], art, fond: 'linear-gradient(#1c1a46,#453062 34%,#95506c 58%,#e28a64 76%,#f2b474 84%,#3a1c34)' };
+  DECORS['changements'] = { art, gens: [], fond: 'linear-gradient(#1c1a46,#453062 34%,#95506c 58%,#e28a64 76%,#f2b474 84%,#3a1c34)' };
 })();

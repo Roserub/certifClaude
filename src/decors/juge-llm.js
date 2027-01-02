@@ -61,5 +61,5 @@
     const tel = '<ellipse cx="195" cy="150" rx="210" ry="160" fill="url(#jg-l)"/>' + G(97, -38, tribune(), 0.48);
     return ciel(fond) + sol(parquet) + gauche('<g class="jg-g">' + G(175, 124, matrice(), 0.66) + '</g>') + droite(d) + haut(tel);
   }
-  DECORS['juge-llm'] = { ...DECORS['juge-llm'], art, fond: 'linear-gradient(#1c0a10,#3c1818 45%,#5e2e1c 74%,#25100a)' };
+  DECORS['juge-llm'] = { art, gens: [['juge', 'Le juge']], fond: 'linear-gradient(#1c0a10,#3c1818 45%,#5e2e1c 74%,#25100a)' };
 })();
