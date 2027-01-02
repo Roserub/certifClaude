@@ -455,7 +455,8 @@ const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70,
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. Toucher une fenêtre de la façade y mène tout droit. */
 function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], on = false, idx = 0, vue = null, attente = 0;
-  /* Les questions commencées et pas finies : on les retrouve comme on les a laissées, essais compris. */
+  /* Les questions commencées et pas encore ratées : on les retrouve comme on les a laissées. Une ratée qu'on quitte revient à neuf,
+     sinon deux ratées se renvoient l'une à l'autre et il n'y a plus rien à répondre. */
   const entamees = new Map();
   /* La file reprend à la fenêtre k et continue dans l'ordre des fenêtres. */
   const depuis = (k) => { const rang = (q) => (qs.indexOf(q) - k + qs.length) % qs.length; line.sort((a, b) => rang(a) - rang(b)); };
@@ -464,8 +465,8 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
   const pose = (q, el) => { clearTimeout(attente); end?.rejoue?.(); vise?.(qs.indexOf(q)); vue = q; el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q);
     let el = entamees.get(q.id);
-    if (el) { el.parle?.(); el.rangee(); $('.q-h b', el).textContent = titre(q); $('.ops', el).classList.remove('secoue'); return pose(q, el); }
-    el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: titre(q), onTry: (ok, premier) => essai?.(k, ok, premier),
+    if (el) { el.parle?.(); $('.q-h b', el).textContent = titre(q); return pose(q, el); }
+    el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: titre(q), onTry: (ok, premier) => { if (!ok) entamees.delete(q.id); essai?.(k, ok, premier); },
       onDone: (ok) => { entamees.delete(q.id); line = line.filter((x) => x !== q);
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
         if (!ok) { line = line.filter((x) => S.q[x.id]?.last !== 1); line.splice(Math.min(3, line.length), 0, q); }
@@ -473,7 +474,7 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
         /* Dernière fenêtre : la fin vient sans bouton, à la place du bouton suivant, l'explication restant dessous. Le temps que la fenêtre s'allume. */
         if (!line.length) attente = setTimeout(() => box.isConnected && finish(true), 700); }, boutons: (ok, finie) => rangee(q, ok, finie) });
     entamees.set(q.id, el); pose(q, el); };
-  /* Les boutons sous une question. Raté et réponse pas encore vue : « Question suivante » la met de côté, elle reviendra comme on l'a laissée ; la leçon s'ouvre sans la perdre. */
+  /* Les boutons sous une question. Raté et réponse pas encore vue : « Question suivante » la met de côté, elle reviendra à neuf ; la leçon s'ouvre sans la perdre. */
   const rangee = (q, ok, finie) => {
     if (!line.length) return null;
     const autre = line.some((x) => x !== q && S.q[x.id]?.last !== 1), nom = ok ? 'Allumer la suivante' : autre ? 'Question suivante' : finie ? 'La retenter' : '';
