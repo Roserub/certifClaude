@@ -48,7 +48,7 @@
       "mot": "Automation bias",
       "dit": [
         "Au Raclette Palace, Claude propose des remboursements, et une personne valide chacun d'eux.",
-        "Léon dort tranquille : un humain vérifie tout.",
+        "[leon] Moi, je dors tranquille : un humain vérifie tout.",
         "Puis un audit trouve des remboursements absurdes. Un client a été remboursé parce que son fromage faisait des fils. Tous validés.",
         "Virginie fait le calcul : deux mille demandes par jour, pour trois personnes. Quarante secondes par dossier.",
         "Personne ne vérifiait. On cliquait.",
@@ -98,7 +98,8 @@
         "pourquoi-raisonner-par-etape"
       ],
       "dit": [
-        "La question de départ était mauvaise : est-ce que Claude peut s'occuper des remboursements ?",
+        "[virginie] Est-ce que Claude peut s'occuper des remboursements ?",
+        "La question est mauvaise.",
         "C'est comme demander si un apprenti conducteur peut conduire. Ça dépend du trajet.",
         "Le parking, oui. L'autoroute sous la neige, non.",
         "Alors Virginie découpe. Lire la demande et répondre au client : Claude le fait très bien.",
@@ -470,9 +471,8 @@
         "ce-qui-fait-redescendre"
       ],
       "dit": [
-        "Et combien de trajets sans accident, avant de le laisser seul ?",
-        "Albert annonce fièrement : cinquante dossiers, zéro erreur !",
-        "Ça rassure, mais à tort. Divise trois par le nombre de cas : trois sur cinquante, six pour cent. Le vrai taux d'erreur peut encore monter jusque-là.",
+        "[albert] Cinquante dossiers, zéro erreur ! On le laisse conduire seul ?",
+        "Cinquante, ça rassure, mais à tort. Divise trois par le nombre de cas : trois sur cinquante, six pour cent. Le vrai taux d'erreur peut encore monter jusque-là.",
         "Avec trois cents dossiers sans erreur, on descend à un pour cent. C'est la règle des {trois sur n|3/n}.",
         "Et la preuve ne vaut que pour les trajets testés. Mille petits remboursements ne disent rien des clients professionnels.",
         "Et si on change de modèle, ou de prompt ? Ce n'est plus le même conducteur : il repasse son permis."
@@ -528,7 +528,8 @@
         "choisir-la-repartition-qui-rapporte-le-plus"
       ],
       "dit": [
-        "Léon veut maintenant savoir ce que ça rapporte. Prenons un exemple.",
+        "[leon] Et ça rapporte combien, tout ça ?",
+        "Prenons un exemple.",
         "Tout à la main, un dossier coûte onze euros, entre le temps passé et les erreurs.",
         "Claude tout seul, presque huit. Il est rapide, mais ses erreurs coûtent cher.",
         "Claude, et une personne qui relit tout, un peu plus de cinq.",

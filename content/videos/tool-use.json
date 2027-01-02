@@ -56,7 +56,7 @@
     "Un client veut juste revoir ses commandes de fromage, et la conversation coûte quinze fois le prix habituel.",
     "Albert ouvre le journal : Claude a relancé la même recherche quarante fois.",
     "Et quarante fois, il a reçu la même réponse : erreur.",
-    "L'équipe veut passer à un modèle plus puissant.",
+    "[albert] Il nous faut un modèle plus puissant.",
     "Mais est-ce que le problème, c'est vraiment Claude ?"
    ],
    "blocs": [
@@ -89,12 +89,12 @@
     },
     {
      "t": "pastilles",
-     "a": "L'équipe veut",
+     "a": "il nous",
      "items": [
       {
        "txt": "Un modèle plus puissant ?",
        "c": "jaune",
-       "a": "L'équipe veut"
+       "a": "il nous"
       }
      ]
     }
@@ -425,11 +425,12 @@
    ],
    "dit": [
     "Léon passe en cuisine, et s'arrête devant un ticket : rembourser, avec un client et un montant.",
-    "C'est Claude qui remplit le client ? Et si un message piégé lui en souffle un autre ?",
+    "[leon] C'est Claude qui remplit le client ? Et si un message piégé lui en souffle un autre ?",
     "Albert retire cette case. Son code sait déjà qui est connecté, il ajoute le client lui-même.",
     "Il fixe aussi un plafond, et au-dessus, il faut l'accord d'un humain.",
-    "Mais il y a l'option strict, dit-il, qui oblige à bien remplir les cases.",
-    "Oui, mais un ticket impeccable, au nom du mauvais client, reste impeccable. Strict vérifie la forme, pas le droit.",
+    "[albert] Mais il y a l'option strict, qui oblige à bien remplir les cases !",
+    "[leon] Un ticket impeccable, au nom du mauvais client, reste impeccable.",
+    "Strict vérifie la forme, pas le droit.",
     "Et forcer Claude à prendre un outil précis ? Plusieurs modèles récents le refusent.",
     "Alors Albert le demande dans la consigne, et son code vérifie que l'outil a bien été appelé."
    ],

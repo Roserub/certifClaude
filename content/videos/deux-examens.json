@@ -6,7 +6,7 @@
   "termes": ["Architect Professional", "Developer Professional"],
   "plans": [
     { "titre": "Le cadre vide", "mot": "Le problème",
-      "dit": ["Au Raclette Palace, Virginie Fumée a acheté un cadre doré.", "Albert, dit-elle à son développeur, tu passes la certification Claude, et j'accroche ton diplôme à la réception.", "D'accord, répond Albert.", "Laquelle ?", "Comment ça, laquelle ?"],
+      "dit": ["Au Raclette Palace, Virginie Fumée a acheté un cadre doré.", "[virginie] Albert, tu passes la certification Claude, et j'accroche ton diplôme à la réception.", "[albert] D'accord.", "[albert] Laquelle ?", "[virginie] Comment ça, laquelle ?"],
       "blocs": [
         { "t": "gros", "a": "", "fin": "tu passes", "txt": "Un cadre doré. Rien dedans.", "c": "jaune" },
         { "t": "fil", "a": "tu passes", "items": [
@@ -16,11 +16,11 @@
         ] }
       ] },
     { "titre": "Il y en a deux", "mot": "Deux examens",
-      "dit": ["Il y en a deux.", "Virginie a la solution : prends le plus dur, ça fera plus joli.", "Sauf qu'ils ne demandent pas la même chose.", "Pense à la cuisine de l'hôtel.", "L'un dessine le plan : où va le four, qui a la clé, que faire si ça brûle.", "L'autre monte la cuisine, l'allume, et répare quand elle fume.", "Le premier, c'est Architect Professional : quoi construire.", "Le second, Developer Professional : comment le faire tourner."],
+      "dit": ["Il y en a deux.", "[virginie] Prends le plus dur, ça fera plus joli.", "Sauf qu'ils ne demandent pas la même chose.", "Pense à la cuisine de l'hôtel.", "L'un dessine le plan : où va le four, qui a la clé, que faire si ça brûle.", "L'autre monte la cuisine, l'allume, et répare quand elle fume.", "Le premier, c'est Architect Professional : quoi construire.", "Le second, Developer Professional : comment le faire tourner."],
       "blocs": [
-        { "t": "gros", "a": "", "fin": "Virginie a", "txt": "Deux examens", "c": "jaune" },
-        { "t": "fil", "a": "Virginie a", "fin": "Pense à", "items": [
-          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Prends le plus dur, ça fera plus joli.", "a": "Virginie a" }
+        { "t": "gros", "a": "", "fin": "prends le", "txt": "Deux examens", "c": "jaune" },
+        { "t": "fil", "a": "prends le", "fin": "Pense à", "items": [
+          { "qui": "Virginie", "cote": "d", "c": "rose", "txt": "Prends le plus dur, ça fera plus joli.", "a": "prends le" }
         ] },
         { "t": "gros", "a": "Pense à", "fin": "L'un dessine", "txt": "La cuisine de l'hôtel", "c": "orange" },
         { "t": "cartes", "a": "L'un dessine", "fin": "Le premier c'est", "items": [
@@ -44,7 +44,7 @@
         { "t": "terme", "a": "Chacun a", "txt": "Programme officiel", "sous": "des domaines, chacun avec son poids", "c": "jaune" }
       ] },
     { "titre": "La ville", "mot": "Réviser",
-      "dit": ["Et je révise où ? demande Albert.", "Ici même, dans cette ville.", "Chaque bâtiment t'apprend un sujet, et chaque bonne réponse y allume une fenêtre.", "Dans « Séance », tes erreurs reviennent devant toi, avant que tu les oublies.", "Les flashcards, c'est pour le métro.", "Les fiches de révision, pour la veille.", "Et dans le menu, tu choisis la langue des questions.", "En français pour apprendre, en anglais pour t'entraîner."],
+      "dit": ["[albert] Et je révise où ?", "Ici même, dans cette ville.", "Chaque bâtiment t'apprend un sujet, et chaque bonne réponse y allume une fenêtre.", "Dans « Séance », tes erreurs reviennent devant toi, avant que tu les oublies.", "Les flashcards, c'est pour le métro.", "Les fiches de révision, pour la veille.", "Et dans le menu, tu choisis la langue des questions.", "En français pour apprendre, en anglais pour t'entraîner."],
       "blocs": [
         { "t": "gros", "a": "", "fin": "Chaque bâtiment", "txt": "« Et je révise où ? »", "c": "turq" },
         { "t": "cartes", "a": "Chaque bâtiment", "fin": "Et dans le menu", "items": [
@@ -60,7 +60,7 @@
         ] }
       ] },
     { "titre": "La répétition", "mot": "Examens blancs",
-      "dit": ["Albert veut réserver tout de suite.", "Virginie l'arrête : d'abord, un examen blanc.", "Le site en a pour chaque certification, au même format, avec des questions en anglais.", "Albert voit ses domaines faibles, et retourne dans les bons bâtiments."],
+      "dit": ["[albert] C'est bon, je suis prêt. Je réserve l'examen tout de suite.", "[virginie] D'abord, un examen blanc.", "Le site en a pour chaque certification, au même format, avec des questions en anglais.", "Albert voit ses domaines faibles, et retourne dans les bons bâtiments."],
       "blocs": [
         { "t": "fil", "a": "", "fin": "Le site en a", "items": [
           { "qui": "Albert", "cote": "g", "c": "turq", "txt": "Je réserve !", "a": "" },
@@ -73,7 +73,7 @@
         ] }
       ] },
     { "titre": "À toi", "mot": "Défi",
-      "dit": ["À toi, maintenant.", "Léon, le responsable de la sécurité, veut un diplôme, lui aussi.", "Son métier : décider qui peut ouvrir le coffre à recettes, et ce qu'on fait si le robot se trompe.", "Le code, il n'y touche pas.", "Quel examen ?", "Un : Developer Professional.", "Deux : Architect Professional.", "C'est la deux.", "Developer est tentant, parce qu'il y a un robot, mais Léon décide, il ne programme pas."],
+      "dit": ["À toi, maintenant.", "Léon, le responsable de la sécurité, veut un diplôme, lui aussi.", "Son métier : décider qui peut ouvrir le coffre à recettes, et ce qu'on fait si le robot se trompe.", "[leon] Le code, je n'y touche pas. Je n'ai pas confiance.", "Quel examen ?", "Un : Developer Professional.", "Deux : Architect Professional.", "C'est la deux.", "Developer est tentant, parce qu'il y a un robot, mais Léon décide, il ne programme pas."],
       "silences": { "Quel examen ?": 0.8, "Deux : Architect Professional.": 3.5 },
       "blocs": [
         { "t": "question", "a": "", "txt": "Léon décide qui ouvre le coffre et ce qu'on fait si le robot se trompe. Il ne code pas. Quel examen ?", "options": [

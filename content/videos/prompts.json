@@ -52,7 +52,8 @@
         "L'assistant répond : pouvez-vous me donner votre numéro de commande ?",
         "Le lendemain, même message, et il répond : il arrivera jeudi. Jeudi, sorti de nulle part.",
         "Le jour d'après : contactez le transporteur.",
-        "Virginie montre les trois à Albert. Laquelle est la bonne ?"
+        "Virginie montre les trois à Albert.",
+        "[virginie] Laquelle est la bonne ?"
       ],
       "blocs": [
         {
@@ -278,6 +279,7 @@
       ],
       "dit": [
         "Un soir, l'assistant promet un remboursement qu'il n'aurait pas dû. Albert écrit, en majuscules : ne parle jamais de remboursement.",
+        "[albert] Voilà. Problème réglé.",
         "Plus aucune promesse. Mais un client demande : où en est mon remboursement ? Et l'assistant refuse de répondre.",
         "Albert a interdit le mot. Le problème, c'était la décision.",
         "La bonne ligne passe ailleurs : tu peux expliquer la règle, tu peux dire où en est le dossier. Accorder, c'est la réception.",

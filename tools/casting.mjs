@@ -26,8 +26,8 @@ export function distribue(plans, calcules, texte, t, bornes, phrases, duree, num
   const muets = (p) => p.blocs.some((b) => ['tableau', 'rideau'].includes(b.t));
   plans.forEach((p, k) => {
     const c = calcules[k], fin = calcules[k + 1]?.t ?? duree; if (muets(p)) { avant = { g: null, d: null }; return; }
-    const [de, a] = bornes[k], vus = [];
-    for (let i = de; i < a; i++) { const w = texte[i], mis = p.nomme?.[w]; if (mis) { vus.push({ o: mis[0], t: sec(t[i] - 0.2), nom: mis[1] }); continue; } if (w === 'juge' && /^(il|elle|on|qui|qu|ne|se|modele|je|tu)$/.test(texte[i - 1] || '')) continue; const du = w === 'chef' && /^(du|de|d)$/.test(texte[i + 1] || ''), un = (w === 'developpeur' && texte[i - 1] !== 'le') || (w === 'inconnu' && texte[i - 1] === 'un'), o = un ? (w === 'inconnu' ? 'voleur' : 'employe') : du ? 'employe' : NOMS[w] || ROLES[w]; if (!o || sans.includes(o) || (w === 'eleve' && !/^(l|un|excellent)$/.test(texte[i - 1] || '')) || (w === 'mere' && texte[i - 1] !== 'ta') || (w === 'personne' && !/^(une|la|cette|chaque|seule|meme|autre|bonne)$/.test(texte[i - 1] || ''))) continue; vus.push({ o, t: sec(t[i] - 0.2), nom: un ? (w === 'inconnu' ? 'Un inconnu' : 'Un développeur') : du ? 'Le responsable' : texte[i - 1] === 'la' ? ETIQUETTES[w]?.replace(/^Le /, 'La ') : ETIQUETTES[w] }); }
+    const [de, a] = bornes[k], vus = [], tirades = phrases.filter((x) => x.plan === k && x.voix);
+    for (let i = de; i < a; i++) { const tirade = tirades.find((x) => x.de === i); if (tirade) vus.push({ o: tirade.qui, t: sec(tirade.voix[0] - 0.15), parle: tirade }); const w = texte[i], mis = p.nomme?.[w]; if (mis) { vus.push({ o: mis[0], t: sec(t[i] - 0.2), nom: mis[1] }); continue; } if (w === 'juge' && /^(il|elle|on|qui|qu|ne|se|modele|je|tu)$/.test(texte[i - 1] || '')) continue; const du = w === 'chef' && /^(du|de|d)$/.test(texte[i + 1] || ''), un = (w === 'developpeur' && texte[i - 1] !== 'le') || (w === 'inconnu' && texte[i - 1] === 'un'), o = un ? (w === 'inconnu' ? 'voleur' : 'employe') : du ? 'employe' : NOMS[w] || ROLES[w]; if (!o || sans.includes(o) || (w === 'eleve' && !/^(l|un|excellent)$/.test(texte[i - 1] || '')) || (w === 'mere' && texte[i - 1] !== 'ta') || (w === 'personne' && !/^(une|la|cette|chaque|seule|meme|autre|bonne)$/.test(texte[i - 1] || ''))) continue; vus.push({ o, t: sec(t[i] - 0.2), nom: un ? (w === 'inconnu' ? 'Un inconnu' : 'Un développeur') : du ? 'Le responsable' : texte[i - 1] === 'la' ? ETIQUETTES[w]?.replace(/^Le /, 'La ') : ETIQUETTES[w] }); }
     /* Le décor : celui dont on parle le plus ; à égalité, on ne bouge pas. */
     const points = Object.fromEntries(DECORS.map(([d, re]) => [d, 0])); for (let i = de; i < a; i++) for (const [d, re] of DECORS) if (re.test(texte[i])) points[d] += NOMS[texte[i]] ? 1.5 : 1;
     const max = Math.max(...Object.values(points)); if (p.decor) decor = p.decor; else if (max >= 1.5 && points[decor] < max) decor = Object.keys(points).find((d) => points[d] === max);
@@ -37,11 +37,14 @@ export function distribue(plans, calcules, texte, t, bornes, phrases, duree, num
     /* Les deux places. */
     const place = { g: null, d: null }, joues = [], dernier = (o) => Math.max(-1, ...vus.filter((x) => x.o === o).map((x) => x.t));
     const entre = (o, cote, h, r) => { if (place[cote]) place[cote].fin = h; place[cote] = { o, cote, a: h, r, dits: [] }; joues.push(place[cote]); };
+    /* Celui qui parle est forcément là. S'il n'a pas de place, il prend celle de l'autre dont on a parlé il y a le plus longtemps ; le plan d'avant lui garde la sienne s'il le peut. */
+    const parleur = (v) => { let x = ['g', 'd'].map((s) => place[s]).find((y) => y?.o === v.o); if (!x) { const vide = ['g', 'd'].filter((s) => !place[s]), cote = vide.find((s) => avant[s]?.o === v.o) || (vide.includes('g') && avant.d?.o !== v.o ? 'g' : vide[0]) || ['g', 'd'].sort((s, u) => Math.max(...place[s].dits, place[s].a) - Math.max(...place[u].dits, place[u].a))[0]; entre(v.o, cote, !place[cote] && v.t - c.t < 5 ? c.t : v.t, 3); x = place[cote]; } (x.voix ||= []).push(v.parle.voix); return x; };
     const poids = (o) => RANG[o] || 1, noms = [...new Set(vus.map((x) => x.o))], plusloin = p.blocs.some((b) => b.t === 'plusloin');
-    if (p.qui) p.qui.slice(0, 2).forEach((o, i) => entre(o, i ? 'd' : 'g', c.t, 9));
+    if (p.qui) { p.qui.slice(0, 2).forEach((o, i) => entre(o, i ? 'd' : 'g', c.t, 9)); vus.filter((v) => v.parle).forEach(parleur); }
     else if (!plusloin) {
       const nommes = noms.filter((o) => poids(o) >= 1.5), liste = nommes.length ? [...nommes, ...noms.filter((o) => poids(o) < 1.5)] : noms;
       for (const v of vus) {
+        if (v.parle) { parleur(v).dits.push(v.t); continue; }
         const la = ['g', 'd'].map((s) => place[s]).find((x) => x?.o === v.o); if (la) { la.dits.push(v.t); continue; }
         /* Les seconds rôles laissent leur place aux personnages qu'on nommera dans ce plan. */
         const libres = ['g', 'd'].filter((s) => !place[s]), attendus = nommes.filter((o) => !['g', 'd'].some((s) => place[s]?.o === o) && o !== v.o && dernier(o) > v.t && poids(o) > poids(v.o));
@@ -56,7 +59,7 @@ export function distribue(plans, calcules, texte, t, bornes, phrases, duree, num
     const h = joues.filter((x) => x.r >= 3).at(-1); if (h) heros = h.o;
     /* L'humeur : inquiet pendant les phrases où ça va mal. */
     const souci = phrases.filter((x) => x.plan === k && texte.slice(x.de, x.de + x.n).some((w) => MALHEUR.test(w))).map((x) => { const j = x.de + x.n; return [sec(t[x.de] - 0.1), sec(j < t.length ? t[j] - 0.2 : fin)]; });
-    c.qui = joues.map((x) => ({ o: x.o, cote: x.cote, a: x.a, ...(x.nom && { nom: x.nom }), ...(x.o === 'client' && { v: numero % 4 }), ...(x.o === 'employe' && { v: numero % 2 }), ...(x.fin != null && { fin: x.fin }), ...(x.dits.length && { dits: x.dits }) })); if (souci.length && c.qui.length) c.souci = souci;
+    c.qui = joues.map((x) => ({ o: x.o, cote: x.cote, a: x.a, ...(x.nom && { nom: x.nom }), ...(x.o === 'client' && { v: numero % 4 }), ...(x.o === 'employe' && { v: numero % 2 }), ...(x.fin != null && { fin: x.fin }), ...(x.dits.length && { dits: x.dits }), ...(x.voix && { voix: x.voix }) })); if (souci.length && c.qui.length) c.souci = souci;
     avant = { ...place };
   });
 }

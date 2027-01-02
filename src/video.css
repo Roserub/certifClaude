@@ -332,3 +332,10 @@
 .vp[data-forme=portrait] .v-rang[style*="n:2"] .v-signe{width:212px}.vp[data-forme=portrait] .v-rang[style*="n:3"] .v-signe b{font-size:21px;font-stretch:88%}.vp[data-forme=portrait] .v-barres:not(.large)>div{grid-template-columns:136px minmax(0,1fr) 92px;gap:8px}
 /* Le glissé de côté élargirait le bloc et le ferait rétrécir : debout, les mots arrivent d'en bas. */
 .vp[data-forme=portrait] .v-plan .v-porte>:is(.sort,.vient):not(.in){translate:0 14px}
+/* Un personnage qui parle avec sa propre voix : sa bouche bouge, son étiquette s'allume, et l'autre recule d'un pas. */
+:is(.v-acteur,.piece).voix :is(.b-ok,.b-mal){transform-box:fill-box;transform-origin:50% 0;animation:v-bouche .34s ease-in-out infinite alternate}@keyframes v-bouche{from{transform:scaleY(.28)}45%{transform:scaleY(1.15)}to{transform:scaleY(.6)}}
+.v-acteur.voix>p{background:#ffc83d;color:#3a1d2e}.v-acteur.voix>p b{color:#1b0d38}
+.v-qui:has(.voix) .v-acteur:not(.voix)>svg{filter:brightness(.62) saturate(.8)}.v-acteur>svg{transition:filter .3s}
+.vp:not(.joue) .piece.voix *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.piece.voix *{animation:none!important}}
+.v-st b{font-weight:800}.v-st .de-virginie{color:#ff8ab8}.v-st .de-albert{color:#7fe0ae}.v-st .de-leon{color:#a9b6ff}

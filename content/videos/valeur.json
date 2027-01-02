@@ -56,9 +56,9 @@
       "mot": "Le problème",
       "dit": [
         "Au Raclette Palace, Virginie peut financer une seule amélioration de l'assistant cette année.",
-        "Albert arrive avec trois idées. Un sommelier du fromage, ouvert jour et nuit, qui conseille chaque client. Un outil qui préremplit les dossiers des conseillers. Et une réponse instantanée au téléphone.",
+        "[albert] J'ai trois idées ! Un sommelier du fromage, ouvert jour et nuit, qui conseille chaque client. Un outil qui préremplit les dossiers des conseillers. Et une réponse instantanée au téléphone.",
         "La salle adore le sommelier. Albert aussi.",
-        "Virginie demande seulement : et l'hôtel, qu'est-ce qu'il y gagne ?"
+        "[virginie] Et l'hôtel, qu'est-ce qu'il y gagne ?"
       ],
       "blocs": [
         {
@@ -97,12 +97,12 @@
         },
         {
           "t": "pastilles",
-          "a": "Virginie demande seulement",
+          "a": "et l",
           "items": [
             {
               "txt": "Qu'est-ce que l'hôtel y gagne ?",
               "c": "jaune",
-              "a": "Virginie demande seulement"
+              "a": "et l"
             }
           ]
         }
@@ -174,7 +174,8 @@
         "Le sommelier du fromage, lui, c'est une transformation. On offre ce qui n'existait pas.",
         "Il reste deux poids, qui servent le plus souvent de limite : ce que la solution coûte, et le délai promis au client.",
         "À l'examen, ces cinq-là s'appellent les piliers de valeur. Et c'est la phrase de celle qui paie qui dit lequel compte.",
-        "Virginie l'a dit lundi : cette année, chaque dossier doit nous coûter moins cher. Elle achète de l'efficacité."
+        "[virginie] Cette année, chaque dossier doit nous coûter moins cher.",
+        "Voilà. Elle achète de l'efficacité."
       ],
       "blocs": [
         {
@@ -235,18 +236,18 @@
           "sous": "value pillars : la phrase de celle qui paie choisit",
           "c": "jaune",
           "a": "À l'examen ces",
-          "fin": "Virginie l'a dit"
+          "fin": "cette annee"
         },
         {
           "t": "fil",
-          "a": "Virginie l'a dit",
+          "a": "cette annee",
           "items": [
             {
               "qui": "Virginie",
               "cote": "g",
               "c": "jaune",
               "txt": "« Chaque dossier doit nous coûter moins cher »",
-              "a": "Virginie l'a dit"
+              "a": "cette annee"
             },
             {
               "qui": "Son pilier",
@@ -266,8 +267,9 @@
         "d-un-benefice-vague-a-un-resultat-mesurable"
       ],
       "dit": [
-        "Albert défend son outil : il fera gagner du temps aux conseillers.",
-        "Léon, qui se méfie de tout, demande : combien de temps aujourd'hui ? Silence. Personne n'a mesuré.",
+        "[albert] Mon outil fera gagner du temps aux conseillers !",
+        "[leon] Ils mettent combien de temps, aujourd'hui ?",
+        "Silence. Personne n'a mesuré.",
         "Sans le chiffre d'avant, on ne prouvera jamais un gain. Ce chiffre de départ s'appelle la baseline.",
         "Alors ils mesurent. Douze minutes par dossier. La promesse devient : huit minutes, relevées par la comptable, trois mois après le lancement.",
         "Un chiffre d'avant, un chiffre visé, quelqu'un qui mesure, une date. Maintenant, l'idée peut monter sur la balance."
@@ -344,7 +346,8 @@
         "virginie"
       ],
       "dit": [
-        "Mais avant de peser, Virginie pose une barre : pas plus de quinze mille euros par mois.",
+        "Mais avant de peser, Virginie pose une barre.",
+        "[virginie] Pas plus de quinze mille euros par mois.",
         "La réponse instantanée en coûte trente-huit mille. Elle ne monte même pas sur la balance. C'est le plafond : il ne classe pas, il élimine.",
         "Un délai promis au client, un SLA, joue le même rôle. Une option trop lente est barrée, même avec la meilleure note.",
         "Ensuite seulement, on pèse ce qui reste : ce que chaque réussite évite de travail, moins ce que l'option coûte. C'est la valeur nette.",
@@ -430,7 +433,8 @@
         "Avec l'outil, on descend sous trois euros.",
         "Avec le sommelier ? Il ne traite aucun dossier. Le coût monte à {quatre euros trente-cinq|4,35 €}.",
         "L'idée la plus brillante a perdu. Elle n'est pas mauvaise : elle sert un autre pilier, et ses huit mille conversations sont espérées, pas mesurées.",
-        "Virginie finit en disant ce qu'elle laisse : pas de sommelier cette année, et pas de réponse instantanée."
+        "[virginie] Cette année, pas de sommelier, et pas de réponse instantanée.",
+        "Elle finit en disant ce qu'elle laisse."
       ],
       "blocs": [
         {
@@ -438,7 +442,7 @@
           "a": "",
           "large": true,
           "titre": "Coût d'un dossier",
-          "fin": "Virginie finit en",
+          "fin": "cette annee",
           "items": [
             {
               "nom": "Avant",
@@ -466,7 +470,7 @@
         {
           "t": "pastilles",
           "a": "L'idée la plus",
-          "fin": "Virginie finit en",
+          "fin": "cette annee",
           "items": [
             {
               "txt": "La plus brillante sert un autre pilier",
@@ -477,14 +481,14 @@
         },
         {
           "t": "cartes",
-          "a": "Virginie finit en",
+          "a": "cette annee",
           "items": [
             {
               "g": "ok",
               "c": "turq",
               "titre": "Retenu",
               "txt": "L'outil des dossiers",
-              "a": "Virginie finit en"
+              "a": "cette annee"
             },
             {
               "g": "croix",
@@ -505,8 +509,9 @@
       ],
       "dit": [
         "Albert chiffre alors son outil. Pour un euro investi, presque quatre de bénéfice : {trois cent quatre-vingts|380} pour cent de retour sur investissement, le ROI.",
-        "Léon pose trois questions. Tout le monde s'en servira dès le premier jour ? Le temps gagné servira vraiment à autre chose ? Et l'entretien, il est compté ?",
-        "Albert refait le calcul. Treize pour cent. C'est moins beau, mais ça tient debout.",
+        "[leon] Tout le monde s'en servira dès le premier jour ? Le temps gagné servira vraiment à autre chose ? Et l'entretien, tu l'as compté ?",
+        "[albert] Je refais le calcul. Treize pour cent.",
+        "C'est moins beau, mais ça tient debout.",
         "Et il sait maintenant où ça casse : si un conseiller sur deux seulement s'en sert, le projet perd de l'argent. Chercher ce chiffre fragile, c'est l'analyse de sensibilité."
       ],
       "blocs": [
@@ -551,7 +556,7 @@
             {
               "txt": "Et l'entretien ?",
               "c": "rose",
-              "a": "Et l'entretien il"
+              "a": "Et l'entretien tu"
             }
           ]
         },

@@ -52,8 +52,8 @@
       "dit": [
         "Le Raclette Palace lance une assurance annulation, avec un grand assureur. Claude lira les dossiers, et préparera les décisions.",
         "L'accord est presque signé. Et dans le contrat, il y a cette phrase : les calculs se font dans l'Union européenne.",
-        "Pas de souci, dit Albert. On est déjà chez AWS, et on y a une région en Allemagne.",
-        "Virginie relit la phrase, et elle demande : oui, mais Claude, lui, il calcule où ?",
+        "[albert] Pas de souci. On est déjà chez AWS, et on y a une région en Allemagne.",
+        "[virginie] Oui, mais Claude, lui, il calcule où ?",
         "Silence."
       ],
       "blocs": [
@@ -80,7 +80,7 @@
               "cote": "g",
               "c": "rose",
               "txt": "Et Claude, il calcule où ?",
-              "a": "virginie relit"
+              "a": "oui mais"
             }
           ]
         },
@@ -454,7 +454,7 @@
       "titre": "Ce qui part quand même",
       "mot": "Données envoyées",
       "dit": [
-        "Albert propose alors autre chose : et si on héberge tout chez nous ? Rien ne sort !",
+        "[albert] J'ai trouvé : on héberge tout chez nous. Rien ne sort !",
         "Si. Les fichiers restent dans ton bâtiment, c'est vrai.",
         "Mais dès que l'agent ouvre un dossier, ce qu'il lit est envoyé à Claude, pour qu'il réfléchisse dessus.",
         "Garder la valise à la maison ne sert à rien si tu lis son contenu au téléphone.",
